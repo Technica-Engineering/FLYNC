@@ -1,0 +1,25 @@
+name: switch1
+ports:
+- name: couplingPort_from_ecu1_to_ecu2
+  silicon_port_no: 4
+  default_vlan_id: 1
+  mii_config:
+    type: RMII
+    speed: 1000000000
+    miimode: MAC
+internal_ports:
+- name: couplingPort_from_switch1_to_internal_controller
+  silicon_port_no: 2
+  default_vlan_id: 1
+  mii_config:
+    type: RMII
+    speed: 1000000000
+    miimode: MAC
+vlans:
+- name: VLAN10
+  id: 10
+  default_priority: 0
+  ports:
+    - couplingPort_from_ecu1_to_ecu2
+    - couplingPort_from_switch1_to_internal_controller
+  multicast: []

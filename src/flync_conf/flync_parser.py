@@ -9,7 +9,7 @@ BASE_DIR = Path("examples/flync_basic_example")
 def load_ecus() -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
     ecu_dir = BASE_DIR / "ECUs"
-    ecus = []
+    ecus = [] 
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():
             try:
@@ -41,7 +41,12 @@ def main():
     for controller in ecu2.get_all_controllers():
         for interface in controller.get_all_interfaces():
             for vlan in interface.get_all_virtual_interfaces():
-                print("VLAN: " + str(vlan.vlanid))    
+                print("VLAN: " + str(vlan.vlanid)) 
+
+    ecu1 = ConfigurationModel.get_ecu_by_name("ecu1")
+    for switch in ecu1.get_all_switches():
+        for vlan in switch.get_all_vlan_entries():
+            print(vlan.name + str(vlan.default_priority))
 
     # ecu1 = ConfigurationModel.get_ecu_by_name("ecu1")
 
