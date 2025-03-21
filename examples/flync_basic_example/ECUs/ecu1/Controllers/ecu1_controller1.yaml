@@ -10,6 +10,6 @@ interfaces:
       - name: vlan10
         vlanid: 10
         addresses: 
-          - address: 10.0.0.1
-            ipv4_netmask: 255.255.255.0
+          - address: "10.0.0.1"
+            ipv4_netmask: "255.255.255.0"
         multicast: []

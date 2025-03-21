@@ -1,9 +1,12 @@
-from pydantic import BaseModel, field_validator, Field
-from typing import List, Optional, Union
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+from typing import List, Optional, Union, Literal, ClassVar, Dict
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address, IPv4Network, IPv6Network
 import re
 import yaml
+import os
+from pathlib import Path
+import pydantic_yaml
 
 """This Flync Configuration Factory parses, validates and fills the FLYNC class configuration factory"""
 
@@ -78,9 +81,20 @@ class MiiConfig(BaseModel):
 
 # BASE CLASSES FOR ECU PORT CONFIG
 class EcuPort(BaseModel):
+    _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
+    _FOLDER_NAME: ClassVar[str] = 'Ports'
+    type: Literal['Port'] = 'Port'
     name: str
     mdi_config: Optional[MdiConfig]
     mii_config: Optional[MiiConfig]
+
+    def model_post_init(self, __context):
+        EcuPort._INSTANCES[self.name] = self
+        return super().model_post_init(__context)
+
+    @classmethod
+    def parse_folder(cls, root):
+        os.path.join(root, cls._FOLDER_NAME)
 
 class EcuPortConfig(BaseModel):
     ports: List[EcuPort]
@@ -98,26 +112,58 @@ class Ipv6AddressEntry(BaseModel):
 class IpAddressEntry(BaseModel):
     address: Union[Ipv4AddressEntry, Ipv6AddressEntry]
 
+    @field_validator("address", mode="before")
+    @classmethod
+    def validate_ip(cls, value):
+        """Ensure raw input is properly converted to an IP entry."""
+        if isinstance(value, (Ipv4AddressEntry, Ipv6AddressEntry)):
+            return value  # ✅ Already correct, return immediately
+
+        if isinstance(value, dict):
+            if "ipv4netmask" in value:  
+                return Ipv4AddressEntry(
+                    address=IPv4Address(value["address"]),
+                    ipv4netmask=IPv4Address(value["ipv4netmask"])
+                )
+            elif "ipv6prefix" in value:
+                return Ipv6AddressEntry(
+                    address=IPv6Address(value["address"]),
+                    ipv6prefix=value["ipv6prefix"]
+                )
+            else:
+                raise ValueError(f"Invalid dictionary format for IP address: {value}")
+        
+        if isinstance(value, str):  
+            try:
+                return Ipv4AddressEntry(
+                    address=IPv4Address(value),
+                    ipv4netmask=IPv4Address("255.255.255.0")  
+                )
+            except ValueError:
+                try:
+                    return Ipv6AddressEntry(
+                        address=IPv6Address(value),
+                        ipv6prefix=64  
+                    )
+                except ValueError:
+                    raise ValueError(f"Invalid IP address format: {value}")
+
+        raise TypeError(f"Unexpected type for IP address: {type(value)}")
+
 class VirtualInterfaceController(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[IpAddressEntry]
-    multicast: Optional[List[IpAddressEntry]]
-    
-    @field_validator('multicast')
+    multicast: Optional[List[IpAddressEntry]] = []
+
+    @field_validator("addresses", "multicast", mode="before")
     @classmethod
-    def check_multicast_address(cls, value):
-        if isinstance(value, Ipv4AddressEntry):
-            # IPv4 multicast range: 224.0.0.0 to 233.255.255.255
-            if not (IPv4Address(value.address) in IPv4Network('224.0.0.0/4')):
-                raise ValueError(f"{value.address} is not a valid IPv4 multicast address")
-        elif isinstance(value, Ipv6AddressEntry):
-            # IPv6 multicast addresses start with FF00::/8
-            if not str(value.address).startswith('ff'):
-                raise ValueError(f"{value.address} is not a valid IPv6 multicast address")
-        else:
-            raise ValueError(f"Unknown address type: {value}")
-        return value
+    def parse_addresses(cls, value):
+        """Ensure addresses are correctly parsed as a list of `IpAddressEntry` objects."""
+        if not isinstance(value, list):
+            raise TypeError("Addresses must be a list.")
+
+        return [IpAddressEntry.validate(addr) for addr in value]
     
 class ControllerInterface(BaseModel):
     name: str
@@ -141,8 +187,10 @@ class ControllerInterface(BaseModel):
         return value
 
 class Controller(BaseModel):
+    type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]
+    model_config = ConfigDict(extra='forbid')
 
     
 # BASE CLASSES FOR SWITCH CONFIG
@@ -185,10 +233,81 @@ class InternalTopology(BaseModel):
 
 class Ecu(BaseModel):
     name: str
-    ports: EcuPortConfig
-    controllers: List[Controller]
-    switches: Optional[List[Switch]]
-    topology: InternalTopology
+    ports: Optional[EcuPortConfig] = None
+    controllers: List[Controller] = []
+    switches: Optional[List[Switch]] = None
+    topology: Optional[InternalTopology] = None  # Should be a single object
+
+    _ECU_FOLDER: ClassVar[Path] = Path(__file__).resolve().parent.parent.parent / "examples/flync_basic_example/ECUs"
+
+    @classmethod
+    def load_from_folder(cls, ecu_name: str) -> "Ecu":
+        """Load ECU data from its folder."""
+        ecu_path = cls._ECU_FOLDER / ecu_name
+        controllers_path = ecu_path / "Controllers"
+        switches_path = ecu_path / "Switches"
+        ecu_ports_path = ecu_path / "Ports"
+        int_topology_path = ecu_path / "Topology"
+
+        print(f"\n📂 Loading ECU: {ecu_name}")
+        print(f"📁 Checking directory: {ecu_path.resolve()}")
+        print(f"   Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
+        print(f"   Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
+        print(f"   Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
+        print(f"   Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
+
+        # 1️⃣ Parse ECU Ports (Single File Expected)
+        ecu_ports = None
+        if ecu_ports_path.exists():
+            yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
+            print(f"   🔎 Found ECU Port files: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                ecu_ports = pydantic_yaml.parse_yaml_file_as(EcuPortConfig, yaml_files[0])
+                print(f"   ✅ Parsed ECU Ports: {ecu_ports}")
+
+        
+
+        # 3️⃣ Parse Switches (Multiple Files Possible)
+        switches = []
+        if switches_path.exists():
+            yaml_files = list(switches_path.glob("*.yaml")) + list(switches_path.glob("*.yml"))
+            print(f"   🔎 Found Switch files: {[f.name for f in yaml_files]}")
+            for file in yaml_files:
+                switch = pydantic_yaml.parse_yaml_file_as(Switch, file)
+                print(f"   ✅ Parsed Switch: {switch}")
+                switches.append(switch)
+
+        # 4️⃣ Parse Internal Topology (Single File Expected)
+        int_topology = None
+        if int_topology_path.exists():
+            yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
+            print(f"   🔎 Found Internal Topology files: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                int_topology = pydantic_yaml.parse_yaml_file_as(InternalTopology, yaml_files[0])
+                print(f"   ✅ Parsed Internal Topology: {int_topology}")
+
+        # 2️⃣ Parse Controllers (Multiple Files Possible)
+        controllers = []
+        if controllers_path.exists():
+            yaml_files = list(controllers_path.glob("*.yaml")) + list(controllers_path.glob("*.yml"))
+            print(f"   🔎 Found Controller files: {[f.name for f in yaml_files]}")
+            for file in yaml_files:
+                controller = pydantic_yaml.parse_yaml_file_as(Controller, file)
+                print(f"   ✅ Parsed Controller: {controller}")
+                controllers.append(controller)
+
+        ecu = cls(
+            name=ecu_name,
+            controllers=controllers,
+            ports=ecu_ports,
+            switches=switches if switches else None,  # Avoid empty lists if no switches
+            topology=int_topology
+        )
+
+        print(f"   ✅ Finished Parsing ECU: {ecu_name}")
+        return ecu
+
+
 
 # BASE CLASS FOR SYSTEM TOPOLOGY
 
