@@ -165,6 +165,12 @@ class VirtualInterfaceController(BaseModel):
 
         return [IpAddressEntry.validate(addr) for addr in value]
     
+    def get_all_addresses(self):
+        return self.addresses
+    
+    def get_all_multicast(self):
+        return self.multicast
+    
 class ControllerInterface(BaseModel):
     name: str
     mac_address: str
@@ -185,12 +191,19 @@ class ControllerInterface(BaseModel):
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
             raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
         return value
+    
+    def get_all_virtual_interfaces(self):
+        return self.virtual_interfaces
 
 class Controller(BaseModel):
     type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]
     model_config = ConfigDict(extra='forbid')
+
+    def get_all_interfaces(self):
+        """Return a list of all interfaces of the controller."""
+        return self.interfaces
 
     
 # BASE CLASSES FOR SWITCH CONFIG
@@ -212,11 +225,27 @@ class VlanEntry(BaseModel):
     ports: List[str]
     multicast: Optional[List[MulticastGroup]]
 
+    def get_member_ports(self):
+        return self.ports
+    
+    def get_multicast_groups(self):
+        return self.multicast
+
 class Switch(BaseModel):
     name: str
     ports: List[SwitchPort]
     internal_ports: List[SwitchPort]
     vlans: List[VlanEntry]
+
+    def get_all_external_ports(self):
+        return self.ports
+    
+    def get_all_internal_ports(self):
+        return self.internal_ports
+    
+    def get_all_vlan_entries(self):
+        return self.vlans
+
 
 # BASE CLASSES FOR INTERNAL TOPOLOGY
 
@@ -229,6 +258,9 @@ class InternalConnection(BaseModel):
 class InternalTopology(BaseModel):
     connections: List[InternalConnection]
 
+    def get_all_connections(self):
+        return self.connections
+
 # BASE CLASS for ECU CONFIG
 
 class Ecu(BaseModel):
@@ -238,62 +270,60 @@ class Ecu(BaseModel):
     switches: Optional[List[Switch]] = None
     topology: Optional[InternalTopology] = None  # Should be a single object
 
-    _ECU_FOLDER: ClassVar[Path] = Path(__file__).resolve().parent.parent.parent / "examples/flync_basic_example/ECUs"
-
     @classmethod
-    def load_from_folder(cls, ecu_name: str) -> "Ecu":
+    def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
         """Load ECU data from its folder."""
-        ecu_path = cls._ECU_FOLDER / ecu_name
+        ecu_path = base_dir / "ECUs" / ecu_name
         controllers_path = ecu_path / "Controllers"
         switches_path = ecu_path / "Switches"
         ecu_ports_path = ecu_path / "Ports"
         int_topology_path = ecu_path / "Topology"
 
-        print(f"\n📂 Loading ECU: {ecu_name}")
-        print(f"📁 Checking directory: {ecu_path.resolve()}")
-        print(f"   Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
-        print(f"   Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
-        print(f"   Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
-        print(f"   Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
+        print(f"\nLoading ECU: {ecu_name}")
+        print(f"Checking directory: {ecu_path.resolve()}")
+        print(f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
+        print(f"Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
+        print(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
+        print(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
 
-        # 1️⃣ Parse ECU Ports (Single File Expected)
+        # Parse ECU Ports (Single File Expected)
         ecu_ports = None
         if ecu_ports_path.exists():
             yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
-            print(f"   🔎 Found ECU Port files: {[f.name for f in yaml_files]}")
+            print(f"Found ECU Port files: {[f.name for f in yaml_files]}")
             if yaml_files:
                 ecu_ports = pydantic_yaml.parse_yaml_file_as(EcuPortConfig, yaml_files[0])
-                print(f"   ✅ Parsed ECU Ports: {ecu_ports}")
+                print(f"Parsed ECU Ports: {ecu_ports}")
 
         
 
-        # 3️⃣ Parse Switches (Multiple Files Possible)
+        # Parse Switches (Multiple Files Possible)
         switches = []
         if switches_path.exists():
             yaml_files = list(switches_path.glob("*.yaml")) + list(switches_path.glob("*.yml"))
-            print(f"   🔎 Found Switch files: {[f.name for f in yaml_files]}")
+            print(f"Found Switch files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
                 switch = pydantic_yaml.parse_yaml_file_as(Switch, file)
-                print(f"   ✅ Parsed Switch: {switch}")
+                print(f"Parsed Switch: {switch}")
                 switches.append(switch)
 
-        # 4️⃣ Parse Internal Topology (Single File Expected)
+        # Parse Internal Topology (Single File Expected)
         int_topology = None
         if int_topology_path.exists():
             yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
-            print(f"   🔎 Found Internal Topology files: {[f.name for f in yaml_files]}")
+            print(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
             if yaml_files:
                 int_topology = pydantic_yaml.parse_yaml_file_as(InternalTopology, yaml_files[0])
-                print(f"   ✅ Parsed Internal Topology: {int_topology}")
+                print(f"Parsed Internal Topology: {int_topology}")
 
-        # 2️⃣ Parse Controllers (Multiple Files Possible)
+        # Parse Controllers (Multiple Files Possible)
         controllers = []
         if controllers_path.exists():
             yaml_files = list(controllers_path.glob("*.yaml")) + list(controllers_path.glob("*.yml"))
-            print(f"   🔎 Found Controller files: {[f.name for f in yaml_files]}")
+            print(f"Found Controller files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
                 controller = pydantic_yaml.parse_yaml_file_as(Controller, file)
-                print(f"   ✅ Parsed Controller: {controller}")
+                print(f"Parsed Controller: {controller}")
                 controllers.append(controller)
 
         ecu = cls(
@@ -304,8 +334,24 @@ class Ecu(BaseModel):
             topology=int_topology
         )
 
-        print(f"   ✅ Finished Parsing ECU: {ecu_name}")
+        print(f"Finished Parsing ECU: {ecu_name}")
         return ecu
+    
+    def get_all_controllers(self):
+        """Return a list of all controllers of the ECU."""
+        return self.controllers
+    
+    def get_all_ports(self):
+        """Return a list of all ports of the ECU."""
+        return self.ports.ports
+    
+    def get_all_switches(self):
+        """Return a list of all switches of the ECU."""
+        return self.switches
+    
+    def get_internal_topology(self):
+        """Return a list of all switches of the ECU."""
+        return self.topology
 
 
 
@@ -320,10 +366,47 @@ class ExternalConnection(BaseModel):
 class SystemTopology(BaseModel):
     connections: List[ExternalConnection]
 
+    def get_all_connections(self):
+        return self.connections
+
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(BaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
+
+    @classmethod
+    def from_ecus_and_topology(cls, ecus: List[Ecu], system_topology: SystemTopology):
+        """Create a FlyncModel instance from ECUs and topology."""
+        return cls(ecus=ecus, system_topology=system_topology)
+
+    def get_all_ecus(self):
+        """Return a list of all ECU names."""
+        return [ecu.name for ecu in self.ecus]
+
+    def get_ecu_by_name(self, ecu_name: str):
+        """Retrieve an ECU by name."""
+        for ecu in self.ecus:
+            if ecu.name == ecu_name:
+                return ecu
+        return None  # Return None if not found
+
+    def get_all_controllers(self):
+        """Return a list of all controllers in all ECUs."""
+        controllers = []
+        for ecu in self.ecus:
+            controllers.extend(ecu.controllers)
+        return controllers
+
+    def get_interfaces_for_ecu(self, ecu_name: str):
+        """Return a list of all interfaces for a given ECU."""
+        ecu = self.get_ecu_by_name(ecu_name)
+        if ecu:
+            return [iface.name for controller in ecu.controllers for iface in controller.interfaces]
+        return []
+
+    def get_system_topology_info(self):
+        """Return system topology details."""
+        return self.system_topology.model_dump()
 
 
 # ENUM DUMPER CLASS
