@@ -4,7 +4,7 @@ ports:
       mode: 1000BASE-T1
       speed: 1000000000
       duplex: full
-      role: master
+      role: slave
       autonegotiation: false
     mii_config:
       type: RMII

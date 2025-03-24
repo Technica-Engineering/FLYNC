@@ -3,6 +3,8 @@ from pathlib import Path
 import pydantic_yaml
 from pydantic import ValidationError
 from flync_conf_factory import Ecu, SystemTopology, FlyncModel  # Assuming your Pydantic model definitions are in config_classes.py
+from flync_validation_rules import EcuValidationManager, SystemTopologyValidationManager
+from validators import *
 
 BASE_DIR = Path("examples/flync_basic_example")
 
@@ -30,48 +32,27 @@ def load_system_topology() -> SystemTopology:
     return pydantic_yaml.parse_yaml_file_as(SystemTopology, topology_file)
 
 
-def main():
-    """Main function to load all ECUs and system topology."""
+def parse_and_validate():
+    """Main function to load all ECUs and system topology, and validate the input model"""
+
+    # First step: Parse all the ECUs and the System Topology and create the Flync Model Factory.
     ecus = load_ecus()
+    parsed_ecus = [Ecu.model_validate(ecu_data) for ecu_data in ecus]
+
     system_topology = load_system_topology()
+    parsed_topology = SystemTopology.model_validate(system_topology)
 
-    ConfigurationModel = FlyncModel.from_ecus_and_topology(ecus, system_topology)
-
-    ecu2 = ConfigurationModel.get_ecu_by_name("ecu2")
-    for controller in ecu2.get_all_controllers():
-        for interface in controller.get_all_interfaces():
-            for vlan in interface.get_all_virtual_interfaces():
-                print("VLAN: " + str(vlan.vlanid)) 
-
-    ecu1 = ConfigurationModel.get_ecu_by_name("ecu1")
-    for switch in ecu1.get_all_switches():
-        for vlan in switch.get_all_vlan_entries():
-            print(vlan.name + str(vlan.default_priority))
-
-    # ecu1 = ConfigurationModel.get_ecu_by_name("ecu1")
-
-    # controllers_ecu1 = ecu1.get_all_controllers()
-    # ports_ecu1 = ecu1.get_all_ports()
-
-    # for controller in controllers_ecu1:
-    #     print(controller.name)
-    # for port in ports_ecu1:
-    #     print(port.name)
-
-    # topology_ecu1 = ecu1.get_internal_topology()
-    # print(topology_ecu1)
+    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
     
-    # print("\n🔹 Parsed ECUs:")    
-    # for ecu in ecus:
-    #     if ecu.name == "ecu1":
-    #         for controller in ecu.controllers:
-    #             for iface in controller.interfaces:
-    #                 print(iface.name)
-    
-    # print("\n🔹 Parsed System Topology:")
-    # print(system_topology)
+    # Second Step: Validate the External System Topology and the connections between ECUs.
+    system_topo_manager = SystemTopologyValidationManager(parsed_topology, parsed_ecus)
+    system_topo_manager.run_validations()
+
+    # Third Step: Validate the ECU information
+    ecu_manager = EcuValidationManager(parsed_ecus)
+    ecu_manager.run_validations()
     
     return ecus, system_topology
 
 if __name__ == "__main__":
-    main()
+    parse_and_validate()

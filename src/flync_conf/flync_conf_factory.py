@@ -352,6 +352,39 @@ class Ecu(BaseModel):
     def get_internal_topology(self):
         """Return a list of all switches of the ECU."""
         return self.topology
+    
+    def get_all_interfaces(self):
+        """Return a list of all physical interfaces of the ECU."""
+        interfaces = []
+        for controller in self.controllers:
+            for iface in controller.interfaces:
+                if iface:
+                    interfaces.append(iface)
+                return interfaces
+            else:
+                return None
+    
+    def get_all_switch_external_ports(self):
+        """Return a list of all external ports of the ECU."""
+        if self.switches is None:
+            return None
+        ext_ports = []
+        for switch in self.switches:
+            for port in switch.ports:
+                if port:
+                    ext_ports.append(port)
+        return ext_ports if ext_ports else None
+    
+    def get_all_switch_internal_ports(self):
+        """Return a list of all internal ports of the ECU."""
+        if self.switches is None:
+            return None
+        int_ports = []
+        for switch in self.switches:
+            for port in switch.internal_ports:
+                if port:
+                    int_ports.append(port)
+        return int_ports if int_ports else None
 
 
 
@@ -378,6 +411,7 @@ class FlyncModel(BaseModel):
     def from_ecus_and_topology(cls, ecus: List[Ecu], system_topology: SystemTopology):
         """Create a FlyncModel instance from ECUs and topology."""
         return cls(ecus=ecus, system_topology=system_topology)
+    
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
