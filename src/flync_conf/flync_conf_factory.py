@@ -85,7 +85,7 @@ class EcuPort(BaseModel):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: Optional[MdiConfig]
+    mdi_config: MdiConfig
     mii_config: Optional[MiiConfig]
 
     def model_post_init(self, __context):
@@ -163,7 +163,7 @@ class VirtualInterfaceController(BaseModel):
         if not isinstance(value, list):
             raise TypeError("Addresses must be a list.")
 
-        return [IpAddressEntry.validate(addr) for addr in value]
+        return [IpAddressEntry.model_validate(addr) for addr in value]
     
     def get_all_addresses(self):
         return self.addresses
