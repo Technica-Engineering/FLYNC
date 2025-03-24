@@ -1,0 +1,15 @@
+name: ecu1_controller2
+interfaces:
+  - name: ecu1_controller2_iface1
+    mac_address: 00:11:22:33:44:77
+    mii_config:
+      type: RMII
+      speed: 1000000000
+      miimode: MAC
+    virtual_interfaces:
+      - name: vlan10
+        vlanid: 10
+        addresses: 
+          - address: "10.0.0.4"
+            ipv4_netmask: "255.255.255.0"
+        multicast: []
