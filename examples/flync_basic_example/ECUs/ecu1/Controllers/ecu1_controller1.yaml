@@ -5,7 +5,7 @@ interfaces:
     mii_config:
       type: RMII
       speed: 1000000000
-      miimode: MAC
+      miimode: PHY
     virtual_interfaces:
       - name: vlan10
         vlanid: 10

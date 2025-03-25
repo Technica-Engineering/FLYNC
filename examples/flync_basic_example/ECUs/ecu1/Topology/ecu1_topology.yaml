@@ -3,3 +3,11 @@ connections:
     id: conn1
     component1_name: ecu1_port1
     component2_name: couplingPort_from_ecu1_to_ecu2
+  - type: switch_port_to_controller_interface
+    id: conn2
+    component1_name: couplingPort_from_switch1_to_internal_controller
+    component2_name: ecu1_controller1_iface1
+  - type: switch_to_switch_same_ecu
+    id: conn3
+    component1_name: couplingPort_from_switch1_to_switch2
+    component2_name: couplingPort_from_switch2_to_switch1

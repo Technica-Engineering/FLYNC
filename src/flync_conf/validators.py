@@ -64,13 +64,12 @@ def validate_components_internal_topology_in_ecu(ecu: Ecu, conn):
         possible_comps.append(ecu.get_all_switch_external_ports())
         possible_comps.append(ecu.get_all_switch_internal_ports())
     possible_comp_names = [item.name for sublist in possible_comps for item in sublist]
-    print(possible_comp_names)
     #Ensure that for every internal topology connection, the components exist within the same ECU
     missing_components = [comp for comp in (component1, component2) if comp not in [obj for obj in possible_comp_names]]
 
     if missing_components:
         raise ValueError(f"Connection '{conn.id}' in ECU '{ecu.name}' contains undefined components: {missing_components}")
-    print(f"Connection {conn.id} is valid within ECU '{ecu.name}'.")
+    print(f"Components in the connection {conn.id} exist within ECU '{ecu.name}'.")
 
 def validate_components_internal_topology_correct_connection(ecu: Ecu, conn):
     """Ensure that for every internal topology connection, the component names are of the kind specified by the connection type"""
@@ -98,12 +97,6 @@ def validate_components_internal_topology_correct_connection(ecu: Ecu, conn):
     if conn.type == ValidInternalConnectionTypes.switch_port_to_internal_cpu:
         pos_1 = ecu_switch_int_ports_names
         pos_2 = ecu_ifaces_names
-    if conn.type == ValidInternalConnectionTypes.switch_port_to_internal_cpu:
-        pos_1 = ecu_switch_int_ports_names
-        pos_2 = ecu_ifaces_names
-    if conn.type == ValidInternalConnectionTypes.switch_port_to_internal_cpu:
-        pos_1 = ecu_switch_int_ports_names
-        pos_2 = ecu_ifaces_names
     if conn.type == ValidInternalConnectionTypes.switch_to_switch_same_ecu:
         pos_1 = ecu_switch_int_ports_names
         pos_2 = ecu_switch_int_ports_names
@@ -118,43 +111,46 @@ def validate_components_internal_topology_correct_connection(ecu: Ecu, conn):
         raise ValueError(f"Invalid connection {conn.id}: {component1} ↔ {component2} according to the Connection Type {conn_type}")
 
 def validate_port_to_controller_mii_compatibility(ecu: Ecu, conn):
-    """Ensure that for every ECU port ↔ Controller Iface connection the MII configurations are compatible. Here there are 2 cases:
-        - The connection uses an external PHY: ECU Port has MII Config available, Interface also has MII Config available.
-        - The connection uses an internal PHY on Iface side: ECU Port has NO MII Config, Iface also has NO MII Config"""
+    """Ensure that for every ECU port ↔ Controller Iface connection the MII configurations are compatible.
+    
+    - External PHY: Both ECU Port and Interface must have MII Config.
+    - Internal PHY: Neither ECU Port nor Interface should have MII Config.
+    """
     component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
     ecu_ports = ecu.get_all_ports()
-    port_names = [item.name for item in ecu_ports]
     ecu_ifaces = ecu.get_all_interfaces()
-    iface_names = [item.name for item in ecu_ifaces]
-    if conn_type == ValidInternalConnectionTypes.ecu_port_to_controller_interface:
-        # Create objects for the two elements
-        port_obj = next((p for p in ecu_ports if p.name in port_names), None)
-        iface_obj = next((i for i in ecu_ifaces if i.name in iface_names), None)
-        mii_port = port_obj.mii_config
-        mii_iface = iface_obj.mii_config
+    # Identify which component is a port and which is an interface
+    port_obj = next((p for p in ecu_ports if p.name == component1), None) or \
+                next((p for p in ecu_ports if p.name == component2), None)
 
-        # Look for wrong config variants: neither external or internal PHYs used
-        if (not mii_port or mii_port is None) and (mii_iface and mii_iface is not None):
-            raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
-        if (mii_port and mii_port is not None) and (not mii_iface or mii_iface is None):
-            raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
-        
-        # External PHY is used for this connection
-        if (mii_port and mii_port is not None) and (mii_iface and mii_iface is not None):
-            if mii_port.miimode == mii_iface.miimode:
-                 raise ValueError(f"Incompatible MII Mode: {port_obj.name} ({mii_port.miimode}) ↔ {iface_obj.name}({mii_iface.miimode})")
-            if mii_port.speed != mii_iface.speed:
-                 raise ValueError(f"Incompatible MII Speed: {port_obj.name} ({mii_port.speed}) ↔ {iface_obj.name}({mii_iface.speed})")
-            if mii_port.type != mii_iface.type:
-                 raise ValueError(f"Incompatible MII Type: {port_obj.name} ({mii_port.type}) ↔ {iface_obj.name}({mii_iface.type})")
-            
-            print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an external PHY are correct and compatible")
-            
-        # Internal PHY on the controller side is used for this connection
-        if (not mii_port or mii_port is None) and (not mii_iface or mii_iface is None):
-            print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
-    else:
-        pass
+    iface_obj = next((i for i in ecu_ifaces if i.name == component1), None) or \
+                next((i for i in ecu_ifaces if i.name == component2), None)
+
+    if not port_obj or not iface_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching port or interface for {component1} ↔ {component2} in ECU '{ecu.name}'")
+
+    mii_port = port_obj.mii_config
+    mii_iface = iface_obj.mii_config
+
+    # Case: Invalid config (only one has MII Config, neither purely external nor internal PHY)
+    if (mii_port is None and mii_iface is not None) or (mii_port is not None and mii_iface is None):
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {port_obj.name} ↔ {iface_obj.name} (MII mismatch for PHY type).")
+
+    # Case: External PHY - both must have MII Config and be compatible
+    if mii_port and mii_iface:
+        if mii_port.miimode == mii_iface.miimode:
+            raise ValueError(f"Incompatible MII Mode: {port_obj.name} ({mii_port.miimode}) ↔ {iface_obj.name} ({mii_iface.miimode})")
+        if mii_port.speed != mii_iface.speed:
+            raise ValueError(f"Incompatible MII Speed: {port_obj.name} ({mii_port.speed}) ↔ {iface_obj.name} ({mii_iface.speed})")
+        if mii_port.type != mii_iface.type:
+            raise ValueError(f"Incompatible MII Type: {port_obj.name} ({mii_port.type}) ↔ {iface_obj.name} ({mii_iface.type})")
+
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an external PHY are correct and compatible.")
+
+    # Case: Internal PHY - neither should have MII Config
+    if not mii_port and not mii_iface:
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
+
 
 def validate_port_to_switch_mii_compatibility(ecu: Ecu, conn):
     """Ensure that for every ECU port ↔ Switch External Port connection the MII configurations are compatible. Here there are 2 cases:
@@ -162,41 +158,168 @@ def validate_port_to_switch_mii_compatibility(ecu: Ecu, conn):
         - The switch uses an internal PHY: ECU Port has NO MII Config, Switch Port also has NO Config"""
     component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
     ecu_ports = ecu.get_all_ports()
-    port_names = [item.name for item in ecu_ports]
     if ecu.switches:
         ecu_switch_ext_ports = ecu.get_all_switch_external_ports()
-        switch_port_names = [item.name for item in ecu_switch_ext_ports]
-    if conn_type == ValidInternalConnectionTypes.ecu_port_to_switch_phy:
-        # Create objects for the two elements
-        port_obj = next((p for p in ecu_ports if p.name in port_names), None)
-        sw_port_obj = next((p for p in ecu_switch_ext_ports if p.name in switch_port_names), None)
-        mii_port = port_obj.mii_config
-        mii_sw_port = sw_port_obj.mii_config
+    # Create objects for the two elements
+    # Identify which component is a port and which is an interface
+    port_obj = next((p for p in ecu_ports if p.name == component1), None) or \
+                next((p for p in ecu_ports if p.name == component2), None)
 
-        # Look for wrong config variants: neither external or internal PHYs used
-        if (not mii_port or mii_port is None) and (mii_sw_port and mii_sw_port is not None):
-            raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
-        if (mii_port and mii_port is not None) and (not mii_sw_port or mii_sw_port is None):
-            raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
-        
-        # External PHY is used for this connection
-        if (mii_port and mii_port is not None) and (mii_sw_port and mii_sw_port is not None):
-            if mii_port.miimode == mii_sw_port.miimode:
-                 raise ValueError(f"Incompatible MII Mode: {port_obj.name} ({mii_port.miimode}) ↔ {sw_port_obj.name}({mii_sw_port.miimode})")
-            if mii_port.speed != mii_sw_port.speed:
-                 raise ValueError(f"Incompatible MII Speed: {port_obj.name} ({mii_port.speed}) ↔ {sw_port_obj.name}({mii_sw_port.speed})")
-            if mii_port.type != mii_sw_port.type:
-                 raise ValueError(f"Incompatible MII Type: {port_obj.name} ({mii_port.type}) ↔ {sw_port_obj.name}({mii_sw_port.type})")
-            
-            print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an external PHY are correct and compatible")
-            
-        # Internal PHY on the controller side is used for this connection
-        if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
-            print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
-    else:
-        pass
+    sw_port_obj = next((i for i in ecu_switch_ext_ports if i.name == component1), None) or \
+                next((i for i in ecu_switch_ext_ports if i.name == component2), None)
 
+    if not port_obj or not sw_port_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching results for {component1} ↔ {component2} in ECU '{ecu.name}'")
+    mii_port = port_obj.mii_config
+    mii_sw_port = sw_port_obj.mii_config
+
+    # Look for wrong config variants: neither external or internal PHYs used
+    if (not mii_port or mii_port is None) and (mii_sw_port and mii_sw_port is not None):
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
+    if (mii_port and mii_port is not None) and (not mii_sw_port or mii_sw_port is None):
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct neither for external or internal PHY variants.")
     
+    # External PHY is used for this connection
+    if (mii_port and mii_port is not None) and (mii_sw_port and mii_sw_port is not None):
+        if mii_port.miimode == mii_sw_port.miimode:
+                raise ValueError(f"Incompatible MII Mode: {port_obj.name} ({mii_port.miimode}) ↔ {sw_port_obj.name}({mii_sw_port.miimode})")
+        if mii_port.speed != mii_sw_port.speed:
+                raise ValueError(f"Incompatible MII Speed: {port_obj.name} ({mii_port.speed}) ↔ {sw_port_obj.name}({mii_sw_port.speed})")
+        if mii_port.type != mii_sw_port.type:
+                raise ValueError(f"Incompatible MII Type: {port_obj.name} ({mii_port.type}) ↔ {sw_port_obj.name}({mii_sw_port.type})")
+        
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an external PHY are correct and compatible")
+        
+    # Internal PHY on the controller side is used for this connection
+    if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
+
+
+
+def validate_switch_to_controller_mii_compatibility(ecu: Ecu, conn):
+    """Ensure that for every Switch port ↔ Controller Iface connection the MII configurations are compatible"""
+    component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
+    ecu_ifaces = ecu.get_all_interfaces()
+    if ecu.switches:
+        ecu_switch_int_ports = ecu.get_all_switch_internal_ports()
+    iface_obj = next((p for p in ecu_ifaces if p.name == component1), None) or \
+                next((p for p in ecu_ifaces if p.name == component2), None)
+
+    sw_port_obj = next((i for i in ecu_switch_int_ports if i.name == component1), None) or \
+                next((i for i in ecu_switch_int_ports if i.name == component2), None)
+
+    if not iface_obj or not sw_port_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching results for {component1} ↔ {component2} in ECU '{ecu.name}'")
+    mii_iface = iface_obj.mii_config
+    mii_sw_port = sw_port_obj.mii_config
+
+    if (mii_iface and mii_iface is not None) and (mii_sw_port and mii_sw_port is not None):
+        if mii_iface.miimode == mii_sw_port.miimode:
+                raise ValueError(f"Incompatible MII Mode: {iface_obj.name} ({mii_iface.miimode}) ↔ {sw_port_obj.name}({mii_sw_port.miimode})")
+        if mii_iface.speed != mii_sw_port.speed:
+                raise ValueError(f"Incompatible MII Speed: {iface_obj.name} ({mii_iface.speed}) ↔ {sw_port_obj.name}({mii_sw_port.speed})")
+        if mii_iface.type != mii_sw_port.type:
+                raise ValueError(f"Incompatible MII Type: {iface_obj.name} ({mii_iface.type}) ↔ {sw_port_obj.name}({mii_sw_port.type})")
+        
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' for internal Switch ↔ Controller correct and compatible")
+    else:
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {component1} ↔ {component2} which is not correct with the internal Switch ↔ Controller requirements.")
+
+
+def validate_switch_to_internal_cpu_mii_compatibility(ecu: Ecu, conn):
+    """Ensure that for every Switch ↔ Internal CPU the MII configurations are compatible. In this case, this is modelled """
+    component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
+    ecu_ifaces = ecu.get_all_interfaces()
+    if ecu.switches:
+        ecu_switch_int_ports = ecu.get_all_switch_internal_ports()
+    iface_obj = next((p for p in ecu_ifaces if p.name == component1), None) or \
+                next((p for p in ecu_ifaces if p.name == component2), None)
+
+    sw_port_obj = next((i for i in ecu_switch_int_ports if i.name == component1), None) or \
+                next((i for i in ecu_switch_int_ports if i.name == component2), None)
+
+    if not iface_obj or not sw_port_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching results for {component1} ↔ {component2} in ECU '{ecu.name}'")
+    mii_iface = iface_obj.mii_config
+    mii_sw_port = sw_port_obj.mii_config
+
+    if mii_iface or mii_iface is not None:
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {iface_obj.name} which should be None or not defined for Switch ↔ Internal CPU.")
+    if mii_sw_port or mii_sw_port is not None:
+        raise ValueError(f"Invalid MII config in connection {conn.id}: {sw_port_obj.name} which should be None or not defined for Switch ↔ Internal CPU.")
+    
+
+def validate_switch_to_switch_mii_compatibility(ecu: Ecu, conn):
+    """Ensure that for every Switch ↔ Switch in the same ECU the MII configurations are compatible."""
+    component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
+    switches = ecu.get_all_switches()
+    switch_dict = {}
+    if switches:
+        for switch in switches:
+            switch_dict[switch.name] = switch.get_all_internal_ports()
+
+    port1_obj = next((port for ports in switch_dict.values() for port in ports if port.name == component1), None)
+    port2_obj = next((port for ports in switch_dict.values() for port in ports if port.name == component2), None)
+
+    if not port1_obj or not port2_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching results for {component1} ↔ {component2} in ECU '{ecu.name}'")
+    
+    mii_port1 = port1_obj.mii_config
+    mii_port2 = port2_obj.mii_config
+
+    # Check that components are from different switches in the same ECU
+    switch_port1 = (key for key, value in switch_dict.items() if value == port1_obj)
+    switch_port2 = (key for key, value in switch_dict.items() if value == port2_obj)
+    if switch_port1 == switch_port2:
+        raise ValueError(f"Invalid config in connection {conn.id}: {component1.name} and {component2.name} are both defined in the same Switch")
+
+    if not mii_port1 or not mii_port2:
+        raise ValueError(f"Invalid config in connection {conn.id}. Both components must have defined a MII config")
+    else:
+        if mii_port1.miimode == mii_port2.miimode:
+                raise ValueError(f"Incompatible MII Mode: {port1_obj.name} ({mii_port1.miimode}) ↔ {port2_obj.name}({mii_port2.miimode})")
+        if mii_port1.speed != mii_port2.speed:
+                raise ValueError(f"Incompatible MII Speed: {port1_obj.name} ({mii_port1.speed}) ↔ {port2_obj.name}({mii_port2.speed})")
+        if mii_port1.type != mii_port2.type:
+                raise ValueError(f"Incompatible MII Type: {port1_obj.name} ({mii_port1.type}) ↔ {port2_obj.name}({mii_port2.type})")
+        
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' for Switch Port ↔ Switch Port correct and compatible")
+
+def validate_controller_to_controller_mii_compatibility(ecu: Ecu, conn):
+    """Ensure that for every Controller Iface ↔ Controller Iface in the same ECU the MII configurations are compatible."""
+    component1, component2, conn_type = conn.component1_name, conn.component2_name, conn.type
+    controllers = ecu.get_all_controllers()
+    cont_dict = {}
+    for controller in controllers:
+         cont_dict[controller.name] = controller.get_all_interfaces()
+
+    iface1_obj = next((iface for ifaces in cont_dict.values() for iface in ifaces if iface.name == component1), None)
+    iface2_obj = next((iface for ifaces in cont_dict.values() for iface in ifaces if iface.name == component2), None)
+
+    if not iface1_obj or not iface2_obj:
+        raise ValueError(f"Invalid connection {conn.id}: Could not find matching results for {component1} ↔ {component2} in ECU '{ecu.name}'")
+    
+    mii_port1 = iface1_obj.mii_config
+    mii_port2 = iface2_obj.mii_config
+
+    # Check that components are from different switches in the same ECU
+    controller_iface1 = (key for key, value in cont_dict.items() if value == iface1_obj)
+    controller_iface2 = (key for key, value in cont_dict.items() if value == iface2_obj)
+    if controller_iface1 == controller_iface2:
+        raise ValueError(f"Invalid config in connection {conn.id}: {component1.name} and {component2.name} are both defined in the same Controller")
+
+    if not mii_port1 or not mii_port2:
+        raise ValueError(f"Invalid config in connection {conn.id}. Both components must have defined a MII config")
+    else:
+        if mii_port1.miimode == mii_port2.miimode:
+                raise ValueError(f"Incompatible MII Mode: {iface1_obj.name} ({mii_port1.miimode}) ↔ {iface2_obj.name}({mii_port2.miimode})")
+        if mii_port1.speed != mii_port2.speed:
+                raise ValueError(f"Incompatible MII Speed: {iface1_obj.name} ({mii_port1.speed}) ↔ {iface2_obj.name}({mii_port2.speed})")
+        if mii_port1.type != mii_port2.type:
+                raise ValueError(f"Incompatible MII Type: {iface1_obj.name} ({mii_port1.type}) ↔ {iface2_obj.name}({mii_port2.type})")
+        
+        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' for Controller Iface ↔ Controller Iface correct and compatible")
+
 
 
         
