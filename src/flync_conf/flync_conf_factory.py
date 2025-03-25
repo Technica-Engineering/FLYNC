@@ -360,9 +360,7 @@ class Ecu(BaseModel):
             for iface in controller.interfaces:
                 if iface:
                     interfaces.append(iface)
-                return interfaces
-            else:
-                return None
+        return interfaces if interfaces else None
     
     def get_all_switch_external_ports(self):
         """Return a list of all external ports of the ECU."""

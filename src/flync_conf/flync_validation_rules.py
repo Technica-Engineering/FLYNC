@@ -12,8 +12,12 @@ class EcuValidationManager:
     def run_validations(self):
         """Run all ECU-related validations."""
         for ecu in self.ecus:
+            # Valiodate the internal topology of the ECU
             for conn in ecu.topology.connections:
-                validate_components_internal_topology(ecu, conn)
+                validate_components_internal_topology_in_ecu(ecu, conn)
+                validate_components_internal_topology_correct_connection(ecu, conn)
+                validate_port_to_controller_mii_compatibility(ecu, conn)
+                validate_port_to_switch_mii_compatibility(ecu, conn)
             pass
         print("All ECU validations passed.")
 
