@@ -1,4 +1,5 @@
 from flync_conf_factory import *
+from collections import defaultdict
 
 """Validator for Model compatibility"""
 
@@ -69,7 +70,7 @@ def validate_components_internal_topology_in_ecu(ecu: Ecu, conn):
 
     if missing_components:
         raise ValueError(f"Connection '{conn.id}' in ECU '{ecu.name}' contains undefined components: {missing_components}")
-    print(f"Components in the connection {conn.id} exist within ECU '{ecu.name}'.")
+    print(f"Components {component1} and {component2} in the connection {conn.id} exist within ECU '{ecu.name}'.")
 
 def validate_components_internal_topology_correct_connection(ecu: Ecu, conn):
     """Ensure that for every internal topology connection, the component names are of the kind specified by the connection type"""
@@ -105,7 +106,7 @@ def validate_components_internal_topology_correct_connection(ecu: Ecu, conn):
         pos_2 = ecu_ifaces_names
     
     if (component1 in pos_1 and component2 in pos_2) or (component1 in pos_2 and component2 in pos_1):
-        print(f"Components in connection {conn.id} of ECU '{ecu.name}' are correct according to the Connection Type {conn_type}.")
+        print(f"Components {component1} and {component2} in connection {conn.id} of ECU '{ecu.name}' are correct according to the Connection Type {conn_type}.")
         return True
     else:
         raise ValueError(f"Invalid connection {conn.id}: {component1} ↔ {component2} according to the Connection Type {conn_type}")
@@ -319,6 +320,42 @@ def validate_controller_to_controller_mii_compatibility(ecu: Ecu, conn):
                 raise ValueError(f"Incompatible MII Type: {iface1_obj.name} ({mii_port1.type}) ↔ {iface2_obj.name}({mii_port2.type})")
         
         print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' for Controller Iface ↔ Controller Iface correct and compatible")
+
+def validate_values_not_repeated(components, value_to_check):
+    """Validates that the given attribute (value_to_check) is unique among the given components."""
+    value_dict = defaultdict(list)
+
+    for component in components:
+        # Ensure the component has the attribute before proceeding
+        if hasattr(component, value_to_check):
+            value = getattr(component, value_to_check)  # Get the actual value of the attribute
+            component_name = getattr(component, "name", repr(component)) 
+            value_dict[value].append(component_name)
+
+    repeated = {val: keys for val, keys in value_dict.items() if len(keys) > 1}
+
+    if repeated:
+        err_list = [f"Attribute '{value_to_check}' with value '{value}' is repeated in components: {keys}"
+                    for value, keys in repeated.items()]
+        raise ValueError(f"Duplicate values found:\n" + "\n".join(err_list))
+
+    print(f"All '{value_to_check}' values are unique in these components: {list(value_dict.values())}")
+         
+
+def validate_elements_in_list(el_name:str, elements:List, list:List):
+     not_in_list = []
+     for element in elements:
+          if element not in list:
+               not_in_list.append(element)
+               raise ValueError(f"{element} not found in component.")
+     if len(not_in_list) == 0:
+          print(f"All {el_name}: {elements} are defined in the component.")
+          
+          
+               
+          
+          
+     
 
 
 

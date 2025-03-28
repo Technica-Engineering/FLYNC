@@ -117,7 +117,7 @@ class IpAddressEntry(BaseModel):
     def validate_ip(cls, value):
         """Ensure raw input is properly converted to an IP entry."""
         if isinstance(value, (Ipv4AddressEntry, Ipv6AddressEntry)):
-            return value  # ✅ Already correct, return immediately
+            return value  #Already correct, return immediately
 
         if isinstance(value, dict):
             if "ipv4netmask" in value:  
@@ -392,8 +392,9 @@ class Ecu(BaseModel):
             elements.append(controller)
             for iface in controller.interfaces:
                 elements.append(iface)
-                # for viface in iface.virtual_interfaces:
-                #     elements.append(viface)
+                for viface in iface.virtual_interfaces:
+                    for ipaddr_entry in viface.addresses:
+                        elements.append(ipaddr_entry.address)
         # Add switch elements
         if self.switches:
             for switch in self.switches:
