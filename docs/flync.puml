@@ -1,0 +1,201 @@
+@startuml flync
+!pragma useIntermediatePackages false
+
+class flync.flync_conf_factory.FlyncModel {
+  ecus: List[Ecu] {static}
+  system_topology: SystemTopology {static}
+}
+class flync.flync_conf_factory.Controller {
+  name: str {static}
+  interfaces: List[ControllerInterface] {static}
+}
+class flync.flync_conf_factory.ControllerInterface {
+  name: str {static}
+  mac_address: str {static}
+  mii_config: Optional[MiiConfig] {static}
+  virtual_interfaces: List[VirtualInterfaceController] {static}
+}
+class flync.flync_conf_factory.Ecu {
+  name: str {static}
+  ports: List[EcuPort] {static}
+  controllers: List[Controller] {static}
+  switches: Optional[List[Switch]] {static}
+  topology: InternalTopology {static}
+}
+class flync.flync_conf_factory.EcuPort {
+  _INSTANCES: ClassVar[Dict[str, EcuPort]] {static}
+  _FOLDER_NAME: ClassVar[str] {static}
+  name: str {static}
+  mdi_config: MdiConfig {static}
+  mii_config: Optional[MiiConfig] {static}
+}
+class flync.flync_conf_factory.EcuPortConfig {
+  ports: List[EcuPort] {static}
+}
+class flync.flync_conf_factory.EcuPortToControllerInternalConnection {
+  _iface: ControllerInterface {static}
+  iface_name: str {static}
+}
+class flync.flync_conf_factory.EcuToSwitchConnection {
+  switch_port_name: str {static}
+  _switch_port: SwitchPort {static}
+}
+class flync.flync_conf_factory.EcuToXConnection {
+  ecu_port_name: str {static}
+  _ecu_port: EcuPort {static}
+}
+class flync.flync_conf_factory.EnumDumper {
+}
+class flync.flync_conf_factory.ExternalConnection {
+  type: ValidExternalConnectionTypes {static}
+  id: str {static}
+  component1_name: str {static}
+  component2_name: str {static}
+}
+class flync.flync_conf_factory.InternalConnection {
+  type: ValidInternalConnectionTypes {static}
+  id: str {static}
+  component1_name: Optional[str] {static}
+  component2_name: Optional[str] {static}
+  _ecu: Ecu {static}
+}
+class flync.flync_conf_factory.InternalTopology {
+  connections: List[Union[EcuToSwitchConnection, EcuPortToControllerInternalConnection]] {static}
+}
+class flync.flync_conf_factory.IpAddressEntry {
+  address: Union[Ipv4AddressEntry, Ipv6AddressEntry] {static}
+}
+class flync.flync_conf_factory.Ipv4AddressEntry {
+  address: ipaddress.IPv4Address {static}
+  ipv4netmask: ipaddress.IPv4Address {static}
+}
+class flync.flync_conf_factory.Ipv6AddressEntry {
+  address: ipaddress.IPv6Address {static}
+  ipv6prefix: int {static}
+}
+class flync.flync_conf_factory.MdiConfig {
+  mode: ValidMdiMode {static}
+  speed: ValidSpeed {static}
+  duplex: ValidDuplexMode {static}
+  role: ValidMdiRole {static}
+  autonegotiation: bool {static}
+}
+class flync.flync_conf_factory.MiiConfig {
+  type: ValidMiiType {static}
+  speed: ValidSpeed {static}
+  miimode: ValidMiiMode {static}
+}
+class flync.flync_conf_factory.MulticastGroup {
+  address: IpAddressEntry {static}
+  ports: List[str] {static}
+}
+class flync.flync_conf_factory.Switch {
+  name: str {static}
+  ports: List[SwitchPort] {static}
+  internal_ports: List[SwitchPort] {static}
+  vlans: List[VlanEntry] {static}
+}
+class flync.flync_conf_factory.SwitchPort {
+  _INSTANCES: ClassVar[Dict[str, SwitchPort]] {static}
+  name: str {static}
+  silicon_port_no: int {static}
+  default_vlan_id: int {static}
+  mii_config: Optional[MiiConfig] {static}
+}
+class flync.flync_conf_factory.SystemTopology {
+  connections: List[ExternalConnection] {static}
+}
+enum flync.flync_conf_factory.ValidDuplexMode {
+  full_duplex: full {static}
+  half_duplex: half {static}
+}
+enum flync.flync_conf_factory.ValidExternalConnectionTypes {
+  ecu_port_to_ecu_port: ecu_port_to_ecu_port {static}
+}
+enum flync.flync_conf_factory.ValidInternalConnectionTypes {
+  ecu_port_to_switch_phy: ecu_port_to_switch_phy {static}
+  switch_port_to_controller_interface: switch_port_to_controller_interface {static}
+  switch_to_switch_same_ecu: switch_to_switch_same_ecu {static}
+  ecu_port_to_controller_interface: ecu_port_to_controller_interface {static}
+  switch_port_to_internal_cpu: switch_port_to_internal_cpu {static}
+  controller_interface_to_controller_interface: controller_interface_to_controller_interface {static}
+}
+enum flync.flync_conf_factory.ValidMdiMode {
+  base_t1_1000: 1000BASE-T1 {static}
+  base_t1_100: 100BASE-T1 {static}
+  base_t1s_10: 10BASE-T1S {static}
+}
+enum flync.flync_conf_factory.ValidMdiRole {
+  master: master {static}
+  slave: slave {static}
+}
+enum flync.flync_conf_factory.ValidMiiMode {
+  mac_mode: MAC {static}
+  phy_mode: PHY {static}
+}
+enum flync.flync_conf_factory.ValidMiiType {
+  mii: MII {static}
+  rmii: RMII {static}
+  sgmii: SGMII {static}
+  rgmii: RGMII {static}
+}
+enum flync.flync_conf_factory.ValidSpeed {
+  mbit_100: 100000000 {static}
+  mbit_1000: 1000000000 {static}
+}
+class flync.flync_conf_factory.VirtualInterfaceController {
+  name: str {static}
+  vlanid: int {static}
+  addresses: List[IpAddressEntry] {static}
+  multicast: Optional[List[IpAddressEntry]] {static}
+}
+class flync.flync_conf_factory.VlanEntry {
+  name: str {static}
+  id: int {static}
+  default_priority: int {static}
+  ports: List[str] {static}
+  multicast: Optional[List[MulticastGroup]] {static}
+}
+flync.flync_conf_factory.FlyncModel *-- flync.flync_conf_factory.Ecu
+flync.flync_conf_factory.FlyncModel *-- flync.flync_conf_factory.SystemTopology
+flync.flync_conf_factory.Controller *-- flync.flync_conf_factory.ControllerInterface
+flync.flync_conf_factory.ControllerInterface *-- flync.flync_conf_factory.MiiConfig
+flync.flync_conf_factory.ControllerInterface *-- flync.flync_conf_factory.VirtualInterfaceController
+flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.EcuPort
+flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.Controller
+flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.Switch
+flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.InternalTopology
+flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.EcuPort
+flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.MdiConfig
+flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.MiiConfig
+flync.flync_conf_factory.EcuPortConfig *-- flync.flync_conf_factory.EcuPort
+flync.flync_conf_factory.EcuPortToControllerInternalConnection *-- flync.flync_conf_factory.ControllerInterface
+flync.flync_conf_factory.EcuToXConnection <|-- flync.flync_conf_factory.EcuPortToControllerInternalConnection
+flync.flync_conf_factory.EcuToSwitchConnection *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.EcuToXConnection <|-- flync.flync_conf_factory.EcuToSwitchConnection
+flync.flync_conf_factory.EcuToXConnection *-- flync.flync_conf_factory.EcuPort
+flync.flync_conf_factory.InternalConnection <|-- flync.flync_conf_factory.EcuToXConnection
+flync.flync_conf_factory.ExternalConnection *-- flync.flync_conf_factory.ValidExternalConnectionTypes
+flync.flync_conf_factory.InternalConnection *-- flync.flync_conf_factory.ValidInternalConnectionTypes
+flync.flync_conf_factory.InternalConnection *-- flync.flync_conf_factory.Ecu
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuToSwitchConnection
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuPortToControllerInternalConnection
+flync.flync_conf_factory.IpAddressEntry *-- flync.flync_conf_factory.Ipv4AddressEntry
+flync.flync_conf_factory.IpAddressEntry *-- flync.flync_conf_factory.Ipv6AddressEntry
+flync.flync_conf_factory.MdiConfig *-- flync.flync_conf_factory.ValidMdiMode
+flync.flync_conf_factory.MdiConfig *-- flync.flync_conf_factory.ValidSpeed
+flync.flync_conf_factory.MdiConfig *-- flync.flync_conf_factory.ValidDuplexMode
+flync.flync_conf_factory.MdiConfig *-- flync.flync_conf_factory.ValidMdiRole
+flync.flync_conf_factory.MiiConfig *-- flync.flync_conf_factory.ValidMiiType
+flync.flync_conf_factory.MiiConfig *-- flync.flync_conf_factory.ValidSpeed
+flync.flync_conf_factory.MiiConfig *-- flync.flync_conf_factory.ValidMiiMode
+flync.flync_conf_factory.MulticastGroup *-- flync.flync_conf_factory.IpAddressEntry
+flync.flync_conf_factory.Switch *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.Switch *-- flync.flync_conf_factory.VlanEntry
+flync.flync_conf_factory.SwitchPort *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.SwitchPort *-- flync.flync_conf_factory.MiiConfig
+flync.flync_conf_factory.SystemTopology *-- flync.flync_conf_factory.ExternalConnection
+flync.flync_conf_factory.VirtualInterfaceController *-- flync.flync_conf_factory.IpAddressEntry
+flync.flync_conf_factory.VlanEntry *-- flync.flync_conf_factory.MulticastGroup
+footer Generated by //py2puml//
+@enduml
