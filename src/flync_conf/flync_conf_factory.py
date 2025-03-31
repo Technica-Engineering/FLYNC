@@ -3,7 +3,6 @@ from typing import List, Optional, Union, Literal, ClassVar, Dict
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address, IPv4Network, IPv6Network
 import re
-import yaml
 import os
 from pathlib import Path
 import pydantic_yaml
@@ -463,15 +462,3 @@ class FlyncModel(BaseModel):
     def get_system_topology_info(self):
         """Return system topology details."""
         return self.system_topology.model_dump()
-
-
-# ENUM DUMPER CLASS
-
-class EnumDumper(yaml.Dumper):
-    def represent_data(self, data):
-        if isinstance(data, Enum):  # Convert Enum to its value
-            return self.represent_data(data.value)
-        return super().represent_data(data)
-    def increase_indent(self, flow=False, indentless=False):
-        # Ensure consistent indentation for nested structures
-        return super(EnumDumper, self).increase_indent(flow, False)
