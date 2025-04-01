@@ -44,14 +44,6 @@ def parse_and_validate():
 
     conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
     
-    # Second Step: Validate the External System Topology and the connections between ECUs.
-    system_topo_manager = SystemTopologyValidationManager(parsed_topology, parsed_ecus)
-    system_topo_manager.run_validations()
-
-    # Third Step: Validate the ECU information
-    ecu_manager = EcuValidationManager(parsed_ecus)
-    ecu_manager.run_validations()
-    
     return ecus, system_topology
 
 if __name__ == "__main__":

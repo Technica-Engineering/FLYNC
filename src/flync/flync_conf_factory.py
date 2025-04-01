@@ -5,6 +5,7 @@ from enum import Enum
 from ipaddress import IPv4Address, IPv6Address, IPv4Network, IPv6Network
 import pydantic
 import re
+import yaml
 import os
 from pathlib import Path
 import pydantic_yaml
@@ -118,7 +119,7 @@ class IpAddressEntry(BaseModel):
     def validate_ip(cls, value):
         """Ensure raw input is properly converted to an IP entry."""
         if isinstance(value, (Ipv4AddressEntry, Ipv6AddressEntry)):
-            return value  #Already correct, return immediately
+            return value  # ✅ Already correct, return immediately
 
         if isinstance(value, dict):
             if "ipv4netmask" in value:  
@@ -266,7 +267,7 @@ class InternalConnection(BaseModel):
     def validate(self, ecu: 'Ecu'):
         self._ecu = ecu
 
-class EcuToXConnection(InternalConnection):
+class EcuPortToXConnection(InternalConnection):
     ecu_port_name: str = pydantic.Field(alias='ecu_port')
     _ecu_port: EcuPort = pydantic.PrivateAttr(default=None)
 
@@ -288,7 +289,29 @@ class EcuToXConnection(InternalConnection):
         self._ecu_port = {p.name: p for p in ecu.ports}[self.ecu_port_name]
         return super().validate(ecu)
 
-class EcuToSwitchConnection(EcuToXConnection):
+class EcuSwitchPortToXConnection(InternalConnection):
+    ecu_port_name: str = pydantic.Field(alias='ecu_port')
+    _ecu_switch_port: SwitchPort = pydantic.PrivateAttr(default=None)
+
+    @property
+    def ecu_switch_port(self) -> SwitchPort:
+        return self._ecu_switch_port
+    
+    @ecu_switch_port.setter
+    def ecu_switch_port(self, val: SwitchPort):
+        """
+        this allows me to do <connection>.ecu_switch_port = <some-other-port>
+        """
+        # we would have to make sure that "val" is a child of "our" Ecu --> run validation on assignment
+        self.ecu_switch_port_name = val.name
+        self._ecu_switch_port = val
+        self.validate(self._ecu)
+
+    def validate(self, ecu: 'Ecu'):
+        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_internal_ports()}[self.ecu_port_name]
+        return super().validate(ecu)
+
+class EcuPortToSwitchConnection(EcuPortToXConnection):
     type: Optional[Literal[ValidInternalConnectionTypes.ecu_port_to_switch_phy]] \
         = ValidInternalConnectionTypes.ecu_port_to_switch_phy
     
@@ -329,7 +352,7 @@ class EcuToSwitchConnection(EcuToXConnection):
             print(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
 
     
-class EcuPortToControllerInternalConnection(EcuToXConnection):
+class EcuPortToControllerInternalConnection(EcuPortToXConnection):
     type: Literal[ValidInternalConnectionTypes.ecu_port_to_controller_interface] \
         = ValidInternalConnectionTypes.ecu_port_to_controller_interface
 
@@ -366,8 +389,153 @@ class EcuPortToControllerInternalConnection(EcuToXConnection):
             print(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
 
 
+class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
+    type: Literal[ValidInternalConnectionTypes.switch_port_to_controller_interface] \
+        = ValidInternalConnectionTypes.switch_port_to_controller_interface
+
+    _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
+    iface_name: str = pydantic.Field(alias="iface")
+
+    @property
+    def iface(self) -> ControllerInterface:
+        return self._iface
+    
+    def validate(self, ecu: 'Ecu'):
+        self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
+        super().validate(ecu)
+        mii_switch_port = self.ecu_switch_port.mii_config
+        mii_iface = self.iface.mii_config
+
+        # Case: Correct - both must have MII Config and be compatible
+        if mii_switch_port and mii_iface:
+            if mii_switch_port.miimode == mii_iface.miimode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.miimode}) ↔ {self.iface.name} ({mii_iface.miimode})")
+            if mii_switch_port.speed != mii_iface.speed:
+                raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})")
+            if mii_switch_port.type != mii_iface.type:
+                raise ValueError(f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.iface.name} ({mii_iface.type})")
+
+            print(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
+
+        # Case: Not correct MII config
+        if not mii_switch_port or not mii_iface:
+            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
+
+class EcuSwitchPortToInternalCpu(EcuSwitchPortToXConnection):
+    type: Literal[ValidInternalConnectionTypes.switch_port_to_internal_cpu] \
+        = ValidInternalConnectionTypes.switch_port_to_internal_cpu
+
+    _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
+    iface_name: str = pydantic.Field(alias="iface")
+
+    @property
+    def iface(self) -> ControllerInterface:
+        return self._iface
+    
+    def validate(self, ecu: 'Ecu'):
+        self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
+        super().validate(ecu)
+        mii_switch_port = self.ecu_switch_port.mii_config
+        mii_iface = self.iface.mii_config
+
+        # Case: Not correct MII config
+        if mii_switch_port or mii_iface:
+            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII Config must be empty).")
+
+class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
+    type: Literal[ValidInternalConnectionTypes.switch_to_switch_same_ecu] \
+        = ValidInternalConnectionTypes.switch_to_switch_same_ecu
+
+    _switch2_port: SwitchPort = pydantic.PrivateAttr(default=None)
+    switch2_port_name: str = pydantic.Field(alias="switch2_port")
+
+    @property
+    def switch2_port(self) -> SwitchPort:
+        return self._switch2_port
+    
+    def validate(self, ecu: 'Ecu'):
+        self._switch2_port = {c.name: c for c in ecu.get_all_switch_internal_ports()}[self.switch2_port_name]
+        super().validate(ecu)
+        mii_switch_port = self.ecu_switch_port.mii_config
+        mii_switch2_port = self.switch2_port.mii_config
+
+        # Case: Correct - both must have MII Config and be compatible
+        if mii_switch_port and mii_switch2_port:
+            if mii_switch_port.miimode == mii_switch2_port.miimode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.miimode}) ↔ {self.switch2_port.name} ({mii_switch2_port.miimode})")
+            if mii_switch_port.speed != mii_switch2_port.speed:
+                raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.switch2_port.name} ({mii_switch2_port.speed})")
+            if mii_switch_port.type != mii_switch2_port.type:
+                raise ValueError(f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.switch2_port.name} ({mii_switch2_port.type})")
+
+            print(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
+
+        # Case: Not correct MII config
+        if not mii_switch_port or not mii_switch2_port:
+            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing).")
+        
+class EcuControllerInterfaceToControllerInterface(InternalConnection):
+    ecu_iface1_name: str = pydantic.Field(alias='ecu_iface1')
+    _ecu_iface1: ControllerInterface = pydantic.PrivateAttr(default=None)
+
+    ecu_iface2_name: str = pydantic.Field(alias='ecu_iface2')
+    _ecu_iface2: ControllerInterface = pydantic.PrivateAttr(default=None)
+
+    @property
+    def ecu_iface1(self) -> ControllerInterface:
+        return self._ecu_iface1
+    
+    @ecu_iface1.setter
+    def ecu_iface1(self, val: ControllerInterface):
+        """
+        this allows me to do <connection>.ecu_iface1 = <some-other-port>
+        """
+        # we would have to make sure that "val" is a child of "our" Ecu --> run validation on assignment
+        self.ecu_iface1_name = val.name
+        self._ecu_iface1 = val
+        self.validate(self._ecu)
+
+    @property
+    def ecu_iface2(self) -> ControllerInterface:
+        return self._ecu_iface2
+    
+    @ecu_iface2.setter
+    def ecu_iface2(self, val: ControllerInterface):
+        """
+        this allows me to do <connection>.ecu_iface2 = <some-other-port>
+        """
+        # we would have to make sure that "val" is a child of "our" Ecu --> run validation on assignment
+        self.ecu_iface2_name = val.name
+        self._ecu_iface2 = val
+        self.validate(self._ecu)
+
+    def validate(self, ecu: 'Ecu'):
+        self._ecu_iface1 = {p.name: p for p in ecu.get_all_interfaces()}[self.ecu_iface1_name]
+        self._ecu_iface2 = {p.name: p for p in ecu.get_all_interfaces()}[self.ecu_iface2_name]
+        super().validate(ecu)
+    
+        mii_iface1 = self.ecu_iface1.mii_config
+        mii_iface2 = self.ecu_iface2.mii_config
+
+        # Case: Correct - both must have MII Config and be compatible
+        if mii_iface1 and mii_iface2:
+            if mii_iface1.miimode == mii_iface2.miimode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_iface1.name} ({mii_iface1.miimode}) ↔ {self.ecu_iface2.name} ({mii_iface2.miimode})")
+            if mii_iface1.speed != mii_iface2.speed:
+                raise ValueError(f"Incompatible MII Speed: {self.ecu_iface1.name} ({mii_iface1.speed}) ↔ {self.ecu_iface2.name} ({mii_iface2.speed})")
+            if mii_iface1.type != mii_iface2.type:
+                raise ValueError(f"Incompatible MII Type: {self.ecu_iface1.name} ({mii_iface1.type}) ↔ {self.ecu_iface2.name} ({mii_iface2.type})")
+
+            print(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
+
+        # Case: Not correct MII config
+        if not mii_iface1 or not mii_iface2:
+            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_iface1.name} ↔ {self.ecu_iface2.name} (MII configuration missing).")
+    
+
 class InternalTopology(BaseModel):
-    connections: List[Union[EcuToSwitchConnection, EcuPortToControllerInternalConnection]]
+    connections: List[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, 
+                            EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface]]
 
     def get_all_connections(self):
         return self.connections
@@ -397,15 +565,6 @@ class Ecu(BaseModel):
         ecu_ports_path = ecu_path / "Ports"
         int_topology_path = ecu_path / "Topology"
 
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-        # print(f"\nLoading ECU: {ecu_name}")
-        # print(f"Checking directory: {ecu_path.resolve()}")
-        # print(f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
-        # print(f"Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
-        # print(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
-        # print(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
-
-=======
         print(f"\nLoading ECU: {ecu_name}")
         print(f"Checking directory: {ecu_path.resolve()}")
         print(f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
@@ -413,21 +572,15 @@ class Ecu(BaseModel):
         print(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
         print(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
         import yaml
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
         # Parse ECU Ports (Single File Expected)
         ecu_ports = None
         if ecu_ports_path.exists():
             yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
-            # print(f"Found ECU Port files: {[f.name for f in yaml_files]}")
+            print(f"Found ECU Port files: {[f.name for f in yaml_files]}")
             if yaml_files:
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-                ecu_ports = pydantic_yaml.parse_yaml_file_as(EcuPortConfig, yaml_files[0])
-                # print(f"Parsed ECU Ports: {ecu_ports}")
-=======
                 ecu_ports = yaml.load(yaml_files[0], yaml.SafeLoader)
                 # ecu_ports = pydantic_yaml.parse_yaml_file_as(EcuPortConfig, yaml_files[0])
                 print(f"Parsed ECU Ports: {ecu_ports}")
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
 
         
 
@@ -435,44 +588,29 @@ class Ecu(BaseModel):
         switches = []
         if switches_path.exists():
             yaml_files = list(switches_path.glob("*.yaml")) + list(switches_path.glob("*.yml"))
-            # print(f"Found Switch files: {[f.name for f in yaml_files]}")
+            print(f"Found Switch files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-                switch = pydantic_yaml.parse_yaml_file_as(Switch, file)
-                # print(f"Parsed Switch: {switch}")
-=======
                 switch = yaml.load(yaml_files[0], yaml.SafeLoader)
                 print(f"Parsed Switch: {switch}")
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
                 switches.append(switch)
 
         # Parse Internal Topology (Single File Expected)
         int_topology = None
         if int_topology_path.exists():
             yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
-            # print(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
+            print(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
             if yaml_files:
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-                int_topology = pydantic_yaml.parse_yaml_file_as(InternalTopology, yaml_files[0])
-                # print(f"Parsed Internal Topology: {int_topology}")
-=======
                 int_topology = yaml.load(yaml_files[0], yaml.SafeLoader)
                 print(f"Parsed Internal Topology: {int_topology}")
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
 
         # Parse Controllers (Multiple Files Possible)
         controllers = []
         if controllers_path.exists():
             yaml_files = list(controllers_path.glob("*.yaml")) + list(controllers_path.glob("*.yml"))
-            # print(f"Found Controller files: {[f.name for f in yaml_files]}")
+            print(f"Found Controller files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-                controller = pydantic_yaml.parse_yaml_file_as(Controller, file)
-                # print(f"Parsed Controller: {controller}")
-=======
                 controller = yaml.load(yaml_files[0], yaml.SafeLoader)
                 print(f"Parsed Controller: {controller}")
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
                 controllers.append(controller)
         ecu = cls.model_validate(
             dict(
@@ -483,13 +621,6 @@ class Ecu(BaseModel):
                 topology=int_topology
             )
         )
-        # ecu = cls(
-        #     name=ecu_name,
-        #     controllers=controllers,
-        #     ports=ecu_ports,
-        #     switches=switches if switches else None,  # Avoid empty lists if no switches
-        #     topology=int_topology
-        # )
 
         print(f"Finished Parsing ECU: {ecu_name}")
         return ecu
@@ -519,16 +650,14 @@ class Ecu(BaseModel):
                     interfaces.append(iface)
         return interfaces if interfaces else None
     
-    def get_all_switch_external_ports(self):
+    def get_all_switch_external_ports(self) -> List[SwitchPort]:
         """Return a list of all external ports of the ECU."""
-        if self.switches is None:
-            return None
         ext_ports = []
         for switch in self.switches:
             for port in switch.ports:
                 if port:
                     ext_ports.append(port)
-        return ext_ports if ext_ports else None
+        return ext_ports
     
     def get_all_switch_internal_ports(self) -> List[SwitchPort]:
         """Return a list of all internal ports of the ECU."""
@@ -537,44 +666,65 @@ class Ecu(BaseModel):
             for port in switch.internal_ports:
                 if port:
                     int_ports.append(port)
-<<<<<<< HEAD:src/flync_conf/flync_conf_factory.py
-        return int_ports if int_ports else None
-    
-    def get_all_ecu_elements(self):
-        """Return all the entries of the ECU"""
-        elements = []
-        #Add controllers elements
-        for controller in self.controllers:
-            elements.append(controller)
-            for iface in controller.interfaces:
-                elements.append(iface)
-                for viface in iface.virtual_interfaces:
-                    for ipaddr_entry in viface.addresses:
-                        elements.append(ipaddr_entry.address)
-        # Add switch elements
-        if self.switches:
-            for switch in self.switches:
-                elements.append(switch)
-                elements.append(switch.ports)
-                elements.append(switch.internal_ports)
-                elements.append(switch.vlans)
-        # Add Port Elements
-        for port in self.ports:
-            elements.append(port)
-        # Add Topology Elements
-        for conn in self.topology.connections:
-            elements.append(conn)
-        return elements
-=======
         return int_ports
->>>>>>> little_more_pydantic:src/flync/flync_conf_factory.py
+    
 
-# BASE CLASS FOR SYSTEM TOPOLOGY
+
+# BASE CLASSES FOR SYSTEM TOPOLOGY
+
+
 class ExternalConnection(BaseModel):
     type: ValidExternalConnectionTypes
     id: str
-    component1_name: str
-    component2_name: str
+    component1_name: typing.Optional[str] = None
+    component2_name: typing.Optional[str] = None
+    _topology: 'SystemTopology' = pydantic.PrivateAttr(default=None)
+
+    def validate(self, topology: 'SystemTopology'):
+        self._topology = topology
+
+class EcuPortToEcuPort(ExternalConnection):
+    type: Optional[Literal[ValidExternalConnectionTypes.ecu_port_to_ecu_port]] \
+        = ValidExternalConnectionTypes.ecu_port_to_ecu_port
+    
+    ecu1_port_name: str = pydantic.Field(alias='ecu1_port')
+    _ecu1_port: SwitchPort = pydantic.PrivateAttr(default=None)
+
+    ecu2_port_name: str = pydantic.Field(alias='ecu2_port')
+    _ecu2_port: SwitchPort = pydantic.PrivateAttr(default=None)
+
+    @property
+    def ecu1_port(self) -> EcuPort:
+        return self._ecu1_port
+    
+    @ecu1_port.setter
+    def ecu1_port(self, val: EcuPort):
+        """
+        this allows me to do <connection>.ecu1_port = <some-other-port>
+        """
+        # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
+        self.ecu1_port_name = val.name
+        self._ecu1_port = val
+        self.validate(self._topology)
+
+    @property
+    def ecu2_port(self) -> EcuPort:
+        return self._ecu2_port
+    
+    @ecu2_port.setter
+    def ecu2_port(self, val: EcuPort):
+        """
+        this allows me to do <connection>.ecu2_port = <some-other-port>
+        """
+        # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
+        self.ecu2_port_name = val.name
+        self._ecu2_port = val
+        self.validate(self._topology)
+
+    def validate(self, topology: 'SystemTopology'):
+        pass
+
+
 
 class SystemTopology(BaseModel):
     connections: List[ExternalConnection]
@@ -621,3 +771,15 @@ class FlyncModel(BaseModel):
     def get_system_topology_info(self):
         """Return system topology details."""
         return self.system_topology.model_dump()
+
+
+# ENUM DUMPER CLASS
+
+class EnumDumper(yaml.Dumper):
+    def represent_data(self, data):
+        if isinstance(data, Enum):  # Convert Enum to its value
+            return self.represent_data(data.value)
+        return super().represent_data(data)
+    def increase_indent(self, flow=False, indentless=False):
+        # Ensure consistent indentation for nested structures
+        return super(EnumDumper, self).increase_indent(flow, False)

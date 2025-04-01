@@ -1,4 +1,4 @@
-from flync.flync_conf_factory import *
+from flync_conf_factory import *
 from collections import defaultdict
 
 """Validator for Model compatibility"""

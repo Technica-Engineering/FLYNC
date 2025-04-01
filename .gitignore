@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-# Ignore the virtual environment directory
-.venv/
-# Ignore Python cache files
-__pycache__/
-=======
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -116,4 +110,3 @@ ENV/
 
 docs/_autosummary
 report.xml
->>>>>>> little_more_pydantic
