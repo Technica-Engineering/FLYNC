@@ -1,4 +1,4 @@
-from flync_conf_factory import *
+from flync.flync_conf_factory import *
 from collections import defaultdict
 
 """Validator for Model compatibility"""
@@ -130,28 +130,7 @@ def validate_port_to_controller_mii_compatibility(ecu: Ecu, conn):
     if not port_obj or not iface_obj:
         raise ValueError(f"Invalid connection {conn.id}: Could not find matching port or interface for {component1} ↔ {component2} in ECU '{ecu.name}'")
 
-    mii_port = port_obj.mii_config
-    mii_iface = iface_obj.mii_config
-
-    # Case: Invalid config (only one has MII Config, neither purely external nor internal PHY)
-    if (mii_port is None and mii_iface is not None) or (mii_port is not None and mii_iface is None):
-        raise ValueError(f"Invalid MII config in connection {conn.id}: {port_obj.name} ↔ {iface_obj.name} (MII mismatch for PHY type).")
-
-    # Case: External PHY - both must have MII Config and be compatible
-    if mii_port and mii_iface:
-        if mii_port.miimode == mii_iface.miimode:
-            raise ValueError(f"Incompatible MII Mode: {port_obj.name} ({mii_port.miimode}) ↔ {iface_obj.name} ({mii_iface.miimode})")
-        if mii_port.speed != mii_iface.speed:
-            raise ValueError(f"Incompatible MII Speed: {port_obj.name} ({mii_port.speed}) ↔ {iface_obj.name} ({mii_iface.speed})")
-        if mii_port.type != mii_iface.type:
-            raise ValueError(f"Incompatible MII Type: {port_obj.name} ({mii_port.type}) ↔ {iface_obj.name} ({mii_iface.type})")
-
-        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an external PHY are correct and compatible.")
-
-    # Case: Internal PHY - neither should have MII Config
-    if not mii_port and not mii_iface:
-        print(f"MII Config for connection {conn.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
-
+    
 
 def validate_port_to_switch_mii_compatibility(ecu: Ecu, conn):
     """Ensure that for every ECU port ↔ Switch External Port connection the MII configurations are compatible. Here there are 2 cases:
@@ -350,18 +329,3 @@ def validate_elements_in_list(el_name:str, elements:List, list:List):
                raise ValueError(f"{element} not found in component.")
      if len(not_in_list) == 0:
           print(f"All {el_name}: {elements} are defined in the component.")
-          
-          
-               
-          
-          
-     
-
-
-
-        
-
-
-
-
-        
