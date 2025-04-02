@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import pydantic_yaml
 from pydantic import ValidationError
-from flync.flync_conf_factory import Ecu, SystemTopology, FlyncModel  # Assuming your Pydantic model definitions are in config_classes.py
+from flync.flync_model import Ecu, SystemTopology, FlyncModel  # Assuming your Pydantic model definitions are in config_classes.py
 # from flync.flync_validation_rules import EcuValidationManager, SystemTopologyValidationManager
 from flync.validators import *
 

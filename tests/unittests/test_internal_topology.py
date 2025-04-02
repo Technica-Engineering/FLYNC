@@ -1,5 +1,5 @@
 import pytest
-from flync.flync_conf_factory import InternalTopology, EcuToSwitchConnection, ValidInternalConnectionTypes, EcuPort, MdiConfig, ValidMdiMode, ValidMdiRole, ValidSpeed, ValidDuplexMode, SwitchPort
+from flync.flync_model import InternalTopology, EcuPortToSwitchConnection, ValidInternalConnectionTypes, EcuPort, SwitchPort
 
 def test_internal_topology_chooses_ecu_to_switch_connection_if_type_expected():
     kwargs = {
@@ -13,7 +13,7 @@ def test_internal_topology_chooses_ecu_to_switch_connection_if_type_expected():
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuToSwitchConnection)
+    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
 
 def test_internal_topology_chooses_ecu_to_switch_connection_if_type_is_string():
     kwargs = {
@@ -27,7 +27,7 @@ def test_internal_topology_chooses_ecu_to_switch_connection_if_type_is_string():
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuToSwitchConnection)
+    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
 
 def test_internal_topology_ecu_to_switch_connection_ecu_port_resolved_correctly():
     kwargs = {
@@ -41,6 +41,6 @@ def test_internal_topology_ecu_to_switch_connection_ecu_port_resolved_correctly(
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuToSwitchConnection)
+    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
     assert isinstance(st.connections[0].ecu_port, EcuPort)
     assert isinstance(st.connections[0].switch_port, SwitchPort)

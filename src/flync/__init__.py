@@ -1,1 +1,1 @@
-from flync.flync_conf_factory import FlyncModel
+from flync.flync_model import FlyncModel

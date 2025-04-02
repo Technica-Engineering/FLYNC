@@ -13,35 +13,8 @@ import pydantic_yaml
 """This Flync Configuration Factory parses, validates and fills the FLYNC class configuration factory"""
 
 
-# FLYNC CLASSES INPUT VALIDATORS
+# INTERNAL CONNECTION TYPES
 # ********************************
-
-class ValidMdiMode(str, Enum):
-    base_t1_1000 = "1000BASE-T1"
-    base_t1_100 = "100BASE-T1"
-    base_t1s_10 = "10BASE-T1S"
-
-class ValidSpeed(int, Enum):
-    mbit_100 = 100000000
-    mbit_1000 = 1000000000
-
-class ValidDuplexMode(str, Enum):
-    full_duplex = "full"
-    half_duplex = "half"
-
-class ValidMdiRole(str, Enum):
-    master = "master"
-    slave = "slave"
-
-class ValidMiiType(str, Enum):
-    mii = "MII"
-    rmii = "RMII"
-    sgmii = "SGMII"
-    rgmii = "RGMII"
-
-class ValidMiiMode(str, Enum):
-    mac_mode = "MAC"
-    phy_mode = "PHY"
 
 class ValidInternalConnectionTypes(str, Enum):
     ecu_port_to_switch_phy = "ecu_port_to_switch_phy"
@@ -51,35 +24,57 @@ class ValidInternalConnectionTypes(str, Enum):
     switch_port_to_internal_cpu = "switch_port_to_internal_cpu"
     controller_interface_to_controller_interface = "controller_interface_to_controller_interface"
 
-class ValidExternalConnectionTypes(str, Enum):
-    ecu_port_to_ecu_port = "ecu_port_to_ecu_port"
-
-
-
-# FLYNC CONF FACTORY BASE CLASSES
+# FLYNC CONF BASE CLASSES
 # ********************************
-
 # BASE CLASS FOR MDI CONFIG. 
 """Applicable in:
     - ECU Port Configuration: if External PHYs are used.
     - Controller Interfaces/Switch Ports: if integrated PHYs are used on Controller or Switch."""
+class BaseT1100(BaseModel):
+    speed: typing.Literal[100] = pydantic.Field(default=100)
+    duplex: typing.Literal["full"] = pydantic.Field(default="full")
+    role: typing.Literal["master", "slave"] = pydantic.Field()
+    autonegotiation: bool = pydantic.Field(default=False)
 
-class MdiConfig(BaseModel):
-    mode: ValidMdiMode
-    speed: ValidSpeed
-    duplex: ValidDuplexMode
-    role: ValidMdiRole
-    autonegotiation: bool
+class BaseT11000(BaseModel):
+    speed: typing.Literal[1000] = pydantic.Field(default=1000)
+    duplex: typing.Literal["full"] = pydantic.Field(default="full")
+    role: typing.Literal["master", "slave"] = pydantic.Field()
+    autonegotiation: bool = pydantic.Field(default=False)
+
+
+class BaseT1s10(BaseModel):
+    speed: typing.Literal[10] = pydantic.Field(default=10)
+    duplex: typing.Literal["half"] = pydantic.Field(default="half")
+    role: typing.Literal["master", "slave"] = pydantic.Field()
+    autonegotiation: bool = pydantic.Field(default=False)
+
 
 # BASE CLASS FOR MII CONFIG. 
 """Applicable in:
     - ECU Port Configuration, if PHYs integrated in the Host Controller/Switch.
     - Controller Interfaces/Switch Ports: if external PHYs are used."""
 
-class MiiConfig(BaseModel):
-    type: ValidMiiType
-    speed: ValidSpeed
-    miimode: ValidMiiMode
+class Mii(BaseModel):
+    type: typing.Literal["MII"] = pydantic.Field(default="MII")
+    speed: typing.Literal[100] = pydantic.Field(default=100)
+    mode: typing.Literal["MAC","PHY"] = pydantic.Field()
+
+class Rmii(BaseModel):
+    type: typing.Literal["RMII"] = pydantic.Field(default="RMII")
+    speed: typing.Literal[100,10] = pydantic.Field(default=100)
+    mode: typing.Literal["MAC","PHY"] = pydantic.Field()
+
+class Sgmii(BaseModel):
+    type: typing.Literal["SGMII"] = pydantic.Field(default="SGMII")
+    speed: typing.Literal[1000] = pydantic.Field(default=1000)
+    mode: typing.Literal["MAC","PHY"] = pydantic.Field()
+
+class Rgmii(BaseModel):
+    type: typing.Literal["RGMII"] = pydantic.Field(default="RGMII")
+    speed: typing.Literal[1000] = pydantic.Field(default=1000)
+    mode: typing.Literal["MAC","PHY"] = pydantic.Field()
+
 
 # BASE CLASSES FOR ECU PORT CONFIG
 class EcuPort(BaseModel):
@@ -87,8 +82,8 @@ class EcuPort(BaseModel):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: MdiConfig
-    mii_config: Optional[MiiConfig] = pydantic.Field(default=None)
+    mdi_config: Union[BaseT1100, BaseT11000, BaseT1s10] = pydantic.Field()
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None)
     _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
 
     def validate(self, ecu: 'Ecu'):
@@ -123,7 +118,7 @@ class IpAddressEntry(BaseModel):
     def validate_ip(cls, value):
         """Ensure raw input is properly converted to an IP entry."""
         if isinstance(value, (Ipv4AddressEntry, Ipv6AddressEntry)):
-            return value  # ✅ Already correct, return immediately
+            return value  # Already correct, return immediately
 
         if isinstance(value, dict):
             if "ipv4netmask" in value:  
@@ -160,9 +155,9 @@ class VirtualInterfaceController(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[IpAddressEntry]
-    multicast: Optional[List[IpAddressEntry]] = []
+    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = []
 
-    @field_validator("addresses", "multicast", mode="before")
+    @field_validator("addresses", mode="before")
     @classmethod
     def parse_addresses(cls, value):
         """Ensure addresses are correctly parsed as a list of `IpAddressEntry` objects."""
@@ -181,7 +176,7 @@ class ControllerInterface(BaseModel):
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
-    mii_config: Optional[MiiConfig]
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default_factory=Mii, discriminator='type')
     virtual_interfaces: List[VirtualInterfaceController]
 
     @field_validator('mac_address')
@@ -221,15 +216,30 @@ class SwitchPort(BaseModel):
     name: str
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
-    mii_config: Optional[MiiConfig] = pydantic.Field(default=None)
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
         return super().model_post_init(__context)
 
 class MulticastGroup(BaseModel):
-    address: IpAddressEntry
+    address: Union[IPv4Address, IPv6Address]
     ports: List[str]
+
+    @field_validator("address", mode="before")
+    @classmethod
+    def parse_address(cls, value):
+        """Ensure addresses are correctly parsed as a IPAddress object."""
+        if isinstance(value, str):
+            try:
+                return IPv4Address(value)
+            except ValueError:
+                try:
+                    return IPv6Address(value)
+                except ValueError:
+                    raise TypeError("Addresses must be a valid IPv4 or IPv6 address.")
+        return value
+
 
 class VlanEntry(BaseModel):
     name: str
@@ -343,8 +353,8 @@ class EcuPortToSwitchConnection(EcuPortToXConnection):
         
         # External PHY is used for this connection
         if (mii_port and mii_port is not None) and (mii_sw_port and mii_sw_port is not None):
-            if mii_port.miimode == mii_sw_port.miimode:
-                    raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.miimode}) ↔ {self.switch_port.name}({mii_sw_port.miimode})")
+            if mii_port.mode == mii_sw_port.mode:
+                    raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.switch_port.name}({mii_sw_port.mode})")
             if mii_port.speed != mii_sw_port.speed:
                     raise ValueError(f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.switch_port.name}({mii_sw_port.speed})")
             if mii_port.type != mii_sw_port.type:
@@ -380,8 +390,8 @@ class EcuPortToControllerInternalConnection(EcuPortToXConnection):
 
         # Case: External PHY - both must have MII Config and be compatible
         if mii_port and mii_iface:
-            if mii_port.miimode == mii_iface.miimode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.miimode}) ↔ {self.iface.name} ({mii_iface.miimode})")
+            if mii_port.mode == mii_iface.mode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})")
             if mii_port.speed != mii_iface.speed:
                 raise ValueError(f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})")
             if mii_port.type != mii_iface.type:
@@ -413,8 +423,8 @@ class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
 
         # Case: Correct - both must have MII Config and be compatible
         if mii_switch_port and mii_iface:
-            if mii_switch_port.miimode == mii_iface.miimode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.miimode}) ↔ {self.iface.name} ({mii_iface.miimode})")
+            if mii_switch_port.mode == mii_iface.mode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})")
             if mii_switch_port.speed != mii_iface.speed:
                 raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})")
             if mii_switch_port.type != mii_iface.type:
@@ -466,8 +476,8 @@ class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
 
         # Case: Correct - both must have MII Config and be compatible
         if mii_switch_port and mii_switch2_port:
-            if mii_switch_port.miimode == mii_switch2_port.miimode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.miimode}) ↔ {self.switch2_port.name} ({mii_switch2_port.miimode})")
+            if mii_switch_port.mode == mii_switch2_port.mode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.switch2_port.name} ({mii_switch2_port.mode})")
             if mii_switch_port.speed != mii_switch2_port.speed:
                 raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.switch2_port.name} ({mii_switch2_port.speed})")
             if mii_switch_port.type != mii_switch2_port.type:
@@ -524,8 +534,8 @@ class EcuControllerInterfaceToControllerInterface(InternalConnection):
 
         # Case: Correct - both must have MII Config and be compatible
         if mii_iface1 and mii_iface2:
-            if mii_iface1.miimode == mii_iface2.miimode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_iface1.name} ({mii_iface1.miimode}) ↔ {self.ecu_iface2.name} ({mii_iface2.miimode})")
+            if mii_iface1.mode == mii_iface2.mode:
+                raise ValueError(f"Incompatible MII Mode: {self.ecu_iface1.name} ({mii_iface1.mode}) ↔ {self.ecu_iface2.name} ({mii_iface2.mode})")
             if mii_iface1.speed != mii_iface2.speed:
                 raise ValueError(f"Incompatible MII Speed: {self.ecu_iface1.name} ({mii_iface1.speed}) ↔ {self.ecu_iface2.name} ({mii_iface2.speed})")
             if mii_iface1.type != mii_iface2.type:
@@ -679,7 +689,7 @@ class Ecu(BaseModel):
 
 
 class ExternalConnection(BaseModel):
-    type: ValidExternalConnectionTypes
+    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
     id: str
     component1_name: typing.Optional[str] = None
     component2_name: typing.Optional[str] = None
@@ -689,14 +699,13 @@ class ExternalConnection(BaseModel):
         self._flync_model = flync_model
 
 class EcuPortToEcuPort(ExternalConnection):
-    type: Optional[Literal[ValidExternalConnectionTypes.ecu_port_to_ecu_port]] \
-        = ValidExternalConnectionTypes.ecu_port_to_ecu_port
+    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
     
     ecu1_port_name: str = pydantic.Field(alias='ecu1_port')
-    _ecu1_port: SwitchPort = pydantic.PrivateAttr(default=None)
+    _ecu1_port: EcuPort = pydantic.PrivateAttr(default=None)
 
     ecu2_port_name: str = pydantic.Field(alias='ecu2_port')
-    _ecu2_port: SwitchPort = pydantic.PrivateAttr(default=None)
+    _ecu2_port: EcuPort = pydantic.PrivateAttr(default=None)
 
     @property
     def ecu1_port(self) -> EcuPort:
@@ -779,6 +788,14 @@ class SystemTopology(BaseModel):
 class FlyncModel(BaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
+
+    @pydantic.model_validator(mode='after')
+    def post_validation(self, info):
+        """
+        allows the children attributes to access ._ecu
+        """
+        [c.validate(self) for c in self.system_topology.connections]
+        return self
 
     @classmethod
     def from_ecus_and_topology(cls, ecus: List[Ecu], system_topology: SystemTopology):

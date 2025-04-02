@@ -1,0 +1,244 @@
+import pytest
+from pydantic import ValidationError
+from flync.flync_model import Mii, Rmii, Sgmii, Rgmii, EcuPort, SwitchPort, BaseT1100
+
+# Positive Tests for MII Config in ECU Ports
+
+def test_positive_mii_config_ecu_port():
+    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 100}
+
+    ecu_port1 = EcuPort.model_validate({
+        'name': "test_ecu_port1",
+        'mii_config': mii_config1,
+        'mdi_config': BaseT1100(role="master")
+    })
+
+    ecu_port2 = EcuPort.model_validate({
+        'name': "test_ecu_port2",
+        'mii_config': mii_config2,
+        'mdi_config': BaseT1100(role="master")
+    })
+    assert isinstance(ecu_port1.mii_config, Mii)
+    assert isinstance(ecu_port2.mii_config, Mii)
+
+def test_positive_rmii_config_ecu_port():
+    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 100}
+
+    ecu_port1 = EcuPort.model_validate({
+        'name': "test_ecu_port1",
+        'mii_config': mii_config1,
+        'mdi_config': BaseT1100(role="master")
+    })
+
+    ecu_port2 = EcuPort.model_validate({
+        'name': "test_ecu_port2",
+        'mii_config': mii_config2,
+        'mdi_config': BaseT1100(role="master")
+    })
+    assert isinstance(ecu_port1.mii_config, Rmii)
+    assert isinstance(ecu_port2.mii_config, Rmii)
+
+
+def test_positive_sgmii_config_ecu_port():
+    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 1000}
+
+    ecu_port1 = EcuPort.model_validate({
+        'name': "test_ecu_port1",
+        'mii_config': mii_config1,
+        'mdi_config': BaseT1100(role="master")
+    })
+
+    ecu_port2 = EcuPort.model_validate({
+        'name': "test_ecu_port2",
+        'mii_config': mii_config2,
+        'mdi_config': BaseT1100(role="master")
+    })
+    assert isinstance(ecu_port1.mii_config, Sgmii)
+    assert isinstance(ecu_port2.mii_config, Sgmii)
+
+
+def test_positive_rgmii_config_ecu_port():
+    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 1000}
+
+    ecu_port1 = EcuPort.model_validate({
+        'name': "test_ecu_port1",
+        'mii_config': mii_config1,
+        'mdi_config': BaseT1100(role="master")
+    })
+
+    ecu_port2 = EcuPort.model_validate({
+        'name': "test_ecu_port2",
+        'mii_config': mii_config2,
+        'mdi_config': BaseT1100(role="master")
+    })
+    assert isinstance(ecu_port1.mii_config, Rgmii)
+    assert isinstance(ecu_port2.mii_config, Rgmii)
+
+
+# Negative Tests for MII Config in ECU Ports
+
+def test_negative_speed_for_mii_ecu_port():
+    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 1000}
+
+    with pytest.raises(ValidationError) as val_error_port1:
+        ecu_port1 = EcuPort.model_validate({
+            'name': "test_ecu_port1",
+            'mii_config': mii_config1,
+            'mdi_config': BaseT1100(role="master")
+        })
+    
+    with pytest.raises(ValidationError) as val_error_port2:
+        ecu_port2 = EcuPort.model_validate({
+            'name': "test_ecu_port2",
+            'mii_config': mii_config2,
+            'mdi_config': BaseT1100(role="master")
+        })
+
+def test_negative_speed_for_rmii_ecu_port():
+    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 1000}
+
+    with pytest.raises(ValidationError) as val_error_port1:
+        ecu_port1 = EcuPort.model_validate({
+            'name': "test_ecu_port1",
+            'mii_config': mii_config1,
+            'mdi_config': BaseT1100(role="master")
+        })
+    
+    with pytest.raises(ValidationError) as val_error_port2:
+        ecu_port2 = EcuPort.model_validate({
+            'name': "test_ecu_port2",
+            'mii_config': mii_config2,
+            'mdi_config': BaseT1100(role="master")
+        })
+
+def test_negative_speed_for_sgmii_ecu_port():
+    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 100}
+
+    with pytest.raises(ValidationError) as val_error_port1:
+        ecu_port1 = EcuPort.model_validate({
+            'name': "test_ecu_port1",
+            'mii_config': mii_config1,
+            'mdi_config': BaseT1100(role="master")
+        })
+    
+    with pytest.raises(ValidationError) as val_error_port2:
+        ecu_port2 = EcuPort.model_validate({
+            'name': "test_ecu_port2",
+            'mii_config': mii_config2,
+            'mdi_config': BaseT1100(role="master")
+        })
+
+def test_negative_speed_for_rgmii_ecu_port():
+    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 100}
+
+    with pytest.raises(ValidationError) as val_error_port1:
+        ecu_port1 = EcuPort.model_validate({
+            'name': "test_ecu_port1",
+            'mii_config': mii_config1,
+            'mdi_config': BaseT1100(role="master")
+        })
+    
+    with pytest.raises(ValidationError) as val_error_port2:
+        ecu_port2 = EcuPort.model_validate({
+            'name': "test_ecu_port2",
+            'mii_config': mii_config2,
+            'mdi_config': BaseT1100(role="master")
+        })
+
+# Positive Tests for MII Config in Switch Ports
+
+def test_positive_mii_config_switch_port():
+    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 100}
+
+    switch_port1 = SwitchPort.model_validate({
+        'name': "test_switch_port1",
+        'mii_config': mii_config1,
+        'silicon_port_no': 0,
+        'default_vlan_id': 0,
+    })
+    switch_port2 = SwitchPort.model_validate({
+        'name': "test_switch_port2",
+        'mii_config': mii_config2,
+        'silicon_port_no': 1,
+        'default_vlan_id': 0,
+    })
+
+    assert isinstance(switch_port1.mii_config, Mii)
+    assert isinstance(switch_port2.mii_config, Mii)
+
+def test_positive_rmii_config_switch_port():
+    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 100}
+    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 100}
+
+    switch_port1 = SwitchPort.model_validate({
+        'name': "test_switch_port1",
+        'mii_config': mii_config1,
+        'silicon_port_no': 0,
+        'default_vlan_id': 0,
+    })
+    switch_port2 = SwitchPort.model_validate({
+        'name': "test_switch_port2",
+        'mii_config': mii_config2,
+        'silicon_port_no': 1,
+        'default_vlan_id': 0,
+    })
+
+    assert isinstance(switch_port1.mii_config, Rmii)
+    assert isinstance(switch_port2.mii_config, Rmii)
+
+def test_positive_sgmii_config_switch_port():
+    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 1000}
+
+    switch_port1 = SwitchPort.model_validate({
+        'name': "test_switch_port1",
+        'mii_config': mii_config1,
+        'silicon_port_no': 0,
+        'default_vlan_id': 0,
+    })
+    switch_port2 = SwitchPort.model_validate({
+        'name': "test_switch_port2",
+        'mii_config': mii_config2,
+        'silicon_port_no': 1,
+        'default_vlan_id': 0,
+    })
+
+    assert isinstance(switch_port1.mii_config, Sgmii)
+    assert isinstance(switch_port2.mii_config, Sgmii)
+
+def test_positive_rgmii_config_switch_port():
+    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 1000}
+    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 1000}
+
+    switch_port1 = SwitchPort.model_validate({
+        'name': "test_switch_port1",
+        'mii_config': mii_config1,
+        'silicon_port_no': 0,
+        'default_vlan_id': 0,
+    })
+    switch_port2 = SwitchPort.model_validate({
+        'name': "test_switch_port2",
+        'mii_config': mii_config2,
+        'silicon_port_no': 1,
+        'default_vlan_id': 0,
+    })
+
+    assert isinstance(switch_port1.mii_config, Rgmii)
+    assert isinstance(switch_port2.mii_config, Rgmii)
+
+
+
+
+    
+
+
+

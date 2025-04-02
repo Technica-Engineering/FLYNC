@@ -1,5 +1,5 @@
 import pytest
-from flync.flync_conf_factory import Ecu, EcuToSwitchConnection, Controller, EcuPortConfig, EcuPort, Switch, VlanEntry, MiiConfig, ValidMiiMode, ValidSpeed, ValidMiiType, ValidMdiRole
+from flync.flync_model import Ecu, EcuPortToSwitchConnection, Controller, EcuPortConfig, EcuPort, Switch, VlanEntry, Mii, Rmii, Sgmii, Rgmii
 
 def test_ecu_parsing_from_dicts(ecu_port: EcuPort):
     kwargs = dict(
@@ -9,7 +9,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort):
                 {
                     "type": "ecu_port_to_switch_phy",
                     "id": "1",
-                    "ecu_port": "a",
+                    "ecu_port": "valid_ecu_port",
                     "switch_port": "b"
                 },
             ]
@@ -18,7 +18,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort):
             dict(
                 name="a",
                 ports=[
-                    dict(name="b", silicon_port_no=-1, default_vlan_id=1, mii_config=MiiConfig(type=ValidMiiType.rmii, speed=ValidSpeed.mbit_1000, miimode=ValidMiiMode.phy_mode))
+                    dict(name="b", silicon_port_no=-1, default_vlan_id=1, mii_config=Mii(mode="MAC"))
                 ],
                 internal_ports=[
                     dict(name="c", silicon_port_no=-1, default_vlan_id=1)
@@ -50,7 +50,7 @@ def test_ecu_parsing_ecu_port_to_controller(ecu_port: EcuPort, controller: Contr
             "connections": [
                 {
                     "id": "1",
-                    "ecu_port": "a",
+                    "ecu_port": "valid_ecu_port",
                     "iface": "ci"
                 },
             ]
