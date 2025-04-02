@@ -1,0 +1,24 @@
+name: controllerS32G
+interfaces:
+  - name: controllerS32G_I1
+    mac_address: '10:10:10:22:22:22'
+    mdi_config: null
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: MAC
+    virtual_interfaces:
+      - name: VLAN10
+        vlanid: 10
+        addresses: 
+          - address: 10.0.10.101
+            ipv4netmask_ipv6prefix: 255.255.255.255
+        multicast:
+          - 224.0.0.13
+      - name: VLAN20
+        vlanid: 20
+        addresses: 
+          - address: 10.0.20.101
+            ipv4netmask_ipv6prefix: 255.255.255.255
+        multicast:
+          - 224.0.0.12

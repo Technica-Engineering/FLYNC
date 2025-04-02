@@ -148,14 +148,33 @@ class IpAddressEntry(BaseModel):
                     raise ValueError(f"Invalid IP address format: {value}")
 
         raise TypeError(f"Unexpected type for IP address: {type(value)}")
+    
+
+class MulticastGroup(BaseModel):
+    address: Union[IPv4Address, IPv6Address]
+    ports: List[str]
+
+    @field_validator("address", mode="before")
+    @classmethod
+    def parse_address(cls, value):
+        """Ensure addresses are correctly parsed as a `IpAddressEntry` object."""
+        if isinstance(value, str):
+            try:
+                return IPv4Address(value)
+            except ValueError:
+                try:
+                    return IPv6Address(value)
+                except ValueError:
+                    raise TypeError("Addresses must be a valid IPv4 or IPv6 address.")
+        return value
 
 class VirtualInterfaceController(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[IpAddressEntry]
-    multicast: Optional[List[IpAddressEntry]] = []
+    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = []
 
-    @field_validator("addresses", "multicast", mode="before")
+    @field_validator("addresses", mode="before")
     @classmethod
     def parse_addresses(cls, value):
         """Ensure addresses are correctly parsed as a list of `IpAddressEntry` objects."""
@@ -213,16 +232,13 @@ class SwitchPort(BaseModel):
     default_vlan_id: int = Field(..., ge=0, le=4095)
     mii_config: Optional[MiiConfig]
 
-class MulticastGroup(BaseModel):
-    address: IpAddressEntry
-    ports: List[str]
 
 class VlanEntry(BaseModel):
     name: str
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
     ports: List[str]
-    multicast: Optional[List[MulticastGroup]]
+    multicast: Optional[List[MulticastGroup]] = []
 
     def get_member_ports(self):
         return self.ports

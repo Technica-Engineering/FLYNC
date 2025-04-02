@@ -1,0 +1,7 @@
+name: switch_controller
+interfaces:
+  - name: switch_controller_I1
+    mac_address: '10:10:10:30:30:30'
+    mdi_config: null
+    mii_config: null
+    virtual_interfaces: []

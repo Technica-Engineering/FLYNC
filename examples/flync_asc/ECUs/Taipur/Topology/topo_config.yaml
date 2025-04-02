@@ -1,0 +1,33 @@
+connections:
+  - type: ecu_port_to_switch_phy
+    id: C_001
+    component1_name: Taipur_CouplingPort_ConnectTo_ZCU1_HP
+    component2_name: Taipur_CouplingPort_ConnectToZCU1
+  - type: ecu_port_to_switch_phy
+    id: C_002
+    component1_name: Taipur_CouplingPort_ConnectTo_ZCU2_HP
+    component2_name: Taipur_CouplingPort_ConnectToZCU2
+  - type: ecu_port_to_switch_phy
+    id: C_003
+    component1_name: Taipur_CouplingPort_ConnectTo_ZCU3_HP
+    component2_name: Taipur_CouplingPort_ConnectToZCU3
+  - type: ecu_port_to_switch_phy
+    id: C_004
+    component1_name: Taipur_CouplingPort_ConnectTo_TCU_HP
+    component2_name: Taipur_CouplingPort_ConnectToTCU
+  - type: ecu_port_to_switch_phy
+    id: C_005
+    component1_name: Taipur_CouplingPort_ConnectTo_Infotainment_HP
+    component2_name: Taipur_CouplingPort_ConnectToInfotainment
+  - type: switch_port_to_controller_interface
+    id: C_006
+    component1_name: Taipur_CouplingPort_ConnectTocontrollerNvidia
+    component2_name: controllerNvidia_I1
+  - type: switch_port_to_controller_interface
+    id: C_007
+    component1_name: Taipur_CouplingPort_ConnectTocontrollerS32G
+    component2_name: controllerS32G_I1
+  # - type: switch_port_to_internal_cpu
+  #   id: C_008
+  #   component1_name: switch
+  #   component2_name: switch_controller_I1
