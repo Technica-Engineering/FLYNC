@@ -89,6 +89,10 @@ class EcuPort(BaseModel):
     name: str
     mdi_config: MdiConfig
     mii_config: Optional[MiiConfig] = pydantic.Field(default=None)
+    _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
+
+    def validate(self, ecu: 'Ecu'):
+        self._ecu = ecu
 
     def model_post_init(self, __context):
         EcuPort._INSTANCES[self.name] = self
@@ -174,6 +178,7 @@ class VirtualInterfaceController(BaseModel):
         return self.multicast
     
 class ControllerInterface(BaseModel):
+    _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
     mii_config: Optional[MiiConfig]
@@ -290,7 +295,7 @@ class EcuPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class EcuSwitchPortToXConnection(InternalConnection):
-    ecu_port_name: str = pydantic.Field(alias='ecu_port')
+    ecu_switch_port_name: str = pydantic.Field(alias='ecu_switch_port')
     _ecu_switch_port: SwitchPort = pydantic.PrivateAttr(default=None)
 
     @property
@@ -308,7 +313,7 @@ class EcuSwitchPortToXConnection(InternalConnection):
         self.validate(self._ecu)
 
     def validate(self, ecu: 'Ecu'):
-        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_internal_ports()}[self.ecu_port_name]
+        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_internal_ports()}[self.ecu_switch_port_name]
         return super().validate(ecu)
 
 class EcuPortToSwitchConnection(EcuPortToXConnection):
@@ -678,10 +683,10 @@ class ExternalConnection(BaseModel):
     id: str
     component1_name: typing.Optional[str] = None
     component2_name: typing.Optional[str] = None
-    _topology: 'SystemTopology' = pydantic.PrivateAttr(default=None)
+    _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
 
-    def validate(self, topology: 'SystemTopology'):
-        self._topology = topology
+    def validate(self, flync_model: 'FlyncModel'):
+        self._flync_model = flync_model
 
 class EcuPortToEcuPort(ExternalConnection):
     type: Optional[Literal[ValidExternalConnectionTypes.ecu_port_to_ecu_port]] \
@@ -705,7 +710,7 @@ class EcuPortToEcuPort(ExternalConnection):
         # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
         self.ecu1_port_name = val.name
         self._ecu1_port = val
-        self.validate(self._topology)
+        self.validate(self._flync_model)
 
     @property
     def ecu2_port(self) -> EcuPort:
@@ -719,15 +724,53 @@ class EcuPortToEcuPort(ExternalConnection):
         # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
         self.ecu2_port_name = val.name
         self._ecu2_port = val
-        self.validate(self._topology)
+        self.validate(self._flync_model)
 
-    def validate(self, topology: 'SystemTopology'):
+    def validate(self, flync_model: 'FlyncModel'):
+        self._ecu1_port = {p.name: p for p in flync_model.get_all_ecu_ports()[self.ecu1_port_name]}
+        self._ecu2_port = {p.name: p for p in flync_model.get_all_ecu_ports()[self.ecu2_port_name]}
+    
+        mdi_ecu1_port = self.ecu1_port.mdi_config
+        mdi_ecu2_port = self.ecu2_port.mdi_config
+
+        # If no MDI config exists, error
+        if not mdi_ecu1_port or not mdi_ecu2_port:
+            raise ValueError(f"One or both ports missing MDI config: {self.ecu1_port._ecu.name}:{self.ecu1_port_name}, {self.ecu2_port._ecu.name}:{self.ecu2_port_name}")
+        # Check mdi mode
+        if mdi_ecu1_port.mode != mdi_ecu2_port.mode:
+            raise ValueError(f"Incompatible MDI Mode: {self.ecu1_port._ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.mode}) ↔ {self.ecu2_port._ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.mode})")
+        # Check mdi speed
+        if mdi_ecu1_port.speed != mdi_ecu2_port.speed:
+            raise ValueError(f"Incompatible MDI Speed: {self.ecu1_port._ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.speed}) ↔ {self.ecu2_port._ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.speed})")
+
+        # Check mdi duplex mode
+        if mdi_ecu1_port.duplex != mdi_ecu2_port.duplex:
+            raise ValueError(f"Incompatible MDI Duplex Mode: {self.ecu1_port._ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.duplex}) ↔ {self.ecu2_port._ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.duplex})")
+
+        # Check mdi role (should be complementary, e.g., MASTER ↔ SLAVE)
+        if mdi_ecu1_port.role == mdi_ecu2_port.role:
+            raise ValueError(f"Incompatible MDI Roles: {self.ecu1_port._ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.role}) ↔ {self.ecu2_port._ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.role})")
+
+        # Check mdi autonegotiation
+        if mdi_ecu1_port.autonegotiation != mdi_ecu2_port.autonegotiation:
+            raise ValueError(f"Incompatible MDI Autonegotiation: {self.ecu1_port._ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.autonegotiation}) ↔ {self.ecu2_port._ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.autonegotiation})")
+        # Check mdi speed
+
+        print(f"Connection {self.id} passed MDI compatibility check.")
         pass
 
 
 
 class SystemTopology(BaseModel):
     connections: List[ExternalConnection]
+
+    @pydantic.model_validator(mode='after')
+    def post_validation(self, info):
+        """
+        allows the children attributes to access ._ecu
+        """
+        [c.validate(self) for c in self.connections]
+        return self
 
     def get_all_connections(self):
         return self.connections
@@ -760,6 +803,13 @@ class FlyncModel(BaseModel):
         for ecu in self.ecus:
             controllers.extend(ecu.controllers)
         return controllers
+    
+    def get_all_ecu_ports(self):
+        """Return a list of all ECU ports"""
+        ecu_ports = []
+        for ecu in self.ecus:
+            ecu_ports.extend(ecu.get_all_ports)
+        return ecu_ports
 
     def get_interfaces_for_ecu(self, ecu_name: str):
         """Return a list of all interfaces for a given ECU."""

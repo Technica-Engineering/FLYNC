@@ -22,6 +22,12 @@ class flync.flync_conf_factory.Ecu {
   switches: Optional[List[Switch]] {static}
   topology: InternalTopology {static}
 }
+class flync.flync_conf_factory.EcuControllerInterfaceToControllerInterface {
+  ecu_iface1_name: str {static}
+  _ecu_iface1: ControllerInterface {static}
+  ecu_iface2_name: str {static}
+  _ecu_iface2: ControllerInterface {static}
+}
 class flync.flync_conf_factory.EcuPort {
   _INSTANCES: ClassVar[Dict[str, EcuPort]] {static}
   _FOLDER_NAME: ClassVar[str] {static}
@@ -36,21 +42,44 @@ class flync.flync_conf_factory.EcuPortToControllerInternalConnection {
   _iface: ControllerInterface {static}
   iface_name: str {static}
 }
-class flync.flync_conf_factory.EcuToSwitchConnection {
+class flync.flync_conf_factory.EcuPortToEcuPort {
+  ecu1_port_name: str {static}
+  _ecu1_port: SwitchPort {static}
+  ecu2_port_name: str {static}
+  _ecu2_port: SwitchPort {static}
+}
+class flync.flync_conf_factory.EcuPortToSwitchConnection {
   switch_port_name: str {static}
   _switch_port: SwitchPort {static}
 }
-class flync.flync_conf_factory.EcuToXConnection {
+class flync.flync_conf_factory.EcuPortToXConnection {
   ecu_port_name: str {static}
   _ecu_port: EcuPort {static}
+}
+class flync.flync_conf_factory.EcuSwitchPortToControllerInterface {
+  _iface: ControllerInterface {static}
+  iface_name: str {static}
+}
+class flync.flync_conf_factory.EcuSwitchPortToEcuSwitchPort {
+  _switch2_port: SwitchPort {static}
+  switch2_port_name: str {static}
+}
+class flync.flync_conf_factory.EcuSwitchPortToInternalCpu {
+  _iface: ControllerInterface {static}
+  iface_name: str {static}
+}
+class flync.flync_conf_factory.EcuSwitchPortToXConnection {
+  ecu_port_name: str {static}
+  _ecu_switch_port: SwitchPort {static}
 }
 class flync.flync_conf_factory.EnumDumper {
 }
 class flync.flync_conf_factory.ExternalConnection {
   type: ValidExternalConnectionTypes {static}
   id: str {static}
-  component1_name: str {static}
-  component2_name: str {static}
+  component1_name: Optional[str] {static}
+  component2_name: Optional[str] {static}
+  _topology: SystemTopology {static}
 }
 class flync.flync_conf_factory.InternalConnection {
   type: ValidInternalConnectionTypes {static}
@@ -60,7 +89,7 @@ class flync.flync_conf_factory.InternalConnection {
   _ecu: Ecu {static}
 }
 class flync.flync_conf_factory.InternalTopology {
-  connections: List[Union[EcuToSwitchConnection, EcuPortToControllerInternalConnection]] {static}
+  connections: List[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface]] {static}
 }
 class flync.flync_conf_factory.IpAddressEntry {
   address: Union[Ipv4AddressEntry, Ipv6AddressEntry] {static}
@@ -165,21 +194,38 @@ flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.EcuPort
 flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.Controller
 flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.Switch
 flync.flync_conf_factory.Ecu *-- flync.flync_conf_factory.InternalTopology
+flync.flync_conf_factory.EcuControllerInterfaceToControllerInterface *-- flync.flync_conf_factory.ControllerInterface
+flync.flync_conf_factory.InternalConnection <|-- flync.flync_conf_factory.EcuControllerInterfaceToControllerInterface
 flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.EcuPort
 flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.MdiConfig
 flync.flync_conf_factory.EcuPort *-- flync.flync_conf_factory.MiiConfig
 flync.flync_conf_factory.EcuPortConfig *-- flync.flync_conf_factory.EcuPort
 flync.flync_conf_factory.EcuPortToControllerInternalConnection *-- flync.flync_conf_factory.ControllerInterface
-flync.flync_conf_factory.EcuToXConnection <|-- flync.flync_conf_factory.EcuPortToControllerInternalConnection
-flync.flync_conf_factory.EcuToSwitchConnection *-- flync.flync_conf_factory.SwitchPort
-flync.flync_conf_factory.EcuToXConnection <|-- flync.flync_conf_factory.EcuToSwitchConnection
-flync.flync_conf_factory.EcuToXConnection *-- flync.flync_conf_factory.EcuPort
-flync.flync_conf_factory.InternalConnection <|-- flync.flync_conf_factory.EcuToXConnection
+flync.flync_conf_factory.EcuPortToXConnection <|-- flync.flync_conf_factory.EcuPortToControllerInternalConnection
+flync.flync_conf_factory.EcuPortToEcuPort *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.ExternalConnection <|-- flync.flync_conf_factory.EcuPortToEcuPort
+flync.flync_conf_factory.EcuPortToSwitchConnection *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.EcuPortToXConnection <|-- flync.flync_conf_factory.EcuPortToSwitchConnection
+flync.flync_conf_factory.EcuPortToXConnection *-- flync.flync_conf_factory.EcuPort
+flync.flync_conf_factory.InternalConnection <|-- flync.flync_conf_factory.EcuPortToXConnection
+flync.flync_conf_factory.EcuSwitchPortToControllerInterface *-- flync.flync_conf_factory.ControllerInterface
+flync.flync_conf_factory.EcuSwitchPortToXConnection <|-- flync.flync_conf_factory.EcuSwitchPortToControllerInterface
+flync.flync_conf_factory.EcuSwitchPortToEcuSwitchPort *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.EcuSwitchPortToXConnection <|-- flync.flync_conf_factory.EcuSwitchPortToEcuSwitchPort
+flync.flync_conf_factory.EcuSwitchPortToInternalCpu *-- flync.flync_conf_factory.ControllerInterface
+flync.flync_conf_factory.EcuSwitchPortToXConnection <|-- flync.flync_conf_factory.EcuSwitchPortToInternalCpu
+flync.flync_conf_factory.EcuSwitchPortToXConnection *-- flync.flync_conf_factory.SwitchPort
+flync.flync_conf_factory.InternalConnection <|-- flync.flync_conf_factory.EcuSwitchPortToXConnection
 flync.flync_conf_factory.ExternalConnection *-- flync.flync_conf_factory.ValidExternalConnectionTypes
+flync.flync_conf_factory.ExternalConnection *-- flync.flync_conf_factory.SystemTopology
 flync.flync_conf_factory.InternalConnection *-- flync.flync_conf_factory.ValidInternalConnectionTypes
 flync.flync_conf_factory.InternalConnection *-- flync.flync_conf_factory.Ecu
-flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuToSwitchConnection
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuPortToSwitchConnection
 flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuPortToControllerInternalConnection
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuSwitchPortToControllerInterface
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuSwitchPortToInternalCpu
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuSwitchPortToEcuSwitchPort
+flync.flync_conf_factory.InternalTopology *-- flync.flync_conf_factory.EcuControllerInterfaceToControllerInterface
 flync.flync_conf_factory.IpAddressEntry *-- flync.flync_conf_factory.Ipv4AddressEntry
 flync.flync_conf_factory.IpAddressEntry *-- flync.flync_conf_factory.Ipv6AddressEntry
 flync.flync_conf_factory.MdiConfig *-- flync.flync_conf_factory.ValidMdiMode
