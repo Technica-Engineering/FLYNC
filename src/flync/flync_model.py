@@ -30,20 +30,15 @@ class ValidInternalConnectionTypes(str, Enum):
 """Applicable in:
     - ECU Port Configuration: if External PHYs are used.
     - Controller Interfaces/Switch Ports: if integrated PHYs are used on Controller or Switch."""
-class BaseT1100(BaseModel):
-    speed: typing.Literal[100] = pydantic.Field(default=100)
+class BaseT1(BaseModel):
+    mode: typing.Literal["BASE-T1"] = pydantic.Field(default="BASE-T1")
+    speed: typing.Literal[100, 1000] = pydantic.Field()
     duplex: typing.Literal["full"] = pydantic.Field(default="full")
     role: typing.Literal["master", "slave"] = pydantic.Field()
     autonegotiation: bool = pydantic.Field(default=False)
 
-class BaseT11000(BaseModel):
-    speed: typing.Literal[1000] = pydantic.Field(default=1000)
-    duplex: typing.Literal["full"] = pydantic.Field(default="full")
-    role: typing.Literal["master", "slave"] = pydantic.Field()
-    autonegotiation: bool = pydantic.Field(default=False)
-
-
-class BaseT1s10(BaseModel):
+class BaseT1s(BaseModel):
+    mode: typing.Literal["BASE-T1s"] = pydantic.Field(default="BASE-T1s")
     speed: typing.Literal[10] = pydantic.Field(default=10)
     duplex: typing.Literal["half"] = pydantic.Field(default="half")
     role: typing.Literal["master", "slave"] = pydantic.Field()
@@ -82,8 +77,8 @@ class EcuPort(BaseModel):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: Union[BaseT1100, BaseT11000, BaseT1s10] = pydantic.Field()
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None)
+    mdi_config: Union[BaseT1, BaseT1s] = pydantic.Field(default_factory=BaseT1, discriminator='mode')
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
 
     def validate(self, ecu: 'Ecu'):
@@ -102,69 +97,19 @@ class EcuPortConfig(BaseModel):
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(BaseModel):
-    address: IPv4Address
-    ipv4netmask: IPv4Address
+    address: IPv4Address = pydantic.Field()
+    ipv4netmask: IPv4Address = pydantic.Field()
 
 class Ipv6AddressEntry(BaseModel):
-    address: IPv6Address
-    ipv6prefix: int = Field(..., ge=0, le=128)
+    address: IPv6Address = pydantic.Field()
+    ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
 
-
-class IpAddressEntry(BaseModel):
-    address: Union[Ipv4AddressEntry, Ipv6AddressEntry]
-
-    @field_validator("address", mode="before")
-    @classmethod
-    def validate_ip(cls, value):
-        """Ensure raw input is properly converted to an IP entry."""
-        if isinstance(value, (Ipv4AddressEntry, Ipv6AddressEntry)):
-            return value  # Already correct, return immediately
-
-        if isinstance(value, dict):
-            if "ipv4netmask" in value:  
-                return Ipv4AddressEntry(
-                    address=IPv4Address(value["address"]),
-                    ipv4netmask=IPv4Address(value["ipv4netmask"])
-                )
-            elif "ipv6prefix" in value:
-                return Ipv6AddressEntry(
-                    address=IPv6Address(value["address"]),
-                    ipv6prefix=value["ipv6prefix"]
-                )
-            else:
-                raise ValueError(f"Invalid dictionary format for IP address: {value}")
-        
-        if isinstance(value, str):  
-            try:
-                return Ipv4AddressEntry(
-                    address=IPv4Address(value),
-                    ipv4netmask=IPv4Address("255.255.255.0")  
-                )
-            except ValueError:
-                try:
-                    return Ipv6AddressEntry(
-                        address=IPv6Address(value),
-                        ipv6prefix=64  
-                    )
-                except ValueError:
-                    raise ValueError(f"Invalid IP address format: {value}")
-
-        raise TypeError(f"Unexpected type for IP address: {type(value)}")
 
 class VirtualInterfaceController(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[IpAddressEntry]
+    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
     multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = []
-
-    @field_validator("addresses", mode="before")
-    @classmethod
-    def parse_addresses(cls, value):
-        """Ensure addresses are correctly parsed as a list of `IpAddressEntry` objects."""
-        if not isinstance(value, list):
-            raise TypeError("Addresses must be a list.")
-
-        return [IpAddressEntry.model_validate(addr) for addr in value]
     
     def get_all_addresses(self):
         return self.addresses
@@ -176,7 +121,7 @@ class ControllerInterface(BaseModel):
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default_factory=Mii, discriminator='type')
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     virtual_interfaces: List[VirtualInterfaceController]
 
     @field_validator('mac_address')
@@ -228,16 +173,11 @@ class MulticastGroup(BaseModel):
 
     @field_validator("address", mode="before")
     @classmethod
-    def parse_address(cls, value):
-        """Ensure addresses are correctly parsed as a IPAddress object."""
-        if isinstance(value, str):
-            try:
-                return IPv4Address(value)
-            except ValueError:
-                try:
-                    return IPv6Address(value)
-                except ValueError:
-                    raise TypeError("Addresses must be a valid IPv4 or IPv6 address.")
+    def validate_multicast_ip(cls, value):
+        if isinstance(value, IPv4Address) and not value.is_multicast:
+            raise ValueError('IPv4 address is not a multicast address')
+        if isinstance(value, IPv6Address) and not value.is_multicast:
+            raise ValueError('IPv6 address is not a multicast address')
         return value
 
 

@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_model import Mii, Rmii, Sgmii, Rgmii, EcuPort, SwitchPort, BaseT1100
+from flync.flync_model import Mii, Rmii, Sgmii, Rgmii, EcuPort, SwitchPort, BaseT1
 
 # Positive Tests for MII Config in ECU Ports
 
@@ -11,13 +11,13 @@ def test_positive_mii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({
         'name': "test_ecu_port2",
         'mii_config': mii_config2,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
     assert isinstance(ecu_port1.mii_config, Mii)
     assert isinstance(ecu_port2.mii_config, Mii)
@@ -29,13 +29,13 @@ def test_positive_rmii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({
         'name': "test_ecu_port2",
         'mii_config': mii_config2,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
     assert isinstance(ecu_port1.mii_config, Rmii)
     assert isinstance(ecu_port2.mii_config, Rmii)
@@ -48,13 +48,13 @@ def test_positive_sgmii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({
         'name': "test_ecu_port2",
         'mii_config': mii_config2,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
     assert isinstance(ecu_port1.mii_config, Sgmii)
     assert isinstance(ecu_port2.mii_config, Sgmii)
@@ -67,13 +67,13 @@ def test_positive_rgmii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({
         'name': "test_ecu_port2",
         'mii_config': mii_config2,
-        'mdi_config': BaseT1100(role="master")
+        'mdi_config': BaseT1(speed=100,role="master")
     })
     assert isinstance(ecu_port1.mii_config, Rgmii)
     assert isinstance(ecu_port2.mii_config, Rgmii)
@@ -89,14 +89,14 @@ def test_negative_speed_for_mii_ecu_port():
         ecu_port1 = EcuPort.model_validate({
             'name': "test_ecu_port1",
             'mii_config': mii_config1,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
     
     with pytest.raises(ValidationError) as val_error_port2:
         ecu_port2 = EcuPort.model_validate({
             'name': "test_ecu_port2",
             'mii_config': mii_config2,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
 
 def test_negative_speed_for_rmii_ecu_port():
@@ -107,14 +107,14 @@ def test_negative_speed_for_rmii_ecu_port():
         ecu_port1 = EcuPort.model_validate({
             'name': "test_ecu_port1",
             'mii_config': mii_config1,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
     
     with pytest.raises(ValidationError) as val_error_port2:
         ecu_port2 = EcuPort.model_validate({
             'name': "test_ecu_port2",
             'mii_config': mii_config2,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
 
 def test_negative_speed_for_sgmii_ecu_port():
@@ -125,14 +125,14 @@ def test_negative_speed_for_sgmii_ecu_port():
         ecu_port1 = EcuPort.model_validate({
             'name': "test_ecu_port1",
             'mii_config': mii_config1,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
     
     with pytest.raises(ValidationError) as val_error_port2:
         ecu_port2 = EcuPort.model_validate({
             'name': "test_ecu_port2",
             'mii_config': mii_config2,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
 
 def test_negative_speed_for_rgmii_ecu_port():
@@ -143,14 +143,14 @@ def test_negative_speed_for_rgmii_ecu_port():
         ecu_port1 = EcuPort.model_validate({
             'name': "test_ecu_port1",
             'mii_config': mii_config1,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
     
     with pytest.raises(ValidationError) as val_error_port2:
         ecu_port2 = EcuPort.model_validate({
             'name': "test_ecu_port2",
             'mii_config': mii_config2,
-            'mdi_config': BaseT1100(role="master")
+            'mdi_config': BaseT1(speed=100,role="master")
         })
 
 # Positive Tests for MII Config in Switch Ports
