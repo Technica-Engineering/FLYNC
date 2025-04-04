@@ -5,14 +5,14 @@ ports:
   default_vlan_id: 1
   mii_config:
     type: RMII
-    speed: 1000000000
-    miimode: MAC
+    speed: 100
+    mode: MAC
 internal_ports:
 - name: couplingPort_from_switch2_to_switch1
   silicon_port_no: 2
   default_vlan_id: 1
   mii_config:
     type: RMII
-    speed: 1000000000
-    miimode: PHY
+    speed: 100
+    mode: PHY
 vlans: []

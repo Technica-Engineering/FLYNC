@@ -12,18 +12,6 @@ import pydantic_yaml
 
 """This Flync Configuration Factory parses, validates and fills the FLYNC class configuration factory"""
 
-
-# INTERNAL CONNECTION TYPES
-# ********************************
-
-class ValidInternalConnectionTypes(str, Enum):
-    ecu_port_to_switch_phy = "ecu_port_to_switch_phy"
-    switch_port_to_controller_interface = "switch_port_to_controller_interface"
-    switch_to_switch_same_ecu = "switch_to_switch_same_ecu"
-    ecu_port_to_controller_interface = "ecu_port_to_controller_interface"
-    switch_port_to_internal_cpu = "switch_port_to_internal_cpu"
-    controller_interface_to_controller_interface = "controller_interface_to_controller_interface"
-
 # FLYNC CONF BASE CLASSES
 # ********************************
 # BASE CLASS FOR MDI CONFIG. 
@@ -92,9 +80,6 @@ class EcuPort(BaseModel):
     def parse_folder(cls, root):
         os.path.join(root, cls._FOLDER_NAME)
 
-class EcuPortConfig(BaseModel):
-    ports: List[EcuPort]
-
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(BaseModel):
     address: IPv4Address = pydantic.Field()
@@ -109,7 +94,14 @@ class VirtualInterfaceController(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
-    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = []
+    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = pydantic.Field()
+
+    @field_validator('multicast', mode='after')
+    @classmethod
+    def validate_multicast_ip(cls, val_list):
+        for val in val_list:
+            if val and not val.is_multicast:
+                raise ValueError("Address must be a Multicast Address. Unicast provided")
     
     def get_all_addresses(self):
         return self.addresses
@@ -171,14 +163,11 @@ class MulticastGroup(BaseModel):
     address: Union[IPv4Address, IPv6Address]
     ports: List[str]
 
-    @field_validator("address", mode="before")
+    @field_validator("address", mode="after")
     @classmethod
     def validate_multicast_ip(cls, value):
-        if isinstance(value, IPv4Address) and not value.is_multicast:
-            raise ValueError('IPv4 address is not a multicast address')
-        if isinstance(value, IPv6Address) and not value.is_multicast:
-            raise ValueError('IPv6 address is not a multicast address')
-        return value
+        if not value.is_multicast:
+            raise ValueError('Address is not a multicast address')
 
 
 class VlanEntry(BaseModel):
@@ -213,7 +202,7 @@ class Switch(BaseModel):
 # BASE CLASSES FOR INTERNAL TOPOLOGY
 
 class InternalConnection(BaseModel):
-    type: ValidInternalConnectionTypes
+    type: str
     id: str
     component1_name: typing.Optional[str] = None
     component2_name: typing.Optional[str] = None
@@ -245,7 +234,7 @@ class EcuPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class EcuSwitchPortToXConnection(InternalConnection):
-    ecu_switch_port_name: str = pydantic.Field(alias='ecu_switch_port')
+    ecu_switch_port_name: str = pydantic.Field(alias='switch_port')
     _ecu_switch_port: SwitchPort = pydantic.PrivateAttr(default=None)
 
     @property
@@ -267,8 +256,7 @@ class EcuSwitchPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class EcuPortToSwitchConnection(EcuPortToXConnection):
-    type: Optional[Literal[ValidInternalConnectionTypes.ecu_port_to_switch_phy]] \
-        = ValidInternalConnectionTypes.ecu_port_to_switch_phy
+    type: typing.Literal["ecu_port_to_switch_phy"] = pydantic.Field("ecu_port_to_switch_phy")
     
     switch_port_name: str = pydantic.Field(alias='switch_port')
 
@@ -306,13 +294,12 @@ class EcuPortToSwitchConnection(EcuPortToXConnection):
         if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
             print(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
 
-    
+
 class EcuPortToControllerInternalConnection(EcuPortToXConnection):
-    type: Literal[ValidInternalConnectionTypes.ecu_port_to_controller_interface] \
-        = ValidInternalConnectionTypes.ecu_port_to_controller_interface
+    type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field("ecu_port_to_controller_interface")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="iface")
+    iface_name: str = pydantic.Field(alias="controller_interface")
 
     @property
     def iface(self) -> ControllerInterface:
@@ -345,11 +332,10 @@ class EcuPortToControllerInternalConnection(EcuPortToXConnection):
 
 
 class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
-    type: Literal[ValidInternalConnectionTypes.switch_port_to_controller_interface] \
-        = ValidInternalConnectionTypes.switch_port_to_controller_interface
+    type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field("switch_port_to_controller_interface")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="iface")
+    iface_name: str = pydantic.Field(alias="controller_interface")
 
     @property
     def iface(self) -> ControllerInterface:
@@ -377,11 +363,10 @@ class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
 
 class EcuSwitchPortToInternalCpu(EcuSwitchPortToXConnection):
-    type: Literal[ValidInternalConnectionTypes.switch_port_to_internal_cpu] \
-        = ValidInternalConnectionTypes.switch_port_to_internal_cpu
+    type: typing.Literal["switch_port_to_internal_cpu"] = pydantic.Field("switch_port_to_internal_cpu")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="iface")
+    iface_name: str = pydantic.Field(alias="internal_cpu_interface")
 
     @property
     def iface(self) -> ControllerInterface:
@@ -398,8 +383,7 @@ class EcuSwitchPortToInternalCpu(EcuSwitchPortToXConnection):
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII Config must be empty).")
 
 class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
-    type: Literal[ValidInternalConnectionTypes.switch_to_switch_same_ecu] \
-        = ValidInternalConnectionTypes.switch_to_switch_same_ecu
+    type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
 
     _switch2_port: SwitchPort = pydantic.PrivateAttr(default=None)
     switch2_port_name: str = pydantic.Field(alias="switch2_port")
@@ -430,10 +414,11 @@ class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing).")
         
 class EcuControllerInterfaceToControllerInterface(InternalConnection):
-    ecu_iface1_name: str = pydantic.Field(alias='ecu_iface1')
+    type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
+    ecu_iface1_name: str = pydantic.Field(alias='controller_interface1')
     _ecu_iface1: ControllerInterface = pydantic.PrivateAttr(default=None)
 
-    ecu_iface2_name: str = pydantic.Field(alias='ecu_iface2')
+    ecu_iface2_name: str = pydantic.Field(alias='controller_interface2')
     _ecu_iface2: ControllerInterface = pydantic.PrivateAttr(default=None)
 
     @property
@@ -489,8 +474,8 @@ class EcuControllerInterfaceToControllerInterface(InternalConnection):
     
 
 class InternalTopology(BaseModel):
-    connections: List[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, 
-                            EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface]]
+    connections: List[typing.Annotated[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, 
+                            EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface],pydantic.Field(discriminator='type')]] = pydantic.Field()
 
     def get_all_connections(self):
         return self.connections
@@ -528,26 +513,28 @@ class Ecu(BaseModel):
         print(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
         import yaml
         # Parse ECU Ports (Single File Expected)
-        ecu_ports = None
         if ecu_ports_path.exists():
             yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
             print(f"Found ECU Port files: {[f.name for f in yaml_files]}")
-            if yaml_files:
-                ecu_ports = yaml.load(yaml_files[0], yaml.SafeLoader)
-                # ecu_ports = pydantic_yaml.parse_yaml_file_as(EcuPortConfig, yaml_files[0])
-                print(f"Parsed ECU Ports: {ecu_ports}")
 
-        
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    ecu_ports = data.get("ports", [])
+
+        print(f"Parsed ECU Ports: {ecu_ports}")
 
         # Parse Switches (Multiple Files Possible)
         switches = []
         if switches_path.exists():
             yaml_files = list(switches_path.glob("*.yaml")) + list(switches_path.glob("*.yml"))
             print(f"Found Switch files: {[f.name for f in yaml_files]}")
-            for file in yaml_files:
-                switch = yaml.load(yaml_files[0], yaml.SafeLoader)
-                print(f"Parsed Switch: {switch}")
-                switches.append(switch)
+            if yaml_files:
+                for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as f:
+                        switch = yaml.load(f, yaml.SafeLoader)
+                        print(f"Parsed Switch: {switch}")
+                        switches.append(switch)
 
         # Parse Internal Topology (Single File Expected)
         int_topology = None
@@ -555,7 +542,8 @@ class Ecu(BaseModel):
             yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
             print(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
             if yaml_files:
-                int_topology = yaml.load(yaml_files[0], yaml.SafeLoader)
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                        int_topology = yaml.load(file, yaml.SafeLoader)
                 print(f"Parsed Internal Topology: {int_topology}")
 
         # Parse Controllers (Multiple Files Possible)
@@ -564,9 +552,11 @@ class Ecu(BaseModel):
             yaml_files = list(controllers_path.glob("*.yaml")) + list(controllers_path.glob("*.yml"))
             print(f"Found Controller files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
-                controller = yaml.load(yaml_files[0], yaml.SafeLoader)
-                print(f"Parsed Controller: {controller}")
-                controllers.append(controller)
+                    with open(file, "r", encoding="utf-8") as f:
+                        controller = yaml.load(f, yaml.SafeLoader)
+                        print(f"Parsed Controller: {controller}")
+                        controllers.append(controller)
+
         ecu = cls.model_validate(
             dict(
                 name=ecu_name,

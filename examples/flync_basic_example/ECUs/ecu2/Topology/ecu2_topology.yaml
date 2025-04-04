@@ -1,5 +1,5 @@
 connections:
   - type: ecu_port_to_controller_interface
     id: conn2
-    component1_name: ecu2_port1
-    component2_name: ecu2_controller1_iface1
+    ecu_port: ecu2_port1
+    controller_interface: ecu2_controller1_iface1
