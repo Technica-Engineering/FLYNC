@@ -8,7 +8,7 @@ class flync.flync_model.FlyncModel {
 class flync.flync_model.BaseT1 {
   autonegotiation: bool {static}
 }
-class flync.flync_model.BaseT1s {
+class flync.flync_model.BaseT1S {
   autonegotiation: bool {static}
 }
 class flync.flync_model.Controller {
@@ -20,7 +20,13 @@ class flync.flync_model.ControllerInterface {
   name: str {static}
   mac_address: str {static}
   mii_config: Union[Mii, Rmii, Sgmii, Rgmii, None] {static}
-  virtual_interfaces: List[VirtualInterfaceController] {static}
+  virtual_interfaces: List[VirtualControllerInterface] {static}
+}
+class flync.flync_model.ControllerInterfaceToControllerInterface {
+  ecu_iface1_name: str {static}
+  _ecu_iface1: ControllerInterface {static}
+  ecu_iface2_name: str {static}
+  _ecu_iface2: ControllerInterface {static}
 }
 class flync.flync_model.Ecu {
   name: str {static}
@@ -29,24 +35,15 @@ class flync.flync_model.Ecu {
   switches: Optional[List[Switch]] {static}
   topology: InternalTopology {static}
 }
-class flync.flync_model.EcuControllerInterfaceToControllerInterface {
-  ecu_iface1_name: str {static}
-  _ecu_iface1: ControllerInterface {static}
-  ecu_iface2_name: str {static}
-  _ecu_iface2: ControllerInterface {static}
-}
 class flync.flync_model.EcuPort {
   _INSTANCES: ClassVar[Dict[str, EcuPort]] {static}
   _FOLDER_NAME: ClassVar[str] {static}
   name: str {static}
-  mdi_config: Union[BaseT1, BaseT1s] {static}
+  mdi_config: Union[BaseT1, BaseT1S] {static}
   mii_config: Union[Mii, Rmii, Sgmii, Rgmii, None] {static}
   _ecu: Ecu {static}
 }
-class flync.flync_model.EcuPortConfig {
-  ports: List[EcuPort] {static}
-}
-class flync.flync_model.EcuPortToControllerInternalConnection {
+class flync.flync_model.EcuPortToControllerInterface {
   _iface: ControllerInterface {static}
   iface_name: str {static}
 }
@@ -56,29 +53,13 @@ class flync.flync_model.EcuPortToEcuPort {
   ecu2_port_name: str {static}
   _ecu2_port: EcuPort {static}
 }
-class flync.flync_model.EcuPortToSwitchConnection {
+class flync.flync_model.EcuPortToSwitchPort {
   switch_port_name: str {static}
   _switch_port: SwitchPort {static}
 }
 class flync.flync_model.EcuPortToXConnection {
   ecu_port_name: str {static}
   _ecu_port: EcuPort {static}
-}
-class flync.flync_model.EcuSwitchPortToControllerInterface {
-  _iface: ControllerInterface {static}
-  iface_name: str {static}
-}
-class flync.flync_model.EcuSwitchPortToEcuSwitchPort {
-  _switch2_port: SwitchPort {static}
-  switch2_port_name: str {static}
-}
-class flync.flync_model.EcuSwitchPortToInternalCpu {
-  _iface: ControllerInterface {static}
-  iface_name: str {static}
-}
-class flync.flync_model.EcuSwitchPortToXConnection {
-  ecu_switch_port_name: str {static}
-  _ecu_switch_port: SwitchPort {static}
 }
 class flync.flync_model.EnumDumper {
 }
@@ -89,14 +70,17 @@ class flync.flync_model.ExternalConnection {
   _flync_model: FlyncModel {static}
 }
 class flync.flync_model.InternalConnection {
-  type: ValidInternalConnectionTypes {static}
+  type: str {static}
   id: str {static}
   component1_name: Optional[str] {static}
   component2_name: Optional[str] {static}
   _ecu: Ecu {static}
 }
+class flync.flync_model.InternalConnectionUnion {
+  root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, SwitchPortToInternalCpu, SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] {static}
+}
 class flync.flync_model.InternalTopology {
-  connections: List[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface]] {static}
+  connections: List[InternalConnectionUnion] {static}
 }
 class flync.flync_model.Ipv4AddressEntry {
   address: ipaddress.IPv4Address {static}
@@ -131,18 +115,26 @@ class flync.flync_model.SwitchPort {
   default_vlan_id: int {static}
   mii_config: Union[Mii, Rmii, Sgmii, Rgmii, None] {static}
 }
+class flync.flync_model.SwitchPortToControllerInterface {
+  _iface: ControllerInterface {static}
+  iface_name: str {static}
+}
+class flync.flync_model.SwitchPortToInternalCpu {
+  _iface: ControllerInterface {static}
+  iface_name: str {static}
+}
+class flync.flync_model.SwitchPortToSwitchPort {
+  _switch2_port: SwitchPort {static}
+  switch2_port_name: str {static}
+}
+class flync.flync_model.SwitchPortToXConnection {
+  ecu_switch_port_name: str {static}
+  _ecu_switch_port: SwitchPort {static}
+}
 class flync.flync_model.SystemTopology {
   connections: List[ExternalConnection] {static}
 }
-enum flync.flync_model.ValidInternalConnectionTypes {
-  ecu_port_to_switch_phy: ecu_port_to_switch_phy {static}
-  switch_port_to_controller_interface: switch_port_to_controller_interface {static}
-  switch_to_switch_same_ecu: switch_to_switch_same_ecu {static}
-  ecu_port_to_controller_interface: ecu_port_to_controller_interface {static}
-  switch_port_to_internal_cpu: switch_port_to_internal_cpu {static}
-  controller_interface_to_controller_interface: controller_interface_to_controller_interface {static}
-}
-class flync.flync_model.VirtualInterfaceController {
+class flync.flync_model.VirtualControllerInterface {
   name: str {static}
   vlanid: int {static}
   addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] {static}
@@ -163,47 +155,38 @@ flync.flync_model.ControllerInterface *-- flync.flync_model.Mii
 flync.flync_model.ControllerInterface *-- flync.flync_model.Rmii
 flync.flync_model.ControllerInterface *-- flync.flync_model.Sgmii
 flync.flync_model.ControllerInterface *-- flync.flync_model.Rgmii
-flync.flync_model.ControllerInterface *-- flync.flync_model.VirtualInterfaceController
+flync.flync_model.ControllerInterface *-- flync.flync_model.VirtualControllerInterface
+flync.flync_model.ControllerInterfaceToControllerInterface *-- flync.flync_model.ControllerInterface
+flync.flync_model.InternalConnection <|-- flync.flync_model.ControllerInterfaceToControllerInterface
 flync.flync_model.Ecu *-- flync.flync_model.EcuPort
 flync.flync_model.Ecu *-- flync.flync_model.Controller
 flync.flync_model.Ecu *-- flync.flync_model.Switch
 flync.flync_model.Ecu *-- flync.flync_model.InternalTopology
-flync.flync_model.EcuControllerInterfaceToControllerInterface *-- flync.flync_model.ControllerInterface
-flync.flync_model.InternalConnection <|-- flync.flync_model.EcuControllerInterfaceToControllerInterface
 flync.flync_model.EcuPort *-- flync.flync_model.EcuPort
 flync.flync_model.EcuPort *-- flync.flync_model.BaseT1
-flync.flync_model.EcuPort *-- flync.flync_model.BaseT1s
+flync.flync_model.EcuPort *-- flync.flync_model.BaseT1S
 flync.flync_model.EcuPort *-- flync.flync_model.Mii
 flync.flync_model.EcuPort *-- flync.flync_model.Rmii
 flync.flync_model.EcuPort *-- flync.flync_model.Sgmii
 flync.flync_model.EcuPort *-- flync.flync_model.Rgmii
 flync.flync_model.EcuPort *-- flync.flync_model.Ecu
-flync.flync_model.EcuPortConfig *-- flync.flync_model.EcuPort
-flync.flync_model.EcuPortToControllerInternalConnection *-- flync.flync_model.ControllerInterface
-flync.flync_model.EcuPortToXConnection <|-- flync.flync_model.EcuPortToControllerInternalConnection
+flync.flync_model.EcuPortToControllerInterface *-- flync.flync_model.ControllerInterface
+flync.flync_model.EcuPortToXConnection <|-- flync.flync_model.EcuPortToControllerInterface
 flync.flync_model.EcuPortToEcuPort *-- flync.flync_model.EcuPort
 flync.flync_model.ExternalConnection <|-- flync.flync_model.EcuPortToEcuPort
-flync.flync_model.EcuPortToSwitchConnection *-- flync.flync_model.SwitchPort
-flync.flync_model.EcuPortToXConnection <|-- flync.flync_model.EcuPortToSwitchConnection
+flync.flync_model.EcuPortToSwitchPort *-- flync.flync_model.SwitchPort
+flync.flync_model.EcuPortToXConnection <|-- flync.flync_model.EcuPortToSwitchPort
 flync.flync_model.EcuPortToXConnection *-- flync.flync_model.EcuPort
 flync.flync_model.InternalConnection <|-- flync.flync_model.EcuPortToXConnection
-flync.flync_model.EcuSwitchPortToControllerInterface *-- flync.flync_model.ControllerInterface
-flync.flync_model.EcuSwitchPortToXConnection <|-- flync.flync_model.EcuSwitchPortToControllerInterface
-flync.flync_model.EcuSwitchPortToEcuSwitchPort *-- flync.flync_model.SwitchPort
-flync.flync_model.EcuSwitchPortToXConnection <|-- flync.flync_model.EcuSwitchPortToEcuSwitchPort
-flync.flync_model.EcuSwitchPortToInternalCpu *-- flync.flync_model.ControllerInterface
-flync.flync_model.EcuSwitchPortToXConnection <|-- flync.flync_model.EcuSwitchPortToInternalCpu
-flync.flync_model.EcuSwitchPortToXConnection *-- flync.flync_model.SwitchPort
-flync.flync_model.InternalConnection <|-- flync.flync_model.EcuSwitchPortToXConnection
 flync.flync_model.ExternalConnection *-- flync.flync_model.FlyncModel
-flync.flync_model.InternalConnection *-- flync.flync_model.ValidInternalConnectionTypes
 flync.flync_model.InternalConnection *-- flync.flync_model.Ecu
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuPortToSwitchConnection
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuPortToControllerInternalConnection
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuSwitchPortToControllerInterface
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuSwitchPortToInternalCpu
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuSwitchPortToEcuSwitchPort
-flync.flync_model.InternalTopology *-- flync.flync_model.EcuControllerInterfaceToControllerInterface
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.EcuPortToSwitchPort
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.EcuPortToControllerInterface
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToControllerInterface
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToInternalCpu
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToSwitchPort
+flync.flync_model.InternalConnectionUnion *-- flync.flync_model.ControllerInterfaceToControllerInterface
+flync.flync_model.InternalTopology *-- flync.flync_model.InternalConnectionUnion
 flync.flync_model.Switch *-- flync.flync_model.SwitchPort
 flync.flync_model.Switch *-- flync.flync_model.VlanEntry
 flync.flync_model.SwitchPort *-- flync.flync_model.SwitchPort
@@ -211,9 +194,17 @@ flync.flync_model.SwitchPort *-- flync.flync_model.Mii
 flync.flync_model.SwitchPort *-- flync.flync_model.Rmii
 flync.flync_model.SwitchPort *-- flync.flync_model.Sgmii
 flync.flync_model.SwitchPort *-- flync.flync_model.Rgmii
+flync.flync_model.SwitchPortToControllerInterface *-- flync.flync_model.ControllerInterface
+flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToControllerInterface
+flync.flync_model.SwitchPortToInternalCpu *-- flync.flync_model.ControllerInterface
+flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToInternalCpu
+flync.flync_model.SwitchPortToSwitchPort *-- flync.flync_model.SwitchPort
+flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToSwitchPort
+flync.flync_model.SwitchPortToXConnection *-- flync.flync_model.SwitchPort
+flync.flync_model.InternalConnection <|-- flync.flync_model.SwitchPortToXConnection
 flync.flync_model.SystemTopology *-- flync.flync_model.ExternalConnection
-flync.flync_model.VirtualInterfaceController *-- flync.flync_model.Ipv4AddressEntry
-flync.flync_model.VirtualInterfaceController *-- flync.flync_model.Ipv6AddressEntry
+flync.flync_model.VirtualControllerInterface *-- flync.flync_model.Ipv4AddressEntry
+flync.flync_model.VirtualControllerInterface *-- flync.flync_model.Ipv6AddressEntry
 flync.flync_model.VlanEntry *-- flync.flync_model.MulticastGroup
 footer Generated by //py2puml//
 @enduml

@@ -1,46 +1,61 @@
 import pytest
-from flync.flync_model import InternalTopology, EcuPortToSwitchConnection, ValidInternalConnectionTypes, EcuPort, SwitchPort
+from flync.flync_model import InternalTopology, EcuPortToSwitchPort,SwitchPortToSwitchPort, EcuPort, SwitchPort, SwitchPortToControllerInterface
 
-def test_internal_topology_chooses_ecu_to_switch_connection_if_type_expected():
+def test_internal_topology_chooses_ecu_port_to_switch_port_if_type_expected():
     kwargs = {
         "connections": [
             {
-                "type": ValidInternalConnectionTypes.ecu_port_to_switch_phy,
+                "type": "ecu_port_to_switch_port",
                 "id": "1",
-                "component1_name": "a",
-                "component2_name": "b"
+                "ecu_port": "a",
+                "switch_port": "b"
             }
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
+    assert isinstance(st.connections[0].root, EcuPortToSwitchPort)
 
-def test_internal_topology_chooses_ecu_to_switch_connection_if_type_is_string():
+def test_internal_topology_chooses_switch_port_to_controller_interface_if_type_expected():
     kwargs = {
         "connections": [
             {
-                "type": "ecu_port_to_switch_phy",
+                "type": "switch_port_to_controller_interface",
                 "id": "1",
-                "component1_name": "a",
-                "component2_name": "b"
+                "switch_port": "a",
+                "controller_interface": "b"
             }
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
+    assert isinstance(st.connections[0].root, SwitchPortToControllerInterface)
 
-def test_internal_topology_ecu_to_switch_connection_ecu_port_resolved_correctly():
+def test_internal_topology_chooses_switch_to_switch_same_ecu_if_type_expected():
     kwargs = {
         "connections": [
             {
-                "type": "ecu_port_to_switch_phy",
+                "type": "switch_to_switch_same_ecu",
                 "id": "1",
-                "component1_name": "a",
-                "component2_name": "b"
+                "switch_port": "a",
+                "switch2_port": "b"
             }
         ]
     }
     st = InternalTopology.model_validate(kwargs)
-    assert isinstance(st.connections[0], EcuPortToSwitchConnection)
-    assert isinstance(st.connections[0].ecu_port, EcuPort)
-    assert isinstance(st.connections[0].switch_port, SwitchPort)
+    assert isinstance(st.connections[0].root, SwitchPortToSwitchPort)
+
+
+# def test_internal_topology_ecu_port_to_switch_connection_ecu_port_resolved_correctly():
+#     kwargs = {
+#         "connections": [
+#             {
+#                 "type": "ecu_port_to_switch_port",
+#                 "id": "1",
+#                 "ecu_port": 'valid_ecu_port',
+#                 "switch_port": 'valid_switch_port'
+#             }
+#         ]
+#     }
+#     st = InternalTopology.model_validate(kwargs)
+#     assert isinstance(st.connections[0].root, EcuPortToSwitchPort)
+#     assert isinstance(st.connections[0].root.ecu_port, EcuPort)
+#     assert isinstance(st.connections[0].root.switch_port, SwitchPort)

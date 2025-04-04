@@ -25,8 +25,8 @@ class BaseT1(BaseModel):
     role: typing.Literal["master", "slave"] = pydantic.Field()
     autonegotiation: bool = pydantic.Field(default=False)
 
-class BaseT1s(BaseModel):
-    mode: typing.Literal["BASE-T1s"] = pydantic.Field(default="BASE-T1s")
+class BaseT1S(BaseModel):
+    mode: typing.Literal["BASE-T1S"] = pydantic.Field(default="BASE-T1S")
     speed: typing.Literal[10] = pydantic.Field(default=10)
     duplex: typing.Literal["half"] = pydantic.Field(default="half")
     role: typing.Literal["master", "slave"] = pydantic.Field()
@@ -65,7 +65,7 @@ class EcuPort(BaseModel):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: Union[BaseT1, BaseT1s] = pydantic.Field(default_factory=BaseT1, discriminator='mode')
+    mdi_config: Union[BaseT1, BaseT1S] = pydantic.Field(default_factory=BaseT1, discriminator='mode')
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
 
@@ -90,11 +90,11 @@ class Ipv6AddressEntry(BaseModel):
     ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
 
 
-class VirtualInterfaceController(BaseModel):
+class VirtualControllerInterface(BaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
-    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = pydantic.Field()
+    multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = pydantic.Field([])
 
     @field_validator('multicast', mode='after')
     @classmethod
@@ -114,7 +114,7 @@ class ControllerInterface(BaseModel):
     name: str
     mac_address: str
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
-    virtual_interfaces: List[VirtualInterfaceController]
+    virtual_interfaces: List[VirtualControllerInterface]
 
     @field_validator('mac_address')
     @classmethod
@@ -233,7 +233,7 @@ class EcuPortToXConnection(InternalConnection):
         self._ecu_port = {p.name: p for p in ecu.ports}[self.ecu_port_name]
         return super().validate(ecu)
 
-class EcuSwitchPortToXConnection(InternalConnection):
+class SwitchPortToXConnection(InternalConnection):
     ecu_switch_port_name: str = pydantic.Field(alias='switch_port')
     _ecu_switch_port: SwitchPort = pydantic.PrivateAttr(default=None)
 
@@ -255,8 +255,8 @@ class EcuSwitchPortToXConnection(InternalConnection):
         self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_internal_ports()}[self.ecu_switch_port_name]
         return super().validate(ecu)
 
-class EcuPortToSwitchConnection(EcuPortToXConnection):
-    type: typing.Literal["ecu_port_to_switch_phy"] = pydantic.Field("ecu_port_to_switch_phy")
+class EcuPortToSwitchPort(EcuPortToXConnection):
+    type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field("ecu_port_to_switch_port")
     
     switch_port_name: str = pydantic.Field(alias='switch_port')
 
@@ -295,7 +295,7 @@ class EcuPortToSwitchConnection(EcuPortToXConnection):
             print(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
 
 
-class EcuPortToControllerInternalConnection(EcuPortToXConnection):
+class EcuPortToControllerInterface(EcuPortToXConnection):
     type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field("ecu_port_to_controller_interface")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
@@ -331,7 +331,7 @@ class EcuPortToControllerInternalConnection(EcuPortToXConnection):
             print(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
 
 
-class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
+class SwitchPortToControllerInterface(SwitchPortToXConnection):
     type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field("switch_port_to_controller_interface")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
@@ -362,7 +362,7 @@ class EcuSwitchPortToControllerInterface(EcuSwitchPortToXConnection):
         if not mii_switch_port or not mii_iface:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
 
-class EcuSwitchPortToInternalCpu(EcuSwitchPortToXConnection):
+class SwitchPortToInternalCpu(SwitchPortToXConnection):
     type: typing.Literal["switch_port_to_internal_cpu"] = pydantic.Field("switch_port_to_internal_cpu")
 
     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
@@ -382,7 +382,7 @@ class EcuSwitchPortToInternalCpu(EcuSwitchPortToXConnection):
         if mii_switch_port or mii_iface:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII Config must be empty).")
 
-class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
+class SwitchPortToSwitchPort(SwitchPortToXConnection):
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
 
     _switch2_port: SwitchPort = pydantic.PrivateAttr(default=None)
@@ -413,7 +413,7 @@ class EcuSwitchPortToEcuSwitchPort(EcuSwitchPortToXConnection):
         if not mii_switch_port or not mii_switch2_port:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing).")
         
-class EcuControllerInterfaceToControllerInterface(InternalConnection):
+class ControllerInterfaceToControllerInterface(InternalConnection):
     type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
     ecu_iface1_name: str = pydantic.Field(alias='controller_interface1')
     _ecu_iface1: ControllerInterface = pydantic.PrivateAttr(default=None)
@@ -472,10 +472,12 @@ class EcuControllerInterfaceToControllerInterface(InternalConnection):
         if not mii_iface1 or not mii_iface2:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_iface1.name} ↔ {self.ecu_iface2.name} (MII configuration missing).")
     
+class InternalConnectionUnion(pydantic.RootModel):
+    root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, 
+                            SwitchPortToInternalCpu, SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
 
 class InternalTopology(BaseModel):
-    connections: List[typing.Annotated[Union[EcuPortToSwitchConnection, EcuPortToControllerInternalConnection, EcuSwitchPortToControllerInterface, 
-                            EcuSwitchPortToInternalCpu, EcuSwitchPortToEcuSwitchPort, EcuControllerInterfaceToControllerInterface],pydantic.Field(discriminator='type')]] = pydantic.Field()
+    connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):
         return self.connections
@@ -493,7 +495,7 @@ class Ecu(BaseModel):
         """
         allows the children attributes to access ._ecu
         """
-        [c.validate(self) for c in self.topology.connections]
+        [c.root.validate(self) for c in self.topology.connections]
         return self
 
     @classmethod

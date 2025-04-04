@@ -11,13 +11,13 @@ def test_positive_mii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1(speed=100,role="master")
+        'mdi_config': BaseT1(speed=100, role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({
         'name': "test_ecu_port2",
         'mii_config': mii_config2,
-        'mdi_config': BaseT1(speed=100,role="master")
+        'mdi_config': BaseT1(speed=100, role="master")
     })
     assert isinstance(ecu_port1.mii_config, Mii)
     assert isinstance(ecu_port2.mii_config, Mii)
@@ -29,7 +29,7 @@ def test_positive_rmii_config_ecu_port():
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
         'mii_config': mii_config1,
-        'mdi_config': BaseT1(speed=100,role="master")
+        'mdi_config': BaseT1(speed=100, role="master")
     })
 
     ecu_port2 = EcuPort.model_validate({

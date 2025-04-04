@@ -1,11 +1,11 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_model import Ipv4AddressEntry, Ipv6AddressEntry, VirtualInterfaceController
+from flync.flync_model import Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface
 
 
 def test_positive_ipv4address():
     ip_address_entry = {"address": "10.0.0.100", "ipv4netmask": "255.255.255.0"}
-    viface = VirtualInterfaceController.model_validate({
+    viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -16,7 +16,7 @@ def test_positive_ipv4address():
 
 def test_positive_ipv6address():
     ip_address_entry = {"address": "2001:0db8:85a3:0000:0000:8a2e:0370:7334", "ipv6prefix": 128}
-    viface = VirtualInterfaceController.model_validate({
+    viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -28,7 +28,7 @@ def test_positive_ipv6address():
 def test_negative_ipv4_address_wrong_range():
     ip_address_entry = {"address": "10.0.0.256", "ipv4netmask": "255.255.255.0"}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -39,7 +39,7 @@ def test_negative_ipv4_address_wrong_range():
 def test_negative_ipv6_address_wrong_range():
     ip_address_entry = {"address": "2001:0db8:85a3:0000:0000:8a2e:0370:73345", "ipv6prefix": 128}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -50,7 +50,7 @@ def test_negative_ipv6_address_wrong_range():
 def test_negative_ipv4_netmask_wrong_range():
     ip_address_entry = {"address": "10.0.0.100", "ipv4netmask": "255.255.256.0"}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -61,7 +61,7 @@ def test_negative_ipv4_netmask_wrong_range():
 def test_negative_ipv6_prefix_wrong_range():
     ip_address_entry = {"address": "2001:0db8:85a3:0000:0000:8a2e:0370:7334", "ipv6prefix": 129}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -72,7 +72,7 @@ def test_negative_ipv6_prefix_wrong_range():
 def test_negative_ipv4_address_with_ipv6prefix():
     ip_address_entry = {"address": "10.0.0.100", "ipv6prefix": "255.255.255.0"}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [
@@ -83,7 +83,7 @@ def test_negative_ipv4_address_with_ipv6prefix():
 def test_negative_ipv6_address_with_ipv4netmask():
     ip_address_entry = {"address": "2001:0db8:85a3:0000:0000:8a2e:0370:7334", "ipv4netmask": 128}
     with pytest.raises(ValidationError) as err:
-        viface = VirtualInterfaceController.model_validate({
+        viface = VirtualControllerInterface.model_validate({
         'name': "valid_iface",
         'vlanid': 10,
         'addresses': [

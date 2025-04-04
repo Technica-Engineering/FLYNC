@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from flync.flync_model import BaseT1s, BaseT1, EcuPort, Mii
+from flync.flync_model import BaseT1S, BaseT1, EcuPort, Mii
 
 # Positive MDI Tests
 def test_positive_100baset1_config():
@@ -25,19 +25,19 @@ def test_positive_1000baset1_config():
     assert isinstance(ecu_port.mdi_config, BaseT1)
 
 def test_positive_10baset1s_config():
-    mdi_config = {'mode':"BASE-T1s",'speed': 10, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
+    mdi_config = {'mode':"BASE-T1S",'speed': 10, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
 
     ecu_port = EcuPort.model_validate({
         'name': "test_ecu_port",
         'mii_config': Mii(mode="PHY"),
         'mdi_config': mdi_config
     })
-    assert isinstance(ecu_port.mdi_config, BaseT1s)
+    assert isinstance(ecu_port.mdi_config, BaseT1S)
 
 # Negative MDI Tests
 def test_negative_mode_config():
-    mdi_100_config = {'mode':"BASE-T1s",'speed': 100, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
-    mdi_1000_config = {'mode':"BASE-T1s",'speed': 1000, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
+    mdi_100_config = {'mode':"BASE-T1S",'speed': 100, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
+    mdi_1000_config = {'mode':"BASE-T1S",'speed': 1000, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
     mdi_10_config = {'mode':"BASE-T1",'speed': 10, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
 
     with pytest.raises(ValidationError) as val100:
@@ -61,7 +61,7 @@ def test_negative_mode_config():
 
 def test_negative_speed_config():
     mdi_baset1 = {'mode':"BASE-T1",'speed': 10, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
-    mdi_baset1s = {'mode':"BASE-T1s",'speed': 100, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
+    mdi_baset1s = {'mode':"BASE-T1S",'speed': 100, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
 
     with pytest.raises(ValidationError) as valt1:
         ecu_port1 = EcuPort.model_validate({
@@ -80,7 +80,7 @@ def test_negative_speed_config():
 def test_negative_duplex_config():
     mdi_100baset1 = {'mode':"BASE-T1",'speed': 100, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
     mdi_1000baset1 = {'mode':"BASE-T1",'speed': 1000, 'autonegotiation': False, 'duplex': "half", 'role': "master"}
-    mdi_10baset1s = {'mode':"BASE-T1s",'speed': 100, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
+    mdi_10baset1s = {'mode':"BASE-T1S",'speed': 100, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
 
     with pytest.raises(ValidationError) as val100:
         ecu_port100 = EcuPort.model_validate({

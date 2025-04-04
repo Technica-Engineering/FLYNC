@@ -1,5 +1,5 @@
 import pytest
-from flync.flync_model import Mii, EcuPort, BaseT1, SwitchPort, Controller, ControllerInterface, VirtualInterfaceController, Ipv4AddressEntry
+from flync.flync_model import Mii, EcuPort, BaseT1, SwitchPort, Controller, ControllerInterface
 
 @pytest.fixture(autouse=True, scope="session")
 def ecu_port():
@@ -28,22 +28,3 @@ def controller():
             )
         ])
     yield ctrl
-
-# @pytest.fixture(autouse=True, scope='session')
-# def viface():
-#     viface = VirtualInterfaceController(
-#         name = 'valid_viface',
-#         vlanid = 10,
-#         addresses = [
-#             IpAddressEntry(
-#                 ipentry=Ipv4AddressEntry(
-#                     address="10.0.0.100",
-#                     ipv4netmask="255.255.255.0"
-#                 )
-#             )
-
-#         ],
-#         multicast = []
-#         )      
-#     yield viface
-    
