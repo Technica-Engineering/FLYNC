@@ -1,5 +1,5 @@
 connections:
   - type: ecu_port_to_ecu_port
     id: conn1
-    component1_name: ecu1_port1
-    component2_name: ecu2_port1
+    ecu1_port: ecu1_port1
+    ecu2_port: ecu2_port1

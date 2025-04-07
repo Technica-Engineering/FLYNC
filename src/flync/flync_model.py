@@ -578,7 +578,7 @@ class Ecu(BaseModel):
     
     def get_all_ports(self):
         """Return a list of all ports of the ECU."""
-        return self.ports.ports
+        return self.ports
     
     def get_all_switches(self):
         """Return a list of all switches of the ECU."""
@@ -623,51 +623,13 @@ class Ecu(BaseModel):
 class ExternalConnection(BaseModel):
     type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
     id: str
-    component1_name: typing.Optional[str] = None
-    component2_name: typing.Optional[str] = None
-    _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
+    ecu1_port: str
+    ecu2_port: str
+    _system_topology: 'SystemTopology' = pydantic.PrivateAttr(default=None)
 
-    def validate(self, flync_model: 'FlyncModel'):
-        self._flync_model = flync_model
-
-class EcuPortToEcuPort(ExternalConnection):
-    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
-    
-    ecu1_port_name: str = pydantic.Field(alias='ecu1_port')
-    _ecu1_port: EcuPort = pydantic.PrivateAttr(default=None)
-
-    ecu2_port_name: str = pydantic.Field(alias='ecu2_port')
-    _ecu2_port: EcuPort = pydantic.PrivateAttr(default=None)
-
-    @property
-    def ecu1_port(self) -> EcuPort:
-        return self._ecu1_port
-    
-    @ecu1_port.setter
-    def ecu1_port(self, val: EcuPort):
-        """
-        this allows me to do <connection>.ecu1_port = <some-other-port>
-        """
-        # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
-        self.ecu1_port_name = val.name
-        self._ecu1_port = val
-        self.validate(self._flync_model)
-
-    @property
-    def ecu2_port(self) -> EcuPort:
-        return self._ecu2_port
-    
-    @ecu2_port.setter
-    def ecu2_port(self, val: EcuPort):
-        """
-        this allows me to do <connection>.ecu2_port = <some-other-port>
-        """
-        # we would have to make sure that "val" is a child of "our" SystemTopology --> run validation on assignment
-        self.ecu2_port_name = val.name
-        self._ecu2_port = val
-        self.validate(self._flync_model)
-
-    def validate(self, flync_model: 'FlyncModel'):
+    def validate(self, system_topology: 'SystemTopology'):
+        self._system_topology = system_topology
+        super().validate(system_topology)
         self._ecu1_port = {p.name: p for p in flync_model.get_all_ecu_ports()[self.ecu1_port_name]}
         self._ecu2_port = {p.name: p for p in flync_model.get_all_ecu_ports()[self.ecu2_port_name]}
     
@@ -703,7 +665,47 @@ class EcuPortToEcuPort(ExternalConnection):
 
 
 class SystemTopology(BaseModel):
-    connections: List[ExternalConnection]
+    connections: List[ExternalConnection] = pydantic.Field([])
+
+    @pydantic.model_validator(mode='after')
+    def post_validation(self, info):
+        """
+        allows the children attributes to access ._system_topology
+        """
+        [c.validate(self) for c in self.connections]
+        return self
+
+    @classmethod
+    def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
+        """Load System Topology from its folder."""
+        topology_path = base_dir / "Topology"
+
+        print(f"\nLoading System Topology")
+        print(f"Checking directory: {topology_path.resolve()}")
+        print(f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})")
+
+        import yaml
+        # Parse Topology (Single File Expected)
+        if topology_path.exists():
+            yaml_files = list(topology_path.glob("*.yaml")) + list(topology_path.glob("*.yml"))
+            print(f"Found System Topology file: {[f.name for f in yaml_files]}")
+
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    topology_conns = data.get("connections", [])
+
+            print(f"Parsed Topology Connections: {topology_conns}")
+            
+        system_topology = cls.model_validate(
+            dict(
+                connections= topology_conns
+            )
+        )
+
+        print(f"Finished Parsing System Topology")
+        return system_topology
+        
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):
