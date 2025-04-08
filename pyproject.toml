@@ -16,7 +16,7 @@ classifiers = [
 ]
 
 dependencies = [
-    'importlib-metadata; python_version<"3.10"',
+    'importlib-metadata>=8.6.1',
     "click==8.1.8", # for the cli
     "construct==2.10.70",
     "jinja2",
