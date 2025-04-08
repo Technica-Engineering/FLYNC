@@ -27,7 +27,7 @@ import importlib_metadata
 #
 # needs_sphinx = '1.0'
 base_dir = os.path.abspath(os.path.dirname(__file__))
-subprocess.check_output(f'{sys.executable} {os.path.join(os.path.dirname(base_dir), 'create_puml.py')}', shell=True, cwd=os.path.dirname(base_dir))
+subprocess.check_output(f'{sys.executable} {os.path.join(os.path.dirname(base_dir), "create_puml.py")}', shell=True, cwd=os.path.dirname(base_dir))
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
