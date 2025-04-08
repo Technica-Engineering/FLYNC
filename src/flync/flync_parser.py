@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from flync.flync_model import Ecu, SystemTopology, FlyncModel  # Assuming your Pydantic model definitions are in config_classes.py
 
 
-BASE_DIR = Path("examples/flync_basic_example")
+BASE_DIR = Path("examples/flync_asc")
 
 def load_ecus() -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
@@ -45,12 +45,22 @@ def parse_and_validate():
     ecus = load_ecus()
     parsed_ecus = [Ecu.model_validate(ecu_data) for ecu_data in ecus]
 
-    system_topology = load_system_topology()
-    parsed_topology = SystemTopology.model_validate(system_topology)
+    #system_topology = load_system_topology()
+    #parsed_topology = SystemTopology.model_validate(system_topology)
 
-    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
+    #conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
     
-    return ecus, system_topology
+    # Second Step: Validate the External System Topology and the connections between ECUs.
+    #system_topo_manager = SystemTopologyValidationManager(parsed_topology, parsed_ecus)
+    #system_topo_manager.run_validations()
+
+    # Third Step: Validate the ECU information
+    ecu_manager = EcuValidationManager(parsed_ecus)
+    ecu_manager.run_validations()
+
+    return ecus
+    
+    #return ecus, system_topology
 
 if __name__ == "__main__":
     parse_and_validate()

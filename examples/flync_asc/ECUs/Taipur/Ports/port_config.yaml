@@ -1,0 +1,56 @@
+ports:
+  - name: Taipur_CouplingPort_ConnectTo_ZCU1_HP
+    mdi_config:
+      mode: 1000BASE-T1
+      speed: 1000000000
+      duplex: full
+      role: slave
+      autonegotiation: True
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: PHY
+  - name: Taipur_CouplingPort_ConnectTo_ZCU2_HP
+    mdi_config:
+      mode: 1000BASE-T1
+      speed: 1000000000
+      duplex: full
+      role: master
+      autonegotiation: True
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: PHY
+  - name: Taipur_CouplingPort_ConnectTo_ZCU3_HP
+    mdi_config:
+      mode: 1000BASE-T1
+      speed: 1000000000
+      duplex: full
+      role: slave
+      autonegotiation: True
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: PHY
+  - name: Taipur_CouplingPort_ConnectTo_TCU_HP
+    mdi_config:
+      mode: 1000BASE-T1
+      speed: 1000000000
+      duplex: full
+      role: master
+      autonegotiation: True
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: PHY
+  - name: Taipur_CouplingPort_ConnectTo_Infotainment_HP
+    mdi_config:
+      mode: 1000BASE-T1
+      speed: 1000000000
+      duplex: full
+      role: master
+      autonegotiation: True
+    mii_config:
+      type: SGMII
+      speed: 1000000000
+      miimode: PHY
