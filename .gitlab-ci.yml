@@ -54,14 +54,15 @@ pytest:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
-# pages:
-#   rules:
-#     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
-#   stage: deploy
-#   script:
-#     - pip install --upgrade pip
-#     - pip install -U .[docs]
-#     - python -m sphinx.cmd.build -b html ./docs public
-#   artifacts:
-#     paths:
-#       - public
+pages:
+  # rules:
+  #   - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
+  stage: deploy
+  script:
+    - pip install --upgrade pip
+    - pip install .[docs]
+    - python create_puml.py
+    - python -m sphinx.cmd.build -b html ./docs public
+  artifacts:
+    paths:
+      - public
