@@ -55,12 +55,12 @@ pytest:
         coverage_format: cobertura
         path: coverage.xml
 pages:
-  rules:
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
+  # rules:
+  #   - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
   stage: deploy
   script:
     - pip install --upgrade pip
-    - pip install -U .[docs]
+    - pip install .[docs]
     - python -m sphinx.cmd.build -b html ./docs public
   artifacts:
     paths:
