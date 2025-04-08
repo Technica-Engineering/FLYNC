@@ -19,7 +19,7 @@ class FlyncBaseModel(BaseModel):
         return self._logger
 
     def model_post_init(self, __context):
-        self._logger = logging.getLogger(self.__class__.__name__)
+        self._logger = logging.getLogger('flync').getChild(self.__class__.__name__)
         return super().model_post_init(__context)
 
 """This Flync Configuration Factory parses, validates and fills the FLYNC class configuration factory"""
@@ -518,7 +518,7 @@ class Ecu(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
         """Load ECU data from its folder."""
-        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
+        logger = logging.getLogger('flync').getChild(cls.__name__).getChild('load_from_folder')
         ecu_path = base_dir / "ECUs" / ecu_name
         controllers_path = ecu_path / "Controllers"
         switches_path = ecu_path / "Switches"
@@ -705,7 +705,7 @@ class SystemTopology(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
         """Load System Topology from its folder."""
-        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
+        logger = logging.getLogger('flync').getChild(cls.__name__).getChild('load_from_folder')
         topology_path = base_dir / "Topology"
 
         logger.info(f"\nLoading System Topology")
