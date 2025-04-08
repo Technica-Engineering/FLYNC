@@ -61,6 +61,7 @@ pages:
   script:
     - pip install --upgrade pip
     - pip install .[docs]
+    - python create_puml.py
     - python -m sphinx.cmd.build -b html ./docs public
   artifacts:
     paths:
