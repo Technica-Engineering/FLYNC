@@ -1,4 +1,5 @@
 import os
+import logging
 from pathlib import Path
 import pydantic_yaml
 from pydantic import ValidationError
@@ -38,7 +39,7 @@ def load_system_topology() -> SystemTopology:
 
 def parse_and_validate():
     """Main function to load all ECUs and system topology, and validate the input model"""
-
+    logging.basicConfig(level=logging.INFO)
     # First step: Parse all the ECUs and the System Topology and create the Flync Model Factory.
     ecus = load_ecus()
     parsed_ecus = [Ecu.model_validate(ecu_data) for ecu_data in ecus]

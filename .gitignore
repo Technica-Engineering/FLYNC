@@ -105,7 +105,6 @@ ENV/
 .mypy_cache/
 
 # IDE settings
-.vscode/
 .idea/
 
 docs/_autosummary
