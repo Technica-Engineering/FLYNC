@@ -60,7 +60,7 @@ pages:
   stage: deploy
   script:
     - pip install --upgrade pip
-    - pip install -U .[docs]
+    - pip install .[docs]
     - python -m sphinx.cmd.build -b html ./docs public
   artifacts:
     paths:
