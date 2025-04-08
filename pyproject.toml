@@ -41,7 +41,8 @@ docs = [
   "sphinx_rtd_theme==3.0.2",
   "autodoc_pydantic>=2.0.0",
   "sphinx-autobuild==2024.10.3",
-  "py2puml==0.10.0"
+  "py2puml==0.10.0",
+  "sphinxcontrib-plantuml==0.30"
 ]
 test = [
     "pytest",
