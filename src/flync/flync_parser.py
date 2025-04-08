@@ -10,32 +10,31 @@ BASE_DIR = Path("examples/flync_asc")
 
 def load_ecus() -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
-    logger = logging.getLogger('flync').getChild('load_ecus')
     ecu_dir = BASE_DIR / "ECUs"
     ecus = [] 
-    logger.info(f'loading ecus from {ecu_dir}')
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():
             try:
                 ecu = Ecu.load_from_folder(ecu_path.name, BASE_DIR)  # Pass BASE_DIR dynamically
                 ecus.append(ecu)
-                logger.info(f"Successfully loaded ECU: {ecu.name}")
+                print(f"Successfully loaded ECU: {ecu.name}")
             except ValidationError as e:
-                logger.error(f"Validation error in ECU {ecu_path.name}")
-                raise
+                print(f"Validation error in ECU {ecu_path.name}: {e}")
     return ecus
 
 def load_system_topology() -> SystemTopology:
     """Load the system topology from the Topology directory."""
-    logger = logging.getLogger('flync').getChild('load_system_topology')
-    logger.info(f'loading system topology from {BASE_DIR}')
     try:
         system_topology = SystemTopology.load_from_folder(BASE_DIR)
-        logger.info(f"Successfully loaded System Topology")
+        print(f"Successfully loaded System Topology")
     except ValidationError as e:
-                logger.error(f"Validation error in System Topology")
-                raise
+                print(f"Validation error in System Topology: {e}")
     return system_topology
+        # topology_files = list(topology_dir.glob("*.yaml")) + list(topology_dir.glob("*.yml"))
+        # if not topology_files:
+        #     raise FileNotFoundError("No system topology file found in Topology/ directory.")
+        # topology_file = topology_files[0]  # Assuming only one system topology file exists
+        # return pydantic_yaml.parse_yaml_file_as(SystemTopology, topology_file)
 
 
 def parse_and_validate():
