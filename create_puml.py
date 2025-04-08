@@ -77,9 +77,16 @@ def inspect_static_attributes(
 
 inspectclass.inspect_static_attributes = inspect_static_attributes
 
+def create_puml_main():
+    print("creating puml")
+    try:
+        with open('docs/flync.puml', 'w', encoding='utf8') as puml_file:
+            puml_file.writelines(py2puml('src/flync', 'flync'))
+    except Exception as e:
+        print(e)
+        raise
+
 from py2puml.py2puml import py2puml
 
 if __name__ == '__main__':
-    # writes the PlantUML content in a file
-    with open('docs/flync.puml', 'w', encoding='utf8') as puml_file:
-        puml_file.writelines(py2puml('src/flync', 'flync'))
+    create_puml_main()
