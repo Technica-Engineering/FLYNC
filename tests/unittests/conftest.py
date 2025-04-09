@@ -1,5 +1,32 @@
 import pytest
-from flync.flync_model import Mii, EcuPort, BaseT1, SwitchPort, Controller, ControllerInterface
+from flync.flync_model import VirtualControllerInterface, MulticastGroup, IPv6Address, Ipv6AddressEntry,IPv4Address, Ipv4AddressEntry, Mii, EcuPort, BaseT1, SwitchPort, Controller, ControllerInterface
+
+@pytest.fixture(autouse=True, scope="session")
+def ipv4_entry():
+    ipv4_entry = Ipv4AddressEntry(
+        address = '10.0.0.1', 
+        ipv4netmask = '255.255.255.0' 
+    )
+    yield ipv4_entry
+
+@pytest.fixture(autouse=True, scope="session")
+def ipv6_entry():
+    ipv6_entry = Ipv6AddressEntry(
+        address = '2001:0db8:85a3:0000:0000:8a2e:0370:7334', 
+        ipv6prefix = 128
+    )
+    yield ipv6_entry
+
+@pytest.fixture(autouse=True, scope="session")
+def mcastv4_group():
+    multicast_group = MulticastGroup(address = '224.0.0.1', ports = ["port1, port2"])
+    yield multicast_group
+
+@pytest.fixture(autouse=True, scope="session")
+def mcastv6_group():
+    multicast_group = MulticastGroup(address = 'FF02::1', ports = ["port1, port2"])
+    yield multicast_group
+
 
 @pytest.fixture(autouse=True, scope="session")
 def ecu_port():
@@ -10,6 +37,16 @@ def ecu_port():
     )
     yield ecu_port
 
+@pytest.fixture(autouse=True, scope="session")
+def virtual_controller_interface(ipv4_entry, ipv6_entry):
+    virtual_controller_interface = VirtualControllerInterface(
+        name = "valid_virtual_ctrl_iface",
+        vlanid = 20,
+        addresses = [ipv4_entry, ipv6_entry],
+        multicast = ["224.0.0.1", "224.0.0.2", "224.0.0.2"]
+    )
+    yield virtual_controller_interface
+    
 @pytest.fixture(autouse=True, scope="session")
 def switch_port():
     switch_port = SwitchPort(name='valid_switch_port', default_vlan_id=1, silicon_port_no=-1)

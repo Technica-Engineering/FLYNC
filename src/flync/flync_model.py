@@ -109,7 +109,7 @@ class Ipv6AddressEntry(FlyncBaseModel):
 class VirtualControllerInterface(FlyncBaseModel):
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
+    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field(..., min_length=1)
     multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = pydantic.Field([])
 
     @field_validator('multicast', mode='after')
@@ -118,12 +118,6 @@ class VirtualControllerInterface(FlyncBaseModel):
         for val in val_list:
             if val and not val.is_multicast:
                 raise ValueError("Address must be a Multicast Address. Unicast provided")
-    
-    def get_all_addresses(self):
-        return self.addresses
-    
-    def get_all_multicast(self):
-        return self.multicast
     
 class ControllerInterface(FlyncBaseModel):
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
@@ -146,19 +140,13 @@ class ControllerInterface(FlyncBaseModel):
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
             raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
         return value
-    
-    def get_all_virtual_interfaces(self):
-        return self.virtual_interfaces
+
 
 class Controller(FlyncBaseModel):
     type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]
     model_config = ConfigDict(extra='forbid')
-
-    def get_all_interfaces(self):
-        """Return a list of all interfaces of the controller."""
-        return self.interfaces
 
     
 # BASE CLASSES FOR SWITCH CONFIG
@@ -193,26 +181,12 @@ class VlanEntry(FlyncBaseModel):
     ports: List[str]
     multicast: Optional[List[MulticastGroup]] = pydantic.Field(default=[])
 
-    def get_member_ports(self):
-        return self.ports
-    
-    def get_multicast_groups(self):
-        return self.multicast
 
 class Switch(FlyncBaseModel):
     name: str
     ports: List[SwitchPort]
     internal_ports: List[SwitchPort]
     vlans: List[VlanEntry]
-
-    def get_all_external_ports(self):
-        return self.ports
-    
-    def get_all_internal_ports(self):
-        return self.internal_ports
-    
-    def get_all_vlan_entries(self):
-        return self.vlans
 
 
 # BASE CLASSES FOR INTERNAL TOPOLOGY
@@ -358,7 +332,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         return self._iface
     
     def validate(self, ecu: 'Ecu'):
-        self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
+        self._iface = {c.name: c for c in ecu.int()}[self.iface_name]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_iface = self.iface.mii_config

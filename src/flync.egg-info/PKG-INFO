@@ -9,7 +9,7 @@ Classifier: License :: OSI Approved :: MIT License
 Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 License-File: LICENSE
-Requires-Dist: importlib-metadata; python_version < "3.10"
+Requires-Dist: importlib-metadata>=8.6.1
 Requires-Dist: click==8.1.8
 Requires-Dist: construct==2.10.70
 Requires-Dist: jinja2
@@ -23,6 +23,7 @@ Requires-Dist: sphinx_rtd_theme==3.0.2; extra == "docs"
 Requires-Dist: autodoc_pydantic>=2.0.0; extra == "docs"
 Requires-Dist: sphinx-autobuild==2024.10.3; extra == "docs"
 Requires-Dist: py2puml==0.10.0; extra == "docs"
+Requires-Dist: sphinxcontrib-plantuml==0.30; extra == "docs"
 Provides-Extra: test
 Requires-Dist: pytest; extra == "test"
 Requires-Dist: pytest-cov; extra == "test"
