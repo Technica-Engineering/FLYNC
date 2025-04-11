@@ -10,6 +10,7 @@ import yaml
 import os
 from pathlib import Path
 import pydantic_yaml
+from flync.flync_4_someip import ServiceInterface, SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment
 
 class FlyncBaseModel(BaseModel):
     _logger: logging.Logger = pydantic.PrivateAttr(default=None)
@@ -505,6 +506,15 @@ class Ecu(FlyncBaseModel):
     controllers: List[Controller]
     switches: Optional[List[Switch]]
     topology: InternalTopology
+    someip_deployments: typing.List[
+        typing.Annotated[
+            typing.Union[
+                SomeIpServiceProviderDeployment, 
+                SomeIpServiceConsumerDeployment
+            ],
+            pydantic.Field(discriminator='type')
+        ]
+    ] = pydantic.Field(default=[])
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):
@@ -524,6 +534,7 @@ class Ecu(FlyncBaseModel):
         switches_path = ecu_path / "Switches"
         ecu_ports_path = ecu_path / "Ports"
         int_topology_path = ecu_path / "Topology"
+        someip_deployments_path = ecu_path / "someip"
 
         logger.info(f"\nLoading ECU: {ecu_name}")
         logger.info(f"Checking directory: {ecu_path.resolve()}")
@@ -576,14 +587,25 @@ class Ecu(FlyncBaseModel):
                         controller = yaml.load(f, yaml.SafeLoader)
                         logger.info(f"Parsed Controller: {controller}")
                         controllers.append(controller)
-
+        
+        someip_deployments = []
+        if someip_deployments_path.exists():
+            yaml_files = list(someip_deployments_path.glob("*.yaml")) + list(someip_deployments_path.glob("*.yml"))
+            logger.info(f"Found Controller files: {[f.name for f in yaml_files]}")
+            for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as f:
+                        someip_deployment = yaml.load(f, yaml.SafeLoader)
+                        logger.info(f"Parsed Controller: {controller}")
+                        someip_deployments.append(someip_deployment)
+        
         ecu = cls.model_validate(
             dict(
                 name=ecu_name,
                 controllers=controllers,
                 ports=ecu_ports,
                 switches=switches if switches else None,  # Avoid empty lists if no switches
-                topology=int_topology
+                topology=int_topology,
+                someip_deployments=someip_deployments
             )
         )
 
@@ -741,6 +763,10 @@ class SystemTopology(FlyncBaseModel):
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
+    someip_services: typing.List[ServiceInterface] \
+        = pydantic.Field(
+            default=[], 
+            description="contains all the SOME/IP service interfaces")
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):

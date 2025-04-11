@@ -1,0 +1,15 @@
+import os
+import time
+import pyvsomeip
+from {{py_module}} import {{service_class_name}}
+os.environ['VSOMEIP_CONFIGURATION'] = 'vsomeip.server-config.json'
+if __name__ == '__main__':
+    runtime = pyvsomeip.get_runtime()
+    app = runtime.create_application("main")
+    app.init()
+    app.start()
+    service_instance = {{service_class_name}}(app, {{instance_id}})
+    app.register_state_handler(service_instance.state_change_handler)
+    time.sleep(100)
+    print("stopping")
+    service_instance.stop_offering()

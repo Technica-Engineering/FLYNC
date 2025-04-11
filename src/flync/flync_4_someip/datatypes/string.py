@@ -1,0 +1,72 @@
+"""defines string datatypes"""
+import typing
+import pydantic
+from .base import Datatype
+
+class BaseString(Datatype):
+    """the base class for all SOME/IP strings"""
+    type: str
+    encoding: typing.Literal['UTF-8', 'UTF-16BE', 'UTF-16LE'] = \
+        pydantic.Field(description='the encoding of the string\n\n.. needextract::\n\t:filter: id in ["SIP_RPC_234","SIP_RPC_235"]\n\n', default='UTF-8')
+
+class FixedLengthString(BaseString):
+    """
+    Used to define a fixed length string
+    as specified in https://some-ip.com/papers/drafts/2012-07-12-SOMEIP_Specification_Draft__ReRelease.pdf
+
+    Example
+    -------
+
+    "test" encoded as FixedLengthString with length=10 becomes:
+    
+    .. code-block::
+
+        # 4 chars + padding of 6 * '\\0'-Character
+        'test\\x00\\x00\\x00\\x00\\x00\\x00'
+
+    Requirements
+    ------------
+
+    .. needlist::
+        :tags: fixed_length_string
+
+    """
+    
+    type: typing.Literal['fixed_length_string'] = 'fixed_length_string'
+    length: typing.Annotated[int, pydantic.Field(ge=1)] = \
+        pydantic.Field(description='the length of the string (including zero-termination!)\n\n.. needextract::\n\t:filter: id in ["SIP_RPC_234"]\n\n')
+
+class DynamicLengthString(BaseString):
+    """
+    Defines a dynamic string as defined in https://some-ip.com/papers/drafts/2012-07-12-SOMEIP_Specification_Draft__ReRelease.pdf
+    
+    Example
+    -------
+
+    "test" encoded as Dynamic String with a 32bit length-field becomes:
+    
+    .. code-block::
+        
+        # 4 bytes of length-field + 4 chars + zero-termination
+        \\x00\\x00\\x00\\x05test\\x00
+
+    Requirements
+    ------------
+
+    .. needlist::
+        :tags: dynamic_string
+
+    """
+    
+    type: typing.Literal['fixed_length_string'] =\
+        pydantic.Field(
+            default='fixed_length_string', 
+            description='used internally by flync to efficiently determine the constructor to use from yaml'
+        )
+    length_of_length_field: typing.Literal[8, 16, 32] = \
+        pydantic.Field(description='the length of the length field of the string\n\n.. needextract::\n\t:filter: id in ["SIP_RPC_237", "SIP_RPC_582", "SIP_RPC_581"]\n\n', default=32)
+    
+__all__ = [
+    'DynamicLengthString',
+    'FixedLengthString'
+]
