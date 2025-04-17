@@ -5,7 +5,8 @@ from flync.flync_model import Controller, ControllerInterface, Ipv4AddressEntry,
 def test_positive_controller_interface_config(ipv6_entry: Ipv6AddressEntry, ipv4_entry: Ipv4AddressEntry, virtual_controller_interface: VirtualControllerInterface):
     ctrl_interface = {'name': 'interface_test',
                       'mac_address': 'aa:bb:cc:dd:ee:ff',
-                      'virtual_interfaces': [virtual_controller_interface]}
+                      'virtual_interfaces': [virtual_controller_interface],
+                      'ptp_config': None}
     ctrl = Controller.model_validate({
         'name': 'controller_test',
         'interfaces': [ctrl_interface],

@@ -70,60 +70,43 @@ class Rgmii(FlyncBaseModel):
     speed: typing.Literal[1000] = pydantic.Field(default=1000)
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
 
-# BASE CLASS FOR PTP CONFIG
-class PtpConfig(FlyncBaseModel):
-    profile: str
-    mode: typing.Literal["grandmaster", "time_receiver", "time_transmitter"] = pydantic.Field()
+# BASE CLASSES FOR PTP CONFIG
+class PtpTimeTransmitterConfig(FlyncBaseModel):
+    tx_period: int
+    two_step: bool
+    tlv: List[int]
 
-# BASE CLASSES FOR EGRESS QoS CONFIG
+class PtpTimeReceiverConfig(FlyncBaseModel):
+    sync_timeout: int
+    followup_timeout: int
+
+class PtpPdelayConfig(FlyncBaseModel):
+    tx_period: int
+
+    
+class PtpPort(FlyncBaseModel):
+    domain_id: int = pydantic.Field(..., ge=0)
+    src_port_identity: str
+    sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]
+    pdelay_config: PtpPdelayConfig
+
+
+# BASE CLASSES FOR IEEE802.1Q QoS CONFIG
+class AtsInstance(FlyncBaseModel):
+    committed_information_rate: int = pydantic.Field(..., ge=0)
+    commited_burst_size: int = pydantic.Field(..., ge=0)
+    max_residence_time: int = pydantic.Field(..., ge=0)
+
+class AtsShaper(FlyncBaseModel):
+    type: typing.Literal["ats"] = pydantic.Field(default="ats")
+
 class CbsShaper(FlyncBaseModel):
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
     hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
     lolimit: int = pydantic.Field(..., ge=-1000000000, le=0)
 
-class AtsShaper(FlyncBaseModel):
-    type: typing.Literal["ats"] = pydantic.Field(default="ats")
 
-
-class TrafficClass(FlyncBaseModel):
-    name: str
-    priority: int = pydantic.Field(..., ge=1, le=8)
-    pcp_values: List[int] = pydantic.Field()
-    shaper: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
-
-    @field_validator('pcp_values', mode='after')
-    @classmethod
-    def validate_values(cls, v):
-        if any(not (0 <= item <= 7) for item in v):
-            raise ValueError('All values must be between 0 and 7')
-
-class StrictPrioScheduler(FlyncBaseModel):
-    type: typing.Literal["strict_prio"] = pydantic.Field(default="strict_prio")
-    input_traffic_classes: List[str] = pydantic.Field([])
-    output_traffic_classes: Optional[List[str]] = pydantic.Field([])
-    
-
-class WeightedRoundRobinScheduler(FlyncBaseModel):
-    type: typing.Literal["wrr"] = pydantic.Field(default="wrr")
-    parameter: typing.Any
-    input_traffic_classes: List[str] = pydantic.Field([])
-    output_traffic_classes: Optional[List[str]] = pydantic.Field([])
-
-class Scheduler(FlyncBaseModel):
-    id: int = pydantic.Field(..., gt=0)
-    type: Union[StrictPrioScheduler, WeightedRoundRobinScheduler] = pydantic.Field()
-
-
-class PortEgressQosConfig(FlyncBaseModel):
-    port: str
-    traffic_classes: List[TrafficClass]
-    schedulers: List[Scheduler]
-
-class EgressQosConfig(FlyncBaseModel):
-    qos_per_egress_port: List[PortEgressQosConfig]
-
-# BASE CLASSES FOR INGRESS QoS CONFIG
 class MacAddressFilter(FlyncBaseModel):
     value: str
     mask: Optional[int] = pydantic.Field(default=0)
@@ -141,18 +124,14 @@ class TransportPortFilter(FlyncBaseModel):
     def check_coords(cls, v):
         if any(i <= 0 for i in v):
             raise ValueError("Both integers must be greater than 0")
-
+        
 class FrameFilter(FlyncBaseModel):
-    src_mac: Optional[MacAddressFilter] = pydantic.Field()
-    dst_mac: Optional[MacAddressFilter] = pydantic.Field()
-    vlan_id: Optional[int] = pydantic.Field()
-    pcp: Optional[int] = pydantic.Field()
-    src_ip: Optional[IpAddressFilter] = pydantic.Field()
-    dst_ip: Optional[IpAddressFilter] = pydantic.Field()
-    transport_protocol: Optional[typing.Literal["udp", "tcp"]] = pydantic.Field()
-    src_port: Optional[TransportPortFilter] = pydantic.Field()
-    dst_port: Optional[TransportPortFilter] = pydantic.Field()
-
+    src_mac: Optional[str]
+    dst_mac: Optional[str]
+    vlanid: Optional[int] = Field(..., ge=0, le=4095)
+    pcp: Optional[int] = Field(..., ge=0, le=7)
+    ingress_port: Optional[str]
+    
 
 class SingleRateTwoColorMarker(FlyncBaseModel):
     type: typing.Literal["single_rate_two_color"] = pydantic.Field(default="single_rate_two_color")
@@ -178,21 +157,28 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     ebs: int = pydantic.Field(..., gt=0)
     coupling: bool = pydantic.Field(default=True)
 
-class Policer(FlyncBaseModel):
-    type: Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker] = pydantic.Field(discriminator='type')
-
-class QciStream(FlyncBaseModel):
+class Stream(FlyncBaseModel):
     name: str
-    match_criteria: List[FrameFilter] = pydantic.Field([])
-    policer: Optional[Policer]
+    stream_identification: List[FrameFilter]
+    drop_at_ingress: bool = pydantic.Field(default=False)
+    max_sdu_size: int = pydantic.Field(default=1522, ge=0)
+    policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
+    ipv: int
+    ats: Optional[AtsInstance]
 
+class TrafficClass(FlyncBaseModel):
+    name: str
+    priority: int = pydantic.Field(..., ge=1, le=8)
+    frame_priorities: List[int] = pydantic.Field()
+    internal_priority_values: List[int]
+    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
 
-class PortIngressQosConfig(FlyncBaseModel):
-    port: str
-    streams: List[QciStream] = pydantic.Field([])
+    @field_validator('frame_priorities', mode='after')
+    @classmethod
+    def validate_values(cls, v):
+        if any(not (0 <= item <= 7) for item in v):
+            raise ValueError('All values must be between 0 and 7')
 
-class IngressQosConfig(FlyncBaseModel):
-    qos_per_ingress_port: List[PortIngressQosConfig]
 
 # BASE CLASSES FOR ECU PORT CONFIG
 class EcuPort(FlyncBaseModel):
@@ -247,8 +233,8 @@ class ControllerInterface(FlyncBaseModel):
     name: str
     mac_address: str
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
-    virtual_interfaces: List[VirtualControllerInterface]
-    ptp_config: Optional[PtpConfig] = pydantic.Field()
+    virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
+    ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
 
     @field_validator('mac_address')
     @classmethod
@@ -282,9 +268,10 @@ class SwitchPort(FlyncBaseModel):
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
-    ptp_config: Optional[PtpConfig] = pydantic.Field()
+    ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
+    ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
+    traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
 
-    
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
         return super().model_post_init(__context)
@@ -483,25 +470,25 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         if not mii_switch_port or not mii_iface:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
 
-class SwitchPortToInternalCpu(SwitchPortToXConnection):
-    type: typing.Literal["switch_port_to_internal_cpu"] = pydantic.Field("switch_port_to_internal_cpu")
+# class SwitchPortToInternalCpu(SwitchPortToXConnection):
+#     type: typing.Literal["switch_port_to_internal_cpu"] = pydantic.Field("switch_port_to_internal_cpu")
 
-    _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="internal_cpu_interface")
+#     _iface: ControllerInterface = pydantic.PrivateAttr(default=None)
+#     iface_name: str = pydantic.Field(alias="internal_cpu_interface")
 
-    @property
-    def iface(self) -> ControllerInterface:
-        return self._iface
+#     @property
+#     def iface(self) -> ControllerInterface:
+#         return self._iface
     
-    def validate(self, ecu: 'Ecu'):
-        self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
-        super().validate(ecu)
-        mii_switch_port = self.ecu_switch_port.mii_config
-        mii_iface = self.iface.mii_config
+#     def validate(self, ecu: 'Ecu'):
+#         self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
+#         super().validate(ecu)
+#         mii_switch_port = self.ecu_switch_port.mii_config
+#         mii_iface = self.iface.mii_config
 
-        # Case: Not correct MII config
-        if mii_switch_port or mii_iface:
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII Config must be empty).")
+#         # Case: Not correct MII config
+#         if mii_switch_port or mii_iface:
+#             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII Config must be empty).")
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
@@ -595,7 +582,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
     
 class InternalConnectionUnion(pydantic.RootModel):
     root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, 
-                            SwitchPortToInternalCpu, SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
+                            SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
 
 class InternalTopology(FlyncBaseModel):
     connections: List[InternalConnectionUnion] = pydantic.Field([])
@@ -841,65 +828,13 @@ class SystemTopology(FlyncBaseModel):
 
     def get_all_connections(self):
         return self.connections
-    
-class SyncProperties(FlyncBaseModel):
-    log_sync_init_interval: int = pydantic.Field(..., ge=-124, le=123)
-    log_sync_op_interval: int = pydantic.Field(..., ge=-124, le=123)
-    sync_timeout: int
-    two_step_enabled: bool = pydantic.Field(default=True)
-    followup_tlv: bool = pydantic.Field(default=True)
-    followup_timeout: int
 
-class PdelayProperties(FlyncBaseModel):
-    log_pdelay_init_interval: int = pydantic.Field(..., ge=-124, le=123)
-    log_pdelay_op_interval: int = pydantic.Field(..., ge=-124, le=123)
-    max_neighbor_prop_delay: int = pydantic.Field(..., ge=0) #microseconds
-
-    
-class GptpProfileProperties(FlyncBaseModel):
-    domain: int = Field(..., ge=0, le=255)
-    announce_enabled: bool = pydantic.Field(default=False)
-    signaling_enabled: bool = pydantic.Field(default=False)
-    vlan_id: int = pydantic.Field(..., ge=0, le=4095)
-    dst_mac_address: str
-    sync_properties: SyncProperties
-    pdelay_properties: PdelayProperties
-
-    @field_validator('dst_mac_address')
-    @classmethod
-    def validate_mac_address(cls, value):
-        mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
-        if not mac_pattern.match(value):
-            raise ValueError("Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
-        mac_bytes = value.replace(":", "").replace("-", "")
-        first_byte = int(mac_bytes[:2], 16)
-        if first_byte & 1 != 0:
-            raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
-        return value
-    
-# Time Synchronization
-class TimeSyncProfile(FlyncBaseModel):
-    name: str
-    profile_properties: GptpProfileProperties
-
-
-class TimeSyncConnections(FlyncBaseModel):
-    type: str
-    id: str
-    component1_name: typing.Optional[str] = None
-    component2_name: typing.Optional[str] = None
-
-class TimeSynchronization(FlyncBaseModel):
-    timesync_profiles: List[TimeSyncProfile] = pydantic.Field([])
-    timesync_topology: List[TimeSyncConnections] = pydantic.Field([])
-    _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
-    time_synchronization: TimeSynchronization
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):

@@ -4,7 +4,11 @@
 class flync.flync_model.FlyncModel {
   ecus: List[Ecu] {static}
   system_topology: SystemTopology {static}
-  time_synchronization: TimeSynchronization {static}
+}
+class flync.flync_model.AtsInstance {
+  committed_information_rate: int {static}
+  commited_burst_size: int {static}
+  max_residence_time: int {static}
 }
 class flync.flync_model.AtsShaper {
 }
@@ -29,7 +33,7 @@ class flync.flync_model.ControllerInterface {
   mac_address: str {static}
   mii_config: Union[Mii, Rmii, Sgmii, Rgmii, None] {static}
   virtual_interfaces: List[VirtualControllerInterface] {static}
-  ptp_config: Optional[PtpConfig] {static}
+  ptp_config: Optional[List[PtpPort]] {static}
 }
 class flync.flync_model.ControllerInterfaceToControllerInterface {
   ecu_iface1_name: str {static}
@@ -71,9 +75,6 @@ class flync.flync_model.EcuPortToXConnection {
   ecu_port_name: str {static}
   _ecu_port: EcuPort {static}
 }
-class flync.flync_model.EgressQosConfig {
-  qos_per_egress_port: List[PortEgressQosConfig] {static}
-}
 class flync.flync_model.EnumDumper {
 }
 class flync.flync_model.ExternalConnection {
@@ -88,26 +89,11 @@ class flync.flync_model.FlyncBaseModel {
   _logger: logging.Logger {static}
 }
 class flync.flync_model.FrameFilter {
-  src_mac: Optional[MacAddressFilter] {static}
-  dst_mac: Optional[MacAddressFilter] {static}
-  vlan_id: Optional[int] {static}
+  src_mac: Optional[str] {static}
+  dst_mac: Optional[str] {static}
+  vlanid: Optional[int] {static}
   pcp: Optional[int] {static}
-  src_ip: Optional[IpAddressFilter] {static}
-  dst_ip: Optional[IpAddressFilter] {static}
-  src_port: Optional[TransportPortFilter] {static}
-  dst_port: Optional[TransportPortFilter] {static}
-}
-class flync.flync_model.GptpProfileProperties {
-  domain: int {static}
-  announce_enabled: bool {static}
-  signaling_enabled: bool {static}
-  vlan_id: int {static}
-  dst_mac_address: str {static}
-  sync_properties: SyncProperties {static}
-  pdelay_properties: PdelayProperties {static}
-}
-class flync.flync_model.IngressQosConfig {
-  qos_per_ingress_port: List[PortIngressQosConfig] {static}
+  ingress_port: Optional[str] {static}
 }
 class flync.flync_model.InternalConnection {
   type: str {static}
@@ -117,7 +103,7 @@ class flync.flync_model.InternalConnection {
   _ecu: Ecu {static}
 }
 class flync.flync_model.InternalConnectionUnion {
-  root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, SwitchPortToInternalCpu, SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] {static}
+  root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] {static}
 }
 class flync.flync_model.InternalTopology {
   connections: List[InternalConnectionUnion] {static}
@@ -144,38 +130,27 @@ class flync.flync_model.MulticastGroup {
   address: Union[IPv4Address, IPv6Address] {static}
   ports: List[str] {static}
 }
-class flync.flync_model.PdelayProperties {
-  log_pdelay_init_interval: int {static}
-  log_pdelay_op_interval: int {static}
-  max_neighbor_prop_delay: int {static}
+class flync.flync_model.PtpPdelayConfig {
+  tx_period: int {static}
 }
-class flync.flync_model.Policer {
-  type: Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker] {static}
+class flync.flync_model.PtpPort {
+  domain_id: int {static}
+  src_port_identity: str {static}
+  sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig] {static}
+  pdelay_config: PtpPdelayConfig {static}
 }
-class flync.flync_model.PortEgressQosConfig {
-  port: str {static}
-  traffic_classes: List[TrafficClass] {static}
-  schedulers: List[Scheduler] {static}
+class flync.flync_model.PtpTimeReceiverConfig {
+  sync_timeout: int {static}
+  followup_timeout: int {static}
 }
-class flync.flync_model.PortIngressQosConfig {
-  port: str {static}
-  streams: List[QciStream] {static}
-}
-class flync.flync_model.PtpConfig {
-  profile: str {static}
-}
-class flync.flync_model.QciStream {
-  name: str {static}
-  match_criteria: List[FrameFilter] {static}
-  policer: Optional[Policer] {static}
+class flync.flync_model.PtpTimeTransmitterConfig {
+  tx_period: int {static}
+  two_step: bool {static}
+  tlv: List[int] {static}
 }
 class flync.flync_model.Rgmii {
 }
 class flync.flync_model.Rmii {
-}
-class flync.flync_model.Scheduler {
-  id: int {static}
-  type: Union[StrictPrioScheduler, WeightedRoundRobinScheduler] {static}
 }
 class flync.flync_model.Sgmii {
 }
@@ -189,9 +164,14 @@ class flync.flync_model.SingleRateTwoColorMarker {
   cbs: int {static}
   ebs: int {static}
 }
-class flync.flync_model.StrictPrioScheduler {
-  input_traffic_classes: List[str] {static}
-  output_traffic_classes: Optional[List[str]] {static}
+class flync.flync_model.Stream {
+  name: str {static}
+  stream_identification: List[FrameFilter] {static}
+  drop_at_ingress: bool {static}
+  max_sdu_size: int {static}
+  policer: Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker, None] {static}
+  ipv: int {static}
+  ats: Optional[AtsInstance] {static}
 }
 class flync.flync_model.Switch {
   name: str {static}
@@ -205,13 +185,11 @@ class flync.flync_model.SwitchPort {
   silicon_port_no: int {static}
   default_vlan_id: int {static}
   mii_config: Union[Mii, Rmii, Sgmii, Rgmii, None] {static}
-  ptp_config: Optional[PtpConfig] {static}
+  ptp_config: Optional[List[PtpPort]] {static}
+  ingress_streams: Optional[List[Stream]] {static}
+  traffic_classes: Optional[List[TrafficClass]] {static}
 }
 class flync.flync_model.SwitchPortToControllerInterface {
-  _iface: ControllerInterface {static}
-  iface_name: str {static}
-}
-class flync.flync_model.SwitchPortToInternalCpu {
   _iface: ControllerInterface {static}
   iface_name: str {static}
 }
@@ -223,38 +201,16 @@ class flync.flync_model.SwitchPortToXConnection {
   ecu_switch_port_name: str {static}
   _ecu_switch_port: SwitchPort {static}
 }
-class flync.flync_model.SyncProperties {
-  log_sync_init_interval: int {static}
-  log_sync_op_interval: int {static}
-  sync_timeout: int {static}
-  two_step_enabled: bool {static}
-  followup_tlv: bool {static}
-  followup_timeout: int {static}
-}
 class flync.flync_model.SystemTopology {
   connections: List[ExternalConnection] {static}
-  _flync_model: FlyncModel {static}
-}
-class flync.flync_model.TimeSyncConnections {
-  type: str {static}
-  id: str {static}
-  component1_name: Optional[str] {static}
-  component2_name: Optional[str] {static}
-}
-class flync.flync_model.TimeSyncProfile {
-  name: str {static}
-  profile_properties: GptpProfileProperties {static}
-}
-class flync.flync_model.TimeSynchronization {
-  timesync_profiles: List[TimeSyncProfile] {static}
-  timesync_topology: List[TimeSyncConnections] {static}
   _flync_model: FlyncModel {static}
 }
 class flync.flync_model.TrafficClass {
   name: str {static}
   priority: int {static}
-  pcp_values: List[int] {static}
-  shaper: Union[CbsShaper, AtsShaper, None] {static}
+  frame_priorities: List[int] {static}
+  ipv: List[int] {static}
+  selection_mechanisms: Union[CbsShaper, AtsShaper, None] {static}
 }
 class flync.flync_model.TransportPortFilter {
   value: Optional[int] {static}
@@ -273,15 +229,10 @@ class flync.flync_model.VlanEntry {
   ports: List[str] {static}
   multicast: Optional[List[MulticastGroup]] {static}
 }
-class flync.flync_model.WeightedRoundRobinScheduler {
-  parameter: Any {static}
-  input_traffic_classes: List[str] {static}
-  output_traffic_classes: Optional[List[str]] {static}
-}
 flync.flync_model.FlyncModel *-- flync.flync_model.Ecu
 flync.flync_model.FlyncModel *-- flync.flync_model.SystemTopology
-flync.flync_model.FlyncModel *-- flync.flync_model.TimeSynchronization
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.FlyncModel
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.AtsInstance
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.AtsShaper
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.BaseT1
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.BaseT1S
@@ -294,7 +245,7 @@ flync.flync_model.ControllerInterface *-- flync.flync_model.Rmii
 flync.flync_model.ControllerInterface *-- flync.flync_model.Sgmii
 flync.flync_model.ControllerInterface *-- flync.flync_model.Rgmii
 flync.flync_model.ControllerInterface *-- flync.flync_model.VirtualControllerInterface
-flync.flync_model.ControllerInterface *-- flync.flync_model.PtpConfig
+flync.flync_model.ControllerInterface *-- flync.flync_model.PtpPort
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.ControllerInterface
 flync.flync_model.ControllerInterfaceToControllerInterface *-- flync.flync_model.ControllerInterface
 flync.flync_model.InternalConnection <|-- flync.flync_model.ControllerInterfaceToControllerInterface
@@ -319,26 +270,15 @@ flync.flync_model.EcuPortToSwitchPort *-- flync.flync_model.SwitchPort
 flync.flync_model.EcuPortToXConnection <|-- flync.flync_model.EcuPortToSwitchPort
 flync.flync_model.EcuPortToXConnection *-- flync.flync_model.EcuPort
 flync.flync_model.InternalConnection <|-- flync.flync_model.EcuPortToXConnection
-flync.flync_model.EgressQosConfig *-- flync.flync_model.PortEgressQosConfig
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.EgressQosConfig
 flync.flync_model.ExternalConnection *-- flync.flync_model.EcuPort
 flync.flync_model.ExternalConnection *-- flync.flync_model.SystemTopology
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.ExternalConnection
-flync.flync_model.FrameFilter *-- flync.flync_model.MacAddressFilter
-flync.flync_model.FrameFilter *-- flync.flync_model.IpAddressFilter
-flync.flync_model.FrameFilter *-- flync.flync_model.TransportPortFilter
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.FrameFilter
-flync.flync_model.GptpProfileProperties *-- flync.flync_model.SyncProperties
-flync.flync_model.GptpProfileProperties *-- flync.flync_model.PdelayProperties
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.GptpProfileProperties
-flync.flync_model.IngressQosConfig *-- flync.flync_model.PortIngressQosConfig
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.IngressQosConfig
 flync.flync_model.InternalConnection *-- flync.flync_model.Ecu
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.InternalConnection
 flync.flync_model.InternalConnectionUnion *-- flync.flync_model.EcuPortToSwitchPort
 flync.flync_model.InternalConnectionUnion *-- flync.flync_model.EcuPortToControllerInterface
 flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToControllerInterface
-flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToInternalCpu
 flync.flync_model.InternalConnectionUnion *-- flync.flync_model.SwitchPortToSwitchPort
 flync.flync_model.InternalConnectionUnion *-- flync.flync_model.ControllerInterfaceToControllerInterface
 flync.flync_model.InternalTopology *-- flync.flync_model.InternalConnectionUnion
@@ -349,29 +289,24 @@ flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Ipv6AddressEntry
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.MacAddressFilter
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Mii
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.MulticastGroup
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PdelayProperties
-flync.flync_model.Policer *-- flync.flync_model.SingleRateTwoColorMarker
-flync.flync_model.Policer *-- flync.flync_model.SingleRateThreeColorMarker
-flync.flync_model.Policer *-- flync.flync_model.DoubleRateThreeColorMarker
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Policer
-flync.flync_model.PortEgressQosConfig *-- flync.flync_model.TrafficClass
-flync.flync_model.PortEgressQosConfig *-- flync.flync_model.Scheduler
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PortEgressQosConfig
-flync.flync_model.PortIngressQosConfig *-- flync.flync_model.QciStream
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PortIngressQosConfig
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PtpConfig
-flync.flync_model.QciStream *-- flync.flync_model.FrameFilter
-flync.flync_model.QciStream *-- flync.flync_model.Policer
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.QciStream
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PtpPdelayConfig
+flync.flync_model.PtpPort *-- flync.flync_model.PtpTimeTransmitterConfig
+flync.flync_model.PtpPort *-- flync.flync_model.PtpTimeReceiverConfig
+flync.flync_model.PtpPort *-- flync.flync_model.PtpPdelayConfig
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PtpPort
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PtpTimeReceiverConfig
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.PtpTimeTransmitterConfig
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Rgmii
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Rmii
-flync.flync_model.Scheduler *-- flync.flync_model.StrictPrioScheduler
-flync.flync_model.Scheduler *-- flync.flync_model.WeightedRoundRobinScheduler
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Scheduler
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Sgmii
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.SingleRateThreeColorMarker
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.SingleRateTwoColorMarker
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.StrictPrioScheduler
+flync.flync_model.Stream *-- flync.flync_model.FrameFilter
+flync.flync_model.Stream *-- flync.flync_model.SingleRateTwoColorMarker
+flync.flync_model.Stream *-- flync.flync_model.SingleRateThreeColorMarker
+flync.flync_model.Stream *-- flync.flync_model.DoubleRateThreeColorMarker
+flync.flync_model.Stream *-- flync.flync_model.AtsInstance
+flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Stream
 flync.flync_model.Switch *-- flync.flync_model.SwitchPort
 flync.flync_model.Switch *-- flync.flync_model.VlanEntry
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.Switch
@@ -380,27 +315,19 @@ flync.flync_model.SwitchPort *-- flync.flync_model.Mii
 flync.flync_model.SwitchPort *-- flync.flync_model.Rmii
 flync.flync_model.SwitchPort *-- flync.flync_model.Sgmii
 flync.flync_model.SwitchPort *-- flync.flync_model.Rgmii
-flync.flync_model.SwitchPort *-- flync.flync_model.PtpConfig
+flync.flync_model.SwitchPort *-- flync.flync_model.PtpPort
+flync.flync_model.SwitchPort *-- flync.flync_model.Stream
+flync.flync_model.SwitchPort *-- flync.flync_model.TrafficClass
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.SwitchPort
 flync.flync_model.SwitchPortToControllerInterface *-- flync.flync_model.ControllerInterface
 flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToControllerInterface
-flync.flync_model.SwitchPortToInternalCpu *-- flync.flync_model.ControllerInterface
-flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToInternalCpu
 flync.flync_model.SwitchPortToSwitchPort *-- flync.flync_model.SwitchPort
 flync.flync_model.SwitchPortToXConnection <|-- flync.flync_model.SwitchPortToSwitchPort
 flync.flync_model.SwitchPortToXConnection *-- flync.flync_model.SwitchPort
 flync.flync_model.InternalConnection <|-- flync.flync_model.SwitchPortToXConnection
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.SyncProperties
 flync.flync_model.SystemTopology *-- flync.flync_model.ExternalConnection
 flync.flync_model.SystemTopology *-- flync.flync_model.FlyncModel
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.SystemTopology
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.TimeSyncConnections
-flync.flync_model.TimeSyncProfile *-- flync.flync_model.GptpProfileProperties
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.TimeSyncProfile
-flync.flync_model.TimeSynchronization *-- flync.flync_model.TimeSyncProfile
-flync.flync_model.TimeSynchronization *-- flync.flync_model.TimeSyncConnections
-flync.flync_model.TimeSynchronization *-- flync.flync_model.FlyncModel
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.TimeSynchronization
 flync.flync_model.TrafficClass *-- flync.flync_model.CbsShaper
 flync.flync_model.TrafficClass *-- flync.flync_model.AtsShaper
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.TrafficClass
@@ -410,6 +337,5 @@ flync.flync_model.VirtualControllerInterface *-- flync.flync_model.Ipv6AddressEn
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.VirtualControllerInterface
 flync.flync_model.VlanEntry *-- flync.flync_model.MulticastGroup
 flync.flync_model.FlyncBaseModel <|-- flync.flync_model.VlanEntry
-flync.flync_model.FlyncBaseModel <|-- flync.flync_model.WeightedRoundRobinScheduler
 footer Generated by //py2puml//
 @enduml
