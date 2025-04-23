@@ -1,6 +1,8 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_model import Mii, Rmii, Sgmii, Rgmii, EcuPort, SwitchPort, BaseT1
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1
+from flync.flync_4_ecu.switch import SwitchPort
+from flync.flync_4_ecu.port import EcuPort
 
 # Positive Tests for MII Config in ECU Ports
 

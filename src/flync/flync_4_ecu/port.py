@@ -1,10 +1,10 @@
 from pydantic import PrivateAttr
 from typing import Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 if TYPE_CHECKING:
-    from flync.ecu.ecu import Ecu
+    from flync.flync_4_ecu.ecu import Ecu
 import pydantic
 from flync.base_model import FlyncBaseModel
-from flync.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S
 import os
 
 class EcuPort(FlyncBaseModel):

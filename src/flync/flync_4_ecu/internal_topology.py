@@ -5,10 +5,10 @@ from ipaddress import IPv4Address, IPv6Address
 import pydantic
 from flync.base_model import FlyncBaseModel
 if TYPE_CHECKING:
-    from flync.ecu.port import EcuPort
-    from flync.ecu.switch import SwitchPort
-    from flync.ecu.controller import ControllerInterface
-    from flync.ecu.ecu import Ecu
+    from flync.flync_4_ecu.port import EcuPort
+    from flync.flync_4_ecu.switch import SwitchPort
+    from flync.flync_4_ecu.controller import ControllerInterface
+    from flync.flync_4_ecu.ecu import Ecu
 
 
 # BASE CLASSES FOR INTERNAL TOPOLOGY

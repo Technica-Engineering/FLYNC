@@ -1,5 +1,9 @@
 import pytest
-from flync.flync_model import VirtualControllerInterface, MulticastGroup, IPv6Address, Ipv6AddressEntry,IPv4Address, Ipv4AddressEntry, Mii, EcuPort, BaseT1, SwitchPort, Controller, ControllerInterface
+from flync.flync_4_ecu.controller import VirtualControllerInterface, IPv6Address, Ipv6AddressEntry, IPv4Address, Ipv4AddressEntry, Controller, ControllerInterface
+from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort
+from flync.flync_4_ecu.port import EcuPort
+from flync.flync_4_ecu.phy import Mii, BaseT1
+
 
 @pytest.fixture(scope="session")
 def ipv4_entry():

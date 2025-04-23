@@ -11,13 +11,13 @@ import os
 from pathlib import Path
 import pydantic_yaml
 from flync.base_model import FlyncBaseModel
-from flync.timesync import *
-from flync.qos import *
-from flync.phy import *
-from flync.ecu.port import EcuPort
+from flync.flync_4_tsn.timesync import *
+from flync.flync_4_tsn.qos import *
+from flync.flync_4_ecu.phy import *
+from flync.flync_4_ecu.port import EcuPort
 if TYPE_CHECKING:
-    from flync.ecu.ecu import Ecu
-    from flync.system_topology import SystemTopology
+    from flync.flync_4_ecu.ecu import Ecu
+    from flync.flync_4_topology.system_topology import SystemTopology
 
 
 # BASE CLASS FOR FLYNC MODEL
@@ -90,8 +90,8 @@ class EnumDumper(yaml.Dumper):
         return super(EnumDumper, self).increase_indent(flow, False)
 
 
-from flync.ecu.ecu import Ecu
-from flync.system_topology import SystemTopology
+from flync.flync_4_ecu.ecu import Ecu
+from flync.flync_4_topology.system_topology import SystemTopology
 
 res = FlyncModel.model_rebuild(
     _types_namespace = dict(

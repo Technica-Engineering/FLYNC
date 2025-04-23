@@ -3,9 +3,9 @@ from typing import List, Optional, Union, ClassVar, Dict
 from ipaddress import IPv4Address, IPv6Address
 import pydantic
 from flync.base_model import FlyncBaseModel
-from flync.phy import Mii, Rmii, Sgmii, Rgmii
-from flync.timesync import PtpPort
-from flync.qos import TrafficClass, Stream
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
+from flync.flync_4_tsn.timesync import PtpPort
+from flync.flync_4_tsn.qos import TrafficClass, Stream
 
 class SwitchPort(FlyncBaseModel):
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})

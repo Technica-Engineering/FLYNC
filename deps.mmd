@@ -1,0 +1,226 @@
+classDiagram
+
+    class Rmii {
+        type: Literal['RMII'] = 'RMII'
+        speed: Literal[100, 10] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class PtpTimeTransmitterConfig {
+        tx_period: int
+        two_step: bool
+        tlv: list[int]
+    }
+
+    class IpAddressFilter {
+        value: str
+        mask: int | None = 0
+    }
+
+    class FrameFilter {
+        src_mac: str | None
+        dst_mac: str | None
+        vlanid: int | None
+        pcp: int | None
+        ingress_port: str | None
+    }
+
+    class SingleRateTwoColorMarker {
+        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[False] = False
+    }
+
+    class EcuPort {
+        type: Literal['Port'] = 'Port'
+        name: str
+        mdi_config: BaseT1 | BaseT1S = BaseT1
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+    }
+
+    class FlyncModel {
+        ecus: list[Ecu]
+        system_topology: SystemTopology
+    }
+
+    class CbsShaper {
+        type: Literal['cbs'] = 'cbs'
+        idleslope: int
+        hilimit: int
+        lolimit: int
+    }
+
+    class BaseT1S {
+        mode: Literal['BASE-T1S'] = 'BASE-T1S'
+        speed: Literal[10] = 10
+        duplex: Literal['half'] = 'half'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
+    }
+
+    class SingleRateThreeColorMarker {
+        type: Literal['single_rate_three_color'] = 'single_rate_three_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[True] = True
+    }
+
+    class PtpTimeReceiverConfig {
+        sync_timeout: int
+        followup_timeout: int
+    }
+
+    class TrafficClass {
+        name: str
+        priority: int
+        frame_priorities: list[int]
+        internal_priority_values: list[int]
+        selection_mechanisms: CbsShaper | AtsShaper | None
+    }
+
+    class Sgmii {
+        type: Literal['SGMII'] = 'SGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class DoubleRateThreeColorMarker {
+        type: Literal['double_rate_three_color'] = 'double_rate_three_color'
+        cir: int
+        cbs: int
+        eir: int
+        ebs: int
+        coupling: bool = True
+    }
+
+    class Rgmii {
+        type: Literal['RGMII'] = 'RGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class AtsShaper {
+        type: Literal['ats'] = 'ats'
+    }
+
+    class Mii {
+        type: Literal['MII'] = 'MII'
+        speed: Literal[100] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Stream {
+        name: str
+        stream_identification: list[FrameFilter]
+        drop_at_ingress: bool = False
+        max_sdu_size: int = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
+        ipv: int
+        ats: AtsInstance | None
+    }
+
+    class PtpPdelayConfig {
+        tx_period: int
+    }
+
+    class MacAddressFilter {
+        value: str
+        mask: int | None = 0
+    }
+
+    class Ecu {
+        name: str
+        ports: list[EcuPort]
+        controllers: list[Controller]
+        switches: list[Switch] | None
+        topology: InternalTopology
+    }
+
+    class SystemTopology {
+        connections: list[ExternalConnection] = []
+    }
+
+    class BaseT1 {
+        mode: Literal['BASE-T1'] = 'BASE-T1'
+        speed: Literal[100, 1000]
+        duplex: Literal['full'] = 'full'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
+    }
+
+    class AtsInstance {
+        committed_information_rate: int
+        commited_burst_size: int
+        max_residence_time: int
+    }
+
+    class TransportPortFilter {
+        value: int | None
+        range: tuple[int, int] | None
+    }
+
+    class PtpPort {
+        domain_id: int
+        src_port_identity: str
+        sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig
+        pdelay_config: PtpPdelayConfig
+    }
+
+    class FlyncBaseModel {
+    }
+
+    PtpPort ..> PtpTimeReceiverConfig
+    PtpPort ..> PtpPdelayConfig
+    PtpPort ..> PtpTimeTransmitterConfig
+    Stream ..> DoubleRateThreeColorMarker
+    Stream ..> AtsInstance
+    Stream ..> SingleRateThreeColorMarker
+    Stream ..> FrameFilter
+    Stream ..> SingleRateTwoColorMarker
+    TrafficClass ..> AtsShaper
+    TrafficClass ..> CbsShaper
+    EcuPort ..> Rmii
+    EcuPort ..> BaseT1
+    EcuPort ..> BaseT1S
+    EcuPort ..> Mii
+    EcuPort ..> Sgmii
+    EcuPort ..> Rgmii
+    FlyncModel ..> SystemTopology
+    FlyncModel ..> Ecu
+    Ecu ..> EcuPort
+    Ecu ..> Switch
+    Ecu ..> Controller
+    Ecu ..> InternalTopology
+    SystemTopology ..> ExternalConnection
+
+    FlyncBaseModel <|-- PtpTimeTransmitterConfig
+    FlyncBaseModel <|-- FrameFilter
+    FlyncBaseModel <|-- SingleRateTwoColorMarker
+    FlyncBaseModel <|-- FlyncModel
+    FlyncBaseModel <|-- CbsShaper
+    FlyncBaseModel <|-- BaseT1S
+    FlyncBaseModel <|-- SingleRateThreeColorMarker
+    FlyncBaseModel <|-- PtpTimeReceiverConfig
+    FlyncBaseModel <|-- Rgmii
+    FlyncBaseModel <|-- Stream
+    FlyncBaseModel <|-- MacAddressFilter
+    FlyncBaseModel <|-- Rmii
+    FlyncBaseModel <|-- IpAddressFilter
+    FlyncBaseModel <|-- EcuPort
+    FlyncBaseModel <|-- Sgmii
+    FlyncBaseModel <|-- TrafficClass
+    FlyncBaseModel <|-- DoubleRateThreeColorMarker
+    FlyncBaseModel <|-- AtsShaper
+    FlyncBaseModel <|-- Mii
+    FlyncBaseModel <|-- SystemTopology
+    FlyncBaseModel <|-- PtpPdelayConfig
+    FlyncBaseModel <|-- Ecu
+    FlyncBaseModel <|-- BaseT1
+    FlyncBaseModel <|-- AtsInstance
+    FlyncBaseModel <|-- TransportPortFilter
+    FlyncBaseModel <|-- PtpPort

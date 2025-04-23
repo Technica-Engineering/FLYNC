@@ -8,10 +8,10 @@ import re
 from pathlib import Path
 from flync.base_model import FlyncBaseModel
 if TYPE_CHECKING:
-    from flync.ecu.port import EcuPort
-    from flync.ecu.switch import Switch, SwitchPort
-    from flync.ecu.controller import Controller
-    from flync.ecu.internal_topology import InternalTopology
+    from flync.flync_4_ecu.port import EcuPort
+    from flync.flync_4_ecu.switch import Switch, SwitchPort
+    from flync.flync_4_ecu.controller import Controller
+    from flync.flync_4_ecu.internal_topology import InternalTopology
 
 
 
@@ -151,7 +151,7 @@ class Ecu(FlyncBaseModel):
         return int_ports
     
 
-from flync.ecu import port, switch, controller, internal_topology
+from flync.flync_4_ecu import port, switch, controller, internal_topology
 
 Ecu.model_rebuild(
     _types_namespace=dict(

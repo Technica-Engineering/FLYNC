@@ -1,11 +1,13 @@
 from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
 import typing
 import logging
-from typing import List
+from typing import List, TYPE_CHECKING
 import pydantic
 from pathlib import Path
 from flync.base_model import FlyncBaseModel
-from flync.ecu.port import EcuPort
+from flync.flync_4_ecu.port import EcuPort
+if TYPE_CHECKING:
+    from flync.flync_model import FlyncModel
 
 # BASE CLASSES FOR SYSTEM TOPOLOGY
 

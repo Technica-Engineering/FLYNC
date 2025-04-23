@@ -3,13 +3,13 @@ import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 if TYPE_CHECKING:
-    from flync.ecu.ecu import Ecu
+    from flync.flync_4_ecu.ecu import Ecu
 from ipaddress import IPv4Address, IPv6Address
 import pydantic
 import re
 from flync.base_model import FlyncBaseModel
-from flync.phy import Mii, Rmii, Sgmii, Rgmii
-from flync.timesync import PtpPort
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
+from flync.flync_4_tsn.timesync import PtpPort
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(FlyncBaseModel):

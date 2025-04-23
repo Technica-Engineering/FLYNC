@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_model import Controller, ControllerInterface, Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface
+from flync.flync_4_ecu.controller import VirtualControllerInterface, Ipv6AddressEntry, Ipv4AddressEntry, Controller, ControllerInterface
 
 def test_positive_controller_interface_config(ipv6_entry: Ipv6AddressEntry, ipv4_entry: Ipv4AddressEntry, virtual_controller_interface: VirtualControllerInterface):
     ctrl_interface = {'name': 'interface_test',

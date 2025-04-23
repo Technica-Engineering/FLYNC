@@ -1,7 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from flync.flync_model import BaseT1S, BaseT1, EcuPort, Mii
+from flync.flync_4_ecu.phy import BaseT1S, BaseT1, Mii
+from flync.flync_4_ecu.port import EcuPort
 
 # Positive MDI Tests
 def test_positive_100baset1_config():

@@ -1,5 +1,6 @@
 import pytest
-from flync.flync_model import Ipv4AddressEntry, Ipv6AddressEntry, Mii, VirtualControllerInterface, ControllerInterface
+from flync.flync_4_ecu.controller import Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface, ControllerInterface
+from flync.flync_4_ecu.phy import Mii
 from pydantic import ValidationError
 
 def test_positive_controller_viface_single_ipv4(ipv4_entry: Ipv4AddressEntry):
