@@ -137,7 +137,7 @@ class Method(pydantic.BaseModel, abc.ABC):
             description="method identifier unique for the service interface"
         )
         
-    input_parameters: typing.Optional[typing.Dict[str, AllTypes]] = pydantic.Field(default={})
+    input_parameters: typing.Optional[typing.Dict[str, AllTypes]] = pydantic.Field(default_factory=dict)
 
     @abc.abstractmethod
     def __init__(self, *args, **kwargs):
