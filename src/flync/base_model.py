@@ -1,0 +1,14 @@
+from pydantic import BaseModel
+import logging
+import pydantic
+
+class FlyncBaseModel(BaseModel):
+    _logger: logging.Logger = pydantic.PrivateAttr(default=None)
+
+    @property
+    def logger(self):
+        return self._logger
+
+    def model_post_init(self, __context):
+        self._logger = logging.getLogger(self.__class__.__name__)
+        return super().model_post_init(__context)

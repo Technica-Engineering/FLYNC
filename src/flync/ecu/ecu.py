@@ -1,0 +1,163 @@
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+import typing
+import logging
+from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
+from ipaddress import IPv4Address, IPv6Address
+import pydantic
+import re
+from pathlib import Path
+from flync.base_model import FlyncBaseModel
+if TYPE_CHECKING:
+    from flync.ecu.port import EcuPort
+    from flync.ecu.switch import Switch, SwitchPort
+    from flync.ecu.controller import Controller
+    from flync.ecu.internal_topology import InternalTopology
+
+
+
+# BASE CLASS for ECU CONFIG
+class Ecu(FlyncBaseModel):
+    name: str
+    ports: List['EcuPort'] = pydantic.Field(min_length=1)
+    controllers: List['Controller']
+    switches: Optional[List['Switch']]
+    topology: 'InternalTopology'
+
+    @pydantic.model_validator(mode='after')
+    def post_validation(self, info):
+        """
+        allows the children attributes to access ._ecu
+        """
+        [setattr(p, '_ecu', self) for p in self.ports]
+        [c.root.validate(self) for c in self.topology.connections]
+        return self
+
+    @classmethod
+    def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
+        """Load ECU data from its folder."""
+        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
+        ecu_path = base_dir / "ecus" / ecu_name
+        controllers_path = ecu_path / "controllers"
+        switches_path = ecu_path / "switches"
+        ecu_ports_path = ecu_path / "ports"
+        int_topology_path = ecu_path / "internal_topology"
+
+        logger.info(f"\nLoading ECU: {ecu_name}")
+        logger.info(f"Checking directory: {ecu_path.resolve()}")
+        logger.info(f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})")
+        logger.info(f"Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
+        logger.info(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
+        logger.info(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
+        import yaml
+        # Parse ECU Ports (Single File Expected)
+        if ecu_ports_path.exists():
+            yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
+            logger.info(f"Found ECU Port files: {[f.name for f in yaml_files]}")
+
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    ecu_ports = data.get("ports", [])
+
+        logger.info(f"Parsed ECU Ports: {ecu_ports}")
+
+        # Parse Switches (Multiple Files Possible)
+        switches = []
+        if switches_path.exists():
+            yaml_files = list(switches_path.glob("*.yaml")) + list(switches_path.glob("*.yml"))
+            logger.info(f"Found Switch files: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as f:
+                        switch = yaml.load(f, yaml.SafeLoader)
+                        logger.info(f"Parsed Switch: {switch}")
+                        switches.append(switch)
+
+        # Parse Internal Topology (Single File Expected)
+        int_topology = None
+        if int_topology_path.exists():
+            yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
+            logger.info(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                        int_topology = yaml.load(file, yaml.SafeLoader)
+                logger.info(f"Parsed Internal Topology: {int_topology}")
+
+        # Parse Controllers (Multiple Files Possible)
+        controllers = []
+        if controllers_path.exists():
+            yaml_files = list(controllers_path.glob("*.yaml")) + list(controllers_path.glob("*.yml"))
+            logger.info(f"Found Controller files: {[f.name for f in yaml_files]}")
+            for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as f:
+                        controller = yaml.load(f, yaml.SafeLoader)
+                        logger.info(f"Parsed Controller: {controller}")
+                        controllers.append(controller)
+
+        ecu = cls.model_validate(
+            dict(
+                name=ecu_name,
+                controllers=controllers,
+                ports=ecu_ports,
+                switches=switches if switches else None,  # Avoid empty lists if no switches
+                topology=int_topology
+            )
+        )
+
+        logger.info(f"Finished Parsing ECU: {ecu_name}")
+        return ecu
+    
+    def get_all_controllers(self):
+        """Return a list of all controllers of the ECU."""
+        return self.controllers
+    
+    def get_all_ports(self):
+        """Return a list of all ports of the ECU."""
+        return self.ports
+    
+    def get_all_switches(self):
+        """Return a list of all switches of the ECU."""
+        return self.switches
+    
+    def get_internal_topology(self):
+        """Return a list of all switches of the ECU."""
+        return self.topology
+    
+    def get_all_interfaces(self):
+        """Return a list of all physical interfaces of the ECU."""
+        interfaces = []
+        for controller in self.controllers:
+            for iface in controller.interfaces:
+                if iface:
+                    interfaces.append(iface)
+        return interfaces if interfaces else None
+    
+    def get_all_switch_external_ports(self) -> List['SwitchPort']:
+        """Return a list of all external ports of the ECU."""
+        ext_ports = []
+        for switch in self.switches:
+            for port in switch.ports:
+                if port:
+                    ext_ports.append(port)
+        return ext_ports
+    
+    def get_all_switch_internal_ports(self) -> List['SwitchPort']:
+        """Return a list of all internal ports of the ECU."""
+        int_ports = []
+        for switch in self.switches:
+            for port in switch.internal_ports:
+                if port:
+                    int_ports.append(port)
+        return int_ports
+    
+
+from flync.ecu import port, switch, controller, internal_topology
+
+Ecu.model_rebuild(
+    _types_namespace=dict(
+        EcuPort=port.EcuPort,
+        Switch=switch.Switch,
+        Controller=controller.Controller,
+        InternalTopology=internal_topology.InternalTopology,
+    )
+)
