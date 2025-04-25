@@ -7,6 +7,10 @@ ports:
     type: RMII
     speed: 100
     mode: MAC
+  ptp_config: null
+  ingress_streams:
+  traffic_classes:
+
 internal_ports:
 - name: couplingPort_from_switch2_to_switch1
   silicon_port_no: 2
@@ -15,4 +19,7 @@ internal_ports:
     type: RMII
     speed: 100
     mode: PHY
+  ptp_config: null
+  ingress_streams:
+  traffic_classes:
 vlans: []
