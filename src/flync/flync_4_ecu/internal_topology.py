@@ -158,7 +158,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         return self._iface
     
     def validate(self, ecu: 'Ecu'):
-        self._iface = {c.name: c for c in ecu.int()}[self.iface_name]
+        self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_iface = self.iface.mii_config

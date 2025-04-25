@@ -15,7 +15,7 @@ import flync.flync_4_tsn.qos
 import flync.flync_model
 import flync.flync_4_tsn
 
-generator = pydantic_mermaid.MermaidGenerator(flync.flync_4_tsn.qos)
+generator = pydantic_mermaid.MermaidGenerator(flync)
 generator.generate_allow_list('', Relations.Inheritance)
 deps = generator.generate_chart()[len('```mermaid\n'):-4]
 print(deps)
