@@ -1,6 +1,6 @@
 import pytest
 from flync.flync_4_ecu.controller import VirtualControllerInterface, IPv6Address, Ipv6AddressEntry, IPv4Address, Ipv4AddressEntry, Controller, ControllerInterface
-from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort
+from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
 
@@ -20,6 +20,11 @@ def ipv6_entry():
         ipv6prefix = 128
     )
     yield ipv6_entry
+
+@pytest.fixture(scope="session")
+def vlan_entry():
+    vlan_entry = VlanEntry(name="vlan_test", id=10, default_priority=1, ports=["port1"], multicast=None)
+    yield vlan_entry
 
 @pytest.fixture(scope="session")
 def mcastv4_group():
