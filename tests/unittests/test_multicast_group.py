@@ -1,7 +1,7 @@
 import pytest
 
 from pydantic import ValidationError
-from flync.flync_model import MulticastGroup, VlanEntry
+from flync.flync_4_ecu.switch import MulticastGroup, VlanEntry
 
 def test_positive_multicast_ipv4_group():
     mcast_group = {'address': '224.0.0.1', 'ports': ['port1', 'port2']}

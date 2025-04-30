@@ -1,5 +1,5 @@
 import pytest
-from flync.flync_model import InternalTopology, EcuPortToSwitchPort,SwitchPortToSwitchPort, EcuPort, SwitchPort, SwitchPortToControllerInterface
+from flync.flync_4_ecu.internal_topology import InternalTopology, EcuPortToSwitchPort,SwitchPortToSwitchPort,SwitchPortToControllerInterface
 
 def test_internal_topology_chooses_ecu_port_to_switch_port_if_type_expected():
     kwargs = {

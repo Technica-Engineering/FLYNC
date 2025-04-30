@@ -3,14 +3,16 @@ import logging
 from pathlib import Path
 import pydantic_yaml
 from pydantic import ValidationError
-from flync.flync_model import Ecu, SystemTopology, FlyncModel  # Assuming your Pydantic model definitions are in config_classes.py
+from flync.flync_4_ecu.ecu import Ecu
+from flync.flync_4_topology.system_topology import SystemTopology
+from flync.flync_model import FlyncModel
 
 
 BASE_DIR = Path("examples/flync_basic_example")
 
 def load_ecus() -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
-    ecu_dir = BASE_DIR / "ECUs"
+    ecu_dir = BASE_DIR / "ecus"
     ecus = [] 
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():

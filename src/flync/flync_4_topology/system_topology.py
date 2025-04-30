@@ -1,0 +1,111 @@
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+import typing
+import logging
+from typing import List, TYPE_CHECKING
+import pydantic
+from pathlib import Path
+from flync.base_model import FlyncBaseModel
+from flync.flync_4_ecu.port import EcuPort
+if TYPE_CHECKING:
+    from flync.flync_model import FlyncModel
+
+# BASE CLASSES FOR SYSTEM TOPOLOGY
+
+class ExternalConnection(FlyncBaseModel):
+    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
+    id: str
+    ecu1_port_name: str = pydantic.Field(alias="ecu1_port")
+    ecu2_port_name: str = pydantic.Field(alias="ecu2_port")
+
+    _ecu1_port: EcuPort = pydantic.PrivateAttr(default=None)
+    _ecu2_port: EcuPort = pydantic.PrivateAttr(default=None)
+
+    @property
+    def ecu1_port(self) -> EcuPort:
+        return self._ecu1_port
+
+    @property
+    def ecu2_port(self) -> EcuPort:
+        return self._ecu2_port
+
+    _system_topology: 'SystemTopology' = pydantic.PrivateAttr(default=None)
+
+    def validate(self, flync_model: 'FlyncModel', system_topology: 'SystemTopology'):
+        self._system_topology = system_topology
+        self._ecu1_port = flync_model.get_all_ecu_ports_by_name()[self.ecu1_port_name]
+        self._ecu2_port = flync_model.get_all_ecu_ports_by_name()[self.ecu2_port_name]
+    
+        mdi_ecu1_port = self.ecu1_port.mdi_config
+        mdi_ecu2_port = self.ecu2_port.mdi_config
+
+        # If no MDI config exists, error
+        if not mdi_ecu1_port or not mdi_ecu2_port:
+            raise ValueError(f"One or both ports missing MDI config: {self.ecu1_port.ecu.name}:{self.ecu1_port_name}, {self.ecu2_port.ecu.name}:{self.ecu2_port_name}")
+        # Check mdi mode
+        if mdi_ecu1_port.mode != mdi_ecu2_port.mode:
+            raise ValueError(f"Incompatible MDI Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.mode}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.mode})")
+        # Check mdi speed
+        if mdi_ecu1_port.speed != mdi_ecu2_port.speed:
+            raise ValueError(f"Incompatible MDI Speed: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.speed}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.speed})")
+
+        # Check mdi duplex mode
+        if mdi_ecu1_port.duplex != mdi_ecu2_port.duplex:
+            raise ValueError(f"Incompatible MDI Duplex Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.duplex}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.duplex})")
+
+        # Check mdi role (should be complementary, e.g., MASTER ↔ SLAVE)
+        if mdi_ecu1_port.role == mdi_ecu2_port.role:
+            raise ValueError(f"Incompatible MDI Roles: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.role}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.role})")
+
+        # Check mdi autonegotiation
+        if mdi_ecu1_port.autonegotiation != mdi_ecu2_port.autonegotiation:
+            raise ValueError(f"Incompatible MDI Autonegotiation: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.autonegotiation}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.autonegotiation})")
+        # Check mdi speed
+
+        self.logger.info(f"Connection {self.id} passed MDI compatibility check.")
+
+class SystemTopology(FlyncBaseModel):
+    connections: List[ExternalConnection] = pydantic.Field([])
+    _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
+
+    @property
+    def flync_model(self) -> 'FlyncModel':
+        return self._flync_model
+
+    def validate(self, flync_model: 'FlyncModel'):
+        self._flync_model = flync_model
+        [c.validate(flync_model, self) for c in self.connections]
+
+    @classmethod
+    def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
+        """Load System Topology from its folder."""
+        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
+        topology_path = base_dir / "topology"
+
+        logger.info(f"\nLoading System Topology")
+        logger.info(f"Checking directory: {topology_path.resolve()}")
+        logger.info(f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})")
+
+        import yaml
+        # Parse Topology (Single File Expected)
+        if topology_path.exists():
+            yaml_files = list(topology_path.glob("*.yaml")) + list(topology_path.glob("*.yml"))
+            logger.info(f"Found System Topology file: {[f.name for f in yaml_files]}")
+
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    topology_conns = data.get("connections", [])
+
+            logger.info(f"Parsed Topology Connections: {topology_conns}")
+            
+        system_topology = cls.model_validate(
+            dict(
+                connections= topology_conns
+            )
+        )
+
+        logger.info(f"Finished Parsing System Topology")
+        return system_topology
+
+    def get_all_connections(self):
+        return self.connections
