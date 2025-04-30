@@ -4,6 +4,8 @@ import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict
 import pydantic
 from flync.base_model import FlyncBaseModel
+import re
+from ipaddress import IPv4Address, IPv6Address
 
 # BASE CLASSES FOR IEEE802.1Q QoS CONFIG
 class AtsInstance(FlyncBaseModel):
@@ -20,31 +22,31 @@ class CbsShaper(FlyncBaseModel):
     hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
     lolimit: int = pydantic.Field(..., ge=-1000000000, le=0)
 
-
-class MacAddressFilter(FlyncBaseModel):
-    value: str
-    mask: Optional[int] = pydantic.Field(default=0)
-
-class IpAddressFilter(FlyncBaseModel):
-    value: str
-    mask: Optional[int] = pydantic.Field(default=0)
-
-class TransportPortFilter(FlyncBaseModel):
-    value: Optional[int] = pydantic.Field(..., gt=0)
-    range: Optional[typing.Tuple[int, int]] = pydantic.Field()
-
-    @field_validator('range')
-    @classmethod
-    def check_coords(cls, v):
-        if any(i <= 0 for i in v):
-            raise ValueError("Both integers must be greater than 0")
         
 class FrameFilter(FlyncBaseModel):
-    src_mac: Optional[str]
-    dst_mac: Optional[str]
-    vlanid: Optional[int] = Field(..., ge=0, le=4095)
-    pcp: Optional[int] = Field(..., ge=0, le=7)
-    ingress_port: Optional[str]
+    src_mac: Optional[str] = pydantic.Field(default=None)
+    dst_mac: Optional[str] = pydantic.Field(default=None)
+    vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
+    pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
+    src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    src_port: Optional[str] = pydantic.Field(default=None, ge=1)
+    dst_port: Optional[str] = pydantic.Field(default=None, ge=1)
+
+    @field_validator('src_mac', 'dst_mac', mode="after")
+    @classmethod
+    def validate_mac_address(cls, value):
+        # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
+        mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+        if not mac_pattern.match(value):
+            raise ValueError("Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+        # Check if the MAC address is unicast (first byte's least significant bit should be 0)
+        mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
+        first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
+        
+        if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
+            raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
+        return value
     
 
 class SingleRateTwoColorMarker(FlyncBaseModel):
@@ -72,23 +74,16 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     coupling: bool = pydantic.Field(default=True)
 
 class Stream(FlyncBaseModel):
-    name: str
-    stream_identification: List[FrameFilter]
+    name: str = pydantic.Field()
+    stream_identification: List[FrameFilter] = pydantic.Field([])
     drop_at_ingress: bool = pydantic.Field(default=False)
     max_sdu_size: int = pydantic.Field(default=1522, ge=0)
     policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
-    ipv: int
-    ats: Optional[AtsInstance]
+    ipv: int = pydantic.Field(..., ge=0, le=7)
+    ats: Optional[AtsInstance] = pydantic.Field()
 
 class TrafficClass(FlyncBaseModel):
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
-    frame_priorities: List[int] = pydantic.Field()
     internal_priority_values: List[int]
     selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
-
-    @field_validator('frame_priorities', mode='after')
-    @classmethod
-    def validate_values(cls, v):
-        if any(not (0 <= item <= 7) for item in v):
-            raise ValueError('All values must be between 0 and 7')

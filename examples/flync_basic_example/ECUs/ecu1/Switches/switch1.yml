@@ -19,13 +19,11 @@ ports:
   traffic_classes:
     - name: high_prio_traffic
       priority: 1
-      frame_priorities: [2, 3]
       internal_priority_values: [2, 3]
       selection_mechanisms:
         type: ats
     - name: mid_prio_traffic
       priority: 3
-      frame_priorities: [4, 5]
       internal_priority_values: [4, 5]
       selection_mechanisms:
         type: cbs

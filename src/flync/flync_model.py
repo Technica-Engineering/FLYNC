@@ -1,5 +1,5 @@
 import typing
-from typing import List, TYPE_CHECKING
+from typing import Tuple, List, Set, Any, TYPE_CHECKING
 from enum import Enum
 import pydantic
 import yaml
@@ -7,7 +7,10 @@ from flync.base_model import FlyncBaseModel
 from flync.flync_4_tsn.timesync import *
 from flync.flync_4_tsn.qos import *
 from flync.flync_4_ecu.phy import *
-from flync.flync_4_ecu.port import EcuPort
+from flync.flync_4_ecu.port import *
+from flync.flync_4_ecu.controller import *
+from flync.flync_4_ecu.switch import *
+from flync.flync_4_ecu.internal_topology import *
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
     from flync.flync_4_topology.system_topology import SystemTopology
@@ -17,6 +20,7 @@ if TYPE_CHECKING:
 class FlyncModel(FlyncBaseModel):
     ecus: List['Ecu']
     system_topology: 'SystemTopology'
+    _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):
@@ -25,6 +29,37 @@ class FlyncModel(FlyncBaseModel):
         """
         self.system_topology.validate(self)
         return self
+
+    @pydantic.model_validator(mode='after')
+    def validate_name_uniqueness(self):
+        seen_names: Set[Any] = set()
+        duplicates: List[str] = []
+
+        def collect(obj):
+            if isinstance(obj, list):
+                for item in obj:
+                    collect(item)
+            elif isinstance(obj, dict):
+                for value in obj.values():
+                    collect(value)
+            elif hasattr(obj, '__dict__'):
+                # Skip certain classes for name check
+                if not isinstance(obj, self._EXCLUDED_NAME_CHECK_CLASSES):
+                    if hasattr(obj, 'name'):
+                        name = getattr(obj, 'name')
+                        if name in seen_names:
+                            duplicates.append(f"Duplicate name: {name}")
+                        else:
+                            seen_names.add(name)
+                for value in obj.__dict__.values():
+                    collect(value)
+
+        collect(self.ecus)
+        collect(self.system_topology)
+
+        if duplicates:
+            raise ValueError(f"Duplicate values found: {', '.join(duplicates)}")
+
 
     @classmethod
     def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology'):
