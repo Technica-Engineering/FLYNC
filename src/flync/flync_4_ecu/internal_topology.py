@@ -64,7 +64,7 @@ class SwitchPortToXConnection(InternalConnection):
         self.validate(self._ecu)
 
     def validate(self, ecu: 'Ecu'):
-        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_internal_ports()}[self.ecu_switch_port_name]
+        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_ports()}[self.ecu_switch_port_name]
         return super().validate(ecu)
 
 class EcuPortToSwitchPort(EcuPortToXConnection):
@@ -80,7 +80,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
     def validate(self, ecu: 'Ecu'):
         super().validate(ecu)
-        self._switch_port = {s.name: s for s in ecu.get_all_switch_external_ports()}[self.switch_port_name]
+        self._switch_port = {s.name: s for s in ecu.get_all_switch_ports()}[self.switch_port_name]
         
         mii_port = self.ecu_port.mii_config
         mii_sw_port = self.switch_port.mii_config
@@ -190,7 +190,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         return self._switch2_port
     
     def validate(self, ecu: 'Ecu'):
-        self._switch2_port = {c.name: c for c in ecu.get_all_switch_internal_ports()}[self.switch2_port_name]
+        self._switch2_port = {c.name: c for c in ecu.get_all_switch_ports()}[self.switch2_port_name]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_switch2_port = self.switch2_port.mii_config
