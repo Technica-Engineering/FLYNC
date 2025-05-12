@@ -44,5 +44,4 @@ class VlanEntry(FlyncBaseModel):
 class Switch(FlyncBaseModel):
     name: str
     ports: List[SwitchPort]
-    internal_ports: List[SwitchPort]
     vlans: List[VlanEntry]

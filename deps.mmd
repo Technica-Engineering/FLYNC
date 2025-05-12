@@ -1,54 +1,8 @@
 classDiagram
 
-    class EcuPort {
-        type: Literal['Port'] = 'Port'
-        name: str
-        mdi_config: BaseT1 | BaseT1S = BaseT1
-        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
-    }
-
-    class VirtualControllerInterface {
-        name: str
-        vlanid: int
-        addresses: list[Ipv4AddressEntry | Ipv6AddressEntry]
-        multicast: list[IPv4Address | IPv6Address] | None = []
-    }
-
-    class SwitchPort {
-        name: str
-        silicon_port_no: int
-        default_vlan_id: int
-        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
-        ptp_config: list[PtpPort] | None = []
-        ingress_streams: list[Stream] | None = []
-        traffic_classes: list[TrafficClass] | None = []
-    }
-
-    class Stream {
-        name: str
-        stream_identification: list[FrameFilter]
-        drop_at_ingress: bool = False
-        max_sdu_size: int = 1522
-        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
-        ipv: int
-        ats: AtsInstance | None
-    }
-
-    class VlanEntry {
-        name: str
-        id: int
-        default_priority: int
+    class MulticastGroup {
+        address: IPv4Address | IPv6Address
         ports: list[str]
-        multicast: list[MulticastGroup] | None = []
-    }
-
-    class SystemTopology {
-        connections: list[ExternalConnection] = []
-    }
-
-    class Ipv6AddressEntry {
-        address: IPv6Address
-        ipv6prefix: int
     }
 
     class FrameFilter {
@@ -62,117 +16,12 @@ classDiagram
         dst_port: str | None = None
     }
 
-    class SingleRateThreeColorMarker {
-        type: Literal['single_rate_three_color'] = 'single_rate_three_color'
-        cir: int
-        cbs: int
-        eir: Literal[0] = 0
-        ebs: int
-        coupling: Literal[True] = True
-    }
-
-    class Ecu {
-        name: str
-        ports: list[EcuPort]
-        controllers: list[Controller]
-        switches: list[Switch] | None
-        topology: InternalTopology
-    }
-
-    class AtsInstance {
-        committed_information_rate: int
-        commited_burst_size: int
-        max_residence_time: int
-    }
-
-    class Rmii {
-        type: Literal['RMII'] = 'RMII'
-        speed: Literal[100, 10] = 100
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class PtpTimeTransmitterConfig {
-        type: Literal['time_transmitter'] = 'time_transmitter'
-        log_tx_period: int
-        two_step: bool = True
-        tlv: list[str] | None = []
-    }
-
-    class Ipv4AddressEntry {
-        address: IPv4Address
-        ipv4netmask: IPv4Address
-    }
-
-    class FlyncBaseModel {
-    }
-
     class ControllerInterface {
         name: str
         mac_address: str
         mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
         virtual_interfaces: list[VirtualControllerInterface]
         ptp_config: list[PtpPort] | None = []
-    }
-
-    class Switch {
-        name: str
-        ports: list[SwitchPort]
-        internal_ports: list[SwitchPort]
-        vlans: list[VlanEntry]
-    }
-
-    class PtpPdelayConfig {
-        log_tx_period: int
-    }
-
-    class TrafficClass {
-        name: str
-        priority: int
-        internal_priority_values: int
-        selection_mechanisms: CbsShaper | AtsShaper | None
-    }
-
-    class Mii {
-        type: Literal['MII'] = 'MII'
-        speed: Literal[100] = 100
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class PtpTimeReceiverConfig {
-        type: Literal['time_receiver'] = 'time_receiver'
-        sync_timeout: int
-        followup_timeout: int
-    }
-
-    class Sgmii {
-        type: Literal['SGMII'] = 'SGMII'
-        speed: Literal[1000] = 1000
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class AtsShaper {
-        type: Literal['ats'] = 'ats'
-    }
-
-    class PtpPort {
-        domain_id: int
-        src_port_identity: str
-        sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig
-        pdelay_config: PtpPdelayConfig | None = None
-    }
-
-    class Controller {
-        type: Literal['Controller'] = 'Controller'
-        name: str
-        interfaces: list[ControllerInterface]
-    }
-
-    class BaseT1S {
-        mode: Literal['BASE-T1S'] = 'BASE-T1S'
-        speed: Literal[10] = 10
-        duplex: Literal['half'] = 'half'
-        role: Literal['master', 'slave']
-        autonegotiation: bool = False
     }
 
     class BaseT1 {
@@ -183,19 +32,31 @@ classDiagram
         autonegotiation: bool = False
     }
 
-    class Rgmii {
-        type: Literal['RGMII'] = 'RGMII'
+    class PtpPdelayConfig {
+        log_tx_period: int
+    }
+
+    class Ecu {
+        name: str
+        ports: list[EcuPort]
+        controllers: list[Controller]
+        switches: list[Switch] | None
+        topology: InternalTopology
+    }
+
+    class Sgmii {
+        type: Literal['SGMII'] = 'SGMII'
         speed: Literal[1000] = 1000
         mode: Literal['MAC', 'PHY']
     }
 
-    class SingleRateTwoColorMarker {
-        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+    class SingleRateThreeColorMarker {
+        type: Literal['single_rate_three_color'] = 'single_rate_three_color'
         cir: int
         cbs: int
         eir: Literal[0] = 0
         ebs: int
-        coupling: Literal[False] = False
+        coupling: Literal[True] = True
     }
 
     class ExternalConnection {
@@ -205,9 +66,64 @@ classDiagram
         ecu2_port_name: str
     }
 
-    class MulticastGroup {
-        address: IPv4Address | IPv6Address
-        ports: list[str]
+    class TrafficClass {
+        name: str
+        priority: int
+        internal_priority_values: list[int]
+        selection_mechanisms: CbsShaper | AtsShaper | None
+    }
+
+    class Rgmii {
+        type: Literal['RGMII'] = 'RGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Rmii {
+        type: Literal['RMII'] = 'RMII'
+        speed: Literal[100, 10] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Switch {
+        name: str
+        ports: list[SwitchPort]
+        vlans: list[VlanEntry]
+    }
+
+    class AtsInstance {
+        committed_information_rate: int
+        commited_burst_size: int
+        max_residence_time: int
+    }
+
+    class BaseT1S {
+        mode: Literal['BASE-T1S'] = 'BASE-T1S'
+        speed: Literal[10] = 10
+        duplex: Literal['half'] = 'half'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
+    }
+
+    class Ipv4AddressEntry {
+        address: IPv4Address
+        ipv4netmask: IPv4Address
+    }
+
+    class CbsShaper {
+        type: Literal['cbs'] = 'cbs'
+        idleslope: int
+        hilimit: int
+        lolimit: int
+    }
+
+    class FlyncBaseModel {
+    }
+
+    class Controller {
+        type: Literal['Controller'] = 'Controller'
+        name: str
+        interfaces: list[ControllerInterface]
     }
 
     class DoubleRateThreeColorMarker {
@@ -219,59 +135,142 @@ classDiagram
         coupling: bool = True
     }
 
-    class CbsShaper {
-        type: Literal['cbs'] = 'cbs'
-        idleslope: int
-        hilimit: int
-        lolimit: int
+    class EcuPort {
+        type: Literal['Port'] = 'Port'
+        name: str
+        mdi_config: BaseT1 | BaseT1S = BaseT1
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+    }
+
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+        ptp_config: list[PtpPort] | None = []
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+    }
+
+    class SystemTopology {
+        connections: list[ExternalConnection] = []
+    }
+
+    class VlanEntry {
+        name: str
+        id: int
+        default_priority: int
+        ports: list[str]
+        multicast: list[MulticastGroup] | None = []
+    }
+
+    class PtpTimeReceiverConfig {
+        type: Literal['time_receiver'] = 'time_receiver'
+        sync_timeout: int
+        followup_timeout: int
+    }
+
+    class Ipv6AddressEntry {
+        address: IPv6Address
+        ipv6prefix: int
+    }
+
+    class SingleRateTwoColorMarker {
+        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[False] = False
+    }
+
+    class VirtualControllerInterface {
+        name: str
+        vlanid: int
+        addresses: list[Ipv4AddressEntry | Ipv6AddressEntry]
+        multicast: list[IPv4Address | IPv6Address] | None = []
+    }
+
+    class AtsShaper {
+        type: Literal['ats'] = 'ats'
+    }
+
+    class Stream {
+        name: str
+        stream_identification: list[FrameFilter] = []
+        drop_at_ingress: bool = False
+        max_sdu_size: int = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
+        ipv: int
+        ats: AtsInstance | None
+    }
+
+    class PtpTimeTransmitterConfig {
+        type: Literal['time_transmitter'] = 'time_transmitter'
+        log_tx_period: int
+        two_step: bool = True
+        tlv: list[str] | None = []
+    }
+
+    class PtpPort {
+        domain_id: int
+        src_port_identity: str
+        sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig
+        pdelay_config: PtpPdelayConfig | None = None
+    }
+
+    class Mii {
+        type: Literal['MII'] = 'MII'
+        speed: Literal[100] = 100
+        mode: Literal['MAC', 'PHY']
     }
 
     Ecu ..> EcuPort
-    Ecu ..> Controller
     Ecu ..> InternalTopology
     Ecu ..> Switch
+    Ecu ..> Controller
     SystemTopology ..> ExternalConnection
-    PtpPort ..> PtpTimeReceiverConfig
-    PtpPort ..> PtpTimeTransmitterConfig
     PtpPort ..> PtpPdelayConfig
+    PtpPort ..> PtpTimeTransmitterConfig
+    PtpPort ..> PtpTimeReceiverConfig
     Ipv4AddressEntry ..> IPv4Address
     Ipv6AddressEntry ..> IPv6Address
-    VirtualControllerInterface ..> Ipv4AddressEntry
+    VirtualControllerInterface ..> IPv6Address
     VirtualControllerInterface ..> Ipv6AddressEntry
     VirtualControllerInterface ..> IPv4Address
-    VirtualControllerInterface ..> IPv6Address
-    ControllerInterface ..> Mii
-    ControllerInterface ..> Rmii
+    VirtualControllerInterface ..> Ipv4AddressEntry
     ControllerInterface ..> Sgmii
     ControllerInterface ..> VirtualControllerInterface
     ControllerInterface ..> Rgmii
     ControllerInterface ..> PtpPort
+    ControllerInterface ..> Rmii
+    ControllerInterface ..> Mii
     Controller ..> ControllerInterface
-    TrafficClass ..> AtsShaper
     TrafficClass ..> CbsShaper
-    Stream ..> AtsInstance
+    TrafficClass ..> AtsShaper
+    Stream ..> SingleRateThreeColorMarker
     Stream ..> DoubleRateThreeColorMarker
+    Stream ..> AtsInstance
     Stream ..> FrameFilter
     Stream ..> SingleRateTwoColorMarker
-    Stream ..> SingleRateThreeColorMarker
-    SwitchPort ..> Stream
-    SwitchPort ..> Mii
-    SwitchPort ..> Rmii
     SwitchPort ..> Sgmii
+    SwitchPort ..> Stream
     SwitchPort ..> TrafficClass
     SwitchPort ..> Rgmii
     SwitchPort ..> PtpPort
-    MulticastGroup ..> IPv4Address
+    SwitchPort ..> Rmii
+    SwitchPort ..> Mii
     MulticastGroup ..> IPv6Address
+    MulticastGroup ..> IPv4Address
     VlanEntry ..> MulticastGroup
-    Switch ..> VlanEntry
     Switch ..> SwitchPort
-    EcuPort ..> Mii
-    EcuPort ..> Rmii
+    Switch ..> VlanEntry
     EcuPort ..> Sgmii
     EcuPort ..> BaseT1S
-    EcuPort ..> BaseT1
+    EcuPort ..> Mii
     EcuPort ..> Rgmii
-    FrameFilter ..> IPv4Address
+    EcuPort ..> Rmii
+    EcuPort ..> BaseT1
     FrameFilter ..> IPv6Address
+    FrameFilter ..> IPv4Address
 

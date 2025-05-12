@@ -132,23 +132,14 @@ class Ecu(FlyncBaseModel):
                     interfaces.append(iface)
         return interfaces if interfaces else None
     
-    def get_all_switch_external_ports(self) -> List['SwitchPort']:
-        """Return a list of all external ports of the ECU."""
-        ext_ports = []
+    def get_all_switch_ports(self) -> List['SwitchPort']:
+        """Return a list of all ports of the ECU switch."""
+        ports = []
         for switch in self.switches:
             for port in switch.ports:
                 if port:
-                    ext_ports.append(port)
-        return ext_ports
-    
-    def get_all_switch_internal_ports(self) -> List['SwitchPort']:
-        """Return a list of all internal ports of the ECU."""
-        int_ports = []
-        for switch in self.switches:
-            for port in switch.internal_ports:
-                if port:
-                    int_ports.append(port)
-        return int_ports
+                    ports.append(port)
+        return ports
     
 
 from flync.flync_4_ecu import port, switch, controller, internal_topology
