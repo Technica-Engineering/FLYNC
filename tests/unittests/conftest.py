@@ -3,7 +3,7 @@ from flync.flync_4_ecu.controller import VirtualControllerInterface, IPv6Address
 from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
-
+from flync.flync_4_tsn.qos import CbsShaper
 
 @pytest.fixture(scope="session")
 def ipv4_entry():
@@ -12,6 +12,11 @@ def ipv4_entry():
         ipv4netmask = '255.255.255.0' 
     )
     yield ipv4_entry
+    
+@pytest.fixture(scope="session")
+def CBSShaper_entry():
+    CBSShaper_entry=CbsShaper(type="cbs",idleslope=200000,hilimit=400000,lolimit=-100000)
+    yield CBSShaper_entry
 
 @pytest.fixture(scope="session")
 def ipv6_entry():
