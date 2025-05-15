@@ -3,7 +3,7 @@ from flync.flync_4_tsn.qos import TrafficClass,CbsShaper
 from flync.flync_4_ecu.switch import SwitchPort
 from pydantic import ValidationError
 
-def test_positive_traffic_class_priority(CBSShaper_entry: CbsShaper):
+def test_positive_traffic_class_definition(CBSShaper_entry: CbsShaper):
     traffic_class_example={'name':'Low_Priority_Traffic',
                            'priority':1,
                            'internal_priority_values':[0,1],
