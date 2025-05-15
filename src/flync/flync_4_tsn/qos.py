@@ -96,7 +96,7 @@ class TrafficClass(FlyncBaseModel):
                 raise ValueError(f"All values must be between 1 and 7. Found: {num}")
         return v
 
-    @field_validator('internal_priority_values', mode='after')  # Triggered when numbers2 is set
+    @field_validator('internal_priority_values', mode='after')
     def validate_at_least_one_list(
         cls, 
         internal_priority_values: Optional[List[int]], 
