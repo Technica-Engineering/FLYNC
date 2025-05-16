@@ -11,6 +11,8 @@ from py2puml.domain.umlrelation import RelType, UmlRelation
 from py2puml.parsing.astvisitors import shorten_compound_type_annotation
 from py2puml.parsing.moduleresolver import ModuleResolver
 from py2puml.parsing.parseclassconstructor import parse_class_constructor
+from py2puml.parsing import compoundtypesplitter
+from flync.ecu.ecu import Ecu
 
 def inspect_static_attributes(
     class_type: Type,
@@ -76,6 +78,11 @@ def inspect_static_attributes(
     return definition_attrs
 
 inspectclass.inspect_static_attributes = inspect_static_attributes
+
+def remove_forward_references(fr, mod):
+    if "Ecu" in fr:
+        return Ecu.__module__ + ".Ecu"
+# compoundtypesplitter.remove_forward_references = remove_forward_references
 
 def create_puml_main():
     print("creating puml")

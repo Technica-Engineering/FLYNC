@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_model import Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface
+from flync.flync_4_ecu.controller import Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface
 
 
 def test_positive_ipv4address():

@@ -1,0 +1,89 @@
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+import typing
+import logging
+from typing import List, Optional, Union, Literal, ClassVar, Dict
+import pydantic
+from flync.base_model import FlyncBaseModel
+import re
+from ipaddress import IPv4Address, IPv6Address
+
+# BASE CLASSES FOR IEEE802.1Q QoS CONFIG
+class AtsInstance(FlyncBaseModel):
+    committed_information_rate: int = pydantic.Field(..., ge=0)
+    commited_burst_size: int = pydantic.Field(..., ge=0)
+    max_residence_time: int = pydantic.Field(..., ge=0)
+
+class AtsShaper(FlyncBaseModel):
+    type: typing.Literal["ats"] = pydantic.Field(default="ats")
+
+class CbsShaper(FlyncBaseModel):
+    type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
+    idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
+    hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
+    lolimit: int = pydantic.Field(..., ge=-1000000000, le=0)
+
+        
+class FrameFilter(FlyncBaseModel):
+    src_mac: Optional[str] = pydantic.Field(default=None)
+    dst_mac: Optional[str] = pydantic.Field(default=None)
+    vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
+    pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
+    src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    src_port: Optional[str] = pydantic.Field(default=None, ge=1)
+    dst_port: Optional[str] = pydantic.Field(default=None, ge=1)
+
+    @field_validator('src_mac', 'dst_mac', mode="after")
+    @classmethod
+    def validate_mac_address(cls, value):
+        # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
+        mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+        if not mac_pattern.match(value):
+            raise ValueError("Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+        # Check if the MAC address is unicast (first byte's least significant bit should be 0)
+        mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
+        first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
+        
+        if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
+            raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
+        return value
+    
+
+class SingleRateTwoColorMarker(FlyncBaseModel):
+    type: typing.Literal["single_rate_two_color"] = pydantic.Field(default="single_rate_two_color")
+    cir: int = pydantic.Field(..., gt=0)
+    cbs: int = pydantic.Field(..., gt=0)
+    eir: typing.Literal[0] = pydantic.Field(0)
+    ebs: int = pydantic.Field(..., gt=0)
+    coupling: typing.Literal[False] = pydantic.Field(False)
+
+class SingleRateThreeColorMarker(FlyncBaseModel):
+    type: typing.Literal["single_rate_three_color"] = pydantic.Field(default="single_rate_three_color")
+    cir: int = pydantic.Field(..., gt=0)
+    cbs: int = pydantic.Field(..., gt=0)
+    eir: typing.Literal[0] = pydantic.Field(0)
+    ebs: int = pydantic.Field(..., gt=0)
+    coupling: typing.Literal[True] = pydantic.Field(True)
+
+class DoubleRateThreeColorMarker(FlyncBaseModel):
+    type: typing.Literal["double_rate_three_color"] = pydantic.Field(default="double_rate_three_color")
+    cir: int = pydantic.Field(..., gt=0)
+    cbs: int = pydantic.Field(..., gt=0)
+    eir: int = pydantic.Field(..., gt=0)
+    ebs: int = pydantic.Field(..., gt=0)
+    coupling: bool = pydantic.Field(default=True)
+
+class Stream(FlyncBaseModel):
+    name: str = pydantic.Field()
+    stream_identification: List[FrameFilter] = pydantic.Field([])
+    drop_at_ingress: bool = pydantic.Field(default=False)
+    max_sdu_size: int = pydantic.Field(default=1522, ge=0)
+    policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
+    ipv: int = pydantic.Field(..., ge=0, le=7)
+    ats: Optional[AtsInstance] = pydantic.Field()
+
+class TrafficClass(FlyncBaseModel):
+    name: str
+    priority: int = pydantic.Field(..., ge=1, le=8)
+    internal_priority_values: List[int]
+    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
