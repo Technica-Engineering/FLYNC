@@ -3,7 +3,7 @@ from flync.flync_4_ecu.controller import VirtualControllerInterface, IPv6Address
 from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
-from flync.flync_4_tsn.qos import CbsShaper
+from flync.flync_4_tsn.qos import CbsShaper,AtsShaper,AtsInstance,SingleRateTwoColorMarker,SingleRateThreeColorMarker,DoubleRateThreeColorMarker
 
 @pytest.fixture(scope="session")
 def ipv4_entry():
@@ -17,7 +17,32 @@ def ipv4_entry():
 def CBSShaper_entry():
     CBSShaper_entry=CbsShaper(type="cbs",idleslope=200000,hilimit=400000,lolimit=-100000)
     yield CBSShaper_entry
+    
+@pytest.fixture(scope="session")
+def AtsShaper_entry():
+    AtsShaper_entry=AtsShaper(type="ats")
+    yield AtsShaper_entry
+    
+@pytest.fixture(scope="session")
+def SingleRateTwoColorMarker_entry():
+    SingleRateTwoColorMarker_entry=SingleRateTwoColorMarker(type='single_rate_two_color',cir=1000,cbs=1000,ebs=1000,eir=0,coupling=False)
+    yield SingleRateTwoColorMarker_entry
+    
+@pytest.fixture(scope="session")
+def SingleRateThreeColorMarker_entry():
+    SingleRateThreeColorMarker_entry=SingleRateThreeColorMarker(type='single_rate_three_color',cir=1000,cbs=1000,ebs=1000,eir=0,coupling=False)
+    yield SingleRateThreeColorMarker_entry
+    
+@pytest.fixture(scope="session")
+def DoubleRateThreeColorMarker_entry():
+    DoubleRateThreeColorMarker_entry=DoubleRateThreeColorMarker(type='double_rate_three_color',cir=1000,cbs=1000,ebs=1000,eir=1000,coupling=False)
+    yield DoubleRateThreeColorMarker_entry
 
+@pytest.fixture(scope="session")
+def AtsInstance_entry():
+    AtsShaper_entry=AtsInstance(commited_burst_size=100,committed_information_rate=100,max_residence_time=1)
+    yield AtsShaper_entry  
+      
 @pytest.fixture(scope="session")
 def ipv6_entry():
     ipv6_entry = Ipv6AddressEntry(
