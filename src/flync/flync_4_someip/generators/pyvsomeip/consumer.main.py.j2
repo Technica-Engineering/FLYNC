@@ -1,0 +1,15 @@
+# this is an example consumer file to show the API usage
+import pyvsomeip
+{% for (service_py_file, service_class, service) in service_classes -%}
+from {{service_py_file}} import {{service_class}}
+{% endfor %}
+
+if __name__ == '__main__':
+    runtime = pyvsomeip.get_runtime()
+    app = runtime.create_application("main")
+    app.init()
+    app.start()
+    {% for (service_py_file, service_class, service) in service_classes -%}
+    {{camel_case_to_snake_case(service.name)}} = {{service_class}}(app)
+    {% endfor -%}
+    app.request_event()

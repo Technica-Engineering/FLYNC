@@ -1,0 +1,11 @@
+{% for deployment in deployments -%}
+ip addr add {{deployment.ip_address}} dev eth0
+{% if deployment.multicast_ip -%}
+ip route add {{multicast_ip}} dev eth0 # TODO: replace with adapter name
+{% endif -%}
+{% endfor -%}
+ip route add 224.244.224.245 dev eth0 # TODO: replace with adapter name
+{# ip link add link eth0 name vlan73 type vlan id 73
+ip link set dev vlan73 up -#}
+{# ip addr add {{deployments[0].ip_address}} dev vlan73 -#}
+python3.10 main.py

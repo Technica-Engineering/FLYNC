@@ -1,0 +1,8 @@
+FROM docker.technica-engineering.net/pyvsomeip:latest
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y iproute2 tshark
+COPY $PWD /srv
+WORKDIR /srv
+RUN python3.10 -m pip install -r requirements.txt
+RUN chmod u+x /srv/entrypoint.sh
+CMD /srv/entrypoint.sh
