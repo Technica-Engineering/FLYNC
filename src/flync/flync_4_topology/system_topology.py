@@ -34,7 +34,6 @@ class ExternalConnection(FlyncBaseModel):
         self._system_topology = system_topology
         self._ecu1_port = flync_model.get_all_ecu_ports_by_name()[self.ecu1_port_name]
         self._ecu2_port = flync_model.get_all_ecu_ports_by_name()[self.ecu2_port_name]
-    
         mdi_ecu1_port = self.ecu1_port.mdi_config
         mdi_ecu2_port = self.ecu2_port.mdi_config
 
@@ -62,6 +61,43 @@ class ExternalConnection(FlyncBaseModel):
         # Check mdi speed
 
         self.logger.info(f"Connection {self.id} passed MDI compatibility check.")
+        
+        #Check timesync validity
+        
+        for c in self.ecu1_port.ecu.topology.connections:
+            if c.root.type=='ecu_port_to_switch_port':
+                comp1=c.root.switch_port
+            if c.root.type=='ecu_port_to_controller_interface':
+                comp1=c.root.iface
+        for c in self.ecu2_port.ecu.topology.connections:
+            if c.root.type=='ecu_port_to_switch_port':
+                comp2=c.root.switch_port
+            if c.root.type=='ecu_port_to_controller_interface':
+ 
+                comp2=c.root.iface
+        
+        ptp_roles_1=comp1.ptp_config
+        
+        
+        ptp_roles_2=comp2.ptp_config
+        if (ptp_roles_1 and ptp_roles_2==None) or (ptp_roles_2 and ptp_roles_1==None):
+            raise ValueError(f"Incompatible PTP config. PTP config not present in {comp1.name} of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}")
+        if ptp_roles_2 and ptp_roles_1:
+            for ptp_ports in ptp_roles_1:
+                domain=ptp_ports.domain_id
+                ptp_port_comp_2 = next((p for p in ptp_roles_2 if p.domain_id == domain), None)
+                if ptp_port_comp_2==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {comp2.name} of {self._ecu2_port.name}")
+                if ptp_ports.sync_config.type==ptp_port_comp_2.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
+            for ptp_ports in ptp_roles_2:
+                domain=ptp_ports.domain_id
+                ptp_port_comp_1 = next((p for p in ptp_roles_1 if p.domain_id == domain), None)
+                if ptp_port_comp_1==None:
+                    raise ValueError(f"Incompatible PTP Config: DOmain <{domain} PTP domain not present in {comp1.name} of {self._ecu1_port.name}")
+                if ptp_ports.sync_config.type==ptp_port_comp_1.sync_config.type:
+                    raise ValueError(f"Incompatible PTP domain: Domain ID {domain} in {comp1.name} of {self._ecu2_port.name} and{comp2.name} of {self._ecu2_port.name}")
+        
 
 class SystemTopology(FlyncBaseModel):
     connections: List[ExternalConnection] = pydantic.Field([])

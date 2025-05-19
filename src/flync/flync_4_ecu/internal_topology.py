@@ -173,10 +173,39 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                 raise ValueError(f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.iface.name} ({mii_iface.type})")
 
             self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
-
+        
+       
+            
+        
         # Case: Not correct MII config
         if not mii_switch_port or not mii_iface:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
+        self.logger.info(f"PTP config valid.")
+        # check if PTP configuration is compatible
+        
+        ptp_roles_switch_port=self.ecu_switch_port.ptp_config
+        ptp_roles_controller_interface=self._iface.ptp_config
+        
+        if (ptp_roles_switch_port and ptp_roles_controller_interface==None) or (ptp_roles_controller_interface and ptp_roles_switch_port==None):
+            raise ValueError(f"Incompatible PTP config. PTP config not present in {self.ecu_switch_port.name}  or {self.iface.name} of {ecu.name}")
+        
+        if ptp_roles_switch_port and ptp_roles_controller_interface:
+            for ptp_ports in ptp_roles_switch_port:
+                domain=ptp_ports.domain_id
+                ptp_port_controller = next((p for p in ptp_roles_controller_interface if p.domain_id == domain), None)
+                if ptp_port_controller==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self._iface.name} of {ecu.name}")
+                if ptp_ports.sync_config.type==ptp_port_controller.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}")
+            for ptp_ports_controller in ptp_roles_controller_interface:
+                domain=ptp_ports_controller.domain_id
+                ptp_port_switch = next((p for p in ptp_roles_switch_port if p.domain_id == domain), None)
+                if ptp_port_switch==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_switch_port.name} of {ecu.name}")
+                if ptp_ports_controller.sync_config.type==ptp_port_switch.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}")
+        self.logger.info(f"PTP config of {ecu} valid.")
+
 
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
@@ -209,6 +238,33 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         # Case: Not correct MII config
         if not mii_switch_port or not mii_switch2_port:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing).")
+        
+        # verify ptp config
+        ptp_roles_switch_port_1=self.ecu_switch_port.ptp_config
+        
+        
+        ptp_roles_switch_port_2=self.switch2_port.ptp_config
+        if (ptp_roles_switch_port_1 and ptp_roles_switch_port_2==None) or (ptp_roles_switch_port_2 and ptp_roles_switch_port_1==None):
+            raise ValueError(f"Incompatible PTP config. PTP config not present in {self.ecu_switch_port.name}  or {self.switch2_port.name} of {ecu.name}")
+        
+        if ptp_roles_switch_port_1 and ptp_roles_switch_port_2:
+            for ptp_ports in ptp_roles_switch_port_1:
+                domain=ptp_ports.domain_id
+                ptp_port_switch_2 = next((p for p in ptp_roles_switch_port_2 if p.domain_id == domain), None)
+                if ptp_port_switch_2==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.switch2_port.name} of {ecu.name}")
+                if ptp_ports.sync_config.type==ptp_port_switch_2.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}")
+            for ptp_ports in ptp_roles_switch_port_2:
+                domain=ptp_ports.domain_id
+                ptp_port_switch = next((p for p in ptp_roles_switch_port_1 if p.domain_id == domain), None)
+                if ptp_port_switch==None:
+                    raise ValueError(f"Incompatible PTP domain: {domain} PTP domain not present in {self.ecu_switch_port.name}")
+                if ptp_ports.sync_config.type==ptp_port_switch.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}")
+        self.logger.info(f"PTP config of {ecu} valid.")
+
+        
         
 class ControllerInterfaceToControllerInterface(InternalConnection):
     type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
@@ -268,6 +324,32 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         # Case: Not correct MII config
         if not mii_iface1 or not mii_iface2:
             raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_iface1.name} ↔ {self.ecu_iface2.name} (MII configuration missing).")
+        # verify ptp config
+        ptp_roles_interface1=self.ecu_switch_port.ptp_config
+        
+        
+        ptp_roles_interface2=self.switch2_port.ptp_config
+        if (ptp_roles_interface1 and ptp_roles_interface2==None) or (ptp_roles_interface2 and ptp_roles_interface1==None):
+            raise ValueError(f"Incompatible PTP config. PTP config not present in {self.ecu_iface1.name}  or {self.ecu_iface2.name} of {ecu.name}")
+        
+        if ptp_roles_interface1 and ptp_roles_interface2:
+            for ptp_ports in ptp_roles_interface1:
+                domain=ptp_ports.domain_id
+                ptp_port_interface2 = next((p for p in ptp_roles_interface2 if p.domain_id == domain), None)
+                if ptp_port_interface2==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface2.name} of {ecu.name}")
+                if ptp_ports.sync_config.type==ptp_port_interface2.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}")
+            for ptp_ports in ptp_roles_interface2:
+                domain=ptp_ports.domain_id
+                ptp_port_switch = next((p for p in ptp_roles_interface1 if p.domain_id == domain), None)
+                if ptp_port_switch==None:
+                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface1.name} of {ecu.name}")
+                if ptp_ports.sync_config.type==ptp_port_switch.sync_config.type:
+                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}")
+        self.logger.info(f"PTP config of {ecu} valid.")
+
+    
     
 class InternalConnectionUnion(pydantic.RootModel):
     root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, 
