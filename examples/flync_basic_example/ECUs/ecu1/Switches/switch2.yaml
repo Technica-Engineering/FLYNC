@@ -10,8 +10,6 @@ ports:
   ptp_config: null
   ingress_streams:
   traffic_classes:
-
-internal_ports:
 - name: couplingPort_from_switch2_to_switch1
   silicon_port_no: 2
   default_vlan_id: 1

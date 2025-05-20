@@ -1,0 +1,16 @@
+name: ecu3_controller1
+interfaces:
+  - name: ecu3_controller1_iface1
+    mac_address: 00:11:22:33:44:33
+    mii_config:
+      type: RGMII
+      speed: 1000
+      mode: MAC
+    virtual_interfaces:
+      - name: vlan10
+        vlanid: 10
+        addresses: 
+          - address: 10.0.0.3
+            ipv4netmask: 255.255.255.0
+        multicast: []
+    ptp_config:

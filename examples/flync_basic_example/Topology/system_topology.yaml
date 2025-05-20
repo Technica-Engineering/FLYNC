@@ -3,3 +3,7 @@ connections:
     id: conn1
     ecu1_port: ecu1_port1
     ecu2_port: ecu2_port1
+  - type: ecu_port_to_ecu_port
+    id: conn2
+    ecu1_port: ecu1_port2
+    ecu2_port: ecu3_port1

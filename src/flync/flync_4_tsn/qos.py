@@ -79,11 +79,35 @@ class Stream(FlyncBaseModel):
     drop_at_ingress: bool = pydantic.Field(default=False)
     max_sdu_size: int = pydantic.Field(default=1522, ge=0)
     policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
-    ipv: int = pydantic.Field(..., ge=0, le=7)
+    ipv: Optional[int] = pydantic.Field(..., ge=0, le=7)
     ats: Optional[AtsInstance] = pydantic.Field()
 
 class TrafficClass(FlyncBaseModel):
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
-    internal_priority_values: List[int]
+    frame_priority_values: Optional[List[int]] = []
+    internal_priority_values: Optional[List[int]] = []
     selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
+
+    @field_validator('frame_priority_values', 'internal_priority_values', mode='after')
+    def validate_numbers(cls, v):
+        for num in v:
+            if not 1 <= num <= 7:
+                raise ValueError(f"All values must be between 1 and 7. Found: {num}")
+        return v
+
+    @field_validator('internal_priority_values', mode='after')
+    def validate_at_least_one_list(
+        cls, 
+        internal_priority_values: Optional[List[int]], 
+        values: dict  # Contains previously validated fields
+    ) -> Optional[List[int]]:
+        frame_priority_values = values.data.get('frame_priority_values')
+        
+        # Check if both are None or empty lists
+        if (frame_priority_values is None or len(frame_priority_values) == 0) and \
+           (internal_priority_values is None or len(internal_priority_values) == 0):
+            raise ValueError(
+                "At least one of frame_priority_values or internal_priority_values must be provided and non-empty"
+            )
+        return internal_priority_values
