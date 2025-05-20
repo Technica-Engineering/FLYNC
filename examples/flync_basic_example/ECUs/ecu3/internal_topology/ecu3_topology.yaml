@@ -1,0 +1,5 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: conn24
+    ecu_port: ecu3_port1
+    controller_interface: ecu3_controller1_iface1
