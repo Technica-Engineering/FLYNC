@@ -37,6 +37,8 @@ where = [
 
 [project.optional-dependencies]
 docs = [
+  "sphinx>=7.0",
+  "sphinx-book-theme>=0.8.0",
   "sphinx-needs==4.2.0",
   "sphinx_rtd_theme==3.0.2",
   "autodoc_pydantic>=2.0.0",
