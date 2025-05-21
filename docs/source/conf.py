@@ -20,6 +20,7 @@ extensions = [
     'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
+    'sphinxcontrib.mermaid'
 ]
 
 templates_path = ['_templates']
@@ -32,4 +33,7 @@ exclude_patterns = []
 
 html_theme = 'sphinx_book_theme'
 html_static_path = ['_static']
-html_logo = 'images/technica-logo.png'
+html_logo = '_static/images/technica-logo.png'
+html_css_files = [
+    'custom.css',
+]

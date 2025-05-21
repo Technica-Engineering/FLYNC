@@ -18,6 +18,7 @@ Contents
 
 .. toctree::
    intro
+   installation
    model
    examples
 
