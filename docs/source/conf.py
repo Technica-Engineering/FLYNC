@@ -6,7 +6,7 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'FLYNC Library'
+project = 'FLYNC'
 copyright = '2025, Iago Alvarez'
 author = 'Iago Alvarez'
 release = '0.1'
@@ -33,7 +33,7 @@ exclude_patterns = []
 
 html_theme = 'sphinx_book_theme'
 html_static_path = ['_static']
-html_logo = '_static/images/technica-logo.png'
-html_css_files = [
-    'custom.css',
-]
+#html_logo = '_static/technica-logo.png'
+html_js_files = ['custom.js']
+html_css_files = ['custom.css']
+

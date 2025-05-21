@@ -19,18 +19,49 @@
     width: 220px !important;
 }
 
-/* Force resize the sidebar logo in sphinx-book-theme */
-.bd-sidebar-primary .sidebar-header .logo img {
-    height: 40px !important;       /* force specific height */
-    max-height: 40px !important;
-    width: auto !important;
-    object-fit: contain;
-    padding: 0.5rem 0;             /* optional spacing */
-}
-/* Force logo size override in sphinx-book-theme */
+/* === Style for Table of Contents === */
 
-.navbar-brand-logo {
-    max-height: 60px !important;  /* Set your desired height */
-    height: auto !important;
-    width: auto !important;
-}
+.toctree-wrapper, .toc, .bd-toc {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 15px;
+    padding: 1rem;
+    border-left: 3px solid #007acc;
+    /*background-color: #f9f9f9;*/
+    border-radius: 6px;
+  }
+  
+  /* List styling */
+  .toctree-wrapper ul, .bd-toc ul {
+    list-style: none;
+    padding-left: 1rem;
+    margin: 0;
+  }
+  
+  /* Links */
+  .toctree-wrapper a, .bd-toc a {
+    color: #1a73e8;
+    text-decoration: none;
+    display: block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  
+  .toctree-wrapper a:hover, .bd-toc a:hover {
+    background-color: #e8f0fe;
+    color: #174ea6;
+  }
+  
+  /* Nested levels */
+  .toctree-wrapper ul ul, .bd-toc ul ul {
+    padding-left: 1rem;
+    border-left: 1px dashed #ccc;
+    margin-top: 4px;
+  }
+  
+  /* Optional: bold top-level headings */
+  .toctree-wrapper > ul > li > a,
+  .bd-toc > ul > li > a {
+    font-weight: 600;
+  }
+  
