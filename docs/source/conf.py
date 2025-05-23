@@ -20,20 +20,28 @@ extensions = [
     'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
-    'sphinxcontrib.mermaid'
+    'sphinxcontrib.mermaid',
 ]
 
 templates_path = ['_templates']
 exclude_patterns = []
 
 
+autodoc_typehints = "signature"
+#autodoc_typehints = "description"
+autodoc_typehints_format = "short"
+
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'sphinx_book_theme'
+autosummary_generate = True  # Automatically generate .rst files for autosummary
+add_module_names = False  # Omit module names in class signatures (optional)
+html_theme = 'furo'
+html_theme_options = {
+    "sidebar_hide_name": True,
+}
 html_static_path = ['_static']
-#html_logo = '_static/technica-logo.png'
-html_js_files = ['custom.js']
-html_css_files = ['custom.css']
+def setup(app):
+    app.add_css_file('custom.css')
 

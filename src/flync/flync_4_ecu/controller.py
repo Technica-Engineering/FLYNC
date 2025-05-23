@@ -16,9 +16,9 @@ class Ipv4AddressEntry(FlyncBaseModel):
     """
     Represents an IPv4 address entry for a network interface.
 
-    Attributes:
-        - address (IPv4Address): The IPv4 address.
-        - ipv4netmask (IPv4Address): The subnet mask in IPv4 format.
+    Parameters:
+        - address (:class:`IPv4Address`): The IPv4 address.
+        - ipv4netmask (:class:`IPv4Address`): The subnet mask in IPv4 format.
     """
     address: IPv4Address = pydantic.Field()
     ipv4netmask: IPv4Address = pydantic.Field()
@@ -27,8 +27,8 @@ class Ipv6AddressEntry(FlyncBaseModel):
     """
     Represents an IPv6 address entry for a network interface.
 
-    Attributes:
-        - address (IPv6Address): The IPv6 address.
+    Parameters:
+        - address (:class:`IPv6Address`): The IPv6 address.
         - ipv6prefix (int): The prefix length (0-128).
     """
     address: IPv6Address = pydantic.Field()
@@ -39,11 +39,11 @@ class VirtualControllerInterface(FlyncBaseModel):
     """
     Represents a virtual interface on a controller.
 
-    Attributes:
+    Parameters:
         - name (str): Name of the virtual interface.
-        - vlanid (int): VLAN ID (0–4095).
-        - addresses (List[Union[Ipv4AddressEntry, Ipv6AddressEntry]]): List of assigned IPv4/IPv6 addresses.
-        - multicast (Optional[List[Union[IPv4Address, IPv6Address]]]): List of allowed multicast IPs.
+        - vlanid (int): VLAN ID (0-4095).
+        - addresses (List[:class:`Ipv4AddressEntry` | :class:`Ipv6AddressEntry`]): List of assigned IPv4/IPv6 addresses.
+        - multicast (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
 
     Methods:
         - validate_multicast_ip: Validates that all provided multicast addresses are indeed multicast.
@@ -70,12 +70,12 @@ class ControllerInterface(FlyncBaseModel):
     """
     Represents a physical controller interface including virtual interfaces and optional PTP configuration.
 
-    Attributes:
+    Parameters:
         - name (str): Interface name.
         - mac_address (str): MAC address in standard format.
-        - mii_config (Optional[Union[Mii, Rmii, Sgmii, Rgmii]]): MII configuration.
-        - virtual_interfaces (List[VirtualControllerInterface]): Virtual interfaces under this controller.
-        - ptp_config (Optional[List[PtpPort]]): Precision Time Protocol port configuration.
+        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
+        - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
+        - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`]| None): Precision Time Protocol port configuration.
 
     Methods:
         - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
@@ -113,10 +113,9 @@ class Controller(FlyncBaseModel):
     """
     Represents a controller device that contains multiple interfaces.
 
-    Attributes:
-        - type (Literal['Controller']): Type discriminator for this object.
+    Parameters:
         - name (str): Name of the controller.
-        - interfaces (List[ControllerInterface]): List of physical interfaces associated with the controller.
+        - interfaces (List[:class:`ControllerInterface`]): List of physical interfaces associated with the controller.
     """
     type: Literal['Controller'] = 'Controller'
     name: str

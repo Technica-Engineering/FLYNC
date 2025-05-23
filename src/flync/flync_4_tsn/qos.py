@@ -9,11 +9,23 @@ from ipaddress import IPv4Address, IPv6Address
 
 # BASE CLASSES FOR IEEE802.1Q QoS CONFIG
 class AtsInstance(FlyncBaseModel):
+    """
+    Defines an ATS (Asynchronous Traffic Shaping) instance configuration for an ingress stream. ATS Shaping will take place on egress, when :class:`AtsShaper` configured.
+
+    Parameters:
+        - committed_information_rate (int): Guaranteed data rate in bits per second.
+        - commited_burst_size (int): Maximum burst size allowed within the committed rate.
+        - max_residence_time (int): Maximum time in microseconds a frame can reside within the switch.
+    """
     committed_information_rate: int = pydantic.Field(..., ge=0)
     commited_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
 
 class AtsShaper(FlyncBaseModel):
+    """
+    Specifies a shaper using ATS (Asynchronous Traffic Shaping) mechanism. This shaper will apply for a specific stream ATS instance configured on an :class:`AtsInstance`.
+
+    """
     type: typing.Literal["ats"] = pydantic.Field(default="ats")
 
 class CbsShaper(FlyncBaseModel):
@@ -24,14 +36,27 @@ class CbsShaper(FlyncBaseModel):
 
         
 class FrameFilter(FlyncBaseModel):
+    """
+    Defines filtering rules for frames based on MAC/IP addresses, VLAN, and transport protocol ports.
+
+    Attributes:
+        - src_mac (str | None): Source MAC address to filter by.
+        - dst_mac (str | None): Destination MAC address to filter by.
+        - vlanid (int | None): VLAN ID (0-4095).
+        - pcp (int | None): Priority Code Point (0-7).
+        - src_ip (:class:`IPv4Address` | :class:`IPv6Address` | None]): Source IP address to filter by.
+        - dst_ip (:class:`IPv4Address` | :class:`IPv6Address` | None]): Destination IP address to filter by.
+        - src_port (int | None): Source port name.
+        - dst_port (int | None): Destination port name.
+    """
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
     vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
     src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
     dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
-    src_port: Optional[str] = pydantic.Field(default=None, ge=1)
-    dst_port: Optional[str] = pydantic.Field(default=None, ge=1)
+    src_port: Optional[int] = pydantic.Field(default=None, ge=1)
+    dst_port: Optional[int] = pydantic.Field(default=None, ge=1)
 
     @field_validator('src_mac', 'dst_mac', mode="after")
     @classmethod
@@ -74,6 +99,18 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     coupling: bool = pydantic.Field(default=True)
 
 class Stream(FlyncBaseModel):
+    """
+    Represents a IEEE802.1Qci stream with optional traffic policing and filtering.
+
+    Parameters:
+        - name (str): Unique name of the stream.
+        - stream_identification (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
+        - drop_at_ingress (bool): Whether to drop traffic at ingress.
+        - max_sdu_size (int): Maximum size of the Service Data Unit (default: 1522 bytes).
+        - policer (:class:`SingleRateTwoColorMarker` | :class:`SingleRateThreeColorMarker` | :class:`DoubleRateThreeColorMarker` | None): Optional traffic policer configuration, based on metering algorithm.
+        - ipv (int | None): Internal priority value (0-7) assigned to the stream, if applied.
+        - ats (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
+    """
     name: str = pydantic.Field()
     stream_identification: List[FrameFilter] = pydantic.Field([])
     drop_at_ingress: bool = pydantic.Field(default=False)
@@ -83,6 +120,16 @@ class Stream(FlyncBaseModel):
     ats: Optional[AtsInstance] = pydantic.Field()
 
 class TrafficClass(FlyncBaseModel):
+    """
+    Defines a traffic class for prioritizing and shaping traffic on device egress queues.
+
+    Parameters:
+        - name (str): Name of the traffic class.
+        - priority (int): Priority value (1-8).
+        - frame_priority_values (List[int] | None): Mapped priority values from Ethernet frame (PCP values) (1-7).
+        - internal_priority_values (List[int] | None): Mapped internal switch priority values (1-7).
+        - selection_mechanisms (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
+    """
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
     frame_priority_values: Optional[List[int]] = []

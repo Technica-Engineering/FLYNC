@@ -8,6 +8,19 @@ from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 
 class SwitchPort(FlyncBaseModel):
+    """
+    Represents an Switch Port and its configuration.
+
+    In case of a switch port with an integrated PHY: :class `Mii` shall be empty.
+    In case of a switch port without integrated PHY: :class `Mii` shall be provided with a correct configuration.
+
+    Parameters:
+        - name (str): Name of the Switch Port.
+        - silicon_port_no (int): Silicon HW port number (vendor-specific).
+        - default_vlan_id (int): VLAN ID to be added to an untagged frame ingressing on the port.
+        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
+        - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`] | None): Precision Time Protocol port configuration.
+    """
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     
     name: str
@@ -23,6 +36,14 @@ class SwitchPort(FlyncBaseModel):
         return super().model_post_init(__context)
 
 class MulticastGroup(FlyncBaseModel):
+    """
+    Represents a multicast group configuration.
+
+    Parameters:
+        - address (:class:`IPv4Address` | :class:`IPv6Address`): The multicast IP address. Must be a valid multicast address.
+        - ports (List[str]): A list of switch port names that are part of the multicast group.
+
+    """
     address: Union[IPv4Address, IPv6Address]
     ports: List[str]
 
@@ -34,6 +55,16 @@ class MulticastGroup(FlyncBaseModel):
 
 
 class VlanEntry(FlyncBaseModel):
+    """
+    Represents a VLAN entry for a switch.
+
+    Parameters:
+        - name (str): Human-readable name for the VLAN.
+        - id (int): VLAN ID (0-4095).
+        - default_priority (int): Default frame priority for the VLAN (0-7).
+        - ports (List[str]): List of switch port names members of this VLAN.
+        - multicast (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
+    """
     name: str
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
@@ -42,6 +73,14 @@ class VlanEntry(FlyncBaseModel):
 
 
 class Switch(FlyncBaseModel):
+    """
+    Represents a network switch with VLAN and port configuration.
+
+    Parameters:
+        - name (str): Name of the switch.
+        - ports (List[:class:`SwitchPort`]): List of external (connected to ECU Ports) or internal (connected to internal ECU interfaces) switch ports.
+        - vlans (List[:class:`VlanEntry`]): List of VLAN entries configured on the switch.
+    """
     name: str
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
