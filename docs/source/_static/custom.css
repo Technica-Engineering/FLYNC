@@ -1,0 +1,39 @@
+/* Make main content take full width */
+.wy-nav-content {
+  max-width: 100% !important;
+}
+
+
+div[style*="overflow-x"] {
+  overflow-x: auto !important;
+  max-width: none !important;
+}
+div[style*="overflow-x"] img {
+  max-width: none !important;
+  min-width: 4000px; /* Matches or exceeds the image width */
+}
+
+.toctree-wrapper {
+  margin-left: 1em;
+}
+
+.toctree-l1 > a {
+  font-weight: bold;
+}
+
+.toctree-l2 {
+  margin-left: 1.5em;
+}
+
+.toctree-l3 {
+  margin-left: 2em;
+}
+
+.autosummary {
+  margin-bottom: 1em;
+}
+
+.autosummary dl {
+  display: block;
+  margin-left: 1em;
+}

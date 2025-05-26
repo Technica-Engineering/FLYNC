@@ -7,7 +7,19 @@ from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S
 import os
 
+
+
 class EcuPort(FlyncBaseModel):
+    """
+    Represents an ECU  Port and its configuration.
+
+    This class encapsulates both the media-dependent (MDI) and media-independent (MII) interface configurations for a port.
+
+    Parameters:
+        - name (str): Name of the ECU Port.
+        - mdi_config (:class:`~flync.flync_4_ecu.phy.BaseT1` | :class:`~flync.flync_4_ecu.phy.BaseT1S`): Media-Dependent Interface configuration (e.g., BASE-T1 or BASE-T1S).
+        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
+    """
     _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
@@ -30,3 +42,4 @@ class EcuPort(FlyncBaseModel):
     @classmethod
     def parse_folder(cls, root):
         os.path.join(root, cls._FOLDER_NAME)
+

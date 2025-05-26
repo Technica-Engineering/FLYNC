@@ -12,6 +12,23 @@ if TYPE_CHECKING:
 # BASE CLASSES FOR SYSTEM TOPOLOGY
 
 class ExternalConnection(FlyncBaseModel):
+    """
+    Represents a connection between two ECU (Electronic Control Unit) ports.
+
+    This model captures a directed or undirected link between two named ports
+    on separate ECUs.
+
+    Parameters:
+        - type (Literal["ecu_port_to_ecu_port"]): The type of the connection. 
+            Fixed to "ecu_port_to_ecu_port" for schema identification.
+        - id (str): A unique identifier for the external connection.
+        - ecu1_port_name (str): The name of the first ECU port (alias: "ecu1_port").
+        - ecu2_port_name (str): The name of the second ECU port (alias: "ecu2_port").
+
+    Private Attributes:
+        - _ecu1_port (EcuPort): Runtime reference to the first EcuPort object.
+        - _ecu2_port (EcuPort): Runtime reference to the second EcuPort object.
+    """
     type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
     id: str
     ecu1_port_name: str = pydantic.Field(alias="ecu1_port")
@@ -100,6 +117,12 @@ class ExternalConnection(FlyncBaseModel):
         
 
 class SystemTopology(FlyncBaseModel):
+    """
+    Represents the system-wide topology consisting of external connections between ECUs.
+
+    Parameters:
+        connections (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
+    """
     connections: List[ExternalConnection] = pydantic.Field([])
     _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
 

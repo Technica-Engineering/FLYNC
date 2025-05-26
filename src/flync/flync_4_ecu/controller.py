@@ -13,15 +13,41 @@ from flync.flync_4_tsn.timesync import PtpPort
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(FlyncBaseModel):
+    """
+    Represents an IPv4 address entry for a network interface.
+
+    Parameters:
+        - address (:class:`IPv4Address`): The IPv4 address.
+        - ipv4netmask (:class:`IPv4Address`): The subnet mask in IPv4 format.
+    """
     address: IPv4Address = pydantic.Field()
     ipv4netmask: IPv4Address = pydantic.Field()
 
 class Ipv6AddressEntry(FlyncBaseModel):
+    """
+    Represents an IPv6 address entry for a network interface.
+
+    Parameters:
+        - address (:class:`IPv6Address`): The IPv6 address.
+        - ipv6prefix (int): The prefix length (0-128).
+    """
     address: IPv6Address = pydantic.Field()
     ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
 
 
 class VirtualControllerInterface(FlyncBaseModel):
+    """
+    Represents a virtual interface on a controller.
+
+    Parameters:
+        - name (str): Name of the virtual interface.
+        - vlanid (int): VLAN ID (0-4095).
+        - addresses (List[:class:`Ipv4AddressEntry` | :class:`Ipv6AddressEntry`]): List of assigned IPv4/IPv6 addresses.
+        - multicast (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
+
+    Methods:
+        - validate_multicast_ip: Validates that all provided multicast addresses are indeed multicast.
+    """
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field(..., min_length=1)
@@ -30,11 +56,30 @@ class VirtualControllerInterface(FlyncBaseModel):
     @field_validator('multicast', mode='after')
     @classmethod
     def validate_multicast_ip(cls, val_list):
+        """
+        Validates that all provided IP addresses are multicast.
+
+        Raises:
+            ValueError: If any address is not a multicast address.
+        """
         for val in val_list:
             if val and not val.is_multicast:
                 raise ValueError("Address must be a Multicast Address. Unicast provided")
     
 class ControllerInterface(FlyncBaseModel):
+    """
+    Represents a physical controller interface including virtual interfaces and optional PTP configuration.
+
+    Parameters:
+        - name (str): Interface name.
+        - mac_address (str): MAC address in standard format.
+        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
+        - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
+        - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`]| None): Precision Time Protocol port configuration.
+
+    Methods:
+        - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
+    """
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
@@ -45,6 +90,12 @@ class ControllerInterface(FlyncBaseModel):
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
+        """
+        Validates the format and type of the MAC address.
+
+        Raises:
+            ValueError: If the MAC address is invalid or multicast.
+        """
         # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
         mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
         if not mac_pattern.match(value):
@@ -59,6 +110,13 @@ class ControllerInterface(FlyncBaseModel):
 
 
 class Controller(FlyncBaseModel):
+    """
+    Represents a controller device that contains multiple interfaces.
+
+    Parameters:
+        - name (str): Name of the controller.
+        - interfaces (List[:class:`ControllerInterface`]): List of physical interfaces associated with the controller.
+    """
     type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]

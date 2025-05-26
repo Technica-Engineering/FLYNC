@@ -14,6 +14,16 @@ if TYPE_CHECKING:
 # BASE CLASSES FOR INTERNAL TOPOLOGY
 
 class InternalConnection(FlyncBaseModel):
+    """
+    Base class representing an internal connection between two components within an ECU.
+    
+    Parameters:
+        - type (str): The type identifier of the connection.
+        - id (str): Unique identifier for the connection.
+        - component1_name (Optional[str]): Name of the first component.
+        - component2_name (Optional[str]): Name of the second component.
+    
+    """
     type: str
     id: str
     component1_name: typing.Optional[str] = None

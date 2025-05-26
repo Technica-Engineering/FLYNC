@@ -17,6 +17,16 @@ if TYPE_CHECKING:
 
 # BASE CLASS for ECU CONFIG
 class Ecu(FlyncBaseModel):
+    """
+    Represents an Electronic Control Unit (ECU) in the network.
+
+    Parameters:
+        - name (str): Name of the ECU.
+        - ports (List[:class:`~flync.flync_4_ecu.port.EcuPort`]): List of physical ECU ports. Must include at least one.
+        - controllers (List[:class:`~flync.flync_4_ecu.controller.Controller`]): List of controllers associated with this ECU.
+        - switches (List[:class:`~flync.flync_4_ecu.switch.Switch`] | None): List of switches integrated within the ECU.
+        - topology (:class:`~flync.flync_4_ecu.internal_topology.InternalTopology`): Internal topology definition connecting the components of the ECU.
+    """
     name: str
     ports: List['EcuPort'] = pydantic.Field(min_length=1)
     controllers: List['Controller']
