@@ -115,8 +115,4 @@ docs = [
 test = [
     "pytest",
     "pytest-cov",
-    "coverage",
-    "iniconfig",
-    "pluggy",
-    "python-dotenv"
 ]
