@@ -46,10 +46,10 @@ class Ecu(FlyncBaseModel):
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
         """Load ECU data from its folder."""
         logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
-        ecu_path = base_dir / "ecus" / ecu_name
-        controllers_path = ecu_path / "controllers"
-        switches_path = ecu_path / "switches"
-        ecu_ports_path = ecu_path / "ports"
+        ecu_path = base_dir / ecu_name
+        controllers_path = ecu_path / "Controllers"
+        switches_path = ecu_path / "Switches"
+        ecu_ports_path = ecu_path / "Ports"
         int_topology_path = ecu_path / "internal_topology"
 
         logger.info(f"\nLoading ECU: {ecu_name}")
@@ -60,6 +60,7 @@ class Ecu(FlyncBaseModel):
         logger.info(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
         import yaml
         # Parse ECU Ports (Single File Expected)
+        ecu_ports = []
         if ecu_ports_path.exists():
             yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
             logger.info(f"Found ECU Port files: {[f.name for f in yaml_files]}")
@@ -145,10 +146,11 @@ class Ecu(FlyncBaseModel):
     def get_all_switch_ports(self) -> List['SwitchPort']:
         """Return a list of all ports of the ECU switch."""
         ports = []
-        for switch in self.switches:
-            for port in switch.ports:
-                if port:
-                    ports.append(port)
+        if self.switches is not None:
+            for switch in self.switches:
+                for port in switch.ports:
+                    if port:
+                        ports.append(port)
         return ports
     
 

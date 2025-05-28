@@ -64,7 +64,8 @@ class FlyncModel(FlyncBaseModel):
     @classmethod
     def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology'):
         """Create a FlyncModel instance from ECUs and topology."""
-        return cls(ecus=ecus, system_topology=system_topology)
+        return cls.model_construct(ecus=ecus, system_topology=system_topology)
+        # return cls(ecus=ecus, system_topology=system_topology)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""

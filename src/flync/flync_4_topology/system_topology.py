@@ -145,6 +145,7 @@ class SystemTopology(FlyncBaseModel):
         logger.info(f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})")
 
         import yaml
+        topology_conns = []
         # Parse Topology (Single File Expected)
         if topology_path.exists():
             yaml_files = list(topology_path.glob("*.yaml")) + list(topology_path.glob("*.yml"))

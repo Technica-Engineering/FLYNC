@@ -47,7 +47,7 @@ ports:
   ingress_streams:
   traffic_classes:
 - name: couplingPort_from_switch1_to_switch2
-  silicon_port_no: 2
+  silicon_port_no: 5
   default_vlan_id: 1
   mii_config:
     type: RMII

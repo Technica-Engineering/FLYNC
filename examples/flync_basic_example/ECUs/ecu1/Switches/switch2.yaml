@@ -1,15 +1,15 @@
 name: switch2
 ports:
-- name: couplingPort_from_ecu1_to_ecu5
-  silicon_port_no: 4
-  default_vlan_id: 1
-  mii_config:
-    type: RMII
-    speed: 100
-    mode: MAC
-  ptp_config: null
-  ingress_streams:
-  traffic_classes:
+# - name: couplingPort_from_ecu1_to_ecu5
+#   silicon_port_no: 4
+#   default_vlan_id: 1
+#   mii_config:
+#     type: RMII
+#     speed: 100
+#     mode: MAC
+#   ptp_config: null
+#   ingress_streams:
+#   traffic_classes:
 - name: couplingPort_from_switch2_to_switch1
   silicon_port_no: 2
   default_vlan_id: 1
