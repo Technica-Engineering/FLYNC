@@ -47,9 +47,9 @@ class Ecu(FlyncBaseModel):
         """Load ECU data from its folder."""
         logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
         ecu_path = base_dir / ecu_name
-        controllers_path = ecu_path / "Controllers"
-        switches_path = ecu_path / "Switches"
-        ecu_ports_path = ecu_path / "Ports"
+        controllers_path = ecu_path / "controllers"
+        switches_path = ecu_path / "switches"
+        ecu_ports_path = ecu_path / "ports"
         int_topology_path = ecu_path / "internal_topology"
 
         logger.info(f"\nLoading ECU: {ecu_name}")
