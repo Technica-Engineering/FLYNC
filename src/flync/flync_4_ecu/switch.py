@@ -6,6 +6,7 @@ from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_tsn.qos import TrafficClass, Stream
+from flync.flync_4_security.macsec import MacsecConfig
 
 class SwitchPort(FlyncBaseModel):
     """
@@ -30,6 +31,7 @@ class SwitchPort(FlyncBaseModel):
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
+    macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
