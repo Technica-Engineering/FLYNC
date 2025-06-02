@@ -4,26 +4,24 @@ import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict
 import pydantic
 from flync.base_model import FlyncBaseModel
-import re
-from ipaddress import IPv4Address, IPv6Address
 
 # BASE CLASSES FOR MACsec and MKA Configuration
 
-class KeyAgreementEntity(FlyncBaseModel):
-    key_role: Literal["server", "client"] = pydantic.Field()
-    delay_protection: bool = pydantic.Field()
-    participant_activation: Literal["disabled","onoperup","always"] = pydantic.Field()
-
-class CypherPreference(FlyncBaseModel):
-    pass
-    
+class CypherPreferenceEntry(FlyncBaseModel):
+    confidentiality: typing.Literal["integrity_without_confidentiality", "integrity_with_confidentiality"] = pydantic.Field()
+    confidentiality_offset_preference: typing.Literal[0, 30, 50] = pydantic.Field()
 
 
 class MacsecConfig(FlyncBaseModel):
-    auth_method = Literal["psk","eap"] = pydantic.Field(default="psk")
-    sci_inclusion: bool = pydantic.Field(default=False)
+    macsec_mode : int
+    sci_included: bool = pydantic.Field(default=False)
     macsec_enabled: bool = pydantic.Field(default=True)
+    ska_rekey_time: int = pydantic.Field(default=3, ge=0)
     mka_enabled: bool = pydantic.Field(default=True)
-    rekey_time: int = pydantic.Field(default=3, ge=0)
-    vlan_bypass: List[int] = pydantic.Field([])
-    kay_settings: KeyAgreementEntity
+    key_role: typing.Literal["server", "client"] = pydantic.Field()
+    delay_protection: bool = pydantic.Field()
+    participant_activation: typing.Literal["disabled","onoperup","always"] = pydantic.Field()
+    vlan_bypass: Optional[List[int]] = pydantic.Field([])
+    logon_enabled: bool = pydantic.Field()
+    eap_used: typing.Literal["never", "immediate", "on_mka_fail"] = pydantic.Field()
+    cipher_preference: List['CypherPreferenceEntry']
