@@ -1,8 +1,27 @@
 classDiagram
 
-    class Ipv4AddressEntry {
-        address: IPv4Address
-        ipv4netmask: IPv4Address
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+        ptp_config: list[PtpPort] | None = []
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+    }
+
+    class SInt64 {
+        type: Literal['sint64'] = 'sint64'
+        signed: Literal[True] = True
+        bit_size: int = 64
+        max_applicative_value: int = 255
+    }
+
+    class UInt64 {
+        type: Literal['uint64'] = 'uint64'
+        bit_size: int = 64
+        max_applicative_value: int = 255
+        signed: Literal[False] = False
     }
 
     class VirtualControllerInterface {
@@ -12,18 +31,82 @@ classDiagram
         multicast: list[IPv4Address | IPv6Address] | None = []
     }
 
-    class MulticastGroup {
-        address: IPv4Address | IPv6Address
-        ports: list[str]
+    class Datatype {
+        type: str
     }
 
-    class Ecu {
+    class SwitchPortToSwitchPort {
+        type: Literal['switch_to_switch_same_ecu'] = 'switch_to_switch_same_ecu'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+        switch2_port_name: str
+    }
+
+    class FlyncBaseModel {
+    }
+
+    class Field {
         name: str
-        ports: list[EcuPort]
-        controllers: list[Controller]
-        switches: list[Switch] | None
-        topology: InternalTopology
-        someip_deployments: list[SomeIpServiceProviderDeployment | SomeIpServiceConsumerDeployment] = []
+        data_type: SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString
+        field_notifier_id: int = 1
+        field_setter_id: int | None = None
+        field_getter_id: int | None = None
+    }
+
+    class ControllerInterfaceToControllerInterface {
+        type: Literal['controller_interface_to_controller_interface'] = 'controller_interface_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_iface1_name: str
+        ecu_iface2_name: str
+    }
+
+    class Controller {
+        type: Literal['Controller'] = 'Controller'
+        name: str
+        interfaces: list[ControllerInterface]
+    }
+
+    class InternalTopology {
+        connections: list[InternalConnectionUnion] = []
+    }
+
+    class TCPDeployment {
+        protocol: Literal['TCP'] = 'TCP'
+        port: int
+    }
+
+    class FlyncHeader {
+        imports: list[FlyncImport] | None = []
+    }
+
+    class FireAndForgetMethod {
+        name: str
+        description: str | None = ''
+        type: Literal['fire_and_forget'] = 'fire_and_forget'
+        method_id: int
+        input_parameters: dict[str, SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString] | None = dict
+    }
+
+    class ControllerInterface {
+        name: str
+        mac_address: str
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+        virtual_interfaces: list[VirtualControllerInterface]
+        ptp_config: list[PtpPort] | None = []
+    }
+
+    class MulticastEndpoint {
+        protocol: Literal['UDP'] = 'UDP'
+        port: int
+        ip_address: IPvAnyAddress
+    }
+
+    class SystemTopology {
+        connections: list[ExternalConnection] = []
     }
 
     class VlanEntry {
@@ -32,6 +115,123 @@ classDiagram
         default_priority: int
         ports: list[str]
         multicast: list[MulticastGroup] | None = []
+    }
+
+    class SwitchPortToXConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+    }
+
+    class Struct {
+        type: Literal['struct'] = 'struct'
+        members: dict[str, SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString]
+    }
+
+    class SwitchPortToControllerInterface {
+        type: Literal['switch_port_to_controller_interface'] = 'switch_port_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+        iface_name: str
+    }
+
+    class Eventgroup {
+        name: str
+        eventgroup_id: int
+        events: list[Event | Field | str]
+    }
+
+    class ServiceInterface {
+        name: str
+        service_id: int
+        major_version: int = 0
+        fields: list[Field] = []
+        events: list[Event] = []
+        eventgroups: list[Eventgroup] = []
+        methods: list[FireAndForgetMethod | RequestResponseMethod] = []
+    }
+
+    class SomeIPConfig {
+        header: FlyncHeader | None = None
+        version: Literal['1.0'] = '1.0'
+        services: list[ServiceInterface]
+        sd_config: SDConfig
+    }
+
+    class MulticastGroup {
+        address: IPv4Address | IPv6Address
+        ports: list[str]
+    }
+
+    class SingleRateTwoColorMarker {
+        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[False] = False
+    }
+
+    class PtpTimeReceiverConfig {
+        type: Literal['time_receiver'] = 'time_receiver'
+        sync_timeout: int
+        followup_timeout: int
+    }
+
+    class EcuPortToControllerInterface {
+        type: Literal['ecu_port_to_controller_interface'] = 'ecu_port_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+        iface_name: str
+    }
+
+    class DynamicLengthArray {
+        type: Literal['dynamic_length_array'] = 'dynamic_length_array'
+        element_type: SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString
+        length_of_length_field: Literal[8, 16, 32, 64] = 32
+        max_size: int | None = None
+        min_size: int | None = None
+    }
+
+    class UDPDeployment {
+        protocol: Literal['UDP'] = 'UDP'
+        port: int
+        multicast: MulticastEndpoint | None = None
+    }
+
+    class Switch {
+        name: str
+        ports: list[SwitchPort]
+        vlans: list[VlanEntry]
+    }
+
+    class FixedLengthArray {
+        type: Literal['fixed_length_array'] = 'fixed_length_array'
+        element_type: SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString
+        length: int
+    }
+
+    class UInt8 {
+        type: Literal['uint8'] = 'uint8'
+        bit_size: int = 8
+        max_applicative_value: int = 255
+        signed: Literal[False] = False
+    }
+
+    class ComplexDatatype {
+        type: str
+    }
+
+    class FixedLengthString {
+        type: Literal['fixed_length_string'] = 'fixed_length_string'
+        encoding: Literal['UTF-8', 'UTF-16BE', 'UTF-16LE'] = 'UTF-8'
+        length: int
     }
 
     class DoubleRateThreeColorMarker {
@@ -43,26 +243,77 @@ classDiagram
         coupling: bool = True
     }
 
-    class Rmii {
-        type: Literal['RMII'] = 'RMII'
-        speed: Literal[100, 10] = 100
-        mode: Literal['MAC', 'PHY']
+    class SInt32 {
+        type: Literal['sint32'] = 'sint32'
+        signed: Literal[True] = True
+        bit_size: int = 32
+        max_applicative_value: int = 255
     }
 
-    class Controller {
-        type: Literal['Controller'] = 'Controller'
-        name: str
-        interfaces: list[ControllerInterface]
+    class BaseT1 {
+        mode: Literal['BASE-T1'] = 'BASE-T1'
+        speed: Literal[100, 1000]
+        duplex: Literal['full'] = 'full'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
     }
 
-    class Stream {
+    class PrimitiveDatatype {
+        type: str
+    }
+
+    class SomeIpServiceProviderDeployment {
+        header: FlyncHeader | None = None
+        type: Literal['provider'] = 'provider'
+        service: ServiceInterface | str
+        instance_id: int
+        ip_address: IPvAnyAddress = 'the ip_address'
+        multicast_endpoint: MulticastEndpoint | None = None
+        udp_endpoint: UDPDeployment | None = None
+        tcp_endpoint: TCPDeployment | None = None
+    }
+
+    class PtpTimeTransmitterConfig {
+        type: Literal['time_transmitter'] = 'time_transmitter'
+        log_tx_period: int
+        two_step: bool = True
+        tlv: list[str] | None = []
+    }
+
+    class AtsShaper {
+        type: Literal['ats'] = 'ats'
+    }
+
+    class Ecu {
         name: str
-        stream_identification: list[FrameFilter] = []
-        drop_at_ingress: bool = False
-        max_sdu_size: int = 1522
-        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
-        ipv: int | None
-        ats: AtsInstance | None
+        ports: list[EcuPort]
+        controllers: list[Controller]
+        switches: list[Switch] | None
+        topology: InternalTopology
+        someip_deployments: list[SomeIpServiceProviderDeployment | SomeIpServiceConsumerDeployment] = []
+    }
+
+    class Method {
+        name: str
+        description: str | None = ''
+        type: str
+        method_id: int
+        input_parameters: dict[str, SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString] | None = dict
+    }
+
+    class UInt16 {
+        type: Literal['uint16'] = 'uint16'
+        bit_size: int = 16
+        max_applicative_value: int = 255
+        signed: Literal[False] = False
+    }
+
+    class TrafficClass {
+        name: str
+        priority: int
+        frame_priority_values: list[int] | None = []
+        internal_priority_values: list[int] | None = []
+        selection_mechanisms: CbsShaper | AtsShaper | None
     }
 
     class FrameFilter {
@@ -76,49 +327,21 @@ classDiagram
         dst_port: int | None = None
     }
 
-    class ExternalConnection {
-        type: Literal['ecu_port_to_ecu_port'] = 'ecu_port_to_ecu_port'
-        id: str
-        ecu1_port_name: str
-        ecu2_port_name: str
-    }
-
-    class CbsShaper {
-        type: Literal['cbs'] = 'cbs'
-        idleslope: int
-        hilimit: int
-        lolimit: int
-    }
-
-    class SingleRateTwoColorMarker {
-        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
-        cir: int
-        cbs: int
-        eir: Literal[0] = 0
-        ebs: int
-        coupling: Literal[False] = False
-    }
-
-    class AtsInstance {
-        committed_information_rate: int
-        commited_burst_size: int
-        max_residence_time: int
-    }
-
-    class SystemTopology {
-        connections: list[ExternalConnection] = []
-    }
-
-    class Mii {
-        type: Literal['MII'] = 'MII'
-        speed: Literal[100] = 100
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class Switch {
+    class EcuPort {
+        type: Literal['Port'] = 'Port'
         name: str
-        ports: list[SwitchPort]
-        vlans: list[VlanEntry]
+        mdi_config: BaseT1 | BaseT1S = BaseT1
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+    }
+
+    class FlyncDocument {
+        header: FlyncHeader | None = None
+    }
+
+    class Sgmii {
+        type: Literal['SGMII'] = 'SGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
     }
 
     class PtpPort {
@@ -128,10 +351,11 @@ classDiagram
         pdelay_config: PtpPdelayConfig | None = None
     }
 
-    class Sgmii {
-        type: Literal['SGMII'] = 'SGMII'
-        speed: Literal[1000] = 1000
-        mode: Literal['MAC', 'PHY']
+    class SInt8 {
+        type: Literal['sint8'] = 'sint8'
+        signed: Literal[True] = True
+        bit_size: int = 8
+        max_applicative_value: int = 127
     }
 
     class BaseT1S {
@@ -140,27 +364,6 @@ classDiagram
         duplex: Literal['half'] = 'half'
         role: Literal['master', 'slave']
         autonegotiation: bool = False
-    }
-
-    class PtpTimeReceiverConfig {
-        type: Literal['time_receiver'] = 'time_receiver'
-        sync_timeout: int
-        followup_timeout: int
-    }
-
-    class EcuPort {
-        type: Literal['Port'] = 'Port'
-        name: str
-        mdi_config: BaseT1 | BaseT1S = BaseT1
-        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
-    }
-
-    class TrafficClass {
-        name: str
-        priority: int
-        frame_priority_values: list[int] | None = []
-        internal_priority_values: list[int] | None = []
-        selection_mechanisms: CbsShaper | AtsShaper | None
     }
 
     class SingleRateThreeColorMarker {
@@ -172,10 +375,21 @@ classDiagram
         coupling: Literal[True] = True
     }
 
-    class Rgmii {
-        type: Literal['RGMII'] = 'RGMII'
-        speed: Literal[1000] = 1000
-        mode: Literal['MAC', 'PHY']
+    class FlyncImport {
+        root: str
+    }
+
+    class RequestResponseMethod {
+        name: str
+        description: str | None = ''
+        type: Literal['request_response'] = 'request_response'
+        method_id: int
+        input_parameters: dict[str, SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString] | None = dict
+        return_value: SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString
+    }
+
+    class Boolean {
+        type: Literal['boolean'] = 'boolean'
     }
 
     class Ipv6AddressEntry {
@@ -183,113 +397,344 @@ classDiagram
         ipv6prefix: int
     }
 
-    class FlyncBaseModel {
+    class SomeIpServiceDeployment {
+        header: FlyncHeader | None = None
+        type: str
+        service: ServiceInterface | str
+        instance_id: int
+        ip_address: IPvAnyAddress = 'the ip_address'
+        multicast_endpoint: MulticastEndpoint | None = None
+        udp_endpoint: UDPDeployment | None = None
+        tcp_endpoint: TCPDeployment | None = None
+    }
+
+    class ExternalConnection {
+        type: Literal['ecu_port_to_ecu_port'] = 'ecu_port_to_ecu_port'
+        id: str
+        ecu1_port_name: str
+        ecu2_port_name: str
+    }
+
+    class AtsInstance {
+        committed_information_rate: int
+        commited_burst_size: int
+        max_residence_time: int
     }
 
     class PtpPdelayConfig {
         log_tx_period: int
     }
 
-    class ServiceInterface {
+    class DynamicLengthString {
+        type: Literal['fixed_length_string'] = 'fixed_length_string'
+        encoding: Literal['UTF-8', 'UTF-16BE', 'UTF-16LE'] = 'UTF-8'
+        length_of_length_field: Literal[8, 16, 32] = 32
+    }
+
+    class UInt32 {
+        type: Literal['uint32'] = 'uint32'
+        bit_size: int = 32
+        max_applicative_value: int = 255
+        signed: Literal[False] = False
+    }
+
+    class SomeIpServiceConsumerDeployment {
+        header: FlyncHeader | None = None
+        type: Literal['consumer'] = 'consumer'
+        service: ServiceInterface | str
+        instance_id: int
+        ip_address: IPvAnyAddress = 'the ip_address'
+        multicast_endpoint: MulticastEndpoint | None = None
+        udp_endpoint: UDPDeployment | None = None
+        tcp_endpoint: TCPDeployment | None = None
+    }
+
+    class EcuPortToSwitchPort {
+        type: Literal['ecu_port_to_switch_port'] = 'ecu_port_to_switch_port'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+        switch_port_name: str
+    }
+
+    class Mii {
+        type: Literal['MII'] = 'MII'
+        speed: Literal[100] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Rgmii {
+        type: Literal['RGMII'] = 'RGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class InternalConnectionUnion {
+        root: EcuPortToSwitchPort | EcuPortToControllerInterface | SwitchPortToControllerInterface | SwitchPortToSwitchPort | ControllerInterfaceToControllerInterface
+    }
+
+    class SInt16 {
+        type: Literal['sint16'] = 'sint16'
+        signed: Literal[True] = True
+        bit_size: int = 16
+        max_applicative_value: int = 255
+    }
+
+    class Event {
         name: str
-        service_id: int
-        major_version: int = 0
-        fields: list[Field] = []
-        events: list[Event] = []
-        eventgroups: list[Eventgroup] = []
-        methods: list[FireAndForgetMethod | RequestResponseMethod] = []
+        event_id: int
+        data_type: SInt8 | SInt16 | SInt32 | SInt64 | UInt8 | UInt16 | UInt32 | Enum | Boolean | Struct | FixedLengthArray | DynamicLengthArray | DynamicLengthString | FixedLengthString
     }
 
-    class BaseT1 {
-        mode: Literal['BASE-T1'] = 'BASE-T1'
-        speed: Literal[100, 1000]
-        duplex: Literal['full'] = 'full'
-        role: Literal['master', 'slave']
-        autonegotiation: bool = False
+    class Rmii {
+        type: Literal['RMII'] = 'RMII'
+        speed: Literal[100, 10] = 100
+        mode: Literal['MAC', 'PHY']
     }
 
-    class AtsShaper {
-        type: Literal['ats'] = 'ats'
+    class CbsShaper {
+        type: Literal['cbs'] = 'cbs'
+        idleslope: int
+        hilimit: int
+        lolimit: int
     }
 
-    class SwitchPort {
+    class EcuPortToXConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+    }
+
+    class SDConfig {
+        offer_cycle: int = 1
+        ip_address: IPvAnyAddress
+        port: int = 30490
+    }
+
+    class InternalConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+    }
+
+    class Ipv4AddressEntry {
+        address: IPv4Address
+        ipv4netmask: IPv4Address
+    }
+
+    class Stream {
         name: str
-        silicon_port_no: int
-        default_vlan_id: int
-        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
-        ptp_config: list[PtpPort] | None = []
-        ingress_streams: list[Stream] | None = []
-        traffic_classes: list[TrafficClass] | None = []
+        stream_identification: list[FrameFilter] = []
+        drop_at_ingress: bool = False
+        max_sdu_size: int = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
+        ipv: int | None
+        ats: AtsInstance | None
     }
 
-    class ControllerInterface {
-        name: str
-        mac_address: str
-        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
-        virtual_interfaces: list[VirtualControllerInterface]
-        ptp_config: list[PtpPort] | None = []
-    }
-
-    class PtpTimeTransmitterConfig {
-        type: Literal['time_transmitter'] = 'time_transmitter'
-        log_tx_period: int
-        two_step: bool = True
-        tlv: list[str] | None = []
-    }
-
-    Ecu ..> InternalTopology
-    Ecu ..> Switch
-    Ecu ..> SomeIpServiceProviderDeployment
-    Ecu ..> EcuPort
-    Ecu ..> SomeIpServiceConsumerDeployment
     Ecu ..> Controller
+    Ecu ..> SomeIpServiceConsumerDeployment
+    Ecu ..> EcuPort
+    Ecu ..> Switch
+    Ecu ..> InternalTopology
+    Ecu ..> SomeIpServiceProviderDeployment
     SystemTopology ..> ExternalConnection
     ServiceInterface ..> FireAndForgetMethod
-    ServiceInterface ..> Field
+    ServiceInterface ..> RequestResponseMethod
     ServiceInterface ..> Eventgroup
     ServiceInterface ..> Event
-    ServiceInterface ..> RequestResponseMethod
-    PtpPort ..> PtpPdelayConfig
-    PtpPort ..> PtpTimeReceiverConfig
+    ServiceInterface ..> Field
+    Field ..> Boolean
+    Field ..> Struct
+    Field ..> SInt64
+    Field ..> SInt16
+    Field ..> SInt32
+    Field ..> DynamicLengthArray
+    Field ..> FixedLengthArray
+    Field ..> SInt8
+    Field ..> UInt8
+    Field ..> DynamicLengthString
+    Field ..> Enum
+    Field ..> FixedLengthString
+    Field ..> UInt16
+    Field ..> UInt32
     PtpPort ..> PtpTimeTransmitterConfig
+    PtpPort ..> PtpTimeReceiverConfig
+    PtpPort ..> PtpPdelayConfig
     Ipv4AddressEntry ..> IPv4Address
     Ipv6AddressEntry ..> IPv6Address
-    VirtualControllerInterface ..> Ipv4AddressEntry
     VirtualControllerInterface ..> IPv6Address
-    VirtualControllerInterface ..> Ipv6AddressEntry
     VirtualControllerInterface ..> IPv4Address
+    VirtualControllerInterface ..> Ipv6AddressEntry
+    VirtualControllerInterface ..> Ipv4AddressEntry
+    ControllerInterface ..> Rmii
     ControllerInterface ..> Mii
     ControllerInterface ..> Rgmii
+    ControllerInterface ..> Sgmii
     ControllerInterface ..> VirtualControllerInterface
     ControllerInterface ..> PtpPort
-    ControllerInterface ..> Sgmii
-    ControllerInterface ..> Rmii
     Controller ..> ControllerInterface
     TrafficClass ..> CbsShaper
     TrafficClass ..> AtsShaper
+    Stream ..> SingleRateTwoColorMarker
     Stream ..> FrameFilter
     Stream ..> DoubleRateThreeColorMarker
-    Stream ..> SingleRateTwoColorMarker
     Stream ..> SingleRateThreeColorMarker
     Stream ..> AtsInstance
-    SwitchPort ..> Mii
-    SwitchPort ..> Rgmii
-    SwitchPort ..> PtpPort
-    SwitchPort ..> Sgmii
-    SwitchPort ..> TrafficClass
-    SwitchPort ..> Stream
     SwitchPort ..> Rmii
-    MulticastGroup ..> IPv4Address
+    SwitchPort ..> Mii
+    SwitchPort ..> TrafficClass
+    SwitchPort ..> Rgmii
+    SwitchPort ..> Sgmii
+    SwitchPort ..> PtpPort
+    SwitchPort ..> Stream
     MulticastGroup ..> IPv6Address
+    MulticastGroup ..> IPv4Address
     VlanEntry ..> MulticastGroup
     Switch ..> SwitchPort
     Switch ..> VlanEntry
+    EcuPort ..> Rmii
+    EcuPort ..> BaseT1S
     EcuPort ..> Mii
     EcuPort ..> Rgmii
     EcuPort ..> BaseT1
     EcuPort ..> Sgmii
-    EcuPort ..> Rmii
-    EcuPort ..> BaseT1S
-    FrameFilter ..> IPv4Address
+    InternalConnectionUnion ..> EcuPortToControllerInterface
+    InternalConnectionUnion ..> SwitchPortToControllerInterface
+    InternalConnectionUnion ..> ControllerInterfaceToControllerInterface
+    InternalConnectionUnion ..> EcuPortToSwitchPort
+    InternalConnectionUnion ..> SwitchPortToSwitchPort
+    InternalTopology ..> InternalConnectionUnion
     FrameFilter ..> IPv6Address
+    FrameFilter ..> IPv4Address
+    Struct ..> Boolean
+    Struct ..> Struct
+    Struct ..> SInt64
+    Struct ..> SInt16
+    Struct ..> SInt32
+    Struct ..> DynamicLengthArray
+    Struct ..> FixedLengthArray
+    Struct ..> SInt8
+    Struct ..> UInt8
+    Struct ..> DynamicLengthString
+    Struct ..> Enum
+    Struct ..> FixedLengthString
+    Struct ..> UInt16
+    Struct ..> UInt32
+    FixedLengthArray ..> Boolean
+    FixedLengthArray ..> Struct
+    FixedLengthArray ..> SInt64
+    FixedLengthArray ..> SInt16
+    FixedLengthArray ..> SInt32
+    FixedLengthArray ..> DynamicLengthArray
+    FixedLengthArray ..> FixedLengthArray
+    FixedLengthArray ..> SInt8
+    FixedLengthArray ..> UInt8
+    FixedLengthArray ..> DynamicLengthString
+    FixedLengthArray ..> Enum
+    FixedLengthArray ..> FixedLengthString
+    FixedLengthArray ..> UInt16
+    FixedLengthArray ..> UInt32
+    DynamicLengthArray ..> Boolean
+    DynamicLengthArray ..> Struct
+    DynamicLengthArray ..> SInt64
+    DynamicLengthArray ..> SInt16
+    DynamicLengthArray ..> SInt32
+    DynamicLengthArray ..> DynamicLengthArray
+    DynamicLengthArray ..> FixedLengthArray
+    DynamicLengthArray ..> SInt8
+    DynamicLengthArray ..> UInt8
+    DynamicLengthArray ..> DynamicLengthString
+    DynamicLengthArray ..> Enum
+    DynamicLengthArray ..> FixedLengthString
+    DynamicLengthArray ..> UInt16
+    DynamicLengthArray ..> UInt32
+    FlyncDocument ..> FlyncHeader
+    Event ..> Boolean
+    Event ..> Struct
+    Event ..> SInt64
+    Event ..> SInt16
+    Event ..> SInt32
+    Event ..> DynamicLengthArray
+    Event ..> FixedLengthArray
+    Event ..> SInt8
+    Event ..> UInt8
+    Event ..> DynamicLengthString
+    Event ..> Enum
+    Event ..> FixedLengthString
+    Event ..> UInt16
+    Event ..> UInt32
+    Eventgroup ..> Field
+    Eventgroup ..> Event
+    Method ..> Boolean
+    Method ..> Struct
+    Method ..> SInt64
+    Method ..> SInt16
+    Method ..> SInt32
+    Method ..> DynamicLengthArray
+    Method ..> FixedLengthArray
+    Method ..> SInt8
+    Method ..> UInt8
+    Method ..> DynamicLengthString
+    Method ..> Enum
+    Method ..> FixedLengthString
+    Method ..> UInt16
+    Method ..> UInt32
+    RequestResponseMethod ..> Boolean
+    RequestResponseMethod ..> Struct
+    RequestResponseMethod ..> SInt64
+    RequestResponseMethod ..> SInt32
+    RequestResponseMethod ..> DynamicLengthString
+    RequestResponseMethod ..> UInt32
+    RequestResponseMethod ..> UInt16
+    RequestResponseMethod ..> SInt16
+    RequestResponseMethod ..> DynamicLengthArray
+    RequestResponseMethod ..> FixedLengthArray
+    RequestResponseMethod ..> SInt8
+    RequestResponseMethod ..> UInt8
+    RequestResponseMethod ..> Enum
+    RequestResponseMethod ..> FixedLengthString
+    FireAndForgetMethod ..> Boolean
+    FireAndForgetMethod ..> Struct
+    FireAndForgetMethod ..> SInt64
+    FireAndForgetMethod ..> SInt16
+    FireAndForgetMethod ..> SInt32
+    FireAndForgetMethod ..> DynamicLengthArray
+    FireAndForgetMethod ..> FixedLengthArray
+    FireAndForgetMethod ..> SInt8
+    FireAndForgetMethod ..> UInt8
+    FireAndForgetMethod ..> DynamicLengthString
+    FireAndForgetMethod ..> Enum
+    FireAndForgetMethod ..> FixedLengthString
+    FireAndForgetMethod ..> UInt16
+    FireAndForgetMethod ..> UInt32
+    SDConfig ..> IPvAnyAddress
+    SomeIPConfig ..> SDConfig
+    SomeIPConfig ..> FlyncHeader
+    SomeIPConfig ..> ServiceInterface
+    SomeIpServiceDeployment ..> ServiceInterface
+    SomeIpServiceDeployment ..> UDPDeployment
+    SomeIpServiceDeployment ..> MulticastEndpoint
+    SomeIpServiceDeployment ..> FlyncHeader
+    SomeIpServiceDeployment ..> IPvAnyAddress
+    SomeIpServiceDeployment ..> TCPDeployment
+    SomeIpServiceConsumerDeployment ..> ServiceInterface
+    SomeIpServiceConsumerDeployment ..> UDPDeployment
+    SomeIpServiceConsumerDeployment ..> MulticastEndpoint
+    SomeIpServiceConsumerDeployment ..> FlyncHeader
+    SomeIpServiceConsumerDeployment ..> IPvAnyAddress
+    SomeIpServiceConsumerDeployment ..> TCPDeployment
+    SomeIpServiceProviderDeployment ..> ServiceInterface
+    SomeIpServiceProviderDeployment ..> UDPDeployment
+    SomeIpServiceProviderDeployment ..> MulticastEndpoint
+    SomeIpServiceProviderDeployment ..> FlyncHeader
+    SomeIpServiceProviderDeployment ..> IPvAnyAddress
+    SomeIpServiceProviderDeployment ..> TCPDeployment
+    UDPDeployment ..> MulticastEndpoint
+    MulticastEndpoint ..> IPvAnyAddress
+    FlyncHeader ..> FlyncImport
 
