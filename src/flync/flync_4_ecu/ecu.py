@@ -153,6 +153,14 @@ class Ecu(FlyncBaseModel):
                         ports.append(port)
         return ports
     
+    def get_switch_by_name(self, switch_name: str):
+        """Retrieve a Switch of the ECU by name."""
+        if self.switches is not None:
+            for switch in self.switches:
+                if switch.name == switch_name:
+                    return switch
+        return None  # Return None if not found
+    
 
 from flync.flync_4_ecu import port, switch, controller, internal_topology
 
