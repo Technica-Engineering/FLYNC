@@ -10,6 +10,7 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
+from flync.helper_models import UniqueName
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(FlyncBaseModel):
@@ -66,7 +67,7 @@ class VirtualControllerInterface(FlyncBaseModel):
             if val and not val.is_multicast:
                 raise ValueError("Address must be a Multicast Address. Unicast provided")
     
-class ControllerInterface(FlyncBaseModel):
+class ControllerInterface(FlyncBaseModel,UniqueName):
     """
     Represents a physical controller interface including virtual interfaces and optional PTP configuration.
 
@@ -109,7 +110,7 @@ class ControllerInterface(FlyncBaseModel):
         return value
 
 
-class Controller(FlyncBaseModel):
+class Controller(FlyncBaseModel,UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 

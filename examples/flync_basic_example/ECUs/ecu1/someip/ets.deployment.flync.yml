@@ -1,6 +1,6 @@
 __header__:
   imports:
-    - './examples/enhanced_testability/ets.flync.yml'
+    - './examples/flync_basic_example/someip/ets.flync.yml'
 type: consumer
 service: '__anchor__!!!service_0x103_0'
 instance_id: 1
