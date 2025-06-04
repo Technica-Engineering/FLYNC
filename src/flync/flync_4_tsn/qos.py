@@ -132,15 +132,15 @@ class TrafficClass(FlyncBaseModel):
     """
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
-    frame_priority_values: Optional[List[int]] = []
-    internal_priority_values: Optional[List[int]] = []
+    frame_priority_values: Optional[List[int]] = pydantic.Field([])
+    internal_priority_values: Optional[List[int]] = pydantic.Field([])
     selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
 
     @field_validator('frame_priority_values', 'internal_priority_values', mode='after')
     def validate_numbers(cls, v):
         for num in v:
-            if not 1 <= num <= 7:
-                raise ValueError(f"All values must be between 1 and 7. Found: {num}")
+            if not 0 <= num <= 7:
+                raise ValueError(f"All values must be between 0 and 7. Found: {num}")
         return v
 
     @field_validator('internal_priority_values', mode='after')
