@@ -14,12 +14,18 @@ from flync.flync_4_ecu.internal_topology import *
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
     from flync.flync_4_topology.system_topology import SystemTopology
+    from flync.flync_4_someip import ServiceInterface
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
     ecus: List['Ecu']
     system_topology: 'SystemTopology'
+    someip_services: List['ServiceInterface'] \
+        = pydantic.Field(
+            default=[], 
+            description="contains all the SOME/IP service interfaces")
+
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
     @pydantic.model_validator(mode='after')
@@ -120,16 +126,19 @@ class EnumDumper(yaml.Dumper):
 
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
+from flync.flync_4_someip.service_interface import ServiceInterface
 
 res = FlyncModel.model_rebuild(
     _types_namespace = dict(
         Ecu=Ecu,
         EcuPort=EcuPort,
-        SystemTopology=SystemTopology
+        SystemTopology=SystemTopology,
+        ServiceInterface=ServiceInterface
     )
 )
 
 __all__ = [
     "Ecu",
-    "SystemTopology"
+    "SystemTopology",
+    "ServiceInterface"
 ]
