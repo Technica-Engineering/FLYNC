@@ -37,7 +37,7 @@ where = [
 
 [project.optional-dependencies]
 docs = [
-  "furo",
+  "furo>=2024.0.0",
   "sphinx>=7.0",
   "sphinx-book-theme>=0.8.0",
   "sphinx-needs==4.2.0",

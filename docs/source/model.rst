@@ -138,20 +138,18 @@ ExternalConnection
 
 .. autoclass:: flync.flync_4_topology.system_topology.ExternalConnection
 
-
-**************
-flync-4-someip
-**************
-
-Add short description about flync-4-someip.
-
 ***********
 flync_4_tsn
 ***********
 
-########################
-Quality-of-Service (QoS)
-########################
+Time Synchronization (gPTP)
+###########################
+
+.. autoclass:: flync.flync_4_tsn.timesync.PtpTimeTransmitterConfig
+.. autoclass:: flync.flync_4_tsn.timesync.PtpTimeReceiverConfig
+.. autoclass:: flync.flync_4_tsn.timesync.PtpPdelayConfig
+.. autoclass:: flync.flync_4_tsn.timesync.PtpPort
+
 
 Ingress Per-Stream Filtering and Policing
 #########################################
@@ -165,6 +163,15 @@ FrameFilter
 ===========
 
 .. autoclass:: flync.flync_4_tsn.qos.FrameFilter
+
+Policer
+=======
+
+.. autoclass:: flync.flync_4_tsn.qos.SingleRateTwoColorMarker
+
+.. autoclass:: flync.flync_4_tsn.qos.SingleRateThreeColorMarker
+
+.. autoclass:: flync.flync_4_tsn.qos.DoubleRateThreeColorMarker
 
 AtsInstance
 ===========
@@ -189,4 +196,63 @@ AtsShaper
 =========
 
 .. autoclass:: flync.flync_4_tsn.qos.AtsShaper
+
+****************
+flync_4_someip
+****************
+
+Service Discovery
+#################
+
+.. autoclass:: flync.flync_4_someip.service_interface.SDConfig
+
+Service Interface
+#################
+
+.. autoclass:: flync.flync_4_someip.service_interface.ServiceInterface
+
+Method
+======
+
+.. autoclass:: flync.flync_4_someip.service_interface.Method
+.. autoclass:: flync.flync_4_someip.service_interface.FireAndForgetMethod
+.. autoclass:: flync.flync_4_someip.service_interface.RequestResponseMethod
+
+Eventgroup
+==========
+
+.. autoclass:: flync.flync_4_someip.service_interface.Eventgroup
+
+Event
+=====
+
+.. autoclass:: flync.flync_4_someip.service_interface.Event
+
+Service Deployment
+##################
+
+.. autoclass:: flync.flync_4_someip.deployment.SomeIpServiceDeployment
+
+.. autoclass:: flync.flync_4_someip.deployment.MulticastEndpoint
+
+.. autoclass:: flync.flync_4_someip.deployment.TCPDeployment
+
+.. autoclass:: flync.flync_4_someip.deployment.UDPDeployment
+
+.. autoclass:: flync.flync_4_someip.deployment.BaseUDPDeployment
+
+.. autoclass:: flync.flync_4_someip.deployment._Layer4Endpoint
+
+Service Provider
+================
+
+.. autoclass:: flync.flync_4_someip.deployment.SomeIpServiceProviderDeployment
+
+Service Consumer
+================
+
+.. autoclass:: flync.flync_4_someip.deployment.SomeIpServiceConsumerDeployment
+
+
+
 
