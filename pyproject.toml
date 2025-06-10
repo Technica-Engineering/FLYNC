@@ -51,5 +51,13 @@ docs = [
 ]
 test = [
     "pytest",
-    "pytest-cov"
+    "pytest-cov",
+    "coverage",
+    "iniconfig",
+    "pluggy",
+    "python-dotenv"
 ]
+
+[project.scripts]
+flync = "flync.flync_4_someip.cli.__main__:cli"
+
