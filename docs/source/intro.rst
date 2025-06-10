@@ -96,7 +96,7 @@ Class Schematic
 .. raw:: html
 
     <div style="width: 100%; max-width: 100%; height: 50%; overflow-x: auto; white-space: nowrap; border: 1px solid #ccc; padding: 10px;">
-        <img src="./_static/images/test_diag.svg" style="width: 4000px; height: auto; display: inline-block;" alt="Dependency Diagram">
+        <img src="./_static/images/flync_model.svg" style="width: 12000px; height: auto; display: inline-block;" alt="Dependency Diagram">
     </div>
 
 
