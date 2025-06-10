@@ -19,7 +19,7 @@ interfaces:
         src_port_identity: 0x001122FFFFFF3344,0
         sync_config:
           type: time_transmitter
-          log_tx_period: -3
+          log_tx_period: -2
           two_step: true
           tlv: []
 

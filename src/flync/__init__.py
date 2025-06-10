@@ -4,6 +4,8 @@ from flync.flync_4_ecu.controller import *
 from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.port import *
 from flync.flync_4_ecu.phy import *
+from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_topology.system_topology import *
 from flync.flync_4_tsn.timesync import *
 from flync.flync_4_tsn.qos import *
+from flync.flync_4_someip import *

@@ -8,6 +8,7 @@ import typing
 
 import click
 import jinja2
+import pydantic
 import pydantic_yaml
 
 from flync.flync_4_someip import (
@@ -64,19 +65,24 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             """
             click.echo('flync-4-someip pyvsomeip-generator')
             logger = logging.getLogger('flync').getChild('flync-4-someip').getChild('cli')
+            logger.info(f'flync files {flync_files}')
             deployments: typing.Dict[typing.Type[SomeIpServiceConsumerDeployment] | typing.Type[SomeIpServiceProviderDeployment]: typing.List[SomeIpServiceConsumerDeployment] | typing.List[SomeIpServiceProviderDeployment]] = {
                 SomeIpServiceConsumerDeployment: [],
                 SomeIpServiceProviderDeployment: []
             }
             for flync_file in flync_files:
-                logger.info(f'converting flync-file {flync_file} into {dest_path}')
-                instance: FlyncToPyVSomeipGenerator = cls()
-                deployment: SomeIpServiceDeployment = pydantic_yaml.parse_yaml_file_as(
-                    SomeIpServiceConsumerDeployment | SomeIpServiceProviderDeployment, flync_file
-                )
-                deployments.setdefault(type(deployment), []).append(deployment)
-                logger.debug(f'parsed deployment {deployment} from file {flync_file}')
-            instance.generate(deployments[SomeIpServiceConsumerDeployment], dest_path)
+                try:
+                    logger.info(f'converting flync-file {flync_file} into {dest_path}')
+                    instance: FlyncToPyVSomeipGenerator = cls()
+                    deployment: SomeIpServiceDeployment = pydantic_yaml.parse_yaml_file_as(
+                        typing.Annotated[SomeIpServiceConsumerDeployment | SomeIpServiceProviderDeployment, pydantic.Field(discriminator='type')], flync_file
+                    )
+                    deployments.setdefault(type(deployment), []).append(deployment)
+                    logger.debug(f'parsed deployment {deployment} ({type(deployment)}) from file {flync_file}')
+                except Exception as e:
+                    logger.exception(e)
+                    exit(1)
+            instance.generate(deployments[SomeIpServiceConsumerDeployment] + deployments[SomeIpServiceProviderDeployment], dest_path)
             click.echo(f'generated results were stored into {dest_path}')
 
     def generate(

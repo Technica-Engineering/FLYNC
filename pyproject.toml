@@ -16,56 +16,18 @@ classifiers = [
 ]
 
 dependencies = [
-    "accessible-pygments",
-    "annotated-types",
-    "anyio",
-    "attrs",
-    "beautifulsoup4",
-    "certifi",
-    "charset-normalizer",
+    'importlib-metadata>=8.6.1',
     "click==8.1.8", # for the cli
-    "colorama",
     "construct==2.10.70",
-    "h11",
-    "httplib2",
-    "idna",
-    "importlib_metadata",
-    "importlib_resources",
     "jinja2",
-    "jsonpointer",
-    "jsonschema",
-    "jsonschema-specifications",
-    "markupsafe",
-    "npm",
-    "optional-django",
-    "packaging",
+    "prettytable",
     "pydantic==2.10.5",
-    "pydantic-settings",
-    "pydantic_core",
     "pydantic_yaml==1.4.0",
-    "pyparsing",
-    "pyyaml==6.0.2",
-    "referencing",
-    "requests",
-    "requests-file",
-    "roman-numerals-py",
-    "rpds-py",
-    "ruamel.yaml",
-    "ruamel.yaml.clib",
-    "sniffio",
-    "soupsieve",
-    "starlette",
-    "typing_extensions",
-    "urllib3",
-    "uvicorn",
-    "watchfiles",
-    "wcwidth",
-    "websockets",
-    "zipp"
+    "pyyaml==6.0.2"
 ]
 
 [build-system]
-requires = ["setuptools", "setuptools-scm", "build", "pyproject_hooks", "wheel"]
+requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
@@ -75,44 +37,27 @@ where = [
 
 [project.optional-dependencies]
 docs = [
-    "alabaster",
-    "babel",
-    "docutils",
-    "furo",
-    "guzzle_sphinx_theme",
-    "imagesize",
-    "piccolo_theme",
-    "plantuml",
-    "pydata-sphinx-theme",
-    "pygments",
-    "python-docs-theme",
-    "snowballstemmer",
-    "sphinx>=7.0",
-    "sphinx-autobuild==2024.10.3",
-    "sphinx-autodoc-typehints",
-    "sphinx-basic-ng",
-    "sphinx-book-theme>=0.8.0",
-    "sphinx-conestack-theme",
-    "sphinx-data-viewer",
-    "sphinx-jsonschema",
-    "sphinx-needs==4.2.0",
-    "sphinx_press_theme",
-    "sphinx_redactor_theme",
-    "sphinx-rtd-theme==3.0.2",
-    "sphinxcontrib-applehelp",
-    "sphinxcontrib-devhelp",
-    "sphinxcontrib-htmlhelp",
-    "sphinxcontrib-jquery",
-    "sphinxcontrib-jsmath",
-    "sphinxcontrib-mermaid",
-    "sphinxcontrib-plantuml==0.30",
-    "sphinxcontrib-qthelp",
-    "sphinxcontrib-serializinghtml",
-    "autodoc_pydantic>=2.0.0",
-    "py2puml==0.10.0",
-    "pydantic-2-mermaid"
+  "furo>=2024.0.0",
+  "sphinx>=7.0",
+  "sphinx-book-theme>=0.8.0",
+  "sphinx-needs==4.2.0",
+  "sphinx_rtd_theme==3.0.2",
+  "autodoc_pydantic>=2.0.0",
+  "sphinx-autobuild==2024.10.3",
+  "sphinx-autodoc-typehints",
+  "py2puml==0.10.0",
+  "pydantic-2-mermaid",
+  "sphinxcontrib-plantuml==0.30"
 ]
 test = [
     "pytest",
     "pytest-cov",
+    "coverage",
+    "iniconfig",
+    "pluggy",
+    "python-dotenv"
 ]
+
+[project.scripts]
+flync = "flync.flync_4_someip.cli.__main__:cli"
+

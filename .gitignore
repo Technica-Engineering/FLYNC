@@ -110,3 +110,5 @@ ENV/
 
 docs/_autosummary
 report.xml
+
+__flync_generated__
