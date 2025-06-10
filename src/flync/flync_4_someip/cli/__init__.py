@@ -34,13 +34,13 @@ def cli(log_level: str = "warning"):
 @cli.command
 def info():
     """returns basic package info about this module"""
-    click.echo(metadata("flync_4_someip"))
+    click.echo(metadata("flync"))
 
 
 @cli.command
 def version():
     """returns the version of the module"""
-    click.echo(f"flync {pkg_version('flync_4_someip')}")
+    click.echo(f"flync {pkg_version('flync')}")
 
 
 @cli.command
@@ -121,21 +121,11 @@ def validate(ctx, flync_file: str, target_type: str = None):
 
 @cli.group()
 @click.pass_context
-@click.option(
-    "-f", "flync_file", type=click.Path(exists=True, dir_okay=False, resolve_path=True)
-)
-@click.option(
-    "-t",
-    "target_type",
-    type=click.Choice([t.__name__ for t in TARGET_TYPES_BY_KEY.values()]),
-    help="a explicit flync-type to validate the provided file against",
-)
 def generate(ctx, **kwargs):
     """
-    validates a provided flync-file
+    convert a provided flync-file to a desired output
     """
     pass
-
 
 for _subclass in recursive_subclasses(BaseGenerator):
     try:

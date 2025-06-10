@@ -1,0 +1,14 @@
+__header__:
+  imports:
+    - './examples/flync_basic_example/someip/ets.flync.yml'
+type: provider
+service: '__anchor__!!!service_0x103_0'
+instance_id: 1
+ip_address: 10.0.10.11
+udp_endpoint:
+  port: 1234
+  multicast:
+    ip_address: 224.223.221.123
+    port: 7890
+tcp_endpoint:
+  port: 2345
