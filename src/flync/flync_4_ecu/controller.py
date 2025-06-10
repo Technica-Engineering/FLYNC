@@ -10,6 +10,7 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
+from flync.flync_4_security.macsec import MacsecConfig
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 class Ipv4AddressEntry(FlyncBaseModel):
@@ -76,6 +77,7 @@ class ControllerInterface(FlyncBaseModel):
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
         - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
         - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`]| None): Precision Time Protocol port configuration.
+        - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
 
     Methods:
         - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
@@ -86,6 +88,7 @@ class ControllerInterface(FlyncBaseModel):
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
+    macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
     @field_validator('mac_address')
     @classmethod

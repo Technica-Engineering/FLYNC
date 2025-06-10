@@ -36,9 +36,6 @@ ControllerInterface
 
 .. autoclass:: flync.flync_4_ecu.controller.ControllerInterface
 
-Methods
--------
-.. autofunction:: flync.flync_4_ecu.controller.ControllerInterface.validate_mac_address
 
 VirtualControllerInterface
 ==========================
@@ -254,5 +251,16 @@ Service Consumer
 .. autoclass:: flync.flync_4_someip.deployment.SomeIpServiceConsumerDeployment
 
 
+****************
+flync_4_security
+****************
 
+MACsec Configuration
+####################
+
+.. autoclass:: flync.flync_4_security.macsec.MacsecConfig
+
+.. autoclass:: flync.flync_4_security.macsec.IntegrityWithoutConfidentiality
+
+.. autoclass:: flync.flync_4_security.macsec.IntegrityWithConfidentiality
 
