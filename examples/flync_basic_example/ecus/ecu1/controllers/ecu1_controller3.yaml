@@ -1,0 +1,25 @@
+name: ecu1_controller3
+interfaces:
+  - name: ecu1_controller3_iface1
+    mac_address: 00:11:22:33:44:55
+    mii_config:
+      type: RMII
+      speed: 100
+      mode: MAC
+    virtual_interfaces:
+      - name: vlan10
+        vlanid: 10
+        addresses: 
+          - address: "10.0.0.1"
+            ipv4netmask: "255.255.255.0"
+        multicast:
+          - "224.0.0.1"
+    ptp_config:
+      - domain_id: 0
+        src_port_identity: 0x001122FFFFFF3344,0
+        sync_config:
+          type: time_transmitter
+          log_tx_period: -2
+          two_step: true
+          tlv: []
+

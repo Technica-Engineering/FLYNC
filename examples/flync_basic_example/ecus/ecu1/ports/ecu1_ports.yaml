@@ -14,7 +14,7 @@ ports:
   - name: ecu1_port2
     mdi_config:
       mode: BASE-T1
-      speed: 100
+      speed: 1000
       duplex: full
       role: master
       autonegotiation: false
