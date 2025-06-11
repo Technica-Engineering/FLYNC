@@ -36,7 +36,7 @@ autodoc_typehints_format = "short"
 
 autosummary_generate = True  # Automatically generate .rst files for autosummary
 add_module_names = False  # Omit module names in class signatures (optional)
-html_theme = 'furo'
+html_theme = 'bizstyle'
 html_theme_options = {
     "sidebar_hide_name": True,
 }
