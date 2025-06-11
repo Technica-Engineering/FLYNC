@@ -7,6 +7,7 @@ import pydantic
 import re
 from pathlib import Path
 from flync.base_model import FlyncBaseModel
+from flync.helper_models import UniqueName
 if TYPE_CHECKING:
     from flync.flync_4_ecu.port import EcuPort
     from flync.flync_4_ecu.switch import Switch, SwitchPort
@@ -14,10 +15,8 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.internal_topology import InternalTopology
     from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment
 
-
-
 # BASE CLASS for ECU CONFIG
-class Ecu(FlyncBaseModel):
+class Ecu(FlyncBaseModel,UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 

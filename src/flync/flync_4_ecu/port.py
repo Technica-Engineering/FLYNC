@@ -6,10 +6,11 @@ import pydantic
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S
 import os
+from flync.helper_models import UniqueName
 
 
 
-class EcuPort(FlyncBaseModel):
+class EcuPort(FlyncBaseModel, UniqueName):
     """
     Represents an ECU  Port and its configuration.
 

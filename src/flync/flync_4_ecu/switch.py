@@ -5,9 +5,10 @@ import pydantic
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
+from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 
-class SwitchPort(FlyncBaseModel):
+class SwitchPort(FlyncBaseModel,UniqueName):
     """
     Represents an Switch Port and its configuration.
 
