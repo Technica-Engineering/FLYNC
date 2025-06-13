@@ -24,7 +24,7 @@ class EcuPort(FlyncBaseModel):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: Union[BaseT1, BaseT1S] = pydantic.Field(default_factory=BaseT1, discriminator='mode')
+    mdi_config: Union[BaseT1, BaseT1S] = pydantic.Field(default_factory=BaseT1, discriminator='mode', description='how to use this shit ;-).')
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
 

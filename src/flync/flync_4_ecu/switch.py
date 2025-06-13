@@ -1,11 +1,17 @@
 from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
-from typing import List, Optional, Union, ClassVar, Dict
+import typing
+import logging
+from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
+if TYPE_CHECKING:
+    from flync.flync_4_ecu.ecu import Ecu
 from ipaddress import IPv4Address, IPv6Address
 import pydantic
+import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_tsn.qos import TrafficClass, Stream
+from flync.flync_4_security.macsec import MacsecConfig
 
 class SwitchPort(FlyncBaseModel):
     """
@@ -20,6 +26,7 @@ class SwitchPort(FlyncBaseModel):
         - default_vlan_id (int): VLAN ID to be added to an untagged frame ingressing on the port.
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
         - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`] | None): Precision Time Protocol port configuration.
+        - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
     """
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     
@@ -30,6 +37,7 @@ class SwitchPort(FlyncBaseModel):
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
+    macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
