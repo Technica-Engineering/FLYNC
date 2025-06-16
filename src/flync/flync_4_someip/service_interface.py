@@ -17,6 +17,7 @@ class Field(pydantic.BaseModel):
     )
     name: str = pydantic.Field(description="name of the field")
     data_type: AllTypes # type: ignore
+    description: typing.Optional[str] = pydantic.Field(default="")
 
     field_notifier_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] \
         = pydantic.Field(description="identifies the field notifier", default=1)
@@ -45,6 +46,7 @@ class Event(pydantic.BaseModel):
         frozen=True
     )
     name: str = pydantic.Field(description="name of the event")
+    description: typing.Optional[str] = pydantic.Field(default="")
     event_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] \
         = pydantic.Field(description="identifies the event")
     data_type: AllTypes = pydantic.Field() # type: ignore
@@ -72,6 +74,7 @@ class Eventgroup(pydantic.BaseModel):
         frozen=True
     )
     name: str = pydantic.Field(description="name of the eventgroup")
+    description: typing.Optional[str] = pydantic.Field(default="")
     eventgroup_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] \
         = pydantic.Field(description="identifies the eventgroup")
     
@@ -136,7 +139,6 @@ class Method(pydantic.BaseModel, abc.ABC):
             strict=True, 
             description="method identifier unique for the service interface"
         )
-        
     input_parameters: typing.Optional[typing.Dict[str, AllTypes]] = pydantic.Field(default_factory=dict)
 
     @abc.abstractmethod
@@ -148,7 +150,8 @@ class RequestResponseMethod(Method):
     allows to model SOME/IP methods which will return a response
     """
     type: typing.Literal["request_response"] = "request_response"
-    return_value: AllTypes = pydantic.Field(description="defines the datatype of the response") # type: ignore
+    return_value: typing.Union[AllTypes, typing.Dict[str, AllTypes]] \
+        = pydantic.Field(description="defines the datatype of the response") # type: ignore
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -178,6 +181,7 @@ class ServiceInterface(pydantic.BaseModel):
         frozen=True
     )
     name: str = pydantic.Field(description="name of the service")
+    description: typing.Optional[str] = pydantic.Field(default="")
     service_id: typing.Annotated[
             int, 
             pydantic.BeforeValidator(lambda v: int(v, 16) if isinstance(v, str) else v),
