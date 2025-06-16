@@ -1,5 +1,6 @@
 """defines the base class each datatype shares"""
 import abc
+import typing
 import pydantic
 
 class Datatype(pydantic.BaseModel, abc.ABC):
@@ -8,7 +9,10 @@ class Datatype(pydantic.BaseModel, abc.ABC):
         extra="forbid",
         frozen=True
     )
+    description: typing.Optional[str] = pydantic.Field(default="")
+    default_value: typing.Optional[typing.Any] = pydantic.Field(default=None)
     type: str
+    endianness: typing.Literal["BE", "LE"] = "BE"
 
 class PrimitiveDatatype(Datatype):
     """base class for primitive datatypes like ints or bools"""
