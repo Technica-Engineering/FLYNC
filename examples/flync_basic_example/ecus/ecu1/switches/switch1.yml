@@ -16,19 +16,38 @@ ports:
         two_step: true
         tlv: []
   ingress_streams:
+    - name: stream1
+      stream_identification: 
+        - vlanid: 
+          src_ip: "10.10.5.5"
+      drop_at_ingress: False
+      max_sdu_size: 1522
+      policer:
+        type: single_rate_two_color
+        cir: 10
+        cbs: 2000
+        eir: 0
+        ebs: 10
+        coupling: False
+      ipv: 3
+      ats: 
+        committed_information_rate: 1000
+        committed_burst_size: 10
+        max_residence_time: 20
   traffic_classes:
     - name: high_prio_traffic
       priority: 1
-      internal_priority_values: [2, 3]
+      internal_priority_values: [ 3]
       selection_mechanisms:
         type: ats
     - name: mid_prio_traffic
       priority: 3
-      internal_priority_values: [4, 5]
+      frame_priority_values: [2]
+      internal_priority_values: 
       selection_mechanisms:
         type: cbs
-        idleslope: 20000000
-        hilimit: 100000
+        idleslope: 20000
+        hilimit: 300
         lolimit: -100000
 - name: couplingPort_from_switch1_to_internal_controller
   silicon_port_no: 7
@@ -46,6 +65,18 @@ ports:
       followup_timeout: 10
   ingress_streams:
   traffic_classes:
+  - name: traffic class1
+    priority: 1
+    frame_priority_values:
+    - 0
+    - 1
+    - 2
+    internal_priority_values:
+    selection_mechanisms:
+      type: cbs
+      idleslope: 10000
+      hilimit: 100
+      lolimit: -100000
 - name: couplingPort_from_switch1_to_switch2
   silicon_port_no: 2
   default_vlan_id: 1

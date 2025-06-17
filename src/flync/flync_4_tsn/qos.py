@@ -18,7 +18,7 @@ class AtsInstance(FlyncBaseModel):
         - max_residence_time (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
     committed_information_rate: int = pydantic.Field(..., ge=0)
-    commited_burst_size: int = pydantic.Field(..., ge=0)
+    committed_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
 
 class AtsShaper(FlyncBaseModel):
@@ -87,6 +87,7 @@ class FrameFilter(FlyncBaseModel):
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
     src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
     dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(default=None)
     src_port: Optional[int] = pydantic.Field(default=None, ge=1)
     dst_port: Optional[int] = pydantic.Field(default=None, ge=1)
 
@@ -227,9 +228,10 @@ class TrafficClass(FlyncBaseModel):
 
     @field_validator('frame_priority_values', 'internal_priority_values', mode='after')
     def validate_numbers(cls, v):
-        for num in v:
-            if not 0 <= num <= 7:
-                raise ValueError(f"All values must be between 0 and 7. Found: {num}")
+        if v:
+            for num in v:
+                if not 0 <= num <= 7:
+                    raise ValueError(f"All values must be between 0 and 7. Found: {num}")
         return v
 
     @field_validator('internal_priority_values', mode='after')

@@ -50,6 +50,8 @@ class Ecu(FlyncBaseModel,UniqueName):
         """
         [setattr(p, '_ecu', self) for p in self.ports]
         [c.root.validate(self) for c in self.topology.connections]
+        if self.switches is not None:
+            [s.validate() for s in self.switches]
         return self
 
     @classmethod

@@ -214,7 +214,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                     raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_switch_port.name} of {ecu.name}")
                 if ptp_ports_controller.sync_config.type==ptp_port_switch.sync_config.type:
                     raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}")
-        self.logger.info(f"PTP config of {ecu} valid.")
+        self.logger.info(f"PTP config of {ecu.name} valid.")
 
 
 

@@ -11,6 +11,7 @@ from flync.flync_4_ecu.port import *
 from flync.flync_4_ecu.controller import *
 from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
+from flync.flync_4_ecu.switch import Switch
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
     from flync.flync_4_topology.system_topology import SystemTopology
