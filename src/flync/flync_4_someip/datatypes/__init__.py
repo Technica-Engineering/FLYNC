@@ -26,11 +26,11 @@ AllTypes = typing.Union[
     Ints,
     Enum,
     Boolean,
-    "Struct",
-    "FixedLengthArray",
-    "DynamicLengthArray",
-    "DynamicLengthString",
-    "FixedLengthString",
+    Struct,
+    FixedLengthArray,
+    DynamicLengthArray,
+    DynamicLengthString,
+    FixedLengthString,
 ]
 
 __all__ = [
