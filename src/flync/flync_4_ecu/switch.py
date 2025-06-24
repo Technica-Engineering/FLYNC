@@ -56,6 +56,7 @@ class MulticastGroup(FlyncBaseModel):
     """
     address: Union[IPv4Address, IPv6Address]
     ports: List[str]
+    
 
     @field_validator("address", mode="after")
     @classmethod

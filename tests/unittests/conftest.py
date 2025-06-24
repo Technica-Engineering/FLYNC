@@ -4,6 +4,7 @@ from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
 from flync.flync_4_tsn.qos import CbsShaper,AtsShaper,AtsInstance,SingleRateTwoColorMarker,SingleRateThreeColorMarker,DoubleRateThreeColorMarker
+from flync.flync_4_ecu.phy import Mii
 
 @pytest.fixture(scope="session")
 def ipv4_entry():
@@ -40,8 +41,14 @@ def DoubleRateThreeColorMarker_entry():
 
 @pytest.fixture(scope="session")
 def AtsInstance_entry():
-    AtsShaper_entry=AtsInstance(commited_burst_size=100,committed_information_rate=100,max_residence_time=1)
+    AtsShaper_entry=AtsInstance(committed_information_rate=100,committed_burst_size=100,max_residence_time=1)
+    print(AtsShaper_entry)
     yield AtsShaper_entry  
+    
+@pytest.fixture(scope="session")
+def MII_entry():
+    MII_entry=Mii(type="MII",speed=100,mode="MAC")
+    yield MII_entry  
       
 @pytest.fixture(scope="session")
 def ipv6_entry():

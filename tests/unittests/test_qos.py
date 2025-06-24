@@ -1,6 +1,6 @@
 import pytest
 from flync.flync_4_tsn.qos import TrafficClass,CbsShaper,AtsShaper,SingleRateTwoColorMarker,AtsInstance,SingleRateThreeColorMarker,DoubleRateThreeColorMarker,Stream
-from flync.flync_4_ecu.switch import SwitchPort
+from flync.flync_4_ecu.switch import SwitchPort,Switch
 from pydantic import ValidationError
 
 def test_positive_traffic_class_definition_cbs_shaper(CBSShaper_entry: CbsShaper):
@@ -54,7 +54,7 @@ def test_negative_cbs_shaper_hi_limit():
         'priority':1,
         'internal_priority_values':[0,1],
         'selection_mechanisms':cbs_shaper_example})
-       
+
 def test_negative_cbs_shaper_lo_limit():
     cbs_shaper_example={'type':'cbs',
                         'idleslope':200000,
@@ -125,3 +125,128 @@ def test_positive_DoubleRateThreeColorMarker(DoubleRateThreeColorMarker_entry:Do
                            }
     switch_port=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,ingress_streams=[stream_example])
     assert isinstance(switch_port.ingress_streams[0],Stream)
+
+def test_negative_cbs_shaper_idleslop_greater_than_link_speed(vlan_entry,MII_entry):
+    cbs_shaper_example={'type':'cbs',
+                        'idleslope':2000000,
+                        'hilimit':400000,
+                        'lolimit': -100000}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'internal_priority_values':[0,1],
+    'selection_mechanisms':cbs_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+        
+def test_positive_hilimit_lolimit_differenece_greater_than_max_frame_size(vlan_entry,MII_entry):
+    cbs_shaper_example={'type':'cbs',
+                        'idleslope':100000,
+                        'hilimit':1520,
+                        'lolimit': -1520}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'frame_priority_values':[0,1],
+    'selection_mechanisms':cbs_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    
+    Switch.validate(switch_example)
+
+def test_negative_hilimit_ceil(vlan_entry,MII_entry):
+    cbs_shaper_example={'type':'cbs',
+                        'idleslope':100000,
+                        'hilimit':400000,
+                        'lolimit': -100000}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'internal_priority_values':[0,1],
+    'selection_mechanisms':cbs_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+        
+
+def test_negative_lolimit_ceil(vlan_entry,MII_entry):
+    cbs_shaper_example={'type':'cbs',
+                        'idleslope':100000,
+                        'hilimit':1520,
+                        'lolimit': -100000}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'internal_priority_values':[0,1],
+    'selection_mechanisms':cbs_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+        
+def test_negative_traffic_class_containing_ipv_should_be_defined_on_atleast_one_ingress_stream(vlan_entry,MII_entry):
+    cbs_shaper_example={'type':'cbs',
+                        'idleslope':100000,
+                        'hilimit':1520,
+                        'lolimit': -1520}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'internal_priority_values':[0,1],
+    'selection_mechanisms':cbs_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+
+def test_negative_ats_instance_for_traffic_class(vlan_entry,MII_entry):
+    ats_shaper_example={'type':'ats'}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'frame_priority_values':[0,1],
+    'selection_mechanisms':ats_shaper_example}
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+
+def test_positive_ats_instance_for_traffic_class(vlan_entry,MII_entry,AtsInstance_entry:AtsInstance):
+    ats_shaper_example={'type':'ats'}
+    traffic_class_example={
+    'name': 'Low_Priority_Traffic',
+    'priority':1,
+    'frame_priority_values':[0,1],
+    'selection_mechanisms':ats_shaper_example}
+    stream_example={'name':'Stream1',
+                           'stream_identification':[],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':1400,
+                           'ipv':5,
+                           'ats':AtsInstance_entry,
+                           'policer':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[traffic_class_example],ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    Switch.validate(switch_example)
+
+def test_negative_frame_filter_has_atleast_one_field(AtsInstance_entry,vlan_entry,MII_entry):
+    stream_example={'name':'Stream1',
+                           'stream_identification':[{'vlan_id':None}],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':1400,
+                           'ipv':5,
+                           'ats':AtsInstance_entry,
+                           'policer':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[],ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+
