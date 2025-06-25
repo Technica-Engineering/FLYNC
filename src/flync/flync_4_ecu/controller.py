@@ -10,6 +10,7 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
+from flync.flync_4_tsn.qos import HTBInstance
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.helper_models import UniqueName
 
@@ -79,7 +80,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
         - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
         - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`]| None): Precision Time Protocol port configuration.
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
-
+        - htb: (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB connfiguration .
     Methods:
         - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
     """
@@ -90,7 +91,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-
+    htb: Optional[HTBInstance]
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
