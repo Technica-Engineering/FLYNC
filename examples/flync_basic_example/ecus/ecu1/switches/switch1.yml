@@ -49,6 +49,26 @@ ports:
         idleslope: 20000
         hilimit: 300
         lolimit: -100000
+  htb: 
+    root_id: "1:"  
+    default_class: 11
+    child: 
+      - classid: 11
+        rate: 5
+        ceil: 10
+        prio: 2
+        frame_filter:
+          - src_ip: 19.2.2.2
+        child_class:
+      - classid: 12
+        rate: 5
+        ceil: 10
+        prio: 2
+        frame_filter:
+          - src_ip: 19.2.2.1
+        child_class: 
+      
+
 - name: couplingPort_from_switch1_to_internal_controller
   silicon_port_no: 7
   default_vlan_id: 1
@@ -77,6 +97,7 @@ ports:
       idleslope: 10000
       hilimit: 100
       lolimit: -100000
+  htb:
 - name: couplingPort_from_switch1_to_switch2
   silicon_port_no: 2
   default_vlan_id: 1
@@ -87,6 +108,7 @@ ports:
   ptp_config: null
   ingress_streams:
   traffic_classes:
+  htb:
 vlans:
 - name: VLAN10
   id: 10

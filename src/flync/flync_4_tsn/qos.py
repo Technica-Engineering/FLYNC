@@ -249,3 +249,39 @@ class TrafficClass(FlyncBaseModel):
                 "At least one of frame_priority_values or internal_priority_values must be provided and non-empty"
             )
         return internal_priority_values
+
+class ChildClass(FlyncBaseModel):
+    """
+    Defines a child class for htb.
+
+    Parameters:
+        - classid (int): An int describing classid.
+        - rate (int): the average rate in MBPS of the child class.
+        - ceil (int): The maximum rate in MBPS the child class can take.
+        - prio (int): Priority of the child class.
+        - filter : (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
+        - child_classes : (List[:class:`ChildClass`]): list of the child classes.
+    """
+    classid: int
+    rate: int
+    ceil: int
+    prio: int
+    filter:List[FrameFilter] = pydantic.Field([])
+    child_classes: List["ChildClass"] = []
+
+    class Config:
+        arbitrary_types_allowed = True 
+
+  
+class HTBInstance(FlyncBaseModel):
+    """
+    Defines a HTB instance for dividing the traffic into classes and then shaping it.
+
+    Parameters:
+        - root_id (str): root id of htb.
+        - default_class (int): The default class where the traffic which does not fit into any class is directed
+        - child (List[:class:`ChildClass`]): list of child classes of the htb root
+    """
+    root_id:str
+    default_class:int
+    child:list[ChildClass]
