@@ -20,3 +20,4 @@ interfaces:
         type: time_receiver
         sync_timeout: 3
         followup_timeout: 10
+    htb:

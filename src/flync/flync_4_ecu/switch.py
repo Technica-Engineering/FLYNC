@@ -11,7 +11,7 @@ from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.helper_models import UniqueName
-from flync.flync_4_tsn.qos import TrafficClass, Stream,HTBInstance
+from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
 
 class SwitchPort(FlyncBaseModel,UniqueName):
@@ -28,7 +28,6 @@ class SwitchPort(FlyncBaseModel,UniqueName):
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
         - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`] | None): Precision Time Protocol port configuration.
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
-        - htb: (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB connfiguration .
     """
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     
@@ -39,7 +38,6 @@ class SwitchPort(FlyncBaseModel,UniqueName):
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
-    htb: Optional[HTBInstance]
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
     
