@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.controller import Controller
     from flync.flync_4_ecu.internal_topology import InternalTopology
     from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment
+    from flync.flync_4_metadata.info import Information
 
 # BASE CLASS for ECU CONFIG
 class Ecu(FlyncBaseModel,UniqueName):
@@ -32,6 +33,7 @@ class Ecu(FlyncBaseModel,UniqueName):
     controllers: List['Controller']
     switches: Optional[List['Switch']]
     topology: 'InternalTopology'
+    info: "Information"
     someip_deployments: typing.List[
         typing.Annotated[
             typing.Union[
@@ -64,6 +66,7 @@ class Ecu(FlyncBaseModel,UniqueName):
         ecu_ports_path = ecu_path / "ports"
         int_topology_path = ecu_path / "internal_topology"
         someip_deployments_path = ecu_path / "someip"
+        metadata_path = ecu_path
 
         logger.info(f"\nLoading ECU: {ecu_name}")
         logger.info(f"Checking directory: {ecu_path.resolve()}")
@@ -72,6 +75,8 @@ class Ecu(FlyncBaseModel,UniqueName):
         logger.info(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
         logger.info(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
         logger.info(f"SOME/IP Deployment: {someip_deployments_path.resolve()} (Exists? {someip_deployments_path.exists()})")
+        
+        logger.info(f"Metadata: {metadata_path.resolve()} (Exists? {metadata_path.exists()})")
         import yaml
         # Parse ECU Ports (Single File Expected)
         ecu_ports = []
@@ -123,13 +128,21 @@ class Ecu(FlyncBaseModel,UniqueName):
         someip_deployments = []
         if someip_deployments_path.exists():
             yaml_files = list(someip_deployments_path.glob("*.yaml")) + list(someip_deployments_path.glob("*.yml"))
-            logger.info(f"Found Controller files: {[f.name for f in yaml_files]}")
+            logger.info(f"Found SOME/IP Files: {[f.name for f in yaml_files]}")
             for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as f:
                         someip_deployment = yaml.load(f, yaml.SafeLoader)
                         logger.info(f"Parsed SOME/IP deployment file: {someip_deployment}")
                         someip_deployments.append(someip_deployment)
-
+        
+        metadata=None
+        if metadata_path.exists():
+            yaml_files = list(metadata_path.glob("*.yaml")) + list(metadata_path.glob("*.yml"))
+            logger.info(f"Found Metadata file: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                        metadata = yaml.load(file, yaml.SafeLoader)
+                logger.info(f"Parsed metadata: {metadata}")
 
         ecu = cls.model_validate(
             dict(
@@ -138,7 +151,8 @@ class Ecu(FlyncBaseModel,UniqueName):
                 ports=ecu_ports,
                 switches=switches if switches else None,  # Avoid empty lists if no switches
                 topology=int_topology,
-                someip_deployments=someip_deployments
+                someip_deployments=someip_deployments,
+                info=metadata
             )
         )
 
@@ -191,6 +205,7 @@ class Ecu(FlyncBaseModel,UniqueName):
 
 from flync.flync_4_ecu import port, switch, controller, internal_topology
 from flync.flync_4_someip import deployment
+from flync.flync_4_metadata.info import Information
 
 Ecu.model_rebuild(
     _types_namespace=dict(
@@ -199,6 +214,7 @@ Ecu.model_rebuild(
         Controller=controller.Controller,
         InternalTopology=internal_topology.InternalTopology,
         SomeIpServiceConsumerDeployment=deployment.SomeIpServiceConsumerDeployment,
-        SomeIpServiceProviderDeployment=deployment.SomeIpServiceProviderDeployment
+        SomeIpServiceProviderDeployment=deployment.SomeIpServiceProviderDeployment,
+        info=Information
     )
 )

@@ -7,6 +7,7 @@ from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
 from flync.flync_4_someip.service_interface import ServiceInterface
+from flync.flync_4_metadata.info import Information
 import logging,yaml
 BASE_DIR = Path("examples/flync_basic_example")
 
@@ -52,21 +53,13 @@ def load_service_interfaces() -> ServiceInterface:
     return service_interfaces
 
 
-def load_service_interfaces() -> ServiceInterface:
-    
-    someip_path=BASE_DIR / "someip"
-    if someip_path.exists():
-            yaml_files = list(someip_path.glob("*.yaml")) + list(someip_path.glob("*.yml"))
-            logging.info(f"Found SOMEIP files: {[f.name for f in yaml_files]}")
-            service_interfaces=[]
-            if yaml_files:
-                for file in yaml_files:
-                    with open(file, "r", encoding="utf-8") as file:
-                        service = yaml.load(file, yaml.SafeLoader)
-                        service_interfaces.append(service)
-
-            logging.info(f"Parsed Service Interafaces: {service_interfaces}")
-
+def load_flync_metadata():
+    try:
+        info = Information.load_from_folder(BASE_DIR)
+        print(f"Successfully loaded Metadata")
+    except ValidationError as e:
+                print(f"Validation error in Metadata : {e}")
+    return info
 
 
 def parse_and_validate():
@@ -82,12 +75,14 @@ def parse_and_validate():
     service_interfaces=load_service_interfaces()
     
     parsed_topology = SystemTopology.model_validate(system_topology)
+    
+    info=load_flync_metadata()
 
-    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
+    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology,info)
+    
     
     return ecus
     
-    #return ecus, system_topology
 
 if __name__ == "__main__":
     parse_and_validate()

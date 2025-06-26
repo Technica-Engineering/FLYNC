@@ -1,0 +1,29 @@
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+import typing
+import logging
+from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
+import pydantic,yaml
+from flync.base_model import FlyncBaseModel
+
+class Information(FlyncBaseModel):
+    """
+    Metadata about the ECUs or the4 model
+
+    Parameters:
+        - name (str) : name of the ECU/model
+        - version (str) : version of the ECU/model
+        - date (str) :date created/updated
+    """
+    name: str
+    version: str
+    date: str
+    def load_from_folder(Base_dir):
+        path_yaml=Base_dir / "Info"
+        if path_yaml.exists():
+            yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
+            
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    info = yaml.load(file, yaml.SafeLoader)
+                return info
+            
