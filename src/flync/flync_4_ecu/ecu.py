@@ -50,10 +50,21 @@ class Ecu(FlyncBaseModel,UniqueName):
         """
         allows the children attributes to access ._ecu
         """
+        
+        
         [setattr(p, '_ecu', self) for p in self.ports]
         [c.root.validate(self) for c in self.topology.connections]
         if self.switches is not None:
             [s.validate() for s in self.switches]
+            
+        # validate SOMEIP IPs
+        for sd in self.someip_deployments:
+            ip=sd.ip_address
+            ip_list=[]
+            for controller in self.controllers:
+                ip_list.extend(controller.get_all_ips())
+            if ip not in ip_list:
+                raise ValueError(f"Invalid someIP deployment ECU {self.name}. IP {ip} does not exist in ECU")
         return self
 
     @classmethod

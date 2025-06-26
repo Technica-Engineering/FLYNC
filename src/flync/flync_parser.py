@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
-from flync.flync_4_someip.service_interface import ServiceInterface
+from flync.flync_4_someip.service_interface import ServiceInterface,SDConfig,SomeIPConfig
 from flync.flync_4_metadata.info import Information
 import logging,yaml
 BASE_DIR = Path("examples/flync_basic_example")
@@ -73,13 +73,14 @@ def parse_and_validate():
 
     system_topology = load_system_topology()
     service_interfaces=load_service_interfaces()
-    
+    someipdiscovery=SDConfig(ip_address="224.224.224.255")
     parsed_topology = SystemTopology.model_validate(system_topology)
-    
+    someipconfig=SomeIPConfig(services=service_interfaces,sd_config=someipdiscovery)
     info=load_flync_metadata()
 
-    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology,info)
+    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology,info,someipconfig)
     
+    print(conf_model.someip_services)
     
     return ecus
     

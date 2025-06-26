@@ -126,3 +126,16 @@ class Controller(FlyncBaseModel,UniqueName):
     name: str
     interfaces: List[ControllerInterface]
     model_config = ConfigDict(extra='forbid')
+    
+    def get_all_ips(self):
+        
+        all_ips=[]
+        
+        for i in self.interfaces:
+        
+            for vi in i.virtual_interfaces:
+        
+                for address in vi.addresses:
+                    
+                    all_ips.append(address.address)
+        return all_ips

@@ -16,7 +16,7 @@ from flync.flync_4_metadata.info import Information
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
     from flync.flync_4_topology.system_topology import SystemTopology
-    from flync.flync_4_someip import ServiceInterface
+    from flync.flync_4_someip import ServiceInterface,SomeIPConfig
     
 
 
@@ -41,9 +41,9 @@ class FlyncModel(FlyncBaseModel):
         return self
 
     @classmethod
-    def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information'):
+    def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
         """Create a FlyncModel instance from ECUs and topology."""
-        return cls.model_construct(ecus=ecus, system_topology=system_topology,info=info)
+        return cls.model_construct(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
