@@ -36,7 +36,7 @@ def SingleRateThreeColorMarker_entry():
     
 @pytest.fixture(scope="session")
 def DoubleRateThreeColorMarker_entry():
-    DoubleRateThreeColorMarker_entry=DoubleRateThreeColorMarker(type='double_rate_three_color',cir=1000,cbs=1000,ebs=1000,eir=1000,coupling=False)
+    DoubleRateThreeColorMarker_entry=DoubleRateThreeColorMarker(type='double_rate_three_color',cir=1000,cbs=1000,ebs=2000,eir=1000,coupling=False)
     yield DoubleRateThreeColorMarker_entry
 
 @pytest.fixture(scope="session")
