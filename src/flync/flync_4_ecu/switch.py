@@ -150,8 +150,6 @@ class Switch(FlyncBaseModel):
             if port.ingress_streams:
                 for ing in port.ingress_streams:
                     for str in ing.stream_identification:
-                        print(str)
-                        print(str.vlanid)
                         if not str.vlanid and not str.src_mac and not str.dst_mac and not str.src_ip and not str.dst_ip and not str.pcp and not str.src_port and not str.dst_mac:
                             raise ValueError(f"Atleast one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
                         if not str.protocol and  str.src_port:

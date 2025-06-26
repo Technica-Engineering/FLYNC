@@ -250,3 +250,76 @@ def test_negative_frame_filter_has_atleast_one_field(AtsInstance_entry,vlan_entr
     with pytest.raises(ValueError) as e:
         assert Switch.validate(switch_example)
 
+def test_negative_protocol_for_source_port_frame_filter(AtsInstance_entry,vlan_entry,MII_entry):
+    
+    stream_example={'name':'Stream1',
+                           'stream_identification':[{'src_port': 1000}],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':1400,
+                           'ipv':5,
+                           'ats':AtsInstance_entry,
+                           'policer':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[],ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+
+def test_negative_protocol_for_destination_port_frame_filter(AtsInstance_entry,vlan_entry,MII_entry):
+    
+    stream_example={'name':'Stream1',
+                           'stream_identification':[{'dst_port': 1000}],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':1400,
+                           'ipv':5,
+                           'ats':AtsInstance_entry,
+                           'policer':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[],ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
+
+def test_positive_cbs_should_be_greater_than_max_frame_size(SingleRateTwoColorMarker_entry,vlan_entry):
+    
+    stream_example={'name':'Stream1',
+                           'stream_identification':[],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':900,
+                           'policer': SingleRateTwoColorMarker_entry,
+                           'ipv':5,
+                           'ats':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    Switch.validate(switch_example)
+
+def test_positive_ebs_should_be_greater_than_max_frame_size(DoubleRateThreeColorMarker_entry,vlan_entry):
+    
+    stream_example={'name':'Stream1',
+                           'stream_identification':[],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':900,
+                           'policer': DoubleRateThreeColorMarker_entry,
+                           'ipv':5,
+                           'ats':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    Switch.validate(switch_example)
+
+def test_negative_ebs_greater_than_cbs(vlan_entry):
+    
+    DoubleRateThreeColorMarker_entry=DoubleRateThreeColorMarker(type='double_rate_three_color',cir=2000,cbs=2000,ebs=1000,eir=1000,coupling=False)
+    stream_example={'name':'Stream1',
+                           'stream_identification':[],
+                           'drop_at_ingress':False,
+                           'max_sdu_size':900,
+                           'policer': DoubleRateThreeColorMarker_entry,
+                           'ipv':5,
+                           'ats':None
+                           }
+    ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,ingress_streams=[stream_example])
+    switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
+    with pytest.raises(ValueError) as e:
+        assert Switch.validate(switch_example)
