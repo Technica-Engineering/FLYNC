@@ -12,8 +12,7 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.switch import Switch, SwitchPort
     from flync.flync_4_ecu.controller import Controller
     from flync.flync_4_ecu.internal_topology import InternalTopology
-    from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment
-
+from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment, Ints, AllTypes
 
 
 # BASE CLASS for ECU CONFIG
@@ -198,6 +197,8 @@ Ecu.model_rebuild(
         Controller=controller.Controller,
         InternalTopology=internal_topology.InternalTopology,
         SomeIpServiceConsumerDeployment=deployment.SomeIpServiceConsumerDeployment,
-        SomeIpServiceProviderDeployment=deployment.SomeIpServiceProviderDeployment
+        SomeIpServiceProviderDeployment=deployment.SomeIpServiceProviderDeployment,
+        Ints=Ints,
+        AllTypes=AllTypes,
     )
 )

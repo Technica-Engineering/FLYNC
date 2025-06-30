@@ -36,6 +36,21 @@ class BaseT1S(FlyncBaseModel):
     role: typing.Literal["master", "slave"] = pydantic.Field()
     autonegotiation: bool = pydantic.Field(default=False)
 
+class BaseT(FlyncBaseModel):
+    """
+    Represents a BASE-T Ethernet interface configuration.
+
+    Description:
+        - mode ("BASE-T"): Interface mode, fixed to "BASE-T".
+        - speed (100 | 10000): Supported speeds (100 Mbps or 1 Gbps).
+        - duplex ("full"): Duplex mode, fixed to "full".
+        - autonegotiation (bool): Whether autonegotiation is enabled.
+    """
+    mode: typing.Literal["BASE-T"] = pydantic.Field(default="BASE-T")
+    speed: typing.Literal[100, 1000] = pydantic.Field()
+    duplex: typing.Literal["full"] = pydantic.Field(default="full")
+    autonegotiation: bool = pydantic.Field(default=False)
+
 
 # BASE CLASS FOR MII CONFIG. 
 """Applicable in:
@@ -95,4 +110,4 @@ class Rgmii(FlyncBaseModel):
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
 
 
-__all__ = ["BaseT1", "BaseT1S", "Mii", "Rmii", "Sgmii", "Rgmii"]
+__all__ = ["BaseT1", "BaseT1S", "BaseT", "Mii", "Rmii", "Sgmii", "Rgmii"]
