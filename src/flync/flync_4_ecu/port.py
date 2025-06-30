@@ -4,7 +4,7 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
 import pydantic
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S, BaseT
 import os
 from flync.helper_models import UniqueName
 
@@ -25,7 +25,7 @@ class EcuPort(FlyncBaseModel, UniqueName):
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'
     name: str
-    mdi_config: Union[BaseT1, BaseT1S] = pydantic.Field(default_factory=BaseT1, discriminator='mode', description='how to use this shit ;-).')
+    mdi_config: Union[BaseT1, BaseT1S, BaseT] = pydantic.Field(default_factory=BaseT1, discriminator='mode', description='how to use this shit ;-).')
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
 
