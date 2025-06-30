@@ -91,7 +91,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-    htb: Optional[HTBInstance]
+    htb: Optional[HTBInstance] = pydantic.Field(default=None)
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
