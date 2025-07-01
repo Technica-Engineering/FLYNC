@@ -11,16 +11,20 @@ from flync.flync_4_ecu.port import *
 from flync.flync_4_ecu.controller import *
 from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
+from flync.flync_4_ecu.switch import Switch
+from flync.flync_4_metadata.info import Information
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
     from flync.flync_4_topology.system_topology import SystemTopology
-    from flync.flync_4_someip import ServiceInterface
+    from flync.flync_4_someip import ServiceInterface,SomeIPConfig
+    
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
     ecus: List['Ecu']
     system_topology: 'SystemTopology'
+    info: 'Information'
     someip_services: List['ServiceInterface'] \
         = pydantic.Field(
             default=[], 
@@ -36,41 +40,10 @@ class FlyncModel(FlyncBaseModel):
         self.system_topology.validate(self)
         return self
 
-    @pydantic.model_validator(mode='after')
-    def validate_name_uniqueness(self):
-        seen_names: Set[Any] = set()
-        duplicates: List[str] = []
-
-        def collect(obj):
-            if isinstance(obj, list):
-                for item in obj:
-                    collect(item)
-            elif isinstance(obj, dict):
-                for value in obj.values():
-                    collect(value)
-            elif hasattr(obj, '__dict__'):
-                # Skip certain classes for name check
-                if not isinstance(obj, self._EXCLUDED_NAME_CHECK_CLASSES):
-                    if hasattr(obj, 'name'):
-                        name = getattr(obj, 'name')
-                        if name in seen_names:
-                            duplicates.append(f"Duplicate name: {name}")
-                        else:
-                            seen_names.add(name)
-                for value in obj.__dict__.values():
-                    collect(value)
-
-        collect(self.ecus)
-        collect(self.system_topology)
-
-        if duplicates:
-            raise ValueError(f"Duplicate values found: {', '.join(duplicates)}")
-
-
     @classmethod
-    def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology'):
+    def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
         """Create a FlyncModel instance from ECUs and topology."""
-        return cls.model_construct(ecus=ecus, system_topology=system_topology)
+        return cls.model_construct(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
@@ -126,6 +99,7 @@ class EnumDumper(yaml.Dumper):
 
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
+from flync.flync_4_metadata.info import Information
 from flync.flync_4_someip.service_interface import ServiceInterface
 
 res = FlyncModel.model_rebuild(
@@ -133,12 +107,15 @@ res = FlyncModel.model_rebuild(
         Ecu=Ecu,
         EcuPort=EcuPort,
         SystemTopology=SystemTopology,
-        ServiceInterface=ServiceInterface
+        ServiceInterface=ServiceInterface,
+        info=Information
+        
     )
 )
 
 __all__ = [
     "Ecu",
     "SystemTopology",
-    "ServiceInterface"
+    "ServiceInterface",
+    "Information"
 ]

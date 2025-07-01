@@ -18,7 +18,7 @@ class AtsInstance(FlyncBaseModel):
         - max_residence_time (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
     committed_information_rate: int = pydantic.Field(..., ge=0)
-    commited_burst_size: int = pydantic.Field(..., ge=0)
+    committed_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
 
 class AtsShaper(FlyncBaseModel):
@@ -87,6 +87,7 @@ class FrameFilter(FlyncBaseModel):
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
     src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
     dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(default=None)
     src_port: Optional[int] = pydantic.Field(default=None, ge=1)
     dst_port: Optional[int] = pydantic.Field(default=None, ge=1)
 
@@ -227,9 +228,10 @@ class TrafficClass(FlyncBaseModel):
 
     @field_validator('frame_priority_values', 'internal_priority_values', mode='after')
     def validate_numbers(cls, v):
-        for num in v:
-            if not 0 <= num <= 7:
-                raise ValueError(f"All values must be between 0 and 7. Found: {num}")
+        if v:
+            for num in v:
+                if not 0 <= num <= 7:
+                    raise ValueError(f"All values must be between 0 and 7. Found: {num}")
         return v
 
     @field_validator('internal_priority_values', mode='after')
@@ -247,3 +249,39 @@ class TrafficClass(FlyncBaseModel):
                 "At least one of frame_priority_values or internal_priority_values must be provided and non-empty"
             )
         return internal_priority_values
+
+class ChildClass(FlyncBaseModel):
+    """
+    Defines a child class for htb.
+
+    Parameters:
+        - classid (int): An int describing classid.
+        - rate (int): the average rate in MBPS of the child class.
+        - ceil (int): The maximum rate in MBPS the child class can take.
+        - prio (int): Priority of the child class.
+        - filter : (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
+        - child_classes : (List[:class:`ChildClass`]): list of the child classes.
+    """
+    classid: int
+    rate: int
+    ceil: int
+    prio: int
+    filter:List[FrameFilter] = pydantic.Field([])
+    child_classes: List["ChildClass"] = []
+
+    class Config:
+        arbitrary_types_allowed = True 
+
+  
+class HTBInstance(FlyncBaseModel):
+    """
+    Defines a HTB instance for dividing the traffic into classes and then shaping it.
+
+    Parameters:
+        - root_id (str): root id of htb.
+        - default_class (int): The default class where the traffic which does not fit into any class is directed
+        - child (List[:class:`ChildClass`]): list of child classes of the htb root
+    """
+    root_id:str
+    default_class:int
+    child:list[ChildClass]

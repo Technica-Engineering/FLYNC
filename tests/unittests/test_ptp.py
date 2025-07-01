@@ -5,6 +5,12 @@ from flync.flync_4_ecu.controller import ControllerInterface, VirtualControllerI
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_ecu.switch import SwitchPort
 
+
+@pytest.fixture(autouse=True)
+def reset_unique_name_cache():
+    SwitchPort.NAMES = set()
+    ControllerInterface.NAMES = set()
+    
 def test_positive_ptp_config_controller_time_transmitter(virtual_controller_interface: VirtualControllerInterface):
     ptp_port = {'domain_id': 0, 'src_port_identity': 'src_port1', 
                 'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two-step': True, 'tlv': None},

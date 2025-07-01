@@ -6,8 +6,9 @@ from pydantic import ValidationError
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
-
-
+from flync.flync_4_someip.service_interface import ServiceInterface,SDConfig,SomeIPConfig
+from flync.flync_4_metadata.info import Information
+import logging,yaml
 BASE_DIR = Path("examples/flync_basic_example")
 
 def load_ecus() -> list[Ecu]:
@@ -32,28 +33,60 @@ def load_system_topology() -> SystemTopology:
     except ValidationError as e:
                 print(f"Validation error in System Topology: {e}")
     return system_topology
-        # topology_files = list(topology_dir.glob("*.yaml")) + list(topology_dir.glob("*.yml"))
-        # if not topology_files:
-        #     raise FileNotFoundError("No system topology file found in Topology/ directory.")
-        # topology_file = topology_files[0]  # Assuming only one system topology file exists
-        # return pydantic_yaml.parse_yaml_file_as(SystemTopology, topology_file)
+
+def load_service_interfaces() -> ServiceInterface:
+    
+    someip_path=BASE_DIR / "someip"
+    if someip_path.exists():
+            yaml_files = list(someip_path.glob("*.yaml")) + list(someip_path.glob("*.yml"))
+            logging.info(f"Found SOMEIP files: {[f.name for f in yaml_files]}")
+            service_interfaces=[]
+            if yaml_files:
+                for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as file:
+                        data = yaml.load(file, yaml.SafeLoader)
+                        service_interface=ServiceInterface.model_validate(data)
+                        
+                        service_interfaces.append(service_interface)
+
+            logging.info(f"Parsed Service Interafaces: {service_interfaces}")
+    return service_interfaces
 
 
-def parse_and_validate():
+def load_flync_metadata():
+    try:
+        info = Information.load_from_folder(BASE_DIR)
+        print(f"Successfully loaded Metadata")
+    except ValidationError as e:
+                print(f"Validation error in Metadata : {e}")
+    return info
+
+
+def parse_and_validate(example=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
+    if example is not None:
+        BASE_DIR=example
+    
     logging.basicConfig(level=logging.INFO)
     # First step: Parse all the ECUs and the System Topology and create the Flync Model Factory.
+    
+    
     ecus = load_ecus()
     parsed_ecus = [Ecu.model_validate(ecu_data) for ecu_data in ecus]
 
     system_topology = load_system_topology()
+    service_interfaces=load_service_interfaces()
+    someipdiscovery=SDConfig(ip_address="224.224.224.255")
     parsed_topology = SystemTopology.model_validate(system_topology)
+    someipconfig=SomeIPConfig(services=service_interfaces,sd_config=someipdiscovery)
+    info=load_flync_metadata()
 
-    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology)
-
+    conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology,info,someipconfig)
+    
+    print(conf_model.someip_services)
+    
     return ecus
     
-    #return ecus, system_topology
 
 if __name__ == "__main__":
     parse_and_validate()

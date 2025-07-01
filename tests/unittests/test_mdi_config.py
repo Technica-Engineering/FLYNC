@@ -5,6 +5,11 @@ from flync.flync_4_ecu.phy import BaseT1S, BaseT1, Mii
 from flync.flync_4_ecu.port import EcuPort
 
 # Positive MDI Tests
+
+@pytest.fixture(autouse=True)
+def reset_unique_name_cache():
+    EcuPort.NAMES = set()
+    
 def test_positive_100baset1_config():
     mdi_config = {'mode':"BASE-T1", 'speed': 100, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
 
@@ -17,7 +22,6 @@ def test_positive_100baset1_config():
 
 def test_positive_1000baset1_config():
     mdi_config = {'mode':"BASE-T1",'speed': 1000, 'autonegotiation': False, 'duplex': "full", 'role': "master"}
-
     ecu_port = EcuPort.model_validate({
         'name': "test_ecu_port",
         'mii_config': Mii(mode="PHY"),
