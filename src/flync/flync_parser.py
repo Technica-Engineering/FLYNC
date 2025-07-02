@@ -65,8 +65,9 @@ def load_flync_metadata():
 def parse_and_validate(example=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
     if example is not None:
-        BASE_DIR=example
-    
+        global BASE_DIR
+        BASE_DIR=Path(example)
+        
     logging.basicConfig(level=logging.INFO)
     # First step: Parse all the ECUs and the System Topology and create the Flync Model Factory.
     
