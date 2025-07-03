@@ -1,6 +1,7 @@
 """this module contains classes needed to model datatypes for SOME/IP services"""
 
 import typing
+import pydantic
 from .string import DynamicLengthString, FixedLengthString
 from .primitive import (
     Boolean,
@@ -22,7 +23,7 @@ SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
 UnsignedInts = typing.Union[UInt8, UInt16, UInt32]
 Ints = typing.Union[SignedInts, UnsignedInts]
 
-AllTypes = typing.Union[
+AllTypes = typing.Annotated[typing.Union[
     Ints,
     Enum,
     Boolean,
@@ -31,7 +32,8 @@ AllTypes = typing.Union[
     DynamicLengthArray,
     DynamicLengthString,
     FixedLengthString,
-]
+],
+pydantic.Field(discriminator='type')]
 
 __all__ = [
     "Ints",
