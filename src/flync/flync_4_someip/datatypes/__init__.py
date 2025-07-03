@@ -20,7 +20,7 @@ from .struct import Struct
 from .base import ComplexDatatype, PrimitiveDatatype, Datatype
 
 SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
-UnsignedInts = typing.Union[UInt8, UInt16, UInt32]
+UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
 Ints = typing.Union[SignedInts, UnsignedInts]
 
 AllTypes = typing.Annotated[typing.Union[
