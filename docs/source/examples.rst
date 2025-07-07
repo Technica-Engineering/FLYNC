@@ -11,43 +11,53 @@ Example of configuration of various componenets.
 
 
 
-.. image:: ./_static/images/ECU_Port.png
+.. image:: ./_static/images/port_with_phy.png
    :width: 500px
    :align: center
 
 ports.yaml
 
-.. image:: ./_static/images/ECU_Port_config.png
-   :width: 300px
-   :align: left
+.. code-block:: yaml
 
-.. raw:: html
+   ports: 
+   - name: ECU1_Port1
+     mii_config:
+      type: rmii
+      speed: 1000
+      mode: phy
+     mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
 
-   <div style="clear: both;"></div>
-
--------
 
 |
 
 
-**Configuring a port with integrated PHY**
-
-|
+**Configuring an ECU port with integrated PHY**
 
 
-.. image:: ./_static/images/ECU_Port_2.png
+
+.. image:: ./_static/images/Port_with_integrated_phy.png
    :width: 500px
    :align: center
 
 ports.yaml
 
-.. image:: ./_static/images/ECU_Port_config_2.png
-   :width: 300px
-   :align: left
+.. code-block:: yaml
 
-.. raw:: html
+   ports: 
+   - name: ECU1_Port1
+     mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
 
-   <div style="clear: both;"></div>
+
 
 ----------------
 
