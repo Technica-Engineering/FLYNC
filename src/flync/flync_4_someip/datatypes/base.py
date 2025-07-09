@@ -9,14 +9,14 @@ class Datatype(pydantic.BaseModel, abc.ABC):
         extra="forbid",
         frozen=True
     )
+    name: typing.Optional[str] = pydantic.Field(default="")
     description: typing.Optional[str] = pydantic.Field(default="")
-    default_value: typing.Optional[typing.Any] = pydantic.Field(default=None)
     type: str
     endianness: typing.Literal["BE", "LE"] = "BE"
 
 class PrimitiveDatatype(Datatype):
     """base class for primitive datatypes like ints or bools"""
-    pass
+    enum_values: typing.Optional[typing.Any] = pydantic.Field(default=None)
 
 class ComplexDatatype(Datatype):
     """base class for primitive datatypes like structs or arrays"""
