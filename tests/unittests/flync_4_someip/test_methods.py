@@ -57,7 +57,7 @@ class TestFireForgetMethod:
         assert from_yaml.model_dump() == f.model_dump()
 
 @pytest.mark.parametrize(
-    'input_params,return_values', 
+    'input_params,output_params', 
     [
         pytest.param(None, None, id='None', marks=pytest.mark.xfail), # No return value, forbidden
         pytest.param({}, {}, id='Empty dict', marks=pytest.mark.xfail), # empty dict, same as None
@@ -80,21 +80,21 @@ class TestFireForgetMethod:
     ]
 )
 class TestRequestAndResponseMethod:
-    def test_fire_forget_method_input_params(self, input_params, return_values):
+    def test_fire_forget_method_input_params(self, input_params, output_params):
         """we just try to parse the Method to see how it handles our input"""
         RequestResponseMethod(
             name='r&r',
             method_id=0x123,
             input_parameters=input_params,
-            return_value=return_values
+            output_parameters=output_params
         )
 
-    def test_fire_forget_method_from_yaml_matches_constructed(self, input_params, return_values):
+    def test_fire_forget_method_from_yaml_matches_constructed(self, input_params, output_params):
         f = RequestResponseMethod(
             name='r&r',
             method_id=0x123,
             input_parameters=input_params,
-            return_value=return_values
+            output_parameters=output_params
         )
         yaml_representation = pydantic_yaml.to_yaml_str(f)
         from_yaml = pydantic_yaml.parse_yaml_raw_as(RequestResponseMethod, yaml_representation)
