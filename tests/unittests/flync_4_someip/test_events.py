@@ -7,8 +7,8 @@ from flync.flync_4_someip import events_unique, Event, UInt8, Eventgroup
     "events",
     [
         (
-            Event(name="t", event_id=0x1, data_type=UInt8()),
-            Event(name="t", event_id=0x1, data_type=UInt8()),
+            Event(name="t", event_id=0x1, parameters=UInt8()),
+            Event(name="t", event_id=0x1, parameters=UInt8()),
         )
     ],
 )
@@ -22,6 +22,6 @@ class TestEventgroup(object):
     
     def test_lookup_event_by_name(self):
         """check if lookup of event by name works"""
-        e = Event(name="t", event_id=0x1, data_type=UInt8())
+        e = Event(name="t", event_id=0x1, parameters=UInt8())
         e_lookup = Eventgroup._Eventgroup__lookup_event_by_name('t')
         assert e == e_lookup
