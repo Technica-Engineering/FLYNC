@@ -11,7 +11,7 @@ Example of configuration of various componenets.
 
 
 
-.. image:: ./_static/images/port_with_phy.png
+.. image:: ./_static/images/Port.png
    :width: 500px
    :align: center
 
@@ -65,19 +65,43 @@ ports.yaml
 
 |
 
-.. image:: ./_static/images/Controller_2.png
-   :width: 500px
+.. image:: ./_static/images/Controller_with_phy.png
+   :width: 800px
    :align: center
 
 Controller_A.yaml
 
-.. image:: ./_static/images/Controller_config_2.png
-   :width: 300px
-   :align: left
 
-.. raw:: html
+.. code-block:: yaml
 
-   <div style="clear: both;"></div>
+   name: Controller_A
+   interfaces:
+   -  name: Iface_1
+      mac_address: 10:10:10:22:22:22
+      mii_config:
+        type: RMII
+        speed: 100
+        mode: PHY
+      virtual_interfaces:
+      -  name: vlan10
+         vlanid: 10
+         addresses:
+         - address: "10.0.10.101"
+           ipv4netmask: "255.255.255.0"
+         multicast:
+         -  "224.0.10.11"
+      -  name: vlan20
+         vlanid: 20
+         addresses:
+         - address: "10.0.20.101"
+           ipv4netmask: "255.255.255.0"
+         multicast:
+   ptp_config:
+   macsec_config:
+
+
+
+
 
 ----------------
 
@@ -85,22 +109,42 @@ Controller_A.yaml
 
 |
 
-.. image:: ./_static/images/Controller_1.png
-   :width: 500px
+.. image:: ./_static/images/Controller_with_integrated_phy.png
+   :width: 800px
    :align: center
 
 Controller_A.yaml
 
-.. image:: ./_static/images/Controller_config.png
-   :width: 300px
-   :align: left
 
-.. raw:: html
+.. code-block:: yaml
 
-   <div style="clear: both;"></div>
+   name: Controller_A
+   interfaces:
+   -  name: Iface_1
+      mac_address: 10:10:10:22:22:22
+      mii_config:
+      virtual_interfaces:
+      -  name: vlan10
+         vlanid: 10
+         addresses:
+         - address: "10.0.10.101"
+           ipv4netmask: "255.255.255.0"
+         multicast:
+         -  "224.0.10.11"
+      -  name: vlan20
+         vlanid: 20
+         addresses:
+         - address: "10.0.20.101"
+           ipv4netmask: "255.255.255.0"
+         multicast:
+   ptp_config:
+   macsec_config:
 
 
-------------
+
+
+
+----------------
 
 **Cofiguring a switch with both intergated and external phy**
 
