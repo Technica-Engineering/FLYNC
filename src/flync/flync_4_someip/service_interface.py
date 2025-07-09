@@ -38,7 +38,7 @@ class Event(pydantic.BaseModel):
 
     .. code-block:: python
 
-        service = Event(name="test-event", event_id=0x123, data_type=flync.flync_4_someip.UInt8())
+        service = Event(name="test-event", event_id=0x123, parameters=flync.flync_4_someip.UInt8())
     """
     INSTANCES_BY_NAME: typing.ClassVar[typing.Dict[str, 'Event']] = {}
     model_config = pydantic.ConfigDict(
