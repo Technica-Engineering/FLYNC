@@ -3,6 +3,15 @@
   max-width: 100% !important;
 }
 
+/* custom.css */
+.wy-side-nav-search .logo {
+    max-height: none;       /* remove max-height limit */
+    height: auto;
+    width: 100%;            /* scale to sidebar width, or adjust */
+    margin: 0 auto;
+    padding: 10px 0;
+}
+
 
 div[style*="overflow-x"] {
   overflow-x: auto !important;

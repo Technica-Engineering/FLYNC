@@ -47,6 +47,7 @@ html_theme = "sphinx_rtd_theme"
 # html_theme_options = {
 #     "sidebar_hide_name": True,
 # }
+html_logo = '_static/images/logo_index.svg'  # Path is relative to the docs source dir
 html_static_path = ['_static']
 def setup(app):
     app.add_css_file('custom.css')
