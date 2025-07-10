@@ -3,19 +3,19 @@ service_id: 259
 fields:
 - &field_0x8005
   name: InterfaceVersion
-  data_type: &someip001
+  parameters: &someip001
     type: uint8
   field_notifier_id: 32773
   field_getter_id: 37
 - &field_0x8006
   name: TestFieldUINT8
-  data_type: *someip001
+  parameters: *someip001
   field_notifier_id: 32774
   field_setter_id: 39
   field_getter_id: 38
 - &field_0x8007
   name: TestFieldUINT8Array
-  data_type: &someip002
+  parameters: &someip002
     type: dynamic_length_array
     element_type: *someip001
   field_notifier_id: 32775
@@ -23,7 +23,7 @@ fields:
   field_getter_id: 40
 - &field_0x8008
   name: TestFieldUINT8Reliable
-  data_type: *someip001
+  parameters: *someip001
   field_notifier_id: 32776
   field_setter_id: 43
   field_getter_id: 42
@@ -31,23 +31,23 @@ events:
 - &event_0x8001
   name: TestEventUINT8
   event_id: 32769
-  data_type: *someip001
+  parameters: *someip001
 - &event_0x8002
   name: TestEventUINT8Array
   event_id: 32770
-  data_type: *someip002
+  parameters: *someip002
 - &event_0x8004
   name: TestEventUINT8E2E
   event_id: 32772
-  data_type: *someip001
+  parameters: *someip001
 - &event_0x8003
   name: TestEventUINT8Reliable
   event_id: 32771
-  data_type: *someip001
+  parameters: *someip001
 - &event_0x800b
   name: TestEventUINT8Multicast
   event_id: 32779
-  data_type: *someip001
+  parameters: *someip001
 eventgroups:
 - name: ''
   eventgroup_id: 2
@@ -83,7 +83,7 @@ methods:
     arg_1: *someip001
     arg_2: &someip013
       type: uint16
-  return_value: &someip012
+  output_parameters: &someip012
     type: uint32
 - name: clientServiceActivate
   type: fire_and_forget
@@ -116,27 +116,27 @@ methods:
       type: sint16
     sint32:
       type: sint32
-  return_value: *someip001
+  output_parameters: *someip001
 - name: echoENUM
   type: request_response
   method_id: 23
   input_parameters:
     arg1: &someip014
       type: enum
-  return_value: *someip014
+  output_parameters: *someip014
 - name: echoInt64
   type: request_response
   method_id: 52
   input_parameters:
     arg1: &someip015
       type: sint64
-  return_value: *someip015
+  output_parameters: *someip015
 - name: echoINT8
   type: request_response
   method_id: 14
   input_parameters:
     arg1: *someip016
-  return_value: *someip016
+  output_parameters: *someip016
 - name: echoStaticUINT8Array
   type: request_response
   method_id: 54
@@ -145,34 +145,34 @@ methods:
       type: fixed_length_array
       element_type: *someip001
       length: 5
-  return_value: *someip017
+  output_parameters: *someip017
 - name: echoUINT8
   type: request_response
   method_id: 8
   input_parameters:
     arg1: *someip001
-  return_value: *someip001
+  output_parameters: *someip001
 - name: echoUINT8Array
   type: request_response
   method_id: 9
   input_parameters:
     array_len: *someip012
     array: *someip002
-  return_value: *someip002
+  output_parameters: *someip002
 - name: echoUINT8Array8BitLength
   type: request_response
   method_id: 62
   input_parameters:
     array_len: *someip001
     array: *someip002
-  return_value: *someip002
+  output_parameters: *someip002
 - name: echoUINT8Array16BitLength
   type: request_response
   method_id: 63
   input_parameters:
     array_len: *someip001
     array: *someip002
-  return_value: *someip002
+  output_parameters: *someip002
 - name: echoUINT8Array2Dim
   type: request_response
   method_id: 53
@@ -181,7 +181,7 @@ methods:
     array_of_arrays: &someip018
       type: dynamic_length_array
       element_type: *someip002
-  return_value: *someip018
+  output_parameters: *someip018
 - name: echoUINT8ArrayMinSize
   type: request_response
   method_id: 55
@@ -191,7 +191,7 @@ methods:
       type: dynamic_length_array
       element_type: *someip001
       min_size: 8
-  return_value: *someip019
+  output_parameters: *someip019
 - name: resetInterface
   type: fire_and_forget
   method_id: 1
@@ -239,12 +239,12 @@ methods:
 - name: clientServiceGetLastValueOfEventTCP
   type: request_response
   method_id: 59
-  return_value: *someip001
+  output_parameters: *someip001
 - name: clientServiceGetLastValueOfEventUDPUnicast
   type: request_response
   method_id: 60
-  return_value: *someip001
+  output_parameters: *someip001
 - name: clientServiceGetLastValueOfEventUDPMulticast
   type: request_response
   method_id: 61
-  return_value: *someip001
+  output_parameters: *someip001

@@ -7,7 +7,7 @@ def test_pyvsomeip_generator(tmp_path):
         name="test", 
         service_id=1,
         events=[
-            Event(name="a", event_id=0x1, data_type=UInt8())
+            Event(name="a", event_id=0x1, parameters=UInt8())
         ],
         eventgroups=[
             Eventgroup(

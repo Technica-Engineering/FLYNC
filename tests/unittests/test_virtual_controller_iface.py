@@ -2,6 +2,9 @@ import pytest
 from flync.flync_4_ecu.controller import Ipv4AddressEntry, Ipv6AddressEntry, VirtualControllerInterface, ControllerInterface
 from flync.flync_4_ecu.phy import Mii
 from pydantic import ValidationError
+@pytest.fixture(autouse=True)
+def reset_unique_name_cache():
+    ControllerInterface.NAMES = set()
 
 def test_positive_controller_viface_single_ipv4(ipv4_entry: Ipv4AddressEntry):
     virtual_iface = {'name': 'viface_test',
