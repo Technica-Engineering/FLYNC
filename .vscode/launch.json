@@ -16,7 +16,7 @@
             "name": "Run parser",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/flync_conf/flync_parser.py",
+            "program": "src/flync/flync_parser.py",
             "console": "integratedTerminal",
         }
     ]

@@ -14,3 +14,10 @@ interfaces:
             ipv4netmask: 255.255.255.0
         multicast: []
     ptp_config:
+    - domain_id: 0
+      src_port_identity: 0x001122FFFFFF3344,1
+      sync_config:
+        type: time_receiver
+        sync_timeout: 3
+        followup_timeout: 10
+    htb:

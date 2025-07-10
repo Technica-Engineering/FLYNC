@@ -4,7 +4,7 @@ __header__:
 type: provider
 service: '__anchor__!!!service_0x103_0'
 instance_id: 1
-ip_address: 10.0.10.11
+ip_address: 10.0.0.4
 udp_endpoint:
   port: 1234
   multicast:

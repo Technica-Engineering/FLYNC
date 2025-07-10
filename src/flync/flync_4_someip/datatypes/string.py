@@ -58,9 +58,9 @@ class DynamicLengthString(BaseString):
 
     """
     
-    type: typing.Literal['fixed_length_string'] =\
+    type: typing.Literal['dynamic_length_string'] =\
         pydantic.Field(
-            default='fixed_length_string', 
+            default='dynamic_length_string', 
             description='used internally by flync to efficiently determine the constructor to use from yaml'
         )
     length_of_length_field: typing.Literal[8, 16, 32] = \

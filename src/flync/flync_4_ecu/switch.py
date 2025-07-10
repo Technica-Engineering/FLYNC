@@ -10,10 +10,11 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpPort
+from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
 
-class SwitchPort(FlyncBaseModel):
+class SwitchPort(FlyncBaseModel,UniqueName):
     """
     Represents an Switch Port and its configuration.
 
@@ -39,10 +40,11 @@ class SwitchPort(FlyncBaseModel):
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
+    
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
         return super().model_post_init(__context)
-
+    
 class MulticastGroup(FlyncBaseModel):
     """
     Represents a multicast group configuration.
@@ -54,6 +56,7 @@ class MulticastGroup(FlyncBaseModel):
     """
     address: Union[IPv4Address, IPv6Address]
     ports: List[str]
+    
 
     @field_validator("address", mode="after")
     @classmethod
@@ -92,3 +95,77 @@ class Switch(FlyncBaseModel):
     name: str
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
+    
+    def validate(self):
+        """
+            Validate the QOS services defined on the switch port.
+        """
+       
+        
+        
+        for port in self.ports:
+            if port.traffic_classes:
+                for tr in port.traffic_classes:
+                    
+                    # Verify CBS shaper parameters
+                    if tr.selection_mechanisms.type == "cbs":
+                        idleslope = tr.selection_mechanisms.idleslope
+                        if idleslope > port.mii_config.speed * 1000:
+                            raise ValueError (f"Idleslope cannot be more than link speed. Port {port.name}")
+                        hilimit = tr.selection_mechanisms.hilimit
+                        lolimit = tr.selection_mechanisms.lolimit
+                        if (hilimit-lolimit) < 1522:
+                            raise ValueError (f"Hilimit - lolimit should be greater than max frame size. Port {port.name}")
+                        hilimit_ceil= idleslope/(port.mii_config.speed*1000) * 1522
+                        if hilimit > hilimit_ceil:
+                            raise ValueError(f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize")
+                        lolimit_ceil= (idleslope - port.mii_config.speed * 1000) / (port.mii_config.speed * 1000) * 1522
+                        if lolimit > lolimit_ceil:
+                            raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize")
+                    
+                    # Check if internal priority value of traffic classes is defined in ingress streams
+                    if tr.internal_priority_values:
+                        for iv in tr.internal_priority_values:
+                            found_stream = False
+                            for port_find in self.ports:
+                                if port_find.ingress_streams:
+                                    for str in port_find.ingress_streams:
+                                        if str.ipv==iv:
+                                            found_stream=True
+                            if not found_stream:
+                                raise ValueError(f"Not able to find any streams with internal priority values {iv}. Traffic class {tr.name}")
+                    # Check if the shaper is ATS, the instance is defined on some port on ingress
+                    if tr.selection_mechanisms.type == "ats":
+                        found_ats=False
+                        for port_find in self.ports:
+                            if port_find.ingress_streams:
+                                for str in port_find.ingress_streams:
+                                    if str.ats:
+                                        found_ats=True
+                        if not found_ats:
+                            raise ValueError(f"No ATS Instance found for traffic class {tr.name}")
+        # Verify frame filters in streams are valid.
+        
+        for port in self.ports:
+            if port.ingress_streams:
+                for ing in port.ingress_streams:
+                    for str in ing.stream_identification:
+                        if not str.vlanid and not str.src_mac and not str.dst_mac and not str.src_ip and not str.dst_ip and not str.pcp and not str.src_port and not str.dst_mac:
+                            raise ValueError(f"Atleast one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
+                        if not str.protocol and  str.src_port:
+                            raise ValueError(f"if source port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                        if not str.protocol and  str.dst_port:
+                            raise ValueError(f"if destination port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                                 
+                # Verify that the policer configuration is valid
+                    if ing.policer:
+                        if ing.policer.cbs < ing.max_sdu_size:
+                            raise ValueError(f" CBS should be greater than max frame size. Ingress stream {ing.name}")
+                        if ing.policer.type == 'single_rate_three_color' or ing.policer.type == 'double_rate_three_color':
+                            if ing.policer.ebs < ing.max_sdu_size:
+                            
+                                raise ValueError(f" EBS should be greater than max frame size. Ingress stream {ing.name}")
+                            if ing.policer.ebs < ing.policer.cbs:
+                                raise ValueError(f" EBS should be greater than CBS. Ingress stream {ing.name}")
+                          
+                          
