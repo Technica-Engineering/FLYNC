@@ -43,10 +43,10 @@ python_use_unqualified_type_names = True  # Helps Sphinx resolve local types wit
 
 autosummary_generate = True  # Automatically generate .rst files for autosummary
 add_module_names = False  # Omit module names in class signatures (optional)
-html_theme = 'bizstyle'
-html_theme_options = {
-    "sidebar_hide_name": True,
-}
+html_theme = "sphinx_rtd_theme"
+# html_theme_options = {
+#     "sidebar_hide_name": True,
+# }
 html_static_path = ['_static']
 def setup(app):
     app.add_css_file('custom.css')
