@@ -35,15 +35,16 @@ FLYNC Model Structure
     │   ├── ecu1/
     │   │   ├── controllers/
     │   │   │   └── ecu1_controllerA.yaml
+    │   │   │   └── ecu1_controllerB.yaml   
     │   │   ├── ports/
     │   │   │   └── ecu1_ports.yaml
-    │   │   ├── qos/
-    │   │   │   ├── htb_config.yaml
     │   │   ├── switches/
     │   │   │   └── ecu1_switch.yaml
+    │   │   │   └── ecu1_switch2.yaml
     │   │   ├── internal_topology/
     │   │   │   └── ecu1_topo.yaml
-    │   │   └── info.yaml
+    │   │   ├── someip/
+    │   │   │   └── service1deployment.yaml
     │   ├── ecu2/
     │   │   ├── controllers/
     │   │   │   └── ecu2_controllerA.yaml
@@ -52,7 +53,6 @@ FLYNC Model Structure
     │   │   │   └── ecu2_ports.yaml
     │   │   ├── internal_topology/
     │   │   │   └── ecu2_topo.yaml
-    │   │   └── info.yaml
     ├── topology/
     │   ├── system_topology.yaml
     ├── someip/
@@ -75,21 +75,38 @@ The `ecus` folder contains several subfolders describing all the ECUs in the sys
 Controllers
 ~~~~~~~~~~~
 This directory contains the configuration files (`.yaml`) that describe each one of the host controllers of the device. For controllers with external PHY, we need to have a MII config.
-For controllers with integrated PHY, no miMII configuration is required.
+For controllers with integrated PHY, no MII configuration is required.
 MDI config is also not defined in the controllers, and the properties can be extracted from the port configuration.
 
 Ports
 ~~~~~
 
+The Ports directory contains a single file for the configuration of the external physical ports (and PHYs) of the ECUs of the system.
+The ECU port can be connected to a switch or an end point controller using an external PHY or directly to an integrated phy in a switch/controller.
+In case of an external phy, we need to include mdi_config (media dependent interface), and mii config(media_independent interface). 
+
 Switches
 ~~~~~~~~
+
+The Switches directory contains the individual configuration files for every switch device that is present in that ECU. These configuration files list key details regarding the following parameters:
+
+External Ports
+Internal Ports
+VLAN configuration
+Multicast configuration
+
+Similar to controller config, each port of switch with an external PHY has an mii config, describing the various properties of the mii connected to that port.
 
 Internal Topology
 ~~~~~~~~~~~~~~~~~
 
+The Topology directory contains details about the connections within an ECU (internal).
+
 SOME/IP
 ~~~~~~~
 
+The someip directory contains a bunch of files that has information about services deployed in the various controller interfaces of the ECU.
+The services can be provider or consumer type.
 
 Class Schematic
 ---------------
