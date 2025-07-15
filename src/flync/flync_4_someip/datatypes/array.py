@@ -22,7 +22,7 @@ class DynamicLengthArray(BaseArray):
         pydantic.Field(default=32, description='defines the bitlength the length-field of the dynamic array can have\n\n.. needextract::\n\t:filter: id in ["SIP_RPC_254","SIP_RPC_621","SIP_RPC_257"]')
     upper_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] =\
         pydantic.Field(description=" the upper limit of allowed array elements")
-    lower_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] =\
+    lower_limit: typing.Annotated[int, pydantic.Field(ge=0, default=None)] =\
         pydantic.Field(description="the lower limit of allowed array elements")
     
     # @pydantic.field_validator("min_size", "max_size", mode="after")
