@@ -18,12 +18,12 @@ class DynamicLengthArray(BaseArray):
         :tags: dynamic_length_array
     """
     type: typing.Literal['dynamic_length_array'] = 'dynamic_length_array'
-    length_of_length_field: typing.Literal[8, 16, 32, 64] = \
+    length_of_length_field: typing.Literal[8, 16, 32] = \
         pydantic.Field(default=32, description='defines the bitlength the length-field of the dynamic array can have\n\n.. needextract::\n\t:filter: id in ["SIP_RPC_254","SIP_RPC_621","SIP_RPC_257"]')
-    max_size: typing.Annotated[typing.Optional[int], pydantic.Field(gt=0, default=None)] =\
-        pydantic.Field(description="the maximum allowed size in bytes the array can be")
-    min_size: typing.Annotated[typing.Optional[int], pydantic.Field(gt=0, default=None)] =\
-        pydantic.Field(description="the minimum allowed size in bytes the array can be")
+    upper_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] =\
+        pydantic.Field(description=" the upper limit of allowed array elements")
+    lower_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] =\
+        pydantic.Field(description="the lower limit of allowed array elements")
     
     # @pydantic.field_validator("min_size", "max_size", mode="after")
     # @classmethod
