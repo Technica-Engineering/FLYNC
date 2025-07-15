@@ -3,7 +3,11 @@ from pydantic import ValidationError
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_security.macsec import MacsecConfig,IntegrityWithConfidentiality,IntegrityWithoutConfidentiality
-
+@pytest.fixture(autouse=True)
+def reset_unique_name_cache():
+    SwitchPort.NAMES = set()
+    ControllerInterface.NAMES=set()
+    
 def test_macsec_positive_vlan_bypass_entry(virtual_controller_interface):
     macsec_example = {'vlan_bypass': [1,2,3], 'mka_enabled': True, 
                         'hello_time': 1000, 'bounded_hello_time': 2000,
