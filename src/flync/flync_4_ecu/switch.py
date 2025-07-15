@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+from pydantic import BaseModel, field_validator,model_validator, Field, ConfigDict, PrivateAttr
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
@@ -40,6 +40,15 @@ class SwitchPort(FlyncBaseModel,UniqueName):
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
 
+    @model_validator(mode='before')    
+    @classmethod
+    def validate_macsec_config(cls,value):
+        if 'macsec_config' in value:
+            if value['macsec_config']['mka_enabled'] == False and value['macsec_config']['macsec_mode'] != 'disabled':
+                raise ValueError(f" If MKA enabled is false, macsec mode should be disabled.{value['name']}")
+            if value['macsec_config']['life_time'] < value['macsec_config']['hello_time']:
+                raise ValueError(f" Life time should be greater than hello time. {value['name']}")
+        return value
     
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
