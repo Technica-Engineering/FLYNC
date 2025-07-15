@@ -250,24 +250,30 @@ class TrafficClass(FlyncBaseModel):
             )
         return internal_priority_values
 
+class HTBFilter(FrameFilter):
+    """
+    Defines HTB filter for child classes. 
+    prio: priority of the filter.    
+    
+    """
+    prio:int = pydantic.Field()
+
 class ChildClass(FlyncBaseModel):
     """
     Defines a child class for htb.
 
     Parameters:
         - classid (int): An int describing classid.
-        - rate (int): the average rate in MBPS of the child class.
-        - ceil (int): The maximum rate in MBPS the child class can take.
-        - prio (int): Priority of the child class.
-        - filter : (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
+        - rate (int): the minimum rate guranteed for the child class.
+        - ceil (int): The maximum rate in MBPS the child class can take if there is leftover bandwidth.
+        - filter : (List[:class:`HTBFilter`]): Filters used to identify stream traffic.
         - child_classes : (List[:class:`ChildClass`]): list of the child classes.
     """
-    classid: int
-    rate: int
-    ceil: int
-    prio: int
-    filter:List[FrameFilter] = pydantic.Field([])
-    child_classes: List["ChildClass"] = []
+    classid: int = pydantic.Field()
+    rate: int = pydantic.Field()
+    ceil: int = pydantic.Field()
+    filter: List[HTBFilter] = pydantic.Field([])
+    child_classes: Optional[List["ChildClass"]] = pydantic.Field(default = [])
 
     class Config:
         arbitrary_types_allowed = True 
@@ -282,6 +288,6 @@ class HTBInstance(FlyncBaseModel):
         - default_class (int): The default class where the traffic which does not fit into any class is directed
         - child (List[:class:`ChildClass`]): list of child classes of the htb root
     """
-    root_id:str
-    default_class:int
-    child:list[ChildClass]
+    root_id:str = pydantic.Field(default="1:")
+    default_class: Optional[int] = pydantic.Field(default=None)
+    child: list[ChildClass] = pydantic.Field()

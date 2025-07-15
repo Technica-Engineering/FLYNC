@@ -48,8 +48,7 @@ def load_service_interfaces() -> ServiceInterface:
                         service_interface=ServiceInterface.model_validate(data)
                         
                         service_interfaces.append(service_interface)
-
-            logging.info(f"Parsed Service Interafaces: {service_interfaces}")
+                        logging.info(f"Parsed Service Interfaces: {service_interface.name}")
     return service_interfaces
 
 
@@ -83,8 +82,6 @@ def parse_and_validate(example=None):
     info=load_flync_metadata()
 
     conf_model = FlyncModel.from_ecus_and_topology(ecus, system_topology,info,someipconfig)
-    
-    print(conf_model.someip_services)
     
     return ecus,someipconfig
     

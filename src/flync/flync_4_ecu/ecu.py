@@ -100,7 +100,7 @@ class Ecu(FlyncBaseModel,UniqueName):
                     data = yaml.load(file, yaml.SafeLoader)
                     ecu_ports = data.get("ports", [])
 
-        logger.info(f"Parsed ECU Ports: {ecu_ports}")
+                logger.info(f"Parsed ECU Ports File: {yaml_files[0]}")
 
         # Parse Switches (Multiple Files Possible)
         switches = []
@@ -111,7 +111,7 @@ class Ecu(FlyncBaseModel,UniqueName):
                 for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as f:
                         switch = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed Switch: {switch}")
+                        logger.info(f"Parsed Switch: {switch['name']}")
                         switches.append(switch)
 
         # Parse Internal Topology (Single File Expected)
@@ -122,7 +122,7 @@ class Ecu(FlyncBaseModel,UniqueName):
             if yaml_files:
                 with open(yaml_files[0], "r", encoding="utf-8") as file:
                         int_topology = yaml.load(file, yaml.SafeLoader)
-                logger.info(f"Parsed Internal Topology: {int_topology}")
+                logger.info(f"Parsed Internal Topology file: {yaml_files[0]}")
 
         # Parse Controllers (Multiple Files Possible)
         controllers = []
@@ -132,7 +132,7 @@ class Ecu(FlyncBaseModel,UniqueName):
             for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as f:
                         controller = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed Controller: {controller}")
+                        logger.info(f"Parsed Controller: {controller['name']}")
                         controllers.append(controller)
 
         # Parse SOME/IP Deployment
@@ -143,7 +143,7 @@ class Ecu(FlyncBaseModel,UniqueName):
             for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as f:
                         someip_deployment = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed SOME/IP deployment file: {someip_deployment}")
+                        logger.info(f"Parsed SOME/IP deployment file: {file}")
                         someip_deployments.append(someip_deployment)
         
         metadata=None
