@@ -16,4 +16,6 @@ Contents
    installation
    model
    examples
+   validation_rules
+   
 

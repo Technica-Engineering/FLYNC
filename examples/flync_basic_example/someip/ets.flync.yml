@@ -190,7 +190,8 @@ methods:
     array: &someip019
       type: dynamic_length_array
       element_type: *someip001
-      min_size: 8
+      lower_limit: 8
+      upper_limit: 10
   output_parameters: *someip019
 - name: resetInterface
   type: fire_and_forget
