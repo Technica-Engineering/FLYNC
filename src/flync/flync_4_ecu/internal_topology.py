@@ -14,16 +14,18 @@ if TYPE_CHECKING:
 # BASE CLASSES FOR INTERNAL TOPOLOGY
 
 class InternalConnection(FlyncBaseModel):
-    """
-    Base class representing an internal connection between two components within an ECU.
     
+    """
+    Represents a base internal connection between two ECU components.
+
     Parameters:
-        - type (str): The type identifier of the connection.
+        - type (str): The type of the connection.
         - id (str): Unique identifier for the connection.
-        - component1_name (Optional[str]): Name of the first component.
-        - component2_name (Optional[str]): Name of the second component.
-    
+        - component1_name (Optional[str]): Name of the first component in the connection.
+        - component2_name (Optional[str]): Name of the second component in the connection.
+        - _ecu (Ecu): The ECU object to which this connection belongs.
     """
+    
     type: str
     id: str
     component1_name: typing.Optional[str] = None
@@ -34,6 +36,14 @@ class InternalConnection(FlyncBaseModel):
         self._ecu = ecu
 
 class EcuPortToXConnection(InternalConnection):
+    
+    """
+    Base class for connections from an ECU port to another ECU component.
+
+    Parameters:
+        - ecu_port_name (str): Name of the ECU port (alias: 'ecu_port').
+        - _ecu_port (EcuPort): Private attribute for the actual ECU port object.
+    """
     ecu_port_name: str = pydantic.Field(alias='ecu_port')
     _ecu_port: 'EcuPort' = pydantic.PrivateAttr(default=None)
 
@@ -56,6 +66,15 @@ class EcuPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class SwitchPortToXConnection(InternalConnection):
+
+    """
+    Base class for connections from an ECU switch port to another component.
+
+    Parameters:
+        - ecu_switch_port_name (str): Name of the ECU switch port (alias: 'switch_port').
+        - _ecu_switch_port (SwitchPort): Private attribute for the actual switch port object.
+    """
+
     ecu_switch_port_name: str = pydantic.Field(alias='switch_port')
     _ecu_switch_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
 
@@ -196,8 +215,6 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
             self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
         
-       
-            
         
         # Case: Not correct MII config
         if not mii_switch_port or not mii_iface:
@@ -430,6 +447,23 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
     
     
 class InternalConnectionUnion(pydantic.RootModel):
+
+    """
+    Union type representing a connection between two internal components.
+
+    This model wraps a union of different internal connection types, and uses the 'type' field as a discriminator to determine which specific connection type is present.
+
+    Possible types:
+        - :class:`~flync.flync_4_ecu.internal_topology.EcuPortToSwitchPort`
+        - :class:`~flync.flync_4_ecu.internal_topology.EcuPortToControllerInterface`
+        - :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToControllerInterface`
+        - :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToSwitchPort`
+        - :class:`~flync.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface`
+
+    Parameters:
+        - root (Union[:class:`~flync.flync_4_ecu.internal_topology.EcuPortToSwitchPort`, :class:`~flync.flync_4_ecu.internal_topology.EcuPortToControllerInterface`, :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToControllerInterface`, :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToSwitchPort`, :class:`~flync.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface`]): The actual connection object, determined by the 'type' discriminator.
+    """
+
     root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, 
                             SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
 
