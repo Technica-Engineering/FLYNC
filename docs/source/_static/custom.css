@@ -46,3 +46,20 @@ div[style*="overflow-x"] img {
   display: block;
   margin-left: 1em;
 }
+
+@media screen and (min-width: 960px) {
+  .main {
+    justify-content: flex-start !important;
+  }
+
+  .content {
+    width: 65% !important;           /* Use 75% of full page width */
+    max-width: 80rem !important;      /* Remove default width limit */
+    margin-left: 2rem !important;    /* Keep a fixed left margin */
+  }
+}
+
+/* Optional: reduce the width of the sidebar */
+.sidebar-drawer, .sidebar {
+    max-width: 18rem;
+}

@@ -1,139 +1,175 @@
-==================
 Installation Guide
 ==================
 
-This guide will walk you through installing the `flync` package, including setting up the environment, installing dependencies, and optionally configuring documentation and testing tools.
+Welcome to the installation guide for the ``flync`` package! This document will walk you through the steps to get started, whether you're a user or developer.
 
-Prerequisites
-=============
+.. note::
 
-Before installing `flync`, ensure you have:
+   This package requires **Python 3.10 or higher**.
 
-- Python >= 3.10
-- `pip` and `venv` (Python package manager and virtual environment tools)
-- Git (optional, for local development)
+---------------------
+Basic Installation 🔧
+---------------------
 
-To verify Python version:
-
-.. code-block:: bash
-
-   python3 --version
-
-To install Python 3.10+ (if not installed):
-
-.. code-block:: bash
-
-   sudo apt install python3.10 python3.10-venv python3.10-dev  # Ubuntu/Debian
-   # OR
-   brew install python@3.10  # macOS with Homebrew
-
-Create a Virtual Environment
-============================
-
-It's recommended to install `flync` in a virtual environment:
-
-.. code-block:: bash
-
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows use: venv\Scripts\activate
-
-Basic Installation
-==================
-
-Install `flync` and its dependencies locally using `pip`. Assuming the project structure is:
-
-.. code-block:: text
-
-   your-project/
-   ├── pyproject.toml
-   └── src/
-       └── flync/
-
-To install it in **editable mode** (useful for development):
-
-.. code-block:: bash
-
-   pip install -e .  # run this in the root folder with pyproject.toml
-
-If you'd like to install only the base package without extras:
+To install the latest release of ``flync``, simply run:
 
 .. code-block:: bash
 
    pip install .
-   # OR
-   pip install path/to/flync-0.0.1-py3-none-any.whl  # if built
 
-Optional: Installing Extras
-===========================
+.. hint::
 
-Documentation tools
--------------------
+   Make sure you're in the root directory of the project (where ``pyproject.toml`` is located) before running this command.
 
-To build and serve documentation:
+This will install:
+
+- The `flync` package itself
+- All runtime dependencies (e.g., ``click``, ``pydantic``, ``jinja2``, etc.)
+
+.. attention::
+
+   The package depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
+
+---------------------------
+Development Installation 🧪 
+---------------------------
+
+If you want to contribute to ``flync`` or run the test suite, use the **editable install** mode with extras:
 
 .. code-block:: bash
 
-   pip install .[docs]
+   pip install -e ".[test,docs]"
 
-This includes Sphinx, `sphinx-book-theme`, and other extensions like:
+.. tip::
 
-- `autodoc_pydantic` – for documenting Pydantic models
-- `sphinxcontrib-plantuml` – for UML diagrams
-- `sphinx-needs` – for requirements and architecture documentation
-- `py2puml`, `pydantic-2-mermaid` – for model visualization
+   The ``-e`` flag ("editable") allows changes to your local source code to reflect immediately in your environment without reinstallation.
 
-To build the docs:
+This command will install:
+
+- The main package
+- All test dependencies (pytest, coverage, etc.)
+- All documentation tools (Sphinx, themes, plugins, etc.)
+
+.. warning::
+
+   If you're using **zsh** or **fish**, remember to quote the extras like this: ``"flync[test,docs]"``. Otherwise, the shell may misinterpret the brackets!
+
+-------------------------
+Building Documentation 📚
+-------------------------
+
+To build the Sphinx documentation locally:
 
 .. code-block:: bash
 
    cd docs/
-   make html  # or sphinx-build -b html . _build/html
+   make html
 
-To serve the docs with live reload:
+The generated site will be in ``_build/html`` — open ``index.html`` in your browser to view it.
 
-.. code-block:: bash
+.. note::
 
-   sphinx-autobuild . _build/html
+   If you installed the ``sphinx-autobuild`` extra, you can serve the docs locally with live reload using:
 
-Testing tools
--------------
+   .. code-block:: bash
 
-For running unit tests:
+      make livehtml
 
-.. code-block:: bash
+------------------
+Running the CLI 🚀
+------------------
 
-   pip install .[test]
+The package includes a CLI script: ``flync``
 
-Run tests and coverage:
-
-.. code-block:: bash
-
-   pytest --cov=flync tests/
-
-Uninstalling
-============
-
-To uninstall the package:
+Once installed, you can run:
 
 .. code-block:: bash
 
-   pip uninstall flync
+   flync --help
 
-Deactivating the virtual environment:
+This will invoke the CLI defined at:
+
+``flync/flync_4_someip/cli/__main__.py``
+
+.. hint::
+
+   Use this entrypoint to chain commands, set up tooling, or build integrations.
+
+-----------------------
+Python Compatibility 📌 
+-----------------------
+
+.. important::
+
+   ``flync`` requires **Python 3.10+** due to newer typing features and package requirements.
+
+Check your version with:
 
 .. code-block:: bash
 
-   deactivate
+   python --version
 
-Notes
-=====
+If you have multiple Python versions, use ``python3.10`` or create a virtual environment with:
 
-- If using an IDE like VS Code or PyCharm, make sure to point it to the correct virtual environment.
-- If building this as a distributable package for PyPI, use:
+**For Linux**
 
 .. code-block:: bash
 
-   python -m build
-   twine upload dist/*
+   python3.10 -m venv .venv
+   source .venv/bin/activate
+   pip install -e ".[test,docs]"
+
+**For Windows**
+
+.. code-block:: bash
+
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -e ".[test,docs]"
+
+------------------
+Optional Extras 🧩 
+------------------
+
+The following extras are available:
+
+- ``docs`` — all tools needed for documentation and diagrams.
+- ``test`` — pytest, coverage, and related testing tools.
+
+.. note::
+
+   Extras can be combined as: ``pip install -e ".[test,docs]"``
+
+----------
+Summary 🎯 
+----------
+
+✅ For users:
+
+.. code-block:: bash
+
+   pip install .
+
+✅ For developers:
+
+.. code-block:: bash
+
+   pip install -e ".[test,docs]"
+
+✅ Build docs:
+
+.. code-block:: bash
+
+   cd docs/
+   make html
+
+✅ Run the CLI:
+
+.. code-block:: bash
+
+   flync --help
 
 ---
+
+Happy coding! 🧑‍💻🎉 For issues, contributions, or questions, reach out to the authors listed in the project metadata.
+

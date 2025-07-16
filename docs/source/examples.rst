@@ -1,9 +1,32 @@
-Examples
-========
+Examples and Tutorials
+======================
 
-Example of configuration of various componenets.
+Welcome to the configuration examples and tutorials! This section walks you through practical usage of the ``flync`` configuration system with real  examples.
 
--------
+ECU Configuration
+-----------------
+
+In this chapter, we will guide you through the process of configuring an ECU entity using FLYNC.
+
+.. attention:: **FLYNC** has been designed to cover all of the different use cases and device variants presented in this chapter. If your use case does not match any of them, feel free to reach out to the authors listed in the project metadata, 
+
+General Configuration
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. note:: Any ECU entity shall present some common features independently of the variant to be configured. This confioguration is mandatory for the ECU to be validated by the model.
+
+A new ECU must have its own directory located under the 📁 ``ecus/`` folder. At the same time, some subfolders need to be added (some remain optional) to locate the individual configuration files for each element of the ECU.
+
+Mandatory dirs to add inside the new 📁 ``ecu1/``:
+
+   - 📁 ``ports/``
+   - 📁 ``controllers/``
+   - 📁 ``internal_topology/``
+
+Inside 📁 ``ports/`` directory, a single file is expected, that contains the physical and logical information about the ECU ports, which are the connection points to other ECUs of the system
+
+.. important:: The name for the ECU ports file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+
 
 **Configuring an ECU port with external PHY**
 
@@ -12,10 +35,11 @@ Example of configuration of various componenets.
 
 
 .. image:: ./_static/images/Port.png
-   :width: 500px
-   :align: center
+   :width: 300px
+   :align: left
 
-ports.yaml
+
+**ports.yaml** 📝
 
 .. code-block:: yaml
 
@@ -31,7 +55,6 @@ ports.yaml
       duplex: full
       role: master
       autonegotiation: false
-
 
 |
 
