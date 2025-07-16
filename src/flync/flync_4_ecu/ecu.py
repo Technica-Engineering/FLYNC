@@ -28,6 +28,10 @@ class Ecu(FlyncBaseModel,UniqueName):
         - switches (List[:class:`~flync.flync_4_ecu.switch.Switch`] | None): List of switches integrated within the ECU.
         - topology (:class:`~flync.flync_4_ecu.internal_topology.InternalTopology`): Internal topology definition connecting the components of the ECU.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str
     ports: List['EcuPort'] = pydantic.Field(min_length=1)
     controllers: List['Controller']

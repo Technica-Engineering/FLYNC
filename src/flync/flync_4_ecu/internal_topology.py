@@ -78,6 +78,10 @@ class SwitchPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class EcuPortToSwitchPort(EcuPortToXConnection):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field("ecu_port_to_switch_port")
     
     switch_port_name: str = pydantic.Field(alias='switch_port')
@@ -118,6 +122,10 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field("ecu_port_to_controller_interface")
 
     _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -158,6 +166,10 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field("switch_port_to_controller_interface")
 
     _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -235,6 +247,10 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
 
     _switch2_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
@@ -309,6 +325,10 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         self.logger.info(f"MACSec config of {ecu.name} valid.")
         
 class ControllerInterfaceToControllerInterface(InternalConnection):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
     ecu_iface1_name: str = pydantic.Field(alias='controller_interface1')
     _ecu_iface1: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -414,6 +434,10 @@ class InternalConnectionUnion(pydantic.RootModel):
                             SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
 
 class InternalTopology(FlyncBaseModel):
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):

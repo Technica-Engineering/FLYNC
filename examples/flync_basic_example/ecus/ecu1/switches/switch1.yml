@@ -80,7 +80,6 @@ ports:
       idleslope: 10000
       hilimit: 100
       lolimit: -100000
-  htb:
   macsec_config: 
       vlan_bypass:
         - 63
@@ -109,7 +108,6 @@ ports:
   ptp_config: null
   ingress_streams:
   traffic_classes:
-  htb:
   macsec_config: 
       vlan_bypass:
         - 63

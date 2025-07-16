@@ -1,5 +1,6 @@
 import os
 import logging
+import argparse
 from pathlib import Path
 import pydantic_yaml
 from pydantic import ValidationError
@@ -9,7 +10,7 @@ from flync.flync_model import FlyncModel
 from flync.flync_4_someip.service_interface import ServiceInterface,SDConfig,SomeIPConfig
 from flync.flync_4_metadata.info import Information
 import logging,yaml
-BASE_DIR = Path("examples/flync_basic_example")
+BASE_DIR = None
 
 def load_ecus() -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
@@ -36,6 +37,7 @@ def load_system_topology() -> SystemTopology:
 
 def load_service_interfaces() -> ServiceInterface:
     
+    
     someip_path=BASE_DIR / "someip"
     if someip_path.exists():
             yaml_files = list(someip_path.glob("*.yaml")) + list(someip_path.glob("*.yml"))
@@ -44,11 +46,10 @@ def load_service_interfaces() -> ServiceInterface:
             if yaml_files:
                 for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as file:
-                        data = yaml.load(file, yaml.SafeLoader)
-                        service_interface=ServiceInterface.model_validate(data)
+                        service: ServiceInterface = pydantic_yaml.parse_yaml_file_as(ServiceInterface, file)
                         
-                        service_interfaces.append(service_interface)
-                        logging.info(f"Parsed Service Interfaces: {service_interface.name}")
+                        service_interfaces.append(service)
+                        logging.info(f"Parsed Service Interfaces: {service.name}")
     return service_interfaces
 
 
@@ -60,22 +61,30 @@ def load_flync_metadata():
                 print(f"Validation error in Metadata : {e}")
     return info
 
+def parse_arguments():
+    parser = argparse.ArgumentParser(description='Parsing FLYNC')
+    parser.add_argument('example', help='Example FLYNC path')
+    args=parser.parse_args()
+    return args
 
 def parse_and_validate(example=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
+    args=parse_arguments()
     if example is not None:
         global BASE_DIR
         BASE_DIR=Path(example)
+    else:
+        BASE_DIR = Path(args.example)
         
     logging.basicConfig(level=logging.INFO)
     # First step: Parse all the ECUs and the System Topology and create the Flync Model Factory.
     
     
+    service_interfaces=load_service_interfaces()
     ecus = load_ecus()
     parsed_ecus = [Ecu.model_validate(ecu_data) for ecu_data in ecus]
 
     system_topology = load_system_topology()
-    service_interfaces=load_service_interfaces()
     someipdiscovery=SDConfig(ip_address="224.224.224.255")
     parsed_topology = SystemTopology.model_validate(system_topology)
     someipconfig=SomeIPConfig(services=service_interfaces,sd_config=someipdiscovery)

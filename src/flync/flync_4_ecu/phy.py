@@ -13,6 +13,10 @@ class BaseT1(FlyncBaseModel):
         - role ("master" | "slave"]): Role of the PHY (master or slave).
         - autonegotiation (bool): Whether autonegotiation is enabled.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     mode: typing.Literal["BASE-T1"] = pydantic.Field(default="BASE-T1")
     speed: typing.Literal[100, 1000] = pydantic.Field()
     duplex: typing.Literal["full"] = pydantic.Field(default="full")
@@ -30,6 +34,10 @@ class BaseT1S(FlyncBaseModel):
         - role ("master" | "slave"): Role of the PHY (master or slave).
         - autonegotiation (bool): Whether autonegotiation is enabled.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     mode: typing.Literal["BASE-T1S"] = pydantic.Field(default="BASE-T1S")
     speed: typing.Literal[10] = pydantic.Field(default=10)
     duplex: typing.Literal["half"] = pydantic.Field(default="half")
@@ -46,6 +54,10 @@ class BaseT(FlyncBaseModel):
         - duplex ("full"): Duplex mode, fixed to "full".
         - autonegotiation (bool): Whether autonegotiation is enabled.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     mode: typing.Literal["BASE-T"] = pydantic.Field(default="BASE-T")
     speed: typing.Literal[100, 1000] = pydantic.Field()
     duplex: typing.Literal["full"] = pydantic.Field(default="full")
@@ -66,6 +78,10 @@ class Mii(FlyncBaseModel):
         - speed (100): Supported speed, fixed to 100 Mbps.
         - mode ("MAC" | "PHY"]): Operating mode, either MAC or PHY.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["MII"] = pydantic.Field(default="MII")
     speed: typing.Literal[100] = pydantic.Field(default=100)
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
@@ -79,6 +95,10 @@ class Rmii(FlyncBaseModel):
         - speed (100, 10): Supported speeds (10 or 100 Mbps).
         - mode ("MAC" | "PHY"): Operating mode, either MAC or PHY.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["RMII"] = pydantic.Field(default="RMII")
     speed: typing.Literal[100,10] = pydantic.Field(default=100)
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
@@ -92,6 +112,10 @@ class Sgmii(FlyncBaseModel):
         - speed (1000): Supported speed, fixed to 1 Gbps.
         - mode ("MAC" | "PHY"): Operating mode, either MAC or PHY.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["SGMII"] = pydantic.Field(default="SGMII")
     speed: typing.Literal[1000] = pydantic.Field(default=1000)
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
@@ -105,6 +129,10 @@ class Rgmii(FlyncBaseModel):
         - speed (1000): Supported speed, fixed to 1 Gbps.
         - mode ("MAC" | "PHY"]): Operating mode, either MAC or PHY.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["RGMII"] = pydantic.Field(default="RGMII")
     speed: typing.Literal[1000] = pydantic.Field(default=1000)
     mode: typing.Literal["MAC","PHY"] = pydantic.Field()
