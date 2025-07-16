@@ -1,6 +1,6 @@
-===========
-FLYNC Model
-===========
+=============
+API Reference
+=============
 
 ***********
 flync_4_ecu
@@ -116,6 +116,31 @@ Rgmii
 -----
 
 .. autoclass:: flync.flync_4_ecu.phy.Rgmii
+
+
+ECU Internal Topology Config
+############################
+
+Internal Connection
+===================
+
+.. autoclass:: flync.flync_4_ecu.internal_topology.InternalTopology
+
+.. autoclass:: flync.flync_4_ecu.internal_topology.InternalConnectionUnion
+
+.. autoclass:: flync.flync_4_ecu.internal_topology.InternalConnection
+
+
+Types of Internal Connections
+=============================
+
+.. autoclass:: flync.flync_4_ecu.internal_topology.EcuPortToXConnection
+.. autoclass:: flync.flync_4_ecu.internal_topology.SwitchPortToXConnection
+.. autoclass:: flync.flync_4_ecu.internal_topology.EcuPortToSwitchPort
+.. autoclass:: flync.flync_4_ecu.internal_topology.EcuPortToControllerInterface
+.. autoclass:: flync.flync_4_ecu.internal_topology.SwitchPortToControllerInterface
+.. autoclass:: flync.flync_4_ecu.internal_topology.SwitchPortToSwitchPort
+.. autoclass:: flync.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface
 
 
 ****************
