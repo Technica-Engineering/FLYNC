@@ -11,7 +11,7 @@ In this chapter, we will guide you through the process of configuring an ECU ent
 .. attention:: **FLYNC** has been designed to cover all of the different use cases and device variants presented in this chapter. If your use case does not match any of them, feel free to reach out to the authors listed in the project metadata, 
 
 General Configuration
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 .. note:: Any ECU entity shall present some common features independently of the variant to be configured. This confioguration is mandatory for the ECU to be validated by the model.
 
@@ -19,9 +19,9 @@ A new ECU must have its own directory located under the 📁 ``ecus/`` folder. A
 
 Mandatory dirs to add inside the new 📁 ``ecu1/``:
 
-   - 📁 ``ports/``
-   - 📁 ``controllers/``
-   - 📁 ``internal_topology/``
+- 📁 ``ports/``
+- 📁 ``controllers/``
+- 📁 ``internal_topology/``
 
 Inside 📁 ``ports/`` directory, a single file is expected, that contains the physical and logical information about the ECU ports, which are the connection points to other ECUs of the system
 

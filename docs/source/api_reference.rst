@@ -80,6 +80,8 @@ MulticastGroup
 PHY Config
 ##########
 
+.. _mdi_config:
+
 Media-Dependent Interfaces
 ==========================
 
@@ -93,6 +95,9 @@ BaseT1S
 --------
 
 .. autoclass:: flync.flync_4_ecu.phy.BaseT1S
+
+
+.. _mii_config:
 
 Media-Independent Interfaces
 ============================

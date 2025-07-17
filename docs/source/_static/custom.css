@@ -55,11 +55,22 @@ div[style*="overflow-x"] img {
   .content {
     width: 65% !important;           /* Use 75% of full page width */
     max-width: 80rem !important;      /* Remove default width limit */
-    margin-left: 2rem !important;    /* Keep a fixed left margin */
+    margin-left: 1rem !important;    /* Keep a fixed left margin */
   }
 }
 
 /* Optional: reduce the width of the sidebar */
 .sidebar-drawer, .sidebar {
     max-width: 18rem;
+}
+
+/* Hide second and third level TOC entries in the right sidebar */
+.toc-sidebar .toc-tree .toc-tree {
+    display: none;
+}
+
+
+/* Costum image formatting */
+img.ecu-svg {
+    width: 800px;
 }
