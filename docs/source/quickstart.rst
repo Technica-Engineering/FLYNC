@@ -2,17 +2,17 @@
 Quickstart to FLYNC
 =====================
 
-First Steps 🚀
---------------
+First Steps
+-----------
 Welcome to **flync**, a Python package for modeling automotive network configurations using layered, strongly-typed data models built with pydantic.
 
 This quickstart guide helps you install the package, explore the basic structure, and run your first command.
 
-.. note:: If you haven't set up your environment yet, head over to the :doc:`installation` guide first.
+.. warning:: If you haven't set up your environment yet, head over to the :doc:`installation` guide first.
 
 
-Verify Installation 🔧
-----------------------
+Verify Installation
+-------------------
 After installing the package, you should be able to access the `flync` CLI from your terminal.
 
 .. code-block:: bash
@@ -45,35 +45,27 @@ You should see:
 
       flync --version
     
-Understand the Project Layout 📁 
---------------------------------
+Understand the Project Layout 
+-----------------------------
 Flync is structured into modular, layered models under `src/flync/`, using `pydantic` for data validation and structure:
 
 
-Run a Sample Model 🧪 
----------------------
+Run a Sample Model 
+------------------
 
 Let's load and inspect a simple ECU definition.
 
-.. code-block:: python
-
-   from flync.topology.ecu import ECU
-   from pydantic_yaml import parse_yaml_raw_as
-
-   with open("examples/ecu.yaml") as f:
-       ecu = parse_yaml_raw_as(ECU, f.read())
-
-   print(ecu.name)
+tbd
 
 .. warning::
 
    Make sure the YAML file matches the expected structure of the `ECU` model. Otherwise, validation will fail.
 
-Next Steps 🎯 
--------------
+Next Steps
+----------
 
 Now that you've seen Flync in action, here's where to go next:
 
-- 📖 :doc:`language_reference` - Dive into each layer of the system model
-- 📄 :doc:`examples` - Learn how to define your own ECUs, services, and topology configs.
-- 🔍 :doc:`api_reference` - API reference, auto-generated from Pydantic classes
+- :doc:`language_reference` - Dive into each layer of the system model
+- :doc:`examples` - Learn how to define your own ECUs, services, and topology configs.
+- :doc:`api_reference` - API reference, auto-generated from Pydantic classes

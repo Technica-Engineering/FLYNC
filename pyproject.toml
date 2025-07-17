@@ -1,12 +1,11 @@
 [project]
 name = "flync"
-version = "0.0.1"
+version = "0.0.2"
 authors = [
   { name = "Iago Alvarez", email="iago.alvarez@technica-engineering.de" },
-  { name = "Dr. Lars Völker", email = "lars.voelker@technica-engineering.de"},
-  { name = "Jan Schäferling", email = "jan.schaeferling@technica-engineering.de"}
+  { name = "Dr. Lars Völker", email = "lars.voelker@technica-engineering.de"}
 ]
-description = "A small example package"
+description = "Flync language is a declarative, modular format for describing the configuration of automotive networks and applications. It captures key elements of the vehicle's E/E architecture—such as ECUs, SOME/IP interfaces, and system topology—in a structured and human-readable way."
 readme = "README.md"
 requires-python = ">=3.10"
 classifiers = [
@@ -59,5 +58,5 @@ test = [
 ]
 
 [project.scripts]
-flync = "flync.flync_4_someip.cli.__main__:cli"
+flync = "flync_cli:app"
 

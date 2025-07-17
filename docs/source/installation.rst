@@ -7,9 +7,9 @@ Welcome to the installation guide for the ``flync`` package! This document will 
 
    This package requires **Python 3.10 or higher**.
 
----------------------
-Basic Installation 🔧
----------------------
+------------------
+Basic Installation
+------------------
 
 To install the latest release of ``flync``, simply run:
 
@@ -30,9 +30,9 @@ This will install:
 
    The package depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
 
----------------------------
-Development Installation 🧪 
----------------------------
+------------------------
+Development Installation 
+------------------------
 
 If you want to contribute to ``flync`` or run the test suite, use the **editable install** mode with extras:
 
@@ -54,9 +54,9 @@ This command will install:
 
    If you're using **zsh** or **fish**, remember to quote the extras like this: ``"flync[test,docs]"``. Otherwise, the shell may misinterpret the brackets!
 
--------------------------
-Building Documentation 📚
--------------------------
+----------------------
+Building Documentation
+----------------------
 
 To build the Sphinx documentation locally:
 
@@ -75,9 +75,9 @@ The generated site will be in ``_build/html`` — open ``index.html`` in your br
 
       make livehtml
 
-------------------
-Running the CLI 🚀
-------------------
+---------------
+Running the CLI
+---------------
 
 The package includes a CLI script: ``flync``
 
@@ -95,9 +95,9 @@ This will invoke the CLI defined at:
 
    Use this entrypoint to chain commands, set up tooling, or build integrations.
 
------------------------
-Python Compatibility 📌 
------------------------
+--------------------
+Python Compatibility 
+--------------------
 
 .. important::
 
@@ -127,9 +127,9 @@ If you have multiple Python versions, use ``python3.10`` or create a virtual env
    .\.venv\Scripts\Activate.ps1
    pip install -e ".[test,docs]"
 
-------------------
-Optional Extras 🧩 
-------------------
+---------------
+Optional Extras
+---------------
 
 The following extras are available:
 
@@ -140,30 +140,30 @@ The following extras are available:
 
    Extras can be combined as: ``pip install -e ".[test,docs]"``
 
-----------
-Summary 🎯 
-----------
+-------
+Summary
+-------
 
-✅ For users:
+**For users:**
 
 .. code-block:: bash
 
    pip install .
 
-✅ For developers:
+**For developers:**
 
 .. code-block:: bash
 
    pip install -e ".[test,docs]"
 
-✅ Build docs:
+**Build docs:**
 
 .. code-block:: bash
 
    cd docs/
    make html
 
-✅ Run the CLI:
+**Run the CLI:**
 
 .. code-block:: bash
 
@@ -171,5 +171,5 @@ Summary 🎯
 
 ---
 
-Happy coding! 🧑‍💻🎉 For issues, contributions, or questions, reach out to the authors listed in the project metadata.
+Happy coding! For issues, contributions, or questions, reach out to the authors listed in the project metadata.
 

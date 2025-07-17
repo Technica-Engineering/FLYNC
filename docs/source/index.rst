@@ -15,24 +15,24 @@ By organizing system definitions in a central, version-controlled repository, th
 Key Features
 ------------
 
-- 🧠 Layered Configuration Validation
+- Layered Configuration Validation
    Designed for automotive networks, the language models configurations across multiple abstraction layers to catch inconsistencies early.
 
-- 🛠️ Configuration as Code paradigm to enable
+- Configuration as Code paradigm to enable
       - Git-based version control and diff tracking.
       - CI/CD pipeline integration.
       - Traceability and reproducibility
 
-- ⚡ Fast and Reliable Engine
+- Fast and Reliable Engine
    Optimized validation and parsing logic make the library suitable for large-scale configurations with low latency.
 
-- 👩‍💻 Developer-Friendly Design
+- Developer-Friendly Design
    Easy to learn and integrate, with intuitive syntax and clear documentation — ideal for both domain experts and software engineers.
 
-- 🔓 Open Source & Collaborative
+- Open Source & Collaborative
    Licensed openly to encourage community contributions, integrations, and extensions. Your feedback and contributions are welcome!
 
-- 📦 Lightweight & Dependency-Free Core
+- Lightweight & Dependency-Free Core
    Minimal external dependencies make it easy to embed, distribute, and automate within any automotive tooling stack.
 
 ----
@@ -51,14 +51,14 @@ Get Started in 2 Minutes
 Resources
 ---------
 
-- 📦 **Installation Guide** — :doc:`installation`
-- 🚀 **Quickstart** — :doc:`quickstart`
-- 🧠 **Concepts & Language** — :doc:`language_reference`
-- 📚 **Examples & Tutorials** — :doc:`examples`
-- 🛠️ **API Reference** — :doc:`api_reference`
-- 🤝 **Contributing** — :doc:`contributing`
-- 🧭 **Roadmap** — :doc:`roadmap`
-- 📄 **License** — :doc:`license`
+- **Installation Guide** — :doc:`installation`
+- **Quickstart** — :doc:`quickstart`
+- **Concepts & Language** — :doc:`language_reference`
+- **Examples & Tutorials** — :doc:`examples`
+- **API Reference** — :doc:`api_reference`
+- **Contributing** — :doc:`contributing`
+- **Roadmap** — :doc:`roadmap`
+- **License** — :doc:`license`
 
 ----
 

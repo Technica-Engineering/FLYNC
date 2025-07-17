@@ -76,7 +76,7 @@ class Ecu(FlyncBaseModel,UniqueName):
         switches_path = ecu_path / "switches"
         ecu_ports_path = ecu_path / "ports"
         int_topology_path = ecu_path / "internal_topology"
-        someip_deployments_path = ecu_path / "someip"
+        someip_deployments_path = ecu_path / "someip_deployment"
         metadata_path = ecu_path
 
         logger.info(f"\nLoading ECU: {ecu_name}")
