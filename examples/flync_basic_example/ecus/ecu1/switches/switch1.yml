@@ -81,6 +81,24 @@ ports:
       hilimit: 100
       lolimit: -100000
   htb:
+  macsec_config: 
+      vlan_bypass:
+        - 63
+        - 64
+        - 65
+      mka_enabled: True
+      hello_time: 1000
+      bounded_hello_time: 2000
+      life_time: 100000
+      sak_retire_time: 20000
+      macsec_mode: integrity
+      kay_on: True
+      key_role: key_server
+      delay_protect: False
+      participant_activation: always
+      cipher_preference: 
+        - type: integrity_without_confidentiality
+          offset_preference: 0
 - name: couplingPort_from_switch1_to_switch2
   silicon_port_no: 2
   default_vlan_id: 1
@@ -92,6 +110,25 @@ ports:
   ingress_streams:
   traffic_classes:
   htb:
+  macsec_config: 
+      vlan_bypass:
+        - 63
+        - 64
+        - 65
+      mka_enabled: True
+      hello_time: 1000
+      bounded_hello_time: 2000
+      life_time: 100000
+      sak_retire_time: 20000
+      macsec_mode: integrity
+      kay_on: True
+      key_role: key_server
+      delay_protect: False
+      participant_activation: always
+      cipher_preference: 
+        - type: integrity_without_confidentiality
+          offset_preference: 0
+      
 vlans:
 - name: VLAN10
   id: 10

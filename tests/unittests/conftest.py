@@ -5,6 +5,7 @@ from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
 from flync.flync_4_tsn.qos import CbsShaper,AtsShaper,AtsInstance,SingleRateTwoColorMarker,SingleRateThreeColorMarker,DoubleRateThreeColorMarker
 from flync.flync_4_ecu.phy import Mii
+from flync.flync_4_security.macsec import IntegrityWithConfidentiality,IntegrityWithoutConfidentiality
 
 @pytest.fixture(scope="session")
 def ipv4_entry():
@@ -42,8 +43,17 @@ def DoubleRateThreeColorMarker_entry():
 @pytest.fixture(scope="session")
 def AtsInstance_entry():
     AtsShaper_entry=AtsInstance(committed_information_rate=100,committed_burst_size=100,max_residence_time=1)
-    print(AtsShaper_entry)
-    yield AtsShaper_entry  
+    yield AtsShaper_entry 
+ 
+@pytest.fixture(scope="session")
+def integrity_without_confidentiality_entry():
+    integrity_without_confidentiality_entry=IntegrityWithoutConfidentiality(type='integrity_without_confidentiality',offset_preference=0)
+    yield integrity_without_confidentiality_entry
+    
+@pytest.fixture(scope="session")
+def integrity_with_confidentiality_entry():
+    integrity_with_confidentiality_entry=IntegrityWithConfidentiality(type='integrity_with_confidentiality',offset_preference=0)
+    yield integrity_with_confidentiality_entry
     
 @pytest.fixture(scope="session")
 def MII_entry():
