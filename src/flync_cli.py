@@ -187,20 +187,68 @@ def list_ecus(
 
 @app.command(help="Generate a sample YAML template for an entity.")
 def generate_template(
-    entity: str = typer.Argument(..., help="Entity to generate template for (ecu, topology)"),
+    entity: str = typer.Argument(..., help="Entity to generate template for (controller, ports, switch, internal_topology, someip_deployment, topology, someip)"),
     output: str = typer.Option("template.yaml", "--output", "-o", help="Output file path")
 ):
     """Generate a sample YAML template for an entity."""
     output_path = Path(output)
-    if entity.lower() == "ecu":
+    if entity.lower() == "controller":
         template = {
-            "name": "example-ecu",
-            "ports": [{"name": "port1", "type": "ethernet"}],
-            "controllers": [{"name": "controller1", "interfaces": [{"ip_address": "192.168.1.1"}]}],
-            "switches": None,
-            "topology": {"connections": []},
-            "someip_deployments": [],
-            "info": {"description": "Sample ECU"}
+            "name": "name for the controller",
+            "interfaces":
+                [
+                    {"name": "name for the physical iface (str)",
+                     "mac_address": "MAC Address of the iface (format xx:xx:xx:xx:xx:xx)",
+                     "mii_config":
+                        {
+                            "type": "MII | RMII | SGMII | RGMII",
+                            "speed": "100 | 1000",
+                            "mode": "PHY | MAC"
+                        },
+                     "virtual_interfaces":[
+                         {
+                             "name": "name for the virtual iface",
+                             "vlanid": "VLAN ID (int)",
+                             "addresses": [
+                                 {
+                                     "address": "Endpoint IPv4 Address example (X.X.X.X)",
+                                     "ipv4netmask": "Endpoint subnet mask (X.X.X.X)"
+                                 },
+                                 {
+                                     "address": "Endpoint IPv6 Address example (X.X.X.X)",
+                                     "ipv6prefix": "Endpoint subnet mask (int)"
+                                 }
+                             ],
+                             "multicast": [
+                                 "Multicast Address for Endpoint (X.X.X.X)"
+                             ]
+                         }
+                     ],
+                     "ptp_config": [
+                         {
+                             "domain_id": "Domain ID for PTP port as time_transmitter (int)",
+                             "src_port_identity": "str",
+                             "sync_config": {
+                                 "type": "time_transmitter",
+                                 "log_tx_period": "Log Sync Interval (int)",
+                                 "two_step": "True | False (bool)",
+                                 "tlv": [
+                                     ""
+                                 ]
+                             }
+                         },
+                         {
+                             "domain_id": "Domain ID for PTP port as time_receiver (int)",
+                             "src_port_identity": "str",
+                             "sync_config": {
+                                 "type": "time_transmitter",
+                                 "sync_timeout": "timeout in ms for receiving Sync messages (int)",
+                                 "followup_timeout": "timeout in ms for receiving Follow_Up messages after Sync (int)"
+                             }
+                         }
+                     ]
+                    }
+                ]
         }
     elif entity.lower() == "topology":
         template = {
