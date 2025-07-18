@@ -431,7 +431,7 @@ def generate_ecu(
 @app.command(help="Generate a UML representation of a given system configuration.")
 def generate_system_uml(
     config_dir: str = typer.Option("./configs", "--config-dir", help="Root directory containing ecus/"),
-    output: str = typer.Option("ecu_uml.puml", "--output", "-o", help="Output file path for UML diagram")
+    output: str = typer.Option("system_uml.puml", "--output", "-o", help="Output file path for UML diagram")
 ):
     """Generate a UML representation of ECU configurations, showing controllers, switches, ports, and internal topology."""
     config_dir = Path(config_dir)
@@ -443,14 +443,14 @@ def generate_system_uml(
         console.print(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
         raise typer.Exit(code=1)
 
-    uml_lines = ["@startuml", "skinparam monochrome true", ""]
+    uml_lines = ["@startuml", "skinparam linetype ortho", "skinparam ArrowThickness 1.5","top to bottom direction", "skinparam RankSep 200", "skinparam PackageStyle rectangle", ""]
     defined_nodes = set()  # Track all node names globally to detect duplicates
     node_types = {}  # Map node names to their types (ecu_port, controller_interface, switch_port)
 
     for ecu_path in ecus_dir.iterdir():
         if ecu_path.is_dir():
             ecu_name = ecu_path.name
-            uml_lines.append(f'package "{ecu_name}" {{')
+            uml_lines.append(f'package "{ecu_name}" #LightBlue {{')
             valid_nodes = set()  # Track valid nodes for this ECU
 
             # Load ECU ports from ports.yaml
@@ -480,7 +480,7 @@ def generate_system_uml(
                 uml_lines.append("  ' Controllers")
                 for controller_file in controllers_dir.glob("*.yaml"):
                     controller_name = controller_file.stem
-                    uml_lines.append(f'  package "Controller: {controller_name}" {{')
+                    uml_lines.append(f'  package "Controller: {controller_name}" #Pink {{')
                     try:
                         data = load_yaml(controller_file)
                         interfaces = data.get("interfaces", [])
@@ -503,7 +503,7 @@ def generate_system_uml(
                 uml_lines.append("  ' Switches")
                 for switch_file in switches_dir.glob("*.yaml"):
                     switch_name = switch_file.stem
-                    uml_lines.append(f'  package "Switch: {switch_name}" {{')
+                    uml_lines.append(f'  package "Switch: {switch_name}" #LightGreen{{')
                     try:
                         data = load_yaml(switch_file)
                         switch_ports = data.get("ports", [])
@@ -557,7 +557,7 @@ def generate_system_uml(
                             
                             # Verify source and destination exist in node_types
                             if source in node_types and destination in node_types:
-                                uml_lines.append(f'  [{source}] O--O [{destination}] : {conn_id} ({conn_type})')
+                                uml_lines.append(f'  [{source}] O--O [{destination}] : {conn_id}')
                             else:
                                 console.print(f"[yellow]Warning: Invalid connection in {topology_file}: {source} --> {destination} (id: {conn_id}) not found in node mappings[/yellow]")
                     except Exception as e:
@@ -589,7 +589,7 @@ def generate_system_uml(
                         # Verify both ports exist and are ecu_ports
                         if (ecu1_port in defined_nodes and ecu2_port in defined_nodes and
                             node_types.get(ecu1_port) == "ecu_port" and node_types.get(ecu2_port) == "ecu_port"):
-                            uml_lines.append(f'[{ecu1_port}] O--O [{ecu2_port}] : {conn_id} ({conn_type})')
+                            uml_lines.append(f'[{ecu1_port}] O--O [{ecu2_port}] : {conn_id}')
                         else:
                             console.print(f"[yellow]Warning: Invalid inter-ECU connection in {topology_file}: {ecu1_port} --> {ecu2_port} (id: {conn_id}) not found or not ecu_port[/yellow]")
                     else:
