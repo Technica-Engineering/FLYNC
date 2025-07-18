@@ -23,19 +23,24 @@ You should see:
 
 .. code-block:: none
 
-    Usage: flync [OPTIONS] COMMAND [ARGS]...
-        the main cli-grop
+    Usage: flync [OPTIONS] COMMAND [ARGS]...                                                                                                                                       
+                                                                                                                                                                                
+    FLYNC CLI tool for generation of configuration templates and configuration validation.
 
-    Options:
-        --log-level [debug|info|warning|error]
-        --help   Show this message and exit.
+    ╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --install-completion          Install completion for the current shell.                                            │
+    │ --show-completion             Show completion for the current shell, to copy it or customize the installation.     │
+    │ --help                        Show this message and exit.                                                          │
+    ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-    Commands:
-    generate  convert a provided flync-file to a desired output
-    info      returns basic package info about this module
-    plugins   show an overview of all the installed plugins
-    validate  validates a provided flync-file
-    version   returns the version of the module
+    ╭─ Commands ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ validate-ecu        Validate a single ECU configuration from its directory.                                        │
+    │ validate-topology   Validate the system topology configuration.                                                    │
+    │ validate-all        Validate all ECUs, topology, service interfaces, and metadata in the configuration directory.  │
+    │ list-ecus           List all ECUs in the configuration directory.                                                  │
+    │ generate-template   Generate a sample YAML template for an entity.                                                 │
+    │ generate-ecu        Generate a sample ECU configuration directory                                                  │
+    ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 .. tip::
 

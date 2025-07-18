@@ -2,6 +2,7 @@ import typer
 from pathlib import Path
 from pydantic import ValidationError
 import yaml
+import tomllib
 from rich.console import Console
 from rich.panel import Panel
 from flync.flync_4_ecu.ecu import Ecu
@@ -12,7 +13,9 @@ from flync.flync_4_metadata.info import Information
 import logging
 from typing import List, Optional
 
-app = typer.Typer(help="FLYNC CLI tool for generation of configuration templates and configuration validation.")
+app = typer.Typer(help="FLYNC CLI tool for generation of configuration templates and configuration validation.",
+                  context_settings={"allow_extra_args": True}
+)
 console = Console()
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,27 @@ def load_yaml(file_path: Path):
     except yaml.YAMLError as e:
         console.print(f"[red]Error parsing YAML file {file_path}: {e}[/red]")
         raise typer.Exit(code=1)
+    
+def load_toml(file_path: Path) -> Optional[str]:
+    """Load and parse the version from a TOML file."""
+    try:
+        with file_path.open("rb") as f:
+            toml_data = tomllib.load(f)
+            version = toml_data.get("project", {}).get("version")
+            if not version:
+                console.print(f"[red]No [project][version] found in {file_path}[/red]")
+                raise typer.Exit(code=1)
+            return version
+    except tomllib.TOMLDecodeError as e:
+        console.print(f"[red]Error parsing TOML file {file_path}: {e}[/red]")
+        raise typer.Exit(code=1)
+    except FileNotFoundError:
+        console.print(f"[red]TOML file {file_path} does not exist.[/red]")
+        raise typer.Exit(code=1)
+    except Exception as e:
+        console.print(f"[red]Error reading TOML file {file_path}: {str(e)}[/red]")
+        raise typer.Exit(code=1)
+
 
 def load_ecus(config_dir: Path) -> List[Ecu]:
     """Load all ECU configurations from their respective directories."""
@@ -77,6 +101,20 @@ def load_metadata(config_dir: Path) -> Information:
     except Exception as e:
         console.print(f"[red]Error loading Metadata: {str(e)}[/red]")
         raise typer.Exit(code=1)
+
+
+@app.callback(invoke_without_command=True)
+def main(
+    ctx: typer.Context,
+    version: bool = typer.Option(False, "--version", help="Show the version from pyproject.toml"),
+    toml_path: str = typer.Option("pyproject.toml", "--toml-path", help="Path to pyproject.toml file")
+):
+    """Handle global options like --version."""
+    if version and ctx.invoked_subcommand is None:
+        version_str = load_toml(Path(toml_path))
+        console.print(f"[green]Version: {version_str}[/green]")
+        raise typer.Exit(code=0)
+
 
 @app.command(help="Validate a single ECU configuration from its directory.")
 def validate_ecu(
@@ -373,7 +411,7 @@ def generate_ecu(
         controller_file = generate_template(entity="controller", output= Path(controllers_path) / "controller_example.yaml")
         ports_file = generate_template(entity="ecu_ports", output= Path(ports_path) / "ecu_ports_example.yaml")
         switch_file = generate_template(entity="switch", output= Path(switches_path) / "switch_example.yaml")
-        topology_file = generate_template(entity="controller", output= Path(controllers_path) / "controller_example.yaml")
+        topology_file = generate_template(entity="internal_topology", output= Path(topology_path) / "internal_topology_example.yaml")
 
         with controllers_path.open("w", encoding="utf-8") as f:
             yaml.dump(controller_file, f, sort_keys=False)
@@ -388,6 +426,188 @@ def generate_ecu(
     except OSError as e:
         console.print(f"[red]Error creating ECU directory {output_dir}: {str(e)}[/red]")
         raise typer.Exit(code=1)
+    
 
+@app.command(help="Generate a UML representation of a given system configuration.")
+def generate_system_uml(
+    config_dir: str = typer.Option("./configs", "--config-dir", help="Root directory containing ecus/"),
+    output: str = typer.Option("ecu_uml.puml", "--output", "-o", help="Output file path for UML diagram")
+):
+    """Generate a UML representation of ECU configurations, showing controllers, switches, ports, and internal topology."""
+    config_dir = Path(config_dir)
+    output_path = Path(output)
+    ecus_dir = config_dir / "ecus"
+    system_topology_dir = config_dir / "topology"
+
+    if not ecus_dir.is_dir():
+        console.print(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
+        raise typer.Exit(code=1)
+
+    uml_lines = ["@startuml", "skinparam monochrome true", ""]
+    defined_nodes = set()  # Track all node names globally to detect duplicates
+    node_types = {}  # Map node names to their types (ecu_port, controller_interface, switch_port)
+
+    for ecu_path in ecus_dir.iterdir():
+        if ecu_path.is_dir():
+            ecu_name = ecu_path.name
+            uml_lines.append(f'package "{ecu_name}" {{')
+            valid_nodes = set()  # Track valid nodes for this ECU
+
+            # Load ECU ports from ports.yaml
+            ports_dir = ecu_path / "ports"
+            if ports_dir.is_dir():
+                for ports_file in ports_dir.glob("*.yaml"):
+                    try:
+                        data = load_yaml(ports_file)
+                        ports = data.get("ports", [])
+                        for port in ports:
+                            port_name = port.get("name", f"{ecu_name}_unknown_port")
+                            if port_name in defined_nodes:
+                                console.print(f"[yellow]Warning: Duplicate node name '{port_name}' in {ports_file}[/yellow]")
+                            defined_nodes.add(port_name)
+                            valid_nodes.add(port_name)
+                            node_types[port_name] = "ecu_port"
+                            uml_lines.append(f'  [{port_name}]')
+                    except Exception as e:
+                        console.print(f"[red]Error processing ports file {ports_file}: {str(e)}[/red]")
+                        raise typer.Exit(code=1)
+            else:
+                console.print(f"[yellow]Warning: ports.yaml not found in {ecu_path / 'ports'}[/yellow]")
+
+            # Load controllers and their interfaces
+            controllers_dir = ecu_path / "controllers"
+            if controllers_dir.is_dir():
+                uml_lines.append("  ' Controllers")
+                for controller_file in controllers_dir.glob("*.yaml"):
+                    controller_name = controller_file.stem
+                    uml_lines.append(f'  package "Controller: {controller_name}" {{')
+                    try:
+                        data = load_yaml(controller_file)
+                        interfaces = data.get("interfaces", [])
+                        for iface in interfaces:
+                            iface_name = iface.get("name", f"{ecu_name}_{controller_name}_unknown_interface")
+                            if iface_name in defined_nodes:
+                                console.print(f"[yellow]Warning: Duplicate node name '{iface_name}' in {controller_file}[/yellow]")
+                            defined_nodes.add(iface_name)
+                            valid_nodes.add(iface_name)
+                            node_types[iface_name] = "controller_interface"
+                            uml_lines.append(f'    [{iface_name}]')
+                    except Exception as e:
+                        console.print(f"[red]Error processing controller {controller_file}: {str(e)}[/red]")
+                        raise typer.Exit(code=1)
+                    uml_lines.append('  }')
+
+            # Load switches and their ports
+            switches_dir = ecu_path / "switches"
+            if switches_dir.is_dir():
+                uml_lines.append("  ' Switches")
+                for switch_file in switches_dir.glob("*.yaml"):
+                    switch_name = switch_file.stem
+                    uml_lines.append(f'  package "Switch: {switch_name}" {{')
+                    try:
+                        data = load_yaml(switch_file)
+                        switch_ports = data.get("ports", [])
+                        for port in switch_ports:
+                            port_name = port.get("name", f"{ecu_name}_{switch_name}_unknown_port")
+                            if port_name in defined_nodes:
+                                console.print(f"[yellow]Warning: Duplicate node name '{port_name}' in {switch_file}[/yellow]")
+                            defined_nodes.add(port_name)
+                            valid_nodes.add(port_name)
+                            node_types[port_name] = "switch_port"
+                            uml_lines.append(f'    [{port_name}]')
+                    except Exception as e:
+                        console.print(f"[red]Error processing switch {switch_file}: {str(e)}[/red]")
+                        raise typer.Exit(code=1)
+                    uml_lines.append('  }')
+
+            # Log node mappings for debugging
+            logger.info(f"Node mappings for {ecu_name}: {node_types}")
+
+            # Load internal topology connections
+            topology_dir = ecu_path / "internal_topology"
+            if topology_dir.is_dir():
+                uml_lines.append("  ' Connections")
+                for topology_file in topology_dir.glob("*.yaml"):
+                    try:
+                        data = load_yaml(topology_file)
+                        topology_connections = data.get("connections", [])
+                        for conn in topology_connections:
+                            conn_type = conn.get("type")
+                            if not conn_type:
+                                console.print(f"[yellow]Warning: Missing connection type in {topology_file}[/yellow]")
+                                continue
+                            
+                            valid_conn_types = {
+                                "ecu_port_to_switch_port": ("ecu_port", "switch_port"),
+                                "ecu_port_to_controller_interface": ("ecu_port", "controller_interface"),
+                                "switch_port_to_controller_interface": ("switch_port", "controller_interface"),
+                                "switch_port_to_switch_port": ("switch_port", "switch2_port"),
+                                "controller_interface_to_controller_interface": ("controller_interface1", "controller_interface2"),
+                                "controller_interface_to_ecu_port": ("controller_interface", "ecu_port")
+                            }
+                            
+                            if conn_type not in valid_conn_types:
+                                console.print(f"[yellow]Warning: Invalid connection type '{conn_type}' in {topology_file}[/yellow]")
+                                continue
+                            
+                            source_field, dest_field = valid_conn_types[conn_type]
+                            source = conn.get(source_field, "unknown")
+                            destination = conn.get(dest_field, "unknown")
+                            conn_id = conn.get("id", "unknown_id")
+                            
+                            # Verify source and destination exist in node_types
+                            if source in node_types and destination in node_types:
+                                uml_lines.append(f'  [{source}] O--O [{destination}] : {conn_id} ({conn_type})')
+                            else:
+                                console.print(f"[yellow]Warning: Invalid connection in {topology_file}: {source} --> {destination} (id: {conn_id}) not found in node mappings[/yellow]")
+                    except Exception as e:
+                        console.print(f"[red]Error processing topology file {topology_file}: {str(e)}[/red]")
+                        raise typer.Exit(code=1)
+            
+
+            uml_lines.append("}")
+            uml_lines.append("")
+
+    # Load inter-ECU topology connections from config_dir/topology/
+    if system_topology_dir.is_dir():
+        uml_lines.append("' Inter-ECU Connections")
+        for topology_file in system_topology_dir.glob("*.yaml"):
+            try:
+                data = load_yaml(topology_file)
+                topology_connections = data.get("connections", [])
+                for conn in topology_connections:
+                    conn_type = conn.get("type")
+                    if not conn_type:
+                        console.print(f"[yellow]Warning: Missing connection type in {topology_file}[/yellow]")
+                        continue
+                    
+                    if conn_type == "ecu_port_to_ecu_port":
+                        ecu1_port = conn.get("ecu1_port", "unknown")
+                        ecu2_port = conn.get("ecu2_port", "unknown")
+                        conn_id = conn.get("id", "unknown_id")
+                        
+                        # Verify both ports exist and are ecu_ports
+                        if (ecu1_port in defined_nodes and ecu2_port in defined_nodes and
+                            node_types.get(ecu1_port) == "ecu_port" and node_types.get(ecu2_port) == "ecu_port"):
+                            uml_lines.append(f'[{ecu1_port}] O--O [{ecu2_port}] : {conn_id} ({conn_type})')
+                        else:
+                            console.print(f"[yellow]Warning: Invalid inter-ECU connection in {topology_file}: {ecu1_port} --> {ecu2_port} (id: {conn_id}) not found or not ecu_port[/yellow]")
+                    else:
+                        console.print(f"[yellow]Warning: Unsupported connection type '{conn_type}' in {topology_file}[/yellow]")
+            except Exception as e:
+                console.print(f"[red]Error processing topology file {topology_file}: {str(e)}[/red]")
+                raise typer.Exit(code=1)
+    else:
+        console.print(f"[yellow]Warning: Topology directory {topology_dir} does not exist.[/yellow]")
+
+    uml_lines.append("@enduml")
+
+    try:
+        with output_path.open("w", encoding="utf-8") as f:
+            f.write("\n".join(uml_lines))
+        console.print(f"[green]UML diagram generated at {output_path}[/green]")
+    except OSError as e:
+        console.print(f"[red]Error writing UML file {output_path}: {str(e)}[/red]")
+        raise typer.Exit(code=1)
 if __name__ == "__main__":
     app()

@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+
+package "ecu1" {
+  [ecu1_port1]
+  [ecu1_port2]
+  ' Controllers
+  package "Controller: ecu1_controller1" {
+    [ecu1_controller1_iface1]
+  }
+  package "Controller: ecu1_controller3" {
+    [ecu1_controller3_iface1]
+  }
+  ' Switches
+  package "Switch: switch1" {
+    [couplingPort_from_ecu1_to_ecu2]
+    [couplingPort_from_switch1_to_internal_controller]
+    [couplingPort_from_switch1_to_switch2]
+  }
+  package "Switch: switch2" {
+    [couplingPort_from_switch2_to_switch1]
+  }
+  ' Connections
+  [ecu1_port1] O--O [couplingPort_from_ecu1_to_ecu2] : conn1 (ecu_port_to_switch_port)
+  [ecu1_port2] O--O [ecu1_controller3_iface1] : conn1 (ecu_port_to_controller_interface)
+  [couplingPort_from_switch1_to_internal_controller] O--O [ecu1_controller1_iface1] : conn2 (switch_port_to_controller_interface)
+}
+
+package "ecu2" {
+  [ecu2_port1]
+  ' Controllers
+  package "Controller: ecu2_controller1" {
+    [ecu2_controller1_iface1]
+  }
+  ' Connections
+  [ecu2_port1] O--O [ecu2_controller1_iface1] : conn2 (ecu_port_to_controller_interface)
+}
+
+package "ecu3" {
+  [ecu3_port1]
+  ' Controllers
+  package "Controller: ecu3_controller1" {
+    [ecu3_controller1_iface1]
+  }
+  ' Connections
+  [ecu3_port1] O--O [ecu3_controller1_iface1] : conn24 (ecu_port_to_controller_interface)
+}
+
+' Inter-ECU Connections
+[ecu1_port1] O--O [ecu2_port1] : conn12 (ecu_port_to_ecu_port)
+[ecu1_port2] O--O [ecu3_port1] : conn13 (ecu_port_to_ecu_port)
+@enduml
