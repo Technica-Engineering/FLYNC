@@ -1,34 +1,11 @@
-name: Jonas fickt die omas
-interfaces:
-- name: name for the physical iface (str)
-  mac_address: MAC Address of the iface (format xx:xx:xx:xx:xx:xx)
-  mii_config:
-    type: MII | RMII | SGMII | RGMII
-    speed: 100 | 1000
-    mode: PHY | MAC
-  virtual_interfaces:
-  - name: name for the virtual iface
-    vlanid: VLAN ID (int)
-    addresses:
-    - address: Endpoint IPv4 Address example (X.X.X.X)
-      ipv4netmask: Endpoint subnet mask (X.X.X.X)
-    - address: Endpoint IPv6 Address example (X.X.X.X)
-      ipv6prefix: Endpoint subnet mask (int)
-    multicast:
-    - Multicast Address for Endpoint (X.X.X.X)
-  ptp_config:
-  - domain_id: Domain ID for PTP port as time_transmitter (int)
-    src_port_identity: str
-    sync_config:
-      type: time_transmitter
-      log_tx_period: Log Sync Interval (int)
-      two_step: True | False (bool)
-      tlv:
-      - ''
-  - domain_id: Domain ID for PTP port as time_receiver (int)
-    src_port_identity: str
-    sync_config:
-      type: time_transmitter
-      sync_timeout: timeout in ms for receiving Sync messages (int)
-      followup_timeout: timeout in ms for receiving Follow_Up messages after Sync
-        (int)
+# This is a generated YAML template. Add your own configuration parameters
+# Add/Remove as many external connections System demands.
+connections:
+- type: ecu_port_to_ecu_port
+  id: example_conn_id (int)
+  ecu1_port: name_ecu_port
+  ecu2_port: name_ecu_port
+- type: ecu_port_to_ecu_port
+  id: example_conn_id (int)
+  ecu1_port: name_ecu_port
+  ecu2_port: name_ecu_port
