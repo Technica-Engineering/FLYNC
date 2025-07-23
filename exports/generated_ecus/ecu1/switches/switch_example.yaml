@@ -1,0 +1,52 @@
+# This is a generated YAML template. Add your own configuration parameters
+# Add/Remove as many switch ports, VLANs, Multicast groups, PTP Ports, streams and traffic classes as your Switch demands.
+name: example_switch_name
+ports:
+- name: example_port_name
+  silicon_port_no: example_hw_port_no (int)
+  default_vlan_id: default_vlan_id (0-4095)
+  mii_config:
+    type: mii | rmii | sgmii | rgmii
+    speed: 100 | 1000
+    mode: phy | mac
+  ptp_config:
+    domain_id: example_domainID_gptp_receiver (int)
+    src_port_identity: example_src_port_id
+    sync_config:
+      type: time_receiver
+      sync_timeout: example_sync_tiemout (int)
+      followup_timeout: example_followup_timeout (int)
+  ingress_streams: ''
+  traffic classes: ''
+  macsec_config:
+    macsec_config:
+      vlan_bypass:
+      - name_vlan1
+      - name_vlan2
+      - name_vlan3
+      mka_enabled: True | False (bool)
+      hello_time: example_hello_time (int)
+      bounded_hello_time: example_bounded_hello_time
+      life_time: example_life_time (int)
+      sak_retire_time: example_sak_retire_time (int)
+      macsec_mode: disabled | integrity | integrity_confidentiality
+      kay_on: True | False (bool)
+      key_role: key_server | key_client
+      delay_protect: True | False (bool)
+      participant_activation: disabled | onoperup | always
+      sci_included: True | False (bool)
+      cipher_preference:
+        type: integrity_without_confidentiality
+        offset_preference: 0
+vlans:
+- name: example_vlan_name
+  id: example_vlanid (0-4095)
+  default_priority: default_prio (0-7)
+  ports:
+  - name_port1
+  - name_port2
+  multicast:
+  - address: multicast_address (X.X.X.X)
+    ports:
+    - name_port1
+    - name_port2

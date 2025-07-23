@@ -1,0 +1,14 @@
+# This is a generated YAML template. Add your own configuration parameters
+# Add/Remove as many ECU ports as your ECU demands.
+ports:
+- name: example_port_name
+  mii_config:
+    type: mii | rmii | sgmii | rgmii
+    speed: 100 | 1000
+    mode: phy | mac
+  mdi_config:
+    mode: base-t1 | base-t1s
+    speed: 100 | 1000
+    duplex: full | half
+    role: master | slave
+    autonegotiation: True | False (bool)

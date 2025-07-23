@@ -1,0 +1,23 @@
+# This is a generated YAML template. Add your own configuration parameters
+# Add/Remove as many internal connections of the right type as your ECU demands.
+connections:
+- type: ecu_port_to_switch_port
+  id: example_conn_id (int)
+  ecu_port: name_ecu_port
+  switch_port: name_switch_port
+- type: ecu_port_to_controller_interface
+  id: example_conn_id (int)
+  ecu_port: name_ecu_port
+  controller_interface: name_controller_interface
+- type: switch_port_to_controller_interface
+  id: example_conn_id (int)
+  switch_port: name_ecu_port
+  controller_interface: name_controller_interface
+- type: switch_port_to_switch_port
+  id: example_conn_id (int)
+  switch_port: name_ecu_port
+  switch2_port: name_switch_port
+- type: controller_interface_to_controller_interface
+  id: example_conn_id (int)
+  controller_interface1: name_controller_interface
+  controller_interface2: name_controller_interface

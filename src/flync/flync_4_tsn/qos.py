@@ -38,13 +38,9 @@ class CbsShaper(FlyncBaseModel):
     to control frame transmission rates.
 
     Parameters:
-        - idleslope (int): The rate at which credits accumulate
-            when the stream is not transmitting. Determines bandwidth allocation.
-            Value specified in kilobits per second (kbps). Must be between 0 and 1000000.
-        - hilimit (int): Maximum credit value before transmission is paused.
-            Value specified in kilobytes (kB). Must be positive.
-        - lolimit (int): Minimum credit threshold to resume transmission.
-            Value specified in kilobytes (kB). Must be negative.
+        - idleslope (int): The rate at which credits accumulate when the stream is not transmitting. Determines bandwidth allocation. Value specified in kilobits per second (kbps). Must be between 0 and 1000000.
+        - hilimit (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
+        - lolimit (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
     """
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
@@ -57,29 +53,14 @@ class FrameFilter(FlyncBaseModel):
     Defines filtering rules for frames based on MAC/IP addresses, VLAN, and transport protocol ports.
 
     Parameters:
-        - src_mac (str | None): Source MAC address to filter by. 
-            Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
-        
-        - dst_mac (str | None): Destination MAC address to filter by. 
-            Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
-
-        - vlanid (int | None): VLAN Identifier. 
-            Accepted values: 0 to 4095.
-
-        - pcp (int | None): Priority Code Point (IEEE 802.1p traffic class). 
-            Accepted values: 0 to 7.
-
-        - src_ip (IPv4Address | IPv6Address | None): Source IP address to filter by. 
-            Accepted types: IPv4 or IPv6.
-
-        - dst_ip (IPv4Address | IPv6Address | None): Destination IP address to filter by. 
-            Accepted types: IPv4 or IPv6.
-
-        - src_port (int | None): Source transport layer port. 
-            Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
-
-        - dst_port (int | None): Destination transport layer port. 
-            Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+        - src_mac (str | None): Source MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
+        - dst_mac (str | None): Destination MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
+        - vlanid (int | None): VLAN Identifier. Accepted values: 0 to 4095.
+        - pcp (int | None): Priority Code Point (IEEE 802.1p traffic class). Accepted values: 0 to 7.
+        - src_ip (IPv4Address | IPv6Address | None): Source IP address to filter by. Accepted types: IPv4 or IPv6.
+        - dst_ip (IPv4Address | IPv6Address | None): Destination IP address to filter by. Accepted types: IPv4 or IPv6.
+        - src_port (int | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+        - dst_port (int | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
@@ -116,16 +97,11 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
     operates without coupling.
 
     Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - eir (Literal[0]): Excess Information Rate.
-            Fixed at 0 for this model.
-        - ebs (int): Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - coupling (Literal[False]): Coupling Flag.
-            Disabled for two-color model.
+        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - eir (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
+        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - coupling (Literal[False]): Coupling Flag. Disabled for two-color model.
     """
     type: typing.Literal["single_rate_two_color"] = pydantic.Field(default="single_rate_two_color")
     cir: int = pydantic.Field(..., gt=0)
@@ -143,16 +119,11 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
     allow the excess bucket to draw from the committed bucket.
 
     Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - eir (Literal[0]): Excess Information Rate.
-            Fixed at 0 for this model.
-        - ebs (int): Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - coupling (Literal[True]): Coupling Flag.
-            Enabled for three-color behavior.
+        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - eir (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
+        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - coupling (Literal[True]): Coupling Flag. Enabled for three-color behavior.
     """
     type: typing.Literal["single_rate_three_color"] = pydantic.Field(default="single_rate_three_color")
     cir: int = pydantic.Field(..., gt=0)
@@ -170,16 +141,11 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     Coupling behavior is configurable.
 
     Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - eir (int): Excess Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - ebs (int): Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - coupling (bool): Coupling Flag.
-            Determines whether excess bucket draws from committed bucket.
+        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - eir (int): Excess Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - coupling (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
     """
     type: typing.Literal["double_rate_three_color"] = pydantic.Field(default="double_rate_three_color")
     cir: int = pydantic.Field(..., gt=0)

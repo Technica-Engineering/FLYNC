@@ -12,6 +12,8 @@ By organizing system definitions in a central, version-controlled repository, th
 
 .. important:: **Why it matters**: This format bridges the gap between architecture and implementation—supporting automation, traceability, and collaborative development throughout the vehicle lifecycle. Whether you're defining communication endpoints, allocating software across ECUs, or modeling the system structure itself, the model language gives you a clear and extensible foundation to work from.
 
+----
+
 Key Features
 ------------
 
@@ -62,12 +64,12 @@ Resources
 
 ----
 
-
 About the Project
 -----------------
 
 This project is developed by **Technica Engineering GmbH**. It's open source under the **GPLv2** license, and contributions are welcome!
 
+----
 
 Contents
 --------
@@ -76,6 +78,7 @@ Contents
    installation
    quickstart
    language_reference
+   cli_documentation
    examples
    api_reference
    

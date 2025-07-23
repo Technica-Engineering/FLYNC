@@ -19,6 +19,8 @@ dependencies = [
     "click==8.1.8", # for the cli
     "construct==2.10.70",
     "jinja2",
+    "rich",
+    "typer",
     "prettytable",
     "pydantic==2.10.5",
     "pydantic_yaml==1.4.0",
