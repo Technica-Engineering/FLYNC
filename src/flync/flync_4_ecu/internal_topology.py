@@ -221,7 +221,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_iface = self.iface.mii_config
-
+    
         # Case: Correct - both must have MII Config and be compatible
         if mii_switch_port and mii_iface:
             if mii_switch_port.mode == mii_iface.mode:
@@ -262,8 +262,24 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                 if ptp_ports_controller.sync_config.type==ptp_port_switch.sync_config.type:
                     raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}")
         self.logger.info(f"PTP config of {ecu.name} valid.")
+        # Check if macsec_config is compatible
+        
+        macsec_switch = self.ecu_switch_port.macsec_config
+        macsec_interface = self.iface.macsec_config
+        
+        if (macsec_switch and not macsec_interface) or (macsec_interface and not macsec_switch):
+            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and interface {self.iface_name} should have macsec config")
+        if macsec_switch and macsec_interface:
+            if macsec_switch.mka_enabled == False and macsec_interface.mka_enabled == True:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}")
+            if macsec_switch.mka_enabled == True and macsec_interface.mka_enabled == False:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}")
+            if macsec_switch.macsec_mode != macsec_interface.macsec_mode:
+                raise ValueError(f"Both port {self.ecu_switch_port.name} and interface {self.iface_name} should have similar macsec_mode")
+        
+        self.logger.info(f"MACSec config of {ecu.name} valid.")
 
-
+        
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
@@ -292,6 +308,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         mii_switch2_port = self.switch2_port.mii_config
 
         # Case: Correct - both must have MII Config and be compatible
+        
         if mii_switch_port and mii_switch2_port:
             if mii_switch_port.mode == mii_switch2_port.mode:
                 raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.switch2_port.name} ({mii_switch2_port.mode})")
@@ -329,9 +346,24 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
                     raise ValueError(f"Incompatible PTP domain: {domain} PTP domain not present in {self.ecu_switch_port.name}")
                 if ptp_ports.sync_config.type==ptp_port_switch.sync_config.type:
                     raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}")
-        self.logger.info(f"PTP config of {ecu} valid.")
+        self.logger.info(f"PTP config of {ecu.name} valid.")
 
+        # Check if macsec_config is compatible
         
+        macsec_switch = self.ecu_switch_port.macsec_config
+        macsec_switch2 = self.switch2_port.macsec_config
+        
+        if (macsec_switch and not macsec_switch2) or (macsec_switch2 and not macsec_switch):
+            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have macsec config")
+        if macsec_switch and macsec_switch2:
+            if macsec_switch.mka_enabled == False and macsec_switch2.mka_enabled == True:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
+            if macsec_switch.mka_enabled == True and macsec_switch2.mka_enabled == False:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
+            if macsec_switch.macsec_mode != macsec_switch2.macsec_mode:
+                raise ValueError(f"Both port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have similar macsec_mode")
+        
+        self.logger.info(f"MACSec config of {ecu.name} valid.")
         
 class ControllerInterfaceToControllerInterface(InternalConnection):
 
@@ -428,6 +460,22 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                     raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}")
         self.logger.info(f"PTP config of {ecu} valid.")
 
+        # Check if macsec_config is compatible
+        
+        macsec_i1 = self.ecu_iface1.macsec_config
+        macsec_i2 = self.ecu_iface2.macsec_config
+        
+        if (macsec_i1 and not macsec_i2) or (macsec_i2 and not macsec_i1):
+            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have macsec config")
+        if macsec_i1 and macsec_i2:
+            if macsec_i1.mka_enabled == False and macsec_i2.mka_enabled == True:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}")
+            if macsec_i1.mka_enabled == True and macsec_i2.mka_enabled == False:
+                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}")
+            if macsec_i1.macsec_mode != macsec_i2.macsec_mode:
+                raise ValueError(f"Both port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have similar macsec_mode")
+            
+        self.logger.info(f"MACSec config of {ecu.name} valid.")
     
     
 class InternalConnectionUnion(pydantic.RootModel):

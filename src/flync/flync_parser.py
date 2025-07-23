@@ -86,7 +86,7 @@ def parse_and_validate(example=None):
     
     print(conf_model.someip_services)
     
-    return ecus
+    return ecus,someipconfig
     
 
 if __name__ == "__main__":

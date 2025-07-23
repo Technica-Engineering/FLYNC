@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,model_validator
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
@@ -91,7 +91,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
     ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-    htb: Optional[HTBInstance] = pydantic.Field(default=[])
+    htb: Optional[HTBInstance] = pydantic.Field(default=None)
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
@@ -112,6 +112,21 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
             raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
         return value
+    
+    @model_validator(mode='before')    
+    @classmethod
+    def validate_macsec_config(cls,value):
+        if 'macsec_config' in value:
+        
+            
+            if value['macsec_config']['mka_enabled'] == False and value['macsec_config']['macsec_mode'] != 'disabled':
+                raise ValueError(f" If MKA enabled is false, macsec mode should be disabled.{value['name']}")
+            if value['macsec_config']['life_time'] < value['macsec_config']['hello_time']:
+                raise ValueError(f" Life time should be greater than hello time. {value['name']}")
+        return value
+    
+    
+            
 
 
 class Controller(FlyncBaseModel,UniqueName):
