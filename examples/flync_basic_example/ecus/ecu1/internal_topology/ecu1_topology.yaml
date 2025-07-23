@@ -11,7 +11,7 @@ connections:
     id: conn2
     switch_port: couplingPort_from_switch1_to_internal_controller
     controller_interface: ecu1_controller1_iface1
-  - type: switch_to_switch_same_ecu
-    id: conn3
+  - type: switch_port_to_switch_port
+    id: conn25
     switch_port: couplingPort_from_switch1_to_switch2
     switch2_port: couplingPort_from_switch2_to_switch1
