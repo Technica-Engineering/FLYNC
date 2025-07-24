@@ -120,6 +120,8 @@ All the connections listed in this file shall be of the ``type`` ``ecu_port_to_e
 ^^^^^^^^^^^^^^
 tbd
 
+----
+
 Schematics
 ---------------
 
@@ -193,7 +195,7 @@ Security-related Schematics
    :width: 1700px
    :align: left
 
-
+----
 
 
 

@@ -19,8 +19,7 @@ class ExternalConnection(FlyncBaseModel):
     on separate ECUs.
 
     Parameters:
-        - type (Literal["ecu_port_to_ecu_port"]): The type of the connection. 
-            Fixed to "ecu_port_to_ecu_port" for schema identification.
+        - type (Literal["ecu_port_to_ecu_port"]): The type of the connection. Fixed to "ecu_port_to_ecu_port" for schema identification.
         - id (str): A unique identifier for the external connection.
         - ecu1_port_name (str): The name of the first ECU port (alias: "ecu1_port").
         - ecu2_port_name (str): The name of the second ECU port (alias: "ecu2_port").

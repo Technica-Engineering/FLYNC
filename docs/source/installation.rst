@@ -7,6 +7,8 @@ Welcome to the installation guide for the ``flync`` package! This document will 
 
    This package requires **Python 3.10 or higher**.
 
+----
+
 ------------------
 Basic Installation
 ------------------
@@ -29,6 +31,8 @@ This will install:
 .. attention::
 
    The package depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
+
+----
 
 ------------------------
 Development Installation 
@@ -54,6 +58,8 @@ This command will install:
 
    If you're using **zsh** or **fish**, remember to quote the extras like this: ``"flync[test,docs]"``. Otherwise, the shell may misinterpret the brackets!
 
+----
+
 ----------------------
 Building Documentation
 ----------------------
@@ -75,6 +81,8 @@ The generated site will be in ``_build/html`` — open ``index.html`` in your br
 
       make livehtml
 
+----
+
 ---------------
 Running the CLI
 ---------------
@@ -89,11 +97,13 @@ Once installed, you can run:
 
 This will invoke the CLI defined at:
 
-``flync/flync_4_someip/cli/__main__.py``
+``src/flync_cli.py``
 
 .. hint::
 
    Use this entrypoint to chain commands, set up tooling, or build integrations.
+
+----
 
 --------------------
 Python Compatibility 
@@ -127,6 +137,8 @@ If you have multiple Python versions, use ``python3.10`` or create a virtual env
    .\.venv\Scripts\Activate.ps1
    pip install -e ".[test,docs]"
 
+----
+
 ---------------
 Optional Extras
 ---------------
@@ -139,6 +151,8 @@ The following extras are available:
 .. note::
 
    Extras can be combined as: ``pip install -e ".[test,docs]"``
+
+----
 
 -------
 Summary
