@@ -2,7 +2,6 @@
 
 import typing
 import pydantic
-from .string import DynamicLengthString, FixedLengthString
 from .primitive import (
     Boolean,
     SInt8,
@@ -13,25 +12,34 @@ from .primitive import (
     UInt16,
     UInt32,
     UInt64,
+    Float32,
+    Float64,
 )
+from .base import ComplexDatatype, PrimitiveDatatype, Datatype
 from .enum import Enum
 from .array import FixedLengthArray, DynamicLengthArray
+from .string import DynamicLengthString, FixedLengthString
 from .struct import Struct
-from .base import ComplexDatatype, PrimitiveDatatype, Datatype
+from .union import Union
+from .bitfield import Bitfield
 
 SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
 UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
 Ints = typing.Union[SignedInts, UnsignedInts]
+Floats = typing.Union[Float32, Float64]
 
 AllTypes = typing.Annotated[typing.Union[
     Ints,
+    Floats,
     Enum,
     Boolean,
     Struct,
+    Union,
     FixedLengthArray,
     DynamicLengthArray,
     DynamicLengthString,
     FixedLengthString,
+    Bitfield,
 ],
 pydantic.Field(discriminator='type')]
 
@@ -56,4 +64,9 @@ __all__ = [
     "Struct",
     "FixedLengthArray",
     "DynamicLengthArray",
+    "Floats",
+    "Float32",
+    "Float64",
+    "Union",
+    "Bitfield",
 ]
