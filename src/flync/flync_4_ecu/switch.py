@@ -15,6 +15,7 @@ from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
 
 class SwitchPort(FlyncBaseModel,UniqueName):
+    
     """
     Represents an Switch Port and its configuration.
 
@@ -29,6 +30,10 @@ class SwitchPort(FlyncBaseModel,UniqueName):
         - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`] | None): Precision Time Protocol port configuration.
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     
     name: str
@@ -63,6 +68,9 @@ class MulticastGroup(FlyncBaseModel):
         - ports (List[str]): A list of switch port names that are part of the multicast group.
 
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     address: Union[IPv4Address, IPv6Address]
     ports: List[str]
     
@@ -85,6 +93,9 @@ class VlanEntry(FlyncBaseModel):
         - ports (List[str]): List of switch port names members of this VLAN.
         - multicast (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
@@ -101,6 +112,9 @@ class Switch(FlyncBaseModel):
         - ports (List[:class:`SwitchPort`]): List of external (connected to ECU Ports) or internal (connected to internal ECU interfaces) switch ports.
         - vlans (List[:class:`VlanEntry`]): List of VLAN entries configured on the switch.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str
     ports: List[SwitchPort]
     vlans: List[VlanEntry]

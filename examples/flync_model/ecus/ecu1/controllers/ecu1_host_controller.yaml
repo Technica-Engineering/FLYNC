@@ -1,0 +1,19 @@
+name: ecu1_host_controller
+interfaces:
+  - name: ecu1_host_controller_iface1
+    mac_address: 00:11:22:33:44:55
+    mii_config:
+      type: RMII
+      speed: 100
+      mode: PHY
+    virtual_interfaces:
+      - name: vlan10
+        vlanid: 10
+        addresses: 
+          - address: "10.0.0.1"
+            ipv4netmask: "255.255.255.0"
+        multicast:
+          - "224.0.1.110"
+          - "224.0.1.120"
+          - "224.0.1.130"
+

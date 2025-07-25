@@ -97,16 +97,10 @@ class SwitchPortToXConnection(InternalConnection):
         return super().validate(ecu)
 
 class EcuPortToSwitchPort(EcuPortToXConnection):
-
-    """
-    Represents a connection between an ECU port and a switch port within the same ECU.
-
-    Parameters:
-        - type (Literal): Fixed to "ecu_port_to_switch_port".
-        - switch_port_name (str): Name of the connected switch port (alias: 'switch_port').
-        - _switch_port (SwitchPort): Private attribute for the actual switch port object.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field("ecu_port_to_switch_port")
     
     switch_port_name: str = pydantic.Field(alias='switch_port')
@@ -147,16 +141,10 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
-
-    """
-    Represents a connection between an ECU port and a controller interface.
-
-    Parameters:
-        - type (Literal): Fixed to "ecu_port_to_controller_interface".
-        - iface_name (str): Name of the controller interface (alias: 'controller_interface').
-        - _iface (ControllerInterface): Private attribute for the actual interface object.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field("ecu_port_to_controller_interface")
 
     _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -197,16 +185,10 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
-
-    """
-    Represents a connection between a switch port and a controller interface.
-
-    Parameters:
-        - type (Literal): Fixed to "switch_port_to_controller_interface".
-        - iface_name (str): Name of the controller interface (alias: 'controller_interface').
-        - _iface (ControllerInterface): Private attribute for the actual interface object.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field("switch_port_to_controller_interface")
 
     _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -282,16 +264,10 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
-
-    """
-    Represents a connection between two switch ports within the same ECU.
-
-    Parameters:
-        - type (Literal): Fixed to "switch_to_switch_same_ecu".
-        - switch2_port_name (str): Name of the second switch port (alias: 'switch2_port').
-        - _switch2_port (SwitchPort): Private attribute for the second switch port object.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
 
     _switch2_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
@@ -366,18 +342,10 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         self.logger.info(f"MACSec config of {ecu.name} valid.")
         
 class ControllerInterfaceToControllerInterface(InternalConnection):
-
-    """
-    Represents a connection between two controller interfaces.
-
-    Parameters:
-        - type (Literal): Fixed to "controller_interface_to_controller_interface".
-        - ecu_iface1_name (str): Name of the first interface (alias: 'controller_interface1').
-        - ecu_iface2_name (str): Name of the second interface (alias: 'controller_interface2').
-        - _ecu_iface1 (ControllerInterface): Private attribute for the first interface.
-        - _ecu_iface2 (ControllerInterface): Private attribute for the second interface.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
     ecu_iface1_name: str = pydantic.Field(alias='controller_interface1')
     _ecu_iface1: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
@@ -500,21 +468,10 @@ class InternalConnectionUnion(pydantic.RootModel):
                             SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
 
 class InternalTopology(FlyncBaseModel):
-
-    """
-    Model representing the internal topology of the system.
-
-    This topology includes all the internal connections between components,
-    such as ECUs, switches, and controllers.
-
-    Paramters:
-        - connections (List[InternalConnectionUnion]): A list of internal connections within the topology.
-
-    Methods:
-        - get_all_connections():
-            Returns all internal connections in the topology.
-    """
-
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):

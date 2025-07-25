@@ -29,9 +29,9 @@ interfaces:
         - classid: 11
           rate: 5
           ceil: 10
-          prio: 2
           frame_filter:
             - src_ip: 19.2.2.2
+              prio: 0
           child_class:
         - classid: 12
           rate: 5
@@ -39,6 +39,7 @@ interfaces:
           prio: 2
           frame_filter:
             - src_ip: 19.2.2.1
+              prio: 1
           child_class: 
     macsec_config: 
       vlan_bypass:

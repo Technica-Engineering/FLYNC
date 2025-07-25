@@ -1,0 +1,12 @@
+ports:
+  - name: ecu1_port1
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config:
+      type: RMII
+      speed: 100
+      mode: PHY

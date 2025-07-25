@@ -19,6 +19,9 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
         - offset_preference (Literal[0]): Preference for offset timing (always 0 for this cipher).
     
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["integrity_without_confidentiality"] = pydantic.Field(default="integrity_without_confidentiality")
     offset_preference: typing.Literal[0] = pydantic.Field(default=0)
 
@@ -33,6 +36,10 @@ class IntegrityWithConfidentiality(FlyncBaseModel):
         - offset_preference (Literal[0, 30, 50]): Offset timing preference for transmission (in nanoseconds). Allows choosing between no offset, 30ns, or 50ns.
 
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["integrity_with_confidentiality"] = pydantic.Field(default="integrity_with_confidentiality")
     offset_preference: typing.Literal[0, 30, 50] = pydantic.Field(default=0)
 
@@ -65,6 +72,10 @@ class MacsecConfig(FlyncBaseModel):
         - sci_included (bool): Whether to include the Secure Channel Identifier (SCI) in MACsec frames.
         - cipher_preference (List[DiscriminatedCipher]): List of preferred ciphers to negotiate, ordered by priority. Defaults to using integrity-only without confidentiality.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     # MKA global settings
     vlan_bypass: List[Annotated[int, Field(ge=1, le=4095)]] = pydantic.Field()
     mka_enabled: bool = pydantic.Field(default=True)
