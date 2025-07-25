@@ -34,7 +34,7 @@ class UInt(BaseInt):
 
 class UInt8(UInt):
     """a 8 bit unsigned integer"""
-
+    name: str = pydantic.Field(default="UINT_8")
     type: typing.Literal["uint8"] = "uint8"  # type: ignore
     signed: typing.Literal[False] = False
     bit_size: typing.Annotated[int, pydantic.Field(gt=0, le=8, default=8)]

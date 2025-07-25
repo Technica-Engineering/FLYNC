@@ -1,0 +1,246 @@
+# yaml-language-server: $schema=flync.schema.json
+name: Switch_Mgm_TimeSync
+service_id: 0x1120
+# fields: 
+# - name: Timer_Load #TODO: naming
+#   description: Timer Value to preload on startup. (e.g. current timestamp)
+
+events:
+- &event_0x8001
+  name: Sync_Sent
+  description:
+  event_id: 0x8001
+  parameters:
+    - name: sync_sent_entry
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: 
+        type: struct
+        name: sync_sent_entry_struct
+        members: 
+          - name: port_number
+            type: uint8
+          - name: source_port_identity_time_transmitter
+            type: fixed_length_array
+            element_type: 
+              type: uint8
+            length: 10
+          - name: sync_sequence_id
+            type: uint16
+            endianness: BE
+          - name: local_tx_timestamp_seconds
+            type: uint64
+            endianness: BE
+          - name: local_tx_timestamp_nanoseconds
+            type: uint32
+            endianness: BE
+          - name: precise_origin_tx_timestamp_seconds
+            type: uint64
+            endianness: BE
+          - name: precise_origin_tx_timestamp_nanoseconds
+            type: uint32
+            endianness: BE
+
+- &event_0x8002
+  name: Sync_Received
+  description:
+  event_id: 0x8002
+  parameters: 
+    - name: sync_received_entry
+      type: struct 
+      members:
+        - name: port_number
+          type: uint8
+          enum_values:
+            1: valid
+        - name: source_port_identity_time_transmitter
+          type: fixed_length_array
+          element_type: 
+            type: uint8
+          length: 10
+        - name: sync_sequence_id
+          type: uint16
+          endianness: BE
+        - name: local_tx_timestamp_seconds
+          type: uint64
+          endianness: BE
+        - name: local_tx_timestamp_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_tx_timestamp_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_tx_timestamp_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_fup_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_tx_timestamp_fup_nanoseconds
+          type: uint32
+          endianness: BE
+
+- &event_0x8003
+  name: Peer_Delay_Request
+  description:
+  event_id: 0x8003
+  parameters: 
+    - name: pdelay_request_entry
+      type: struct 
+      members:
+        - name: port_number
+          type: uint8
+          enum_values:
+            1: valid
+        - name: source_port_identity_pdelay_requester
+          type: fixed_length_array
+          element_type: 
+            type: uint8
+          length: 10
+        - name: sync_sequence_id
+          type: uint16
+          endianness: BE
+        - name: local_tx_timestamp_request_seconds
+          type: uint64
+          endianness: BE
+        - name: local_tx_timestamp_request_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_request_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_timestamp_request_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: local_rx_timestamp_response_seconds
+          type: uint64
+          endianness: BE
+        - name: local_rx_timestamp_response_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: predicted_precise_origin_timestamp_response_seconds
+          type: uint64
+          endianness: BE
+        - name: predicted_precise_origin_timestamp_response_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_rx_request_fup_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_tx_timestamp_rx_request_fup_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_rx_response_fup_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_tx_timestamp_rx_response_fup_nanoseconds
+          type: uint32
+          endianness: BE
+
+- &event_0x8004
+  name: Peer_Delay_Response
+  description:
+  event_id: 0x8004
+  parameters: 
+    - name: pdelay_response_entry
+      type: struct 
+      members:
+        - name: port_number
+          type: uint8
+          enum_values:
+            1: valid
+        - name: source_port_identity_pdelay_requester
+          type: fixed_length_array
+          element_type: 
+            type: uint8
+          length: 10
+        - name: sync_sequence_id
+          type: uint16
+          endianness: BE
+        - name: local_rx_timestamp_request_seconds
+          type: uint64
+          endianness: BE
+        - name: local_rx_timestamp_request_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_request_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_timestamp_request_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: local_tx_timestamp_response_seconds
+          type: uint64
+          endianness: BE
+        - name: local_tx_timestamp_response_nanoseconds
+          type: uint32
+          endianness: BE
+        - name: precise_origin_timestamp_response_seconds
+          type: uint64
+          endianness: BE
+        - name: precise_origin_timestamp_response_nanoseconds
+          type: uint32
+          endianness: BE
+
+- &event_0x8005
+  name: Time_Base_Status
+  description: 1/s and on event!
+  event_id: 0x8005
+  parameters: 
+    - name: time_base_status_entry
+      type: struct 
+      members:
+        - name: port_number
+          type: uint8
+          description: the port number of time receiver
+          enum_values:
+            1: valid
+        - name: time_base_state
+          type: uint8
+          description:
+          enum_values:
+            1: SYNC_TO_GM. Set, if sync to GM
+            4: SYNC_TO_TT. Set, if sync to Time Transmitter
+            8: SYNC_IN_POWER_CYCLE. Set, if at least on Sync to GM happened in Power Cycle
+        - name: stat_overflow_occurred
+          type: uint8
+          description: bitmask
+          enum_values:
+            0x01: forward_timeleap_counter
+            0x02: backward_timeleap_counter
+        - name: forward_timeleap_counter
+          type: uint32
+          endianness: BE
+          description: more than MAX_JUMP. Might wrap
+        - name: backward_timeleap_counter
+          type: uint32
+          endianness: BE
+          description: more than MAX_JUMP. Might wrap
+
+
+eventgroups:
+- name: 'All_TimeSync'
+  eventgroup_id: 2
+  events:
+  - *event_0x8001
+  - *event_0x8002
+  - *event_0x8003
+  - *event_0x8004
+  - *event_0x8005
+
+
+# methods: 
+
+# - name: Get_PTP_Config
+#   description: Get the configured PTP priority and destination port.
+
+# - name: Get_Local_Time
+#   description: Get the local time of the switch.
+
+# - name: Get_Local_Clocks
+#   description: 
+
+# - name: Get_Clock_Divider #TODO: Set? // Is this needed/ relevant?
+#   description: Get configured clock divider of the switch.
