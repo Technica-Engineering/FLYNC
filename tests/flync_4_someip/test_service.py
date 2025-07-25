@@ -4,8 +4,8 @@ import ipaddress
 from flync.flync_4_someip import ServiceInterface, Eventgroup, Event, Field, UInt8, is_multicast
 
 def test_service_check_for_fields_without_eg():
-    f = Field(name="a", parameters=UInt8())
-    e = Event(name="e", parameters=UInt8(), event_id=1)
+    f = Field(name="a", parameters=[UInt8()])
+    e = Event(name="e", parameters=[UInt8()] , event_id=1)
     s = ServiceInterface(
         name="a",
         service_id=0x1,
