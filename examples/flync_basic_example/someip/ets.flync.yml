@@ -94,7 +94,7 @@ methods:
   type: fire_and_forget
   method_id: 48
   input_parameters:
-    'delay ': *someip001
+    delay: *someip001
 - name: clientServiceSubscribeEventgroup
   type: fire_and_forget
   method_id: 50
@@ -121,9 +121,17 @@ methods:
   type: request_response
   method_id: 23
   input_parameters:
-    arg1: &someip014
+    arg1:
       type: enum
-  output_parameters: *someip014
+      base_type: *someip001
+      entries:
+      - {value: 0, name: echoENUM_ReqArg1, description: 'This is the request of echoENUM'}
+  output_parameters: 
+    resp1: 
+      type: enum
+      base_type: *someip001
+      entries: 
+      - {value: 0, name: echoENUM_ResArg1, description: 'This is the response of echoENUM'}
 - name: echoInt64
   type: request_response
   method_id: 52
