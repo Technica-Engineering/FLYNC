@@ -63,6 +63,8 @@ pages:
     - pip install .[docs]
     - python ./uml/create_mermaid.py
     - python -m sphinx.cmd.build -b html ./docs/source public
+  only:
+    - merge_requests
   artifacts:
     paths:
       - public
