@@ -138,6 +138,17 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         # Internal PHY on the controller side is used for this connection
         if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
             self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
+            
+        # If the switch port has CBS, idleslope must be less than link speed
+        
+        speed = self.ecu_port.mdi_config.speed
+        
+        if self.switch_port.traffic_classes:
+            for tr in self.switch_port.traffic_classes:
+                if tr.selection_mechanisms.type == "cbs":
+                        idleslope = tr.selection_mechanisms.idleslope
+                        if idleslope > speed * 1000:
+                            raise ValueError (f"Idleslope cannot be more than link speed. Switch Port {self.switch_port.name} of {ecu.name}")
 
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
@@ -181,7 +192,19 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
         # Case: Internal PHY - neither should have MII Config
         if not mii_port and not mii_iface:
             self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
+            
+        # Check if HTB rate in the controller interface is less than link speed of the interface
         
+        if mii_iface:
+            speed = mii_iface.speed
+        else:
+            speed = self.ecu_port.mdi_config.speed
+        if self.iface.htb:
+            sum_child_rates=0
+            for child in self.iface.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed:
+                raise ValueError(f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")       
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
@@ -260,7 +283,17 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                 raise ValueError(f"Both port {self.ecu_switch_port.name} and interface {self.iface_name} should have similar macsec_mode")
         
         self.logger.info(f"MACSec config of {ecu.name} valid.")
-
+        
+        
+        # Check if HTB rate in the controller interface is less than link speed of the interface
+        
+        speed = mii_iface.speed
+        if self.iface.htb:
+            sum_child_rates=0
+            for child in self.iface.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed:
+                raise ValueError(f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")       
         
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
@@ -444,8 +477,26 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                 raise ValueError(f"Both port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have similar macsec_mode")
             
         self.logger.info(f"MACSec config of {ecu.name} valid.")
-    
-    
+
+        # Check if HTB rate in the controller interface is less than link speed of the interface
+        
+        speed1 = self.mii_iface1.speed
+        speed2 = self.mii_iface2.speed
+        
+        if self.ecu_iface1.htb:
+            sum_child_rates=0
+            for child in self.ecu_iface1.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed1:
+                raise ValueError(f"Incompatible HTB config for {self.ecu_iface1.name} of ecu {self.ecu.name}. Sum of all child classes rates should be less than link speed.")       
+        
+        if self.ecu_iface2.htb:
+            sum_child_rates=0
+            for child in self.ecu_iface2.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed1:
+                raise ValueError(f"Incompatible HTB config for {self.ecu_iface2.name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")       
+        
 class InternalConnectionUnion(pydantic.RootModel):
 
     """

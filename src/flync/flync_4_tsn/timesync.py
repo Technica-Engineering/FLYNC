@@ -19,6 +19,9 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
         - tlv (Optional[List[str]]): Optional list of TLV (Type-Length-Value) extensions for Sync messages.
         
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["time_transmitter"] = pydantic.Field(default="time_transmitter")
     log_tx_period: int = pydantic.Field(..., ge=-7, le=1)
     two_step: bool = pydantic.Field(default=True)
@@ -35,6 +38,9 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
         - followup_timeout (int): Timeout for receiving Follow_Up messages after Sync.
 
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["time_receiver"] = pydantic.Field(default="time_receiver")
     sync_timeout: int
     followup_timeout: int
@@ -50,6 +56,9 @@ class PtpPdelayConfig(FlyncBaseModel):
         - log_tx_period (int): Logarithmic mean message interval for PDelay messages (2^x seconds). Range: -4 to 3.
 
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     log_tx_period: int = pydantic.Field(..., ge=-4, le=3)
 
 
@@ -68,6 +77,9 @@ class PtpPort(FlyncBaseModel):
         - pdelay_config (Optional[PtpPdelayConfig]): Optional configuration for peer delay measurements.
 
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     domain_id: int = pydantic.Field(..., ge=0)
     src_port_identity: str
     sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]

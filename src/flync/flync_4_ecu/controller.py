@@ -141,6 +141,17 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
                 raise ValueError(f" Life time should be greater than hello time. {value['name']}")
         return value
     
+    def validate_htb(self,controller_name):
+        """
+        Validates the htb config.
+
+        Raises:
+            ValueError: If the config is wrong or inconsistent.
+        """
+        if self.htb is not None:
+            htb=self.htb
+            htb.validate(self.name,controller_name)
+        return self
     
             
 
@@ -174,3 +185,13 @@ class Controller(FlyncBaseModel,UniqueName):
                     
                     all_ips.append(address.address)
         return all_ips
+    
+    
+    @model_validator(mode='after')
+    def validate_htb(self):
+        """
+        validate the htb config for each interfaces
+        """
+        for iface in self.interfaces:
+            iface.validate_htb(self.name)
+        return self

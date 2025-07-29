@@ -28,6 +28,9 @@ class ExternalConnection(FlyncBaseModel):
         - _ecu1_port (EcuPort): Runtime reference to the first EcuPort object.
         - _ecu2_port (EcuPort): Runtime reference to the second EcuPort object.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
     id: str
     ecu1_port_name: str = pydantic.Field(alias="ecu1_port")
@@ -136,6 +139,9 @@ class SystemTopology(FlyncBaseModel):
     Parameters:
         connections (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     connections: List[ExternalConnection] = pydantic.Field([])
     _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
 
