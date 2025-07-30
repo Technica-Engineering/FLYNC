@@ -5,7 +5,7 @@ import pydantic
 from .base import Datatype
 
 
-class BitfieldValue(pydantic.BaseModel):
+class BitfieldEntryValue(pydantic.BaseModel):
     value: int
     name: str
     description: typing.Optional[str] = pydantic.Field(
