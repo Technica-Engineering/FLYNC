@@ -21,7 +21,9 @@ class BitfieldEntry(pydantic.BaseModel):
     description: typing.Optional[str] = pydantic.Field(
         "", description="Optional description of the field"
     )
-    values: typing.Optional[typing.List[BitfieldEntryValue]]
+    values: typing.Optional[typing.List[BitfieldEntryValue]] = pydantic.Field(
+        "", description="Optional values defined for the entry"
+    )
 
 
 class Bitfield(Datatype):
