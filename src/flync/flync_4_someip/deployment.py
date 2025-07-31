@@ -20,7 +20,10 @@ class _Layer4Endpoint(pydantic.BaseModel, abc.ABC):
 
     :param pydantic: [description]
     :type pydantic: [type]
-    """
+    """ 
+    model_config = {
+        "extra": "forbid" 
+    }
     protocol: typing.Literal['UDP', 'TCP'] = 'UDP'
     port: typing.Annotated[int, pydantic.Field(gt=0, le=65535)] = \
         pydantic.Field(description='the l4-port')
@@ -50,6 +53,9 @@ class MulticastEndpoint(BaseUDPDeployment):
     :param Layer4Endpoint: [description]
     :type Layer4Endpoint: [type]
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     ip_address: pydantic.IPvAnyAddress = \
         pydantic.Field(description='the ip_address')
 
@@ -133,6 +139,10 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
     Args:
         SomeIpServiceDeployment ([type]): [description]
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal['consumer'] = 'consumer'
 
     def model_post_init(self, __context):
@@ -147,6 +157,9 @@ class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
     Args:
         SomeIpServiceDeployment ([type]): [description]
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal['provider'] = 'provider'
 
     def model_post_init(self, __context):

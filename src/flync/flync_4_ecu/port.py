@@ -21,6 +21,10 @@ class EcuPort(FlyncBaseModel, UniqueName):
         - mdi_config (:class:`~flync.flync_4_ecu.phy.BaseT1` | :class:`~flync.flync_4_ecu.phy.BaseT1S`): Media-Dependent Interface configuration (e.g., BASE-T1 or BASE-T1S).
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
     _FOLDER_NAME: ClassVar[str] = 'Ports'
     type: Literal['Port'] = 'Port'

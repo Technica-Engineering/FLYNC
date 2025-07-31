@@ -23,6 +23,10 @@ class Ipv4AddressEntry(FlyncBaseModel):
         - address (:class:`IPv4Address`): The IPv4 address.
         - ipv4netmask (:class:`IPv4Address`): The subnet mask in IPv4 format.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     address: IPv4Address = pydantic.Field()
     ipv4netmask: IPv4Address = pydantic.Field()
 
@@ -34,6 +38,10 @@ class Ipv6AddressEntry(FlyncBaseModel):
         - address (:class:`IPv6Address`): The IPv6 address.
         - ipv6prefix (int): The prefix length (0-128).
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     address: IPv6Address = pydantic.Field()
     ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
 
@@ -51,6 +59,10 @@ class VirtualControllerInterface(FlyncBaseModel):
     Methods:
         - validate_multicast_ip: Validates that all provided multicast addresses are indeed multicast.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field(..., min_length=1)
@@ -84,6 +96,10 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     Methods:
         - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
@@ -137,6 +153,10 @@ class Controller(FlyncBaseModel,UniqueName):
         - name (str): Name of the controller.
         - interfaces (List[:class:`ControllerInterface`]): List of physical interfaces associated with the controller.
     """
+    
+    model_config = {
+        "extra": "forbid" 
+    }
     type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]

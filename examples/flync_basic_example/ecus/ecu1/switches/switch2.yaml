@@ -20,7 +20,6 @@ ports:
   ptp_config: null
   ingress_streams:
   traffic_classes:
-   
   macsec_config: 
     vlan_bypass:
       - 63

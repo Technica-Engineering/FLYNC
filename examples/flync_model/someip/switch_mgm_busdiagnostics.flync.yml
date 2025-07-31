@@ -1,0 +1,557 @@
+# yaml-language-server: $schema=flync.schema.json
+name: Switch_Mgm_BusDiagnostics
+service_id: 0x1110
+
+events:
+- &event_0x8050
+  name: MAC_Status
+  description: Cyclic event for all MAC ports that returns link up state and MACsec status. (1/s and on_event)
+  event_id: 0x8050
+  parameters: &mac_status_port_entries
+    name: mac_status_port_entries 
+    type: dynamic_length_array
+    length_of_length_field: 32
+    lower_limit: 0
+    upper_limit: 32
+    element_type: 
+      type: struct
+      name: mac_status_port_entry
+      members: 
+        port_number:
+          type: uint8
+          enum_values:
+             255: all
+        status_mac:
+          type: uint8 
+          enum_values: 
+            0: link down
+            1: link up w/o MACsec
+            2: link up and at least one MACsec SC ready
+            3: link up and all MACsec SCs ready
+        reserved:
+          type: uint16
+        frames_dropped_RX:
+          type: uint32
+          endianness: BE
+        frames_dropped_policing_RX:
+          type: uint32
+          endianness: BE
+
+- &event_0x8051
+  name: PHY_PLCA_Status
+  description: Cyclic event for all MAC ports that returns PLCA errors. (1/s and on_event)
+  event_id: 0x8051
+  parameters: 
+    name: phy_plca_status_entries
+    type: dynamic_length_array
+    length_of_length_field: 32 
+    lower_limit: 0
+    upper_limit: 32
+    element_type: 
+      type: struct
+      name: phy_plca_status_entry
+      members:
+        port_number:
+          type: uint8
+          enum_values:
+             255: all
+        plca_error_bitmask: 
+          type: uint8
+          enum_values: 
+            0x01: PLCA_activity_error_present
+            0x02: PLCA_config_error_present
+            0x00: no_error_present
+
+- &event_0x8052
+  name: PHY_Port_Status
+  description: Cyclic event for all MAC ports that returns the SQI. (1/s)
+  event_id: 0x8052
+  parameters: &phy_port_status_entries
+    name: phy_port_status_entries
+    type: dynamic_length_array
+    length_of_length_field: 32 
+    lower_limit: 0
+    upper_limit: 32
+    element_type: 
+      type: struct
+      name: phy_port_status_entry
+      members:
+        port_number:
+          type: uint8
+          enum_values:
+             255: all
+        signal_quality_normalized:
+          type: uint8
+          enum_values: 
+            0..100: valid
+
+- &event_0x8053
+  name: MAC_Port_Status 
+  description: Cyclic event for all MAC ports that returns the CRC Counter. (1/s)
+  event_id: 0x8053
+  parameters: &mac_port_status_entries
+    name: mac_port_status_entries
+    type: dynamic_length_array
+    length_of_length_field: 32 
+    lower_limit: 0
+    upper_limit: 32
+    element_type: 
+      type: struct
+      members:
+        port_number:
+          type: uint8
+          enum_values:
+             255: all
+        crc_counter:
+          type: uint32
+          endianness: BE
+
+# - name: ATU_Violations_Status
+#   description: Cyclic event returning Violation Counters for the ATU (ATU_Full_Violation, SA_Membership_Violation, SA_Miss_Violation, ATU_Age_Out_Violation)
+
+# - name: Hardware_Interrupt
+#   description: Event when hardware thresholds of the switch (temperature / voltage) are reached.
+
+
+
+eventgroups:
+- name: 'All_Busdiagnostics'
+  eventgroup_id: 1
+  events:
+  - *event_0x8050
+  - *event_0x8051
+  - *event_0x8052
+  - *event_0x8053
+
+
+methods:
+- name: Get_MAC_Status
+  description: Get link up state and MACsec status for a specific port.
+  type: request_response
+  method_id: 0x9
+  input_parameters: 
+    port_number:
+          type: uint8
+          enum_values:
+             255: all
+  output_parameters: 
+    mac_status_port_entries: *mac_status_port_entries
+
+- name: Get_PHY_Port_Status
+  description: Get SQI for a specific port.
+  type: request_response
+  method_id: 0x10
+  input_parameters: 
+    port_number:
+          type: uint8
+          enum_values:
+             255: all
+  output_parameters:
+    phy_port_status_entries: *phy_port_status_entries
+
+- name: Get_MAC_Port_Status
+  description: Get CRC Counter for a specific port.
+  type: request_response
+  method_id: 0x11
+  input_parameters: 
+    port_number:
+          type: uint8
+          enum_values:
+             255: all
+  output_parameters:
+    mac_port_status_entries: *mac_port_status_entries
+
+- name: Get_ARL_Entries
+  description: Get ARL Entries for a specific port.
+  type: request_response
+  method_id: 0x12
+  input_parameters: 
+    port_number:
+          type: uint8
+          enum_values:
+             255: all
+  output_parameters:
+    number_of_arl_entries:
+      type: uint16
+      enum_values: 
+        0..65534: valid
+        65535: could not be read
+    arl_entries:
+      type: struct
+      members:
+        port_number:
+          type: uint8
+          enum_values:
+             255: all
+        MAC_addresses:
+          type: fixed_length_array
+          element_type: 
+            type: uint8
+          length: 6
+          endianness: BE
+        vlan_id:
+          type: uint16 
+          endianness: BE
+          enum_values: 
+            0xffff: if not, ARL configured to be global, i.e., without VLAN-ID
+
+- name: Clear_Reset_Port
+  description: Clear and/or Reset a specific port with a defined downtime in seconds.
+  type: request_response
+  method_id: 0x13
+  input_parameters: #REVIEW: separate reset_type as in clear_reset_switch_engine?
+    port_number:
+      type: uint8
+      enum_values:
+          255: all
+    downtime_sec:
+      type: uint8
+      enum_values: 
+        0: just clear counters, no reset
+  output_parameters: 
+    status_clear_reset_port: 
+      type: uint8
+      enum_values: 
+        0: cleared
+        1: reset and cleared
+        0xff: not supported for all requested ports
+
+- name: Clear_Reset_Switch_Engine
+  description: Clear and/or Reset the Switch Engine.
+  type: request_response
+  method_id: 0x14
+  input_parameters: #REVIEW: do we need downtime here too?
+    reset_type:
+      type: uint8
+      enum_values: 
+        0: only clear counters/ARL/...
+        1: full reset
+  output_parameters:
+    status_clear_reset_switch_engine:
+      type: uint8 
+      enum_values:
+        0: cleared done
+        1: reset done
+        0xff: not supported
+
+- name: Start_Cable_Diagnostics
+  description: Start cable diagnostics for a specific port.
+  type: request_response
+  method_id: 0x15
+  input_parameters:
+    port_number:
+      type: uint8
+      enum_values:
+          255: all
+  output_parameters:
+    status_start_cable_diag:
+      type: uint8 
+      enum_values:
+        0x00: will be started
+        0x01: already running
+        0xff: cannot be started
+
+- name: Get_Cable_Diagnostics_Status
+  description: Get the status of cable diagnostics for a specific port.
+  type: request_response
+  method_id: 0x16
+  input_parameters:
+    port_number:
+      type: uint8
+      enum_values:
+          255: all
+  output_parameters:
+    cable_diag_port_entries:
+      type: struct
+      members:
+        port_number:
+          type: uint8
+          enum_values:
+              255: all
+        cable_diag_status: 
+          type: uint8
+          enum_values:
+            0x00: no cabling errors detected
+            0xff: cable diagnostics could not be started, the PHY does not support cable diagnostics, the specified port does not exist or test has not been started yet
+            0x10: cable diagnostics still running
+            0x01: short circuit between bus lines detected
+            0x02: open of one or both bus lines detected
+            0x03: short to ground detected
+            0x04: short to supply voltage detected (short to 12V)
+            0x05: cabling diagnostics did not finish successfully
+            0x06: 10BASE-T1S-Bus is not correctly terminated (BET-Error) else= invalid} (10BASE-T1S only)
+
+- name: Get_PHY_Manufacturer_Info
+  description: Get manufacturer information about the switch PHY.
+  type: request_response
+  method_id: 0x17
+  input_parameters:
+    port_number:
+      type: uint8
+      enum_values:
+          255: all
+  output_parameters:
+    phy_man_info_port_entries: 
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: 
+        type: struct
+        members:
+          port_number: #REVIEW: why per port? oui, model number & revision is per switch
+            type: uint8
+            enum_values:
+              255: all
+          oui_number:
+            type: uint8
+          manufacturer_model_number: 
+            type: uint8
+          revision:
+            type: uint8
+
+- name: Get_Interface_RX_TX_Stats
+  description: Get ingress and egress statistics per port.
+  type: request_response
+  method_id: 0x18
+  input_parameters:
+    port_number:
+      type: uint8
+      enum_values:
+          255: all
+  output_parameters:
+    rx_tx_port_stats:
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: 
+        type: struct
+        members:
+          port_number:
+            type: uint8
+            enum_values:
+              255: all
+          stat_supported: 
+            type: uint8
+            description: bitmask
+            enum_values:
+              0x01: if_in_octets
+              0x02: if_in_packets
+              0x04:  if_in_errors
+              0x08: if_out_octets
+              0x10: if_out_packets
+              0x20:  if_out_errors
+          stat_overflow_occured:
+            type: uint8
+            description: bitmask
+            enum_values: 
+              0x01: if_in_octets
+              0x02: if_in_packets
+              0x04:  if_in_errors
+              0x08: if_out_octets
+              0x10: if_out_packets
+              0x20:  if_out_errors
+          if_in_octets: #(might wrap)
+            type: uint32
+          if_in_packets: #(might wrap)
+            type: uint32
+          if_in_errors: #(might wrap)
+            type: uint32
+          if_out_octets: #(might wrap)
+            type: uint32
+          if_out_packets: #(might wrap)
+            type: uint32
+          if_out_errors: #(might wrap)
+            type: uint32
+
+- name: Reset_RX_TX_Counters
+  description: Trigger a reset of ingress and egress counter for a specific port.
+  type: request_response
+  method_id: 0x19
+  input_parameters:
+    port_number:
+      type: uint8
+      enum_values:
+        255: all
+  output_parameters:
+    status_reset_rx_tx_counters: # (0: ok, 1: error)
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: #status
+        type: uint8
+        enum_values:
+          0: ok
+          1: error
+
+- name: Activate_PHY_Test_Mode
+  description: Activate a specific PHY test mode for a specific port and for a certain amount of time.
+  type: request_response
+  method_id: 0x20
+  input_parameters:  
+    port_number:
+      type: uint8
+      enum_values:
+        255: all
+    test_duration: # in seconds
+      type: uint16 
+    test_mode:
+      type: uint8
+      enum_values:
+        0x01: transmit droop test mode,
+        0x02: transmit jitter test in MASTER mode,
+        0x03: n/a, reserved for future use
+        0x04: transmit distortion test,
+        0x05: normal operation at full power necessary for the PSD mask Test,
+        0x06: put PHY in SLAVE mode or in tx-mode = SILENT / SEND_Z
+        else: invalid
+  output_parameters:
+    status_activate_phy_test_mode:
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: #status
+        type: uint8
+        enum_values:
+          0: ok
+          1: PHY cannot be put in test mode
+          2: test mode not supported
+
+- name: Get_Switch_Port_Info #REVIEW: Why oui_number, device_id, revision again? Compare Get_PHY_Manufacturer_Info?
+  description: Get information about the configuration of each port.
+  type: request_response
+  method_id: 0x21
+  output_parameters:
+    oui_number:
+      type: uint8
+    device_id:
+      type: uint32
+      endianness: BE
+    revision:
+      type: uint8
+    port_entries_info:
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: 
+        type: struct
+        members:
+          port_number:
+            type: uint8
+            enum_values:
+              255: all
+          port_type:
+            type: uint8
+            enum_values:
+              0x00: xMII to internal switch controller
+              0x01: xMII to microcontroller, SOC, DSP, etc.
+              0x02: xMII to other switch (direct xMII or chip-to-chip  connection)
+              0x03: integrated PHY
+              0x04: xMII to external PHY
+              0x05: SPI to external PHY
+              0x06: 3-pin-AFE-interface to external PHY
+              0x0c: xMII to APIX
+              0x0f: xMII to USB
+              0x10: PCIe
+              0xfd: other technology
+              0xfe: port unused
+              0xff: unknown
+          port_phy_type:
+            type: uint8
+            enum_values:
+              0: T1/T1S
+              1: T/TX
+              2: Optical
+              0xe: other
+              0xf: unknown
+          port_duplex:
+            type: uint8 # uint4 possible?
+            enum_values:
+              0: half-duplex
+              1: full-duplex
+              2: shared-medium
+              0xf: unknown
+          port_speed_mbit_s: 
+            type: uint8 # uint4 possible?
+            enum_values:
+              0: 10
+              1: 100
+              2: 200
+              3: 1000
+              4: 2500
+              5: 5000
+              6: 10000
+              0xf: other or unknown
+          port_autoneg_config:
+            type: uint8
+            enum_values:
+              0: slave
+              1: master
+              2: auto-neg
+              0xff: unknown
+
+- name: Get_Switch_VLAN_Configuration
+  description: Get the information about each configured VLAN.
+  type: request_response
+  method_id: 0x22
+  output_parameters:
+    vlan_configuration_entries: 
+      type: dynamic_length_array
+      length_of_length_field: 32 
+      lower_limit: 0
+      upper_limit: 32
+      element_type: 
+        type: struct
+        members:
+          vlan_id:
+            type: uint16
+            endianness: BE
+            enum_values:
+              0..4095: valid
+          port_number_of_mask_start:
+            type: uint8
+          ports_in_mask:
+            type: uint8
+          port_member_mask:
+            type: uint32
+          port_remove_mask:
+            type: uint32
+          port_default_mask:
+            type: uint32
+
+# - name: Transfer_Data
+#   description: (BMW) Send new software content to the switch. Verify whether a block is available (not in "active" state) before accepting the download.
+
+# - name: Check_Data
+#   description: (BMW) Validate the transferred data, set the block status to validated and return OK. If the stored data is not valid~, the block status shall be stored to Error and return NOK.
+
+# - name: Update
+#   description: (BMW) Verify whether a block in Verified state is available, trigger the switch to new content and return OK. If no block in verified state is available, the function shall return NOK (no content available). Sets the state of a block from validated to active.
+
+# - name: Update_Cfg_Req (uint16 chunk_size; uint32 image_size; uint16 hdr_size, uint8 type, uint8 slot_id)
+#   description: This API is responsible to send an new configuration on the dedicates slot.
+
+# - name: Get_ATU_aging_time
+#   description: Get the value of the configured aging time for ATU entries.
+
+# - name: Reset_ATU_Violation_data
+#   description: Clear Counters and associated Memory for ATU violations.
+
+# - name: Get_Address_Learn_Limit
+#   description: Get the configured hardware limit per port/ maximum number of addresses.
+
+# - name: Get_TCAM_Entries
+#   description: Get the configured TCAM Entries.
+
+# - name: Get_Switch_Policy_Config
+#   description: Get PCL (Policy Control List) of the switch. (i.e. mirroring, filtering, normal switching per port)
+
+# - name: Get_Switch_QoS_Config
+#   description: Get the Configuration for Quality of Service. (Queues and their priorities & limit/ maxQueueSize, Ingress PCP to FPri/QPri Mapping, default frame / queue priority per port, ingress limiting (cbs/ebs limit, cir), rate_based/traffic_type based limit, NRL (non-rate limiting) overrides (e.g. MGM frames))
+
+# - name: Enable_JTAG
+#   description: Enable or disable debugging interface (JTAG/SMI/RMU?)
