@@ -141,17 +141,25 @@ methods:
   type: request_response
   method_id: 23
   input_parameters:
-    - &someip014
-      name: arg1
+    - name: ENUM_req
       type: enum
+      base_type: *someip001
+      entries:
+      - {value: 0, name: echoENUM_ReqArg1, description: 'This is the request of echoENUM'}
+
   output_parameters: 
-  - *someip014
+  - name: ENUM_resp
+    type: enum
+    base_type: *someip001
+    entries: 
+    - {value: 0, name: echoENUM_ResArg1, description: 'This is the response of echoENUM'}
+
 - name: echoInt64
   type: request_response
   method_id: 52
   input_parameters:
     - &someip015
-      name: arg1
+      name: SINT_64
       type: sint64
   output_parameters: 
   - *someip015
@@ -167,7 +175,7 @@ methods:
   method_id: 54
   input_parameters:
     - &someip017
-      name: arg1
+      name: FIXED_LENGTH_ARRAY
       type: fixed_length_array
       element_type: *someip001
       length: 5
@@ -221,7 +229,7 @@ methods:
   input_parameters:
     - *someip001
     - &someip019
-      name: array
+      name: DYNAMIC_LENGTH_ARRAY
       type: dynamic_length_array
       element_type: *someip001
       lower_limit: 8
