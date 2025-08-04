@@ -1,10 +1,12 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr, model_validator
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict
+from flync.datatypes.value_range import ValueRange
 import pydantic
 from flync.base_model import FlyncBaseModel
 import re
+from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from ipaddress import IPv4Address, IPv6Address
 
 # BASE CLASSES FOR IEEE802.1Q QoS CONFIG
@@ -56,7 +58,7 @@ class CbsShaper(FlyncBaseModel):
     hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
     lolimit: int = pydantic.Field(..., ge=-1000000000, le=0)
 
-        
+
 class FrameFilter(FlyncBaseModel):
     """
     Defines filtering rules for frames based on MAC/IP addresses, VLAN, and transport protocol ports.
@@ -64,25 +66,32 @@ class FrameFilter(FlyncBaseModel):
     Parameters:
         - src_mac (str | None): Source MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
         - dst_mac (str | None): Destination MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
+        - vlan_tagged (bool | None): Whether the frame has a 802.1Q VLAN tag.
         - vlanid (int | None): VLAN Identifier. Accepted values: 0 to 4095.
         - pcp (int | None): Priority Code Point (IEEE 802.1p traffic class). Accepted values: 0 to 7.
-        - src_ip (IPv4Address | IPv6Address | None): Source IP address to filter by. Accepted types: IPv4 or IPv6.
-        - dst_ip (IPv4Address | IPv6Address | None): Destination IP address to filter by. Accepted types: IPv4 or IPv6.
-        - src_port (int | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
-        - dst_port (int | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+        - src_ipv4 (Ipv4AddressEntry | IPv4Address | None): Source IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
+        - dst_ipv4 (Ipv4AddressEntry | IPv4Address | None): Destination IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
+        - src_ipv6 (Ipv6AddressEntry | IPv6Address | None): Source IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
+        - dst_ipv6 (Ipv6AddressEntry | IPv6Address | None): Destination IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
+        - protocol ( "tcp" | "udp" | None): Transport protocol to filter by. Accepted values: "udp" or "tcp".
+        - src_port (int | ValueRange | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+        - dst_port (int | ValueRange | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
     model_config = {
         "extra": "forbid" 
     }
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
+    vlan_tagged: Optional[bool] = pydantic.Field(default=True)
     vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
-    src_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
-    dst_ip: Optional[Union[IPv4Address, IPv6Address]] = pydantic.Field(default=None)
+    src_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(default=None)
+    dst_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(default=None)
+    src_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(default=None)
+    dst_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(default=None)
     protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(default=None)
-    src_port: Optional[int] = pydantic.Field(default=None, ge=1)
-    dst_port: Optional[int] = pydantic.Field(default=None, ge=1)
+    src_port: Optional[Union[int,ValueRange]] = pydantic.Field(default=None)
+    dst_port: Optional[Union[int,ValueRange]] = pydantic.Field(default=None)
 
     @field_validator('src_mac', 'dst_mac', mode="after")
     @classmethod
@@ -98,6 +107,18 @@ class FrameFilter(FlyncBaseModel):
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
             raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
         return value
+    
+    @field_validator('src_port', 'dst_port', mode='after')
+    @classmethod
+    def validate_port_assignment(cls,value):
+        if type(value) == ValueRange:
+            if value.from_value <= 0 or value.to_value <= 0:
+                raise ValueError("Transport protocol port must be greater than 0.")
+        if type(value) == int:
+            if value <= 0:
+                raise ValueError("Transport protocol port must be greater than 0.")
+        return value
+
     
 
 class SingleRateTwoColorMarker(FlyncBaseModel):

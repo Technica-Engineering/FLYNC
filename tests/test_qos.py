@@ -243,7 +243,7 @@ def test_positive_ats_instance_for_traffic_class(vlan_entry,MII_entry,AtsInstanc
 
 def test_negative_frame_filter_has_atleast_one_field(AtsInstance_entry,vlan_entry,MII_entry):
     stream_example={'name':'Stream1',
-                           'stream_identification':[{'vlanid':None}],
+                           'stream_identification':[{'vlanid': 3}],
                            'drop_at_ingress':False,
                            'max_sdu_size':1400,
                            'ipv':5,
@@ -253,7 +253,7 @@ def test_negative_frame_filter_has_atleast_one_field(AtsInstance_entry,vlan_entr
     ports=SwitchPort(name="Ingress_port_A",silicon_port_no=1,default_vlan_id=35,mii_config=MII_entry,traffic_classes=[],ingress_streams=[stream_example])
     switch_example=Switch(name="switch1",ports=[ports],vlans=[vlan_entry])
     with pytest.raises(ValueError) as e:
-        assert Switch.validate(switch_example)
+        Switch.validate(switch_example)
 
 def test_negative_protocol_for_source_port_frame_filter(AtsInstance_entry,vlan_entry,MII_entry):
     

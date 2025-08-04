@@ -4,7 +4,7 @@ import typing
 import warnings
 import pydantic
 import ipaddress
-from .datatypes import AllTypes
+from flync.datatypes import AllTypes
 from .base import FlyncDocument
 
 class Field(pydantic.BaseModel):

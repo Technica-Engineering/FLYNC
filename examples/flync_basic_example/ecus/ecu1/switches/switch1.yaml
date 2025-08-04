@@ -20,6 +20,10 @@ ports:
       stream_identification: 
         - vlanid: 
           src_ip: "10.10.5.5"
+          src_port: 40
+          dst_port: 
+            from_value: 4
+            to_value: 10
       drop_at_ingress: False
       max_sdu_size: 1522
       policer:

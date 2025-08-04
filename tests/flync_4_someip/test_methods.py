@@ -2,7 +2,7 @@ import pytest
 import pydantic_yaml
 from flync.flync_4_someip import Method, RequestResponseMethod, FireAndForgetMethod, \
     UInt8, UInt16, UInt32, SInt8, SInt16, SInt32, Struct, DynamicLengthArray, FixedLengthArray
-from flync.flync_4_someip.datatypes.base import Datatype
+from flync.datatypes.base import Datatype
 @pytest.fixture(autouse=True)
 def reset_unique_name_cache():
     Method.NAMES = set()

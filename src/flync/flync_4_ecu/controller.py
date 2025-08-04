@@ -13,37 +13,10 @@ from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_tsn.qos import HTBInstance
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.helper_models import UniqueName
+from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 
 # BASE CLASSES FOR CONTROLLER CONFIG
-class Ipv4AddressEntry(FlyncBaseModel):
-    """
-    Represents an IPv4 address entry for a network interface.
 
-    Parameters:
-        - address (:class:`IPv4Address`): The IPv4 address.
-        - ipv4netmask (:class:`IPv4Address`): The subnet mask in IPv4 format.
-    """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    address: IPv4Address = pydantic.Field()
-    ipv4netmask: IPv4Address = pydantic.Field()
-
-class Ipv6AddressEntry(FlyncBaseModel):
-    """
-    Represents an IPv6 address entry for a network interface.
-
-    Parameters:
-        - address (:class:`IPv6Address`): The IPv6 address.
-        - ipv6prefix (int): The prefix length (0-128).
-    """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    address: IPv6Address = pydantic.Field()
-    ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
 
 
 class VirtualControllerInterface(FlyncBaseModel):

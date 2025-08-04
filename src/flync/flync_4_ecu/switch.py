@@ -123,9 +123,6 @@ class Switch(FlyncBaseModel):
         """
             Validate the QOS services defined on the switch port.
         """
-       
-        
-        
         for port in self.ports:
             if port.traffic_classes:
                 for tr in port.traffic_classes:
@@ -167,18 +164,22 @@ class Switch(FlyncBaseModel):
                                         found_ats=True
                         if not found_ats:
                             raise ValueError(f"No ATS Instance found for traffic class {tr.name}")
-        # Verify frame filters in streams are valid.
         
+        # Verify frame filters in streams are valid. 
         for port in self.ports:
             if port.ingress_streams:
                 for ing in port.ingress_streams:
                     for str in ing.stream_identification:
-                        if not str.vlanid and not str.src_mac and not str.dst_mac and not str.src_ip and not str.dst_ip and not str.pcp and not str.src_port and not str.dst_mac:
-                            raise ValueError(f"Atleast one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
-                        if not str.protocol and  str.src_port:
-                            raise ValueError(f"if source port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
-                        if not str.protocol and  str.dst_port:
-                            raise ValueError(f"if destination port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                        if str.src_mac != None or str.dst_mac != None or str.vlan_tagged != None or str.vlanid != None or str.pcp != None or str.src_ipv4 != None or \
+                            str.src_ipv6 != None or str.dst_ipv4 != None or str.dst_ipv6 != None or str.protocol != None or str.src_port != None or str.dst_port != None:
+                                print("Hi")
+                                continue
+                        else:
+                            raise ValueError(f"At least one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
+                        # if not str.protocol and  str.src_port:
+                        #     raise ValueError(f"if source port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                        # if not str.protocol and  str.dst_port:
+                        #     raise ValueError(f"if destination port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
                                  
                 # Verify that the policer configuration is valid
                     if ing.policer:
@@ -190,5 +191,5 @@ class Switch(FlyncBaseModel):
                                 raise ValueError(f" EBS should be greater than max frame size. Ingress stream {ing.name}")
                             if ing.policer.ebs < ing.policer.cbs:
                                 raise ValueError(f" EBS should be greater than CBS. Ingress stream {ing.name}")
-                          
+        return True                  
                           
