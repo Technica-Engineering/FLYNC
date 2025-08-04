@@ -9,7 +9,7 @@ class Datatype(pydantic.BaseModel, abc.ABC):
         extra="forbid",
         frozen=True
     )
-    name: typing.Optional[str] = pydantic.Field(default="")
+    name: str = pydantic.Field()
     description: typing.Optional[str] = pydantic.Field(default="")
     type: str
     endianness: typing.Literal["BE", "LE"] = "BE"

@@ -12,7 +12,7 @@ class Struct(ComplexDatatype):
     """represents a struct"""
 
     type: typing.Literal["struct"] = "struct"
-    members: typing.Dict[str, "AllTypes"] = pydantic.Field(
+    members: typing.List["AllTypes"] = pydantic.Field(
         description="the members of the struct"
     )  # type: ignor
     bit_alignment: typing.Literal[8, 16, 32, 64, 128, 256] = pydantic.Field(

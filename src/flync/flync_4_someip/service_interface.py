@@ -16,7 +16,7 @@ class Field(pydantic.BaseModel):
         frozen=True
     )
     name: str = pydantic.Field(description="name of the field")
-    parameters: AllTypes # type: ignore
+    parameters: list[AllTypes] # type: ignore
     description: typing.Optional[str] = pydantic.Field(default="")
 
     field_notifier_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] \
@@ -49,7 +49,7 @@ class Event(pydantic.BaseModel):
     description: typing.Optional[str] = pydantic.Field(default="")
     event_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] \
         = pydantic.Field(description="identifies the event")
-    parameters: AllTypes = pydantic.Field() # type: ignore
+    parameters: list[AllTypes] = pydantic.Field() # type: ignore
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -139,7 +139,7 @@ class Method(pydantic.BaseModel, abc.ABC):
             strict=True, 
             description="method identifier unique for the service interface"
         )
-    input_parameters: typing.Optional[typing.Dict[str, AllTypes]] = pydantic.Field(default_factory=dict)
+    input_parameters: list[AllTypes] = pydantic.Field(default=[])
 
     @abc.abstractmethod
     def __init__(self, *args, **kwargs):
@@ -150,8 +150,7 @@ class RequestResponseMethod(Method):
     allows to model SOME/IP methods which will return a response
     """
     type: typing.Literal["request_response"] = "request_response"
-    output_parameters: typing.Union[AllTypes, typing.Dict[str, AllTypes]] \
-        = pydantic.Field(description="defines the datatype of the response") # type: ignore
+    output_parameters: list[AllTypes] = pydantic.Field(description="Describe the datatype of the response",default=[])
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
