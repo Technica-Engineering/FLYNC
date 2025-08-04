@@ -243,7 +243,7 @@ def test_positive_ats_instance_for_traffic_class(vlan_entry,MII_entry,AtsInstanc
 
 def test_negative_frame_filter_has_atleast_one_field(AtsInstance_entry,vlan_entry,MII_entry):
     stream_example={'name':'Stream1',
-                           'stream_identification':[{'vlan_id':None}],
+                           'stream_identification':[{'vlanid':None}],
                            'drop_at_ingress':False,
                            'max_sdu_size':1400,
                            'ipv':5,

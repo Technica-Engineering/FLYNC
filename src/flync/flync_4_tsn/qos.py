@@ -17,6 +17,9 @@ class AtsInstance(FlyncBaseModel):
         - committed_burst_size (int): Maximum burst size allowed within the committed rate in kilobytes (kB).
         - max_residence_time (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     committed_information_rate: int = pydantic.Field(..., ge=0)
     committed_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
@@ -26,6 +29,9 @@ class AtsShaper(FlyncBaseModel):
     Specifies a shaper using ATS (Asynchronous Traffic Shaping) mechanism. This shaper will apply for a specific stream ATS instance configured on an :class:`AtsInstance`.
 
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["ats"] = pydantic.Field(default="ats")
 
 class CbsShaper(FlyncBaseModel):
@@ -42,6 +48,9 @@ class CbsShaper(FlyncBaseModel):
         - hilimit (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
         - lolimit (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
     hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
@@ -62,6 +71,9 @@ class FrameFilter(FlyncBaseModel):
         - src_port (int | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
         - dst_port (int | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
     vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
@@ -103,6 +115,9 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
         - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - coupling (Literal[False]): Coupling Flag. Disabled for two-color model.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["single_rate_two_color"] = pydantic.Field(default="single_rate_two_color")
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
@@ -125,6 +140,9 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
         - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - coupling (Literal[True]): Coupling Flag. Enabled for three-color behavior.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["single_rate_three_color"] = pydantic.Field(default="single_rate_three_color")
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
@@ -147,6 +165,9 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
         - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - coupling (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     type: typing.Literal["double_rate_three_color"] = pydantic.Field(default="double_rate_three_color")
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
@@ -167,6 +188,9 @@ class Stream(FlyncBaseModel):
         - ipv (int | None): Internal priority value (0-7) assigned to the stream, if applied.
         - ats (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str = pydantic.Field()
     stream_identification: List[FrameFilter] = pydantic.Field([])
     drop_at_ingress: bool = pydantic.Field(default=False)
@@ -186,6 +210,9 @@ class TrafficClass(FlyncBaseModel):
         - internal_priority_values (List[int] | None): Mapped internal switch priority values (1-7).
         - selection_mechanisms (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
@@ -222,6 +249,9 @@ class HTBFilter(FrameFilter):
     prio: priority of the filter.    
     
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     prio:int = pydantic.Field()
 
 class ChildClass(FlyncBaseModel):
@@ -235,14 +265,15 @@ class ChildClass(FlyncBaseModel):
         - filter : (List[:class:`HTBFilter`]): Filters used to identify stream traffic.
         - child_classes : (List[:class:`ChildClass`]): list of the child classes.
     """
+    model_config = {
+        "extra": "forbid" 
+    }
     classid: int = pydantic.Field()
     rate: int = pydantic.Field()
     ceil: int = pydantic.Field()
-    filter: List[HTBFilter] = pydantic.Field([])
+    filter: Optional[List[HTBFilter]] = pydantic.Field(default = [])
     child_classes: Optional[List["ChildClass"]] = pydantic.Field(default = [])
 
-    class Config:
-        arbitrary_types_allowed = True 
 
   
 class HTBInstance(FlyncBaseModel):
@@ -254,6 +285,104 @@ class HTBInstance(FlyncBaseModel):
         - default_class (int): The default class where the traffic which does not fit into any class is directed
         - child (List[:class:`ChildClass`]): list of child classes of the htb root
     """
-    root_id:str = pydantic.Field(default="1:")
+    model_config = {
+        "extra": "forbid" 
+    }
+    root_id:str = pydantic.Field(..., pattern=r"^\d+:$")
     default_class: Optional[int] = pydantic.Field(default=None)
-    child: list[ChildClass] = pydantic.Field()
+    child_classes: list[ChildClass] = pydantic.Field()
+    
+    @field_validator("root_id")
+    @classmethod
+    def must_start_with(cls, value):
+        if not value.startswith("1:"):
+            raise ValueError("path must start with '..'")
+        return value
+    
+    def check_default(self,child_class,default,name,controller_name):
+        if child_class.classid == default:
+            if child_class.child_classes:
+                raise ValueError(f"Default class must be a leaf class in HTB comfig of {name} interface in controller{controller_name}")
+            return True
+        if child_class.child_classes:
+            for child in child_class.child_classes:
+                return self.check_default(child,default,name,controller_name)
+        return False
+    
+    def check_ceil_greater_than_rate(self,child,name,controller_name):
+        if child.ceil<child.rate:
+            raise ValueError(f"Incompatible HTB config.Ceil cannot be less than  rate. Class {child.classid} of interface {name} in controller {controller_name}")
+        else:
+            if child.child_classes:
+                for child_class in child.child_classes:
+                    self.check_ceil_greater_than_rate(child_class,name,controller_name)
+        return
+    
+    def check_all_classes_unique(self,child_classes,name,controller_name,names):
+        for child in child_classes:
+            if child.classid in names:
+                raise ValueError(f"All classids must be unique, classid {child.classid} of interface {name} in controller {controller_name}")
+            else:
+                names.append(child.classid)
+                if child.child_classes:
+                    self.check_all_classes_unique(child.child_classes,name,controller_name,names)
+        return   
+    
+    def check_rate_consistency(self,child_classes,name,controller_name):
+        
+        rate = 0
+        for child in child_classes:
+            if child.child_classes:
+                rate_sum_child = self.check_rate_consistency(child.child_classes,name,controller_name)
+                if rate_sum_child > child.rate:
+                    raise ValueError(f"Incompatible HTB config. Sum of rate of child classes is greater than the rate of parent class. Class {child.classid} of interface {name} in controller {controller_name}")
+            rate = rate + child.rate
+        
+        return rate    
+    
+    def check_ceil_consistency(self,child_classes,name,controller_name):
+        
+        ceil=0
+        for child in child_classes:
+            if child.child_classes:
+                ceil_child = self.check_ceil_consistency(child.child_classes,name,controller_name)
+                if ceil_child > child.ceil:
+                    raise ValueError(f"Incompatible HTB config. Ceil of child class should be less than parent's class. Class {child.classid} of interface {name} in controller {controller_name}")
+            ceil = max(ceil,child.ceil)
+        return ceil
+    
+    def validate(self,name,controller_name):
+        """
+        Validate the HTB config
+        """
+        
+        #Default class should exist if specified and must be a leaf class.
+        
+        if self.default_class is not None:
+            default=self.default_class
+            exists=False
+            for child in self.child_classes:
+                if (self.check_default(child,default,name,controller_name)):
+                    exists=True
+                    break
+            if not exists:
+                raise ValueError(f"Default class {default} should exist in the HTB config of interface {name} in controller {controller_name}")
+            
+        # Ceil must be greater than rate for every child class.
+
+        
+        for child in self.child_classes:
+            self.check_ceil_greater_than_rate(child,name,controller_name)
+            
+        # Each classid must be unique
+        self.check_all_classes_unique(self.child_classes,name,controller_name,[])
+        
+        # Check that sum of child's rate should be less than parent's rate
+        
+        self.check_rate_consistency(self.child_classes,name,controller_name)
+        
+        # Check if child's ceil is lower than parent's ceil
+        
+        self.check_ceil_consistency(self.child_classes,name,controller_name)
+        
+        

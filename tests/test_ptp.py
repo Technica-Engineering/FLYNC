@@ -13,7 +13,7 @@ def reset_unique_name_cache():
     
 def test_positive_ptp_config_controller_time_transmitter(virtual_controller_interface: VirtualControllerInterface):
     ptp_port = {'domain_id': 0, 'src_port_identity': 'src_port1', 
-                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two-step': True, 'tlv': None},
+                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two_step': True, 'tlv': None},
                 'pdelay_config': {'log_tx_period': 0}} 
     
     controller_iface = ControllerInterface.model_validate({
@@ -43,7 +43,7 @@ def test_positive_ptp_config_controller_time_receiver(virtual_controller_interfa
 
 def test_positive_two_domain_different_roles(virtual_controller_interface: VirtualControllerInterface):
     ptp_port1 = {'domain_id': 0, 'src_port_identity': 'src_port1', 
-                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two-step': True, 'tlv': None},
+                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two_step': True, 'tlv': None},
                 'pdelay_config': {'log_tx_period': 0}}
     ptp_port2 = {'domain_id': 1, 'src_port_identity': 'src_port2', 
                 'sync_config':{'type': 'time_receiver', 'sync_timeout': 3, 'followup_timeout': 10},
@@ -186,7 +186,7 @@ def test_negative_wrong_pdelay_config_controller(virtual_controller_interface: V
 
 def test_positive_ptp_config_switch_time_transmitter():
     ptp_port = {'domain_id': 0, 'src_port_identity': 'src_port1', 
-                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two-step': True, 'tlv': None},
+                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two_step': True, 'tlv': None},
                 'pdelay_config': {'log_tx_period': 0}} 
     
     switch_port = SwitchPort.model_validate({
@@ -216,7 +216,7 @@ def test_positive_ptp_config_switch_time_receiver():
 
 def test_positive_two_domain_switch_different_roles():
     ptp_port1 = {'domain_id': 0, 'src_port_identity': 'src_port1', 
-                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two-step': True, 'tlv': None},
+                'sync_config':{'type': 'time_transmitter', 'log_tx_period': -3, 'two_step': True, 'tlv': None},
                 'pdelay_config': {'log_tx_period': 0}}
     ptp_port2 = {'domain_id': 1, 'src_port_identity': 'src_port2', 
                 'sync_config':{'type': 'time_receiver', 'sync_timeout': 3, 'followup_timeout': 10},

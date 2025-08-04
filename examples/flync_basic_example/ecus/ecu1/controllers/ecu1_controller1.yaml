@@ -24,23 +24,28 @@ interfaces:
           tlv: []
     htb: 
       root_id: "1:"  
-      default_class: 11
-      child: 
+      default_class: 13
+      child_classes: 
         - classid: 11
           rate: 5
           ceil: 10
-          frame_filter:
+          filter:
             - src_ip: 19.2.2.2
               prio: 0
-          child_class:
+          child_classes:
+          - classid: 13
+            rate: 2
+            ceil: 5
+          - classid: 2
+            rate: 2
+            ceil: 5
         - classid: 12
           rate: 5
           ceil: 10
-          prio: 2
-          frame_filter:
+          filter:
             - src_ip: 19.2.2.1
               prio: 1
-          child_class: 
+          child_classes: 
     macsec_config: 
       vlan_bypass:
         - 63
