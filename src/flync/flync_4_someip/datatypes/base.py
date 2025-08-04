@@ -16,7 +16,7 @@ class Datatype(pydantic.BaseModel, abc.ABC):
 
 class PrimitiveDatatype(Datatype):
     """base class for primitive datatypes like ints or bools"""
-    enum_values: typing.Optional[typing.Any] = pydantic.Field(default=None)
+    pass
 
 class ComplexDatatype(Datatype):
     """base class for primitive datatypes like structs or arrays"""
