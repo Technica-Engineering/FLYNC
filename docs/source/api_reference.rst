@@ -299,3 +299,8 @@ Ipv4AddressEntry
 
 .. autoclass:: flync.datatypes.ipaddress.Ipv4AddressEntry
 
+ValueRange
+==========
+
+.. autoclass:: flync.datatypes.value_range.ValueRange
+
