@@ -119,6 +119,7 @@ class Switch(FlyncBaseModel):
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
     
+    @model_validator(mode='after')
     def validate(self):
         """
             Validate the QOS services defined on the switch port.
