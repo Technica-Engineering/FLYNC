@@ -1,0 +1,127 @@
+classDiagram
+
+    class Rmii {
+        type: Literal['RMII'] = 'RMII'
+        speed: Literal[100, 10] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Ipv6AddressEntry {
+        address: IPv6Address
+        ipv6prefix: int
+    }
+
+    class ControllerInterface {
+        name: str
+        mac_address: str
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+        virtual_interfaces: list[VirtualControllerInterface]
+        ptp_config: list[PtpPort] | None = []
+        macsec_config: MacsecConfig | None = None
+        firewall: Firewall | None = None
+        htb: HTBInstance | None = None
+    }
+
+    class Rgmii {
+        type: Literal['RGMII'] = 'RGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class VirtualControllerInterface {
+        name: str
+        vlanid: int
+        addresses: list[Ipv4AddressEntry | Ipv6AddressEntry]
+        multicast: list[IPv4Address | IPv6Address] | None = []
+    }
+
+    class MacsecConfig {
+        vlan_bypass: list[int]
+        mka_enabled: bool = True
+        hello_time: int
+        bounded_hello_time: int
+        life_time: int
+        sak_retire_time: int
+        hello_time_rampup: list[int] = []
+        sak_rekey_time: int = 3
+        macsec_mode: Literal['disabled', 'integrity', 'integrity_confidentiality']
+        kay_on: bool
+        key_role: Literal['key_server', 'key_client']
+        delay_protect: bool
+        participant_activation: Literal['disabled', 'onoperup', 'always']
+        sci_included: bool = False
+        cipher_preference: list[IntegrityWithoutConfidentiality | IntegrityWithConfidentiality] = <lambda>
+    }
+
+    class Mii {
+        type: Literal['MII'] = 'MII'
+        speed: Literal[100] = 100
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class HTBInstance {
+        root_id: str
+        default_class: int | None = None
+        child_classes: list[ChildClass]
+    }
+
+    class Firewall {
+        default_action: Literal['reject', 'accept', 'drop'] = None
+        rules: list[FirewallRule] = []
+    }
+
+    class Ipv4AddressEntry {
+        address: IPv4Address
+        ipv4netmask: IPv4Address
+    }
+
+    class Sgmii {
+        type: Literal['SGMII'] = 'SGMII'
+        speed: Literal[1000] = 1000
+        mode: Literal['MAC', 'PHY']
+    }
+
+    class Controller {
+        name: str
+        type: Literal['Controller'] = 'Controller'
+        interfaces: list[ControllerInterface]
+    }
+
+    class UniqueName {
+        name: str
+    }
+
+    class PtpPort {
+        domain_id: int
+        src_port_identity: str
+        sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig
+        pdelay_config: PtpPdelayConfig | None = None
+    }
+
+    class FlyncBaseModel {
+    }
+
+    PtpPort ..> PtpPdelayConfig
+    PtpPort ..> PtpTimeReceiverConfig
+    PtpPort ..> PtpTimeTransmitterConfig
+    HTBInstance ..> ChildClass
+    MacsecConfig ..> IntegrityWithConfidentiality
+    MacsecConfig ..> IntegrityWithoutConfidentiality
+    Firewall ..> FirewallRule
+    Ipv4AddressEntry ..> IPv4Address
+    Ipv6AddressEntry ..> IPv6Address
+    VirtualControllerInterface ..> Ipv4AddressEntry
+    VirtualControllerInterface ..> Ipv6AddressEntry
+    VirtualControllerInterface ..> IPv6Address
+    VirtualControllerInterface ..> IPv4Address
+    ControllerInterface ..> Rmii
+    ControllerInterface ..> Rgmii
+    ControllerInterface ..> VirtualControllerInterface
+    ControllerInterface ..> MacsecConfig
+    ControllerInterface ..> Mii
+    ControllerInterface ..> HTBInstance
+    ControllerInterface ..> Firewall
+    ControllerInterface ..> Sgmii
+    ControllerInterface ..> PtpPort
+    Controller ..> ControllerInterface
+
