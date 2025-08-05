@@ -42,15 +42,6 @@ VirtualControllerInterface
 
 .. autoclass:: flync.flync_4_ecu.controller.VirtualControllerInterface
 
-Ipv6AddressEntry
-================
-
-.. autoclass:: flync.flync_4_ecu.controller.Ipv6AddressEntry
-
-Ipv4AddressEntry
-================
-
-.. autoclass:: flync.flync_4_ecu.controller.Ipv4AddressEntry
 
 Switch Config
 #############
@@ -293,4 +284,23 @@ MACsec Configuration
 .. autoclass:: flync.flync_4_security.macsec.IntegrityWithoutConfidentiality
 
 .. autoclass:: flync.flync_4_security.macsec.IntegrityWithConfidentiality
+
+*********
+datatypes
+*********
+
+Ipv6AddressEntry
+================
+
+.. autoclass:: flync.datatypes.ipaddress.Ipv6AddressEntry
+
+Ipv4AddressEntry
+================
+
+.. autoclass:: flync.datatypes.ipaddress.Ipv4AddressEntry
+
+ValueRange
+==========
+
+.. autoclass:: flync.datatypes.value_range.ValueRange
 

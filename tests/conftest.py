@@ -1,5 +1,6 @@
 import pytest
-from flync.flync_4_ecu.controller import VirtualControllerInterface, IPv6Address, Ipv6AddressEntry, IPv4Address, Ipv4AddressEntry, Controller, ControllerInterface
+from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from flync.flync_4_ecu.controller import VirtualControllerInterface, Controller, ControllerInterface
 from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
