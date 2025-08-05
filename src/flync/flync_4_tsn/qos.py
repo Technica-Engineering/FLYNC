@@ -82,7 +82,7 @@ class FrameFilter(FlyncBaseModel):
     }
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
-    vlan_tagged: Optional[bool] = pydantic.Field(default=True)
+    vlan_tagged: Optional[bool] = pydantic.Field(default=None)
     vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
     src_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(default=None)

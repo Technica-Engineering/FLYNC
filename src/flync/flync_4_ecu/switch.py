@@ -170,12 +170,9 @@ class Switch(FlyncBaseModel):
             if port.ingress_streams:
                 for ing in port.ingress_streams:
                     for str in ing.stream_identification:
-                        if str.src_mac != None or str.dst_mac != None or str.vlan_tagged != None or str.vlanid != None or str.pcp != None or str.src_ipv4 != None or \
-                            str.src_ipv6 != None or str.dst_ipv4 != None or str.dst_ipv6 != None or str.protocol != None or str.src_port != None or str.dst_port != None:
-                                print("Hi")
-                                continue
-                        else:
-                            raise ValueError(f"At least one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
+                        if str.src_mac is None and str.dst_mac is None and str.vlan_tagged is None and str.vlanid is None and str.pcp is None and str.src_ipv4 is None and \
+                            str.src_ipv6 is None and str.dst_ipv4 is None and str.dst_ipv6 is None and str.protocol is None and str.src_port is None and str.dst_port is None:
+                                raise ValueError(f"At least one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}")
                         # if not str.protocol and  str.src_port:
                         #     raise ValueError(f"if source port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
                         # if not str.protocol and  str.dst_port:
