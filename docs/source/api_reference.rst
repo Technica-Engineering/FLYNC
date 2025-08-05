@@ -285,6 +285,13 @@ MACsec Configuration
 
 .. autoclass:: flync.flync_4_security.macsec.IntegrityWithConfidentiality
 
+Firewall Configuration
+######################
+
+.. autoclass:: flync.flync_4_security.firewall.FirewallRule
+
+.. autoclass:: flync.flync_4_security.firewall.Firewall
+
 *********
 datatypes
 *********

@@ -15,8 +15,9 @@ import flync.flync_4_topology.system_topology
 from flync.flync_4_tsn import *
 import flync.flync_4_tsn
 import flync.flync_4_tsn.timesync
+import flync.flync_4_security.firewall
 
-generator = pydantic_mermaid.MermaidGenerator(flync.flync_4_security.macsec)
+generator = pydantic_mermaid.MermaidGenerator(flync.flync_4_ecu.controller)
 generator.generate_allow_list('', Relations.Both)
 deps = generator.generate_chart()[len('```mermaid\n'):-4]
 print(deps)
