@@ -20,8 +20,8 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
             dict(
                 name="a",
                 ports=[
-                    dict(name="b", silicon_port_no=-1, default_vlan_id=1, mii_config=Mii(mode="MAC")),
-                    dict(name="c", silicon_port_no=-1, default_vlan_id=1)
+                    dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=Mii(mode="MAC")),
+                    dict(name="c", silicon_port_no=1, default_vlan_id=1)
                 ],
                 vlans=[
                     VlanEntry(name="vlan10", id=1, default_priority=1, ports=["a"])
@@ -48,3 +48,15 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
     
     # test if connections[0].ecu_port belongs to our created Ecu
     # assert id(ecu.topology.connections[0].root.ecu_port) in [id(e) for e in ecu.ports]
+    # switches = Switch.model_validate(
+    #         dict(
+    #             name="a",
+    #             ports=[
+    #                 dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=Mii(mode="MAC")),
+    #                 dict(name="c", silicon_port_no=1, default_vlan_id=1)
+    #             ],
+    #             vlans=[
+    #                 VlanEntry(name="vlan10", id=1, default_priority=1, ports=["a"])
+    #             ]
+    #         )
+    #     )

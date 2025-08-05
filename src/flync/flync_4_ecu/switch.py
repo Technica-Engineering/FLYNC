@@ -189,5 +189,5 @@ class Switch(FlyncBaseModel):
                                 raise ValueError(f" EBS should be greater than max frame size. Ingress stream {ing.name}")
                             if ing.policer.ebs < ing.policer.cbs:
                                 raise ValueError(f" EBS should be greater than CBS. Ingress stream {ing.name}")
-        return True                  
+        return self              
                           
