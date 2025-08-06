@@ -139,16 +139,27 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
             self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
             
-        # If the switch port has CBS, idleslope must be less than link speed
+        # If the switch port has CBS, validate the CBS parameters
         
         speed = self.ecu_port.mdi_config.speed
         
         if self.switch_port.traffic_classes:
             for tr in self.switch_port.traffic_classes:
-                if tr.selection_mechanisms.type == "cbs":
+                if tr.selection_mechanisms and tr.selection_mechanisms.type == "cbs":
                         idleslope = tr.selection_mechanisms.idleslope
                         if idleslope > speed * 1000:
                             raise ValueError (f"Idleslope cannot be more than link speed. Switch Port {self.switch_port.name} of {ecu.name}")
+
+                        hilimit = tr.selection_mechanisms.hilimit
+                        lolimit = tr.selection_mechanisms.lolimit
+                        if (hilimit-lolimit)*1000 < 1522:
+                            raise ValueError (f"Hilimit - lolimit should be greater than max frame size. Switch Port {self.switch_port.name} of {ecu.name}")
+                        hilimit_ceil= idleslope/(speed*1000) * 1522
+                        if hilimit > hilimit_ceil:
+                            raise ValueError(f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}")
+                        lolimit_ceil= (idleslope - speed * 1000) / (speed * 1000) * 1522
+                        if lolimit < lolimit_ceil:
+                            raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}")
 
 
 class EcuPortToControllerInterface(EcuPortToXConnection):

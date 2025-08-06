@@ -39,10 +39,11 @@ def load_service_interfaces() -> ServiceInterface:
     
     
     someip_path=BASE_DIR / "someip"
+    service_interfaces=[]
     if someip_path.exists():
             yaml_files = list(someip_path.glob("*.yaml")) + list(someip_path.glob("*.yml"))
             logging.info(f"Found SOMEIP files: {[f.name for f in yaml_files]}")
-            service_interfaces=[]
+            
             if yaml_files:
                 for file in yaml_files:
                     with open(file, "r", encoding="utf-8") as file:
