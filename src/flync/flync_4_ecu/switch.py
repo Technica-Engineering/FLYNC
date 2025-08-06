@@ -9,6 +9,7 @@ import pydantic
 import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
+from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
@@ -118,6 +119,7 @@ class Switch(FlyncBaseModel):
     name: str
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
+    host_controller: Optional[ControllerInterface] = pydantic.Field(default=None)
     
     @model_validator(mode='after')
     def validate(self):
