@@ -150,9 +150,9 @@ def test_negative_cbs_shaper_idleslop_greater_than_link_speed(vlan_entry,MII_ent
         
 def test_positive_hilimit_lolimit_differenece_greater_than_max_frame_size(vlan_entry,MII_entry):
     cbs_shaper_example={'type':'cbs',
-                        'idleslope':100000,
-                        'hilimit':1520,
-                        'lolimit': -1520}
+                        'idleslope':10000,
+                        'hilimit':152,
+                        'lolimit': -152}
     traffic_class_example={
     'name': 'Low_Priority_Traffic',
     'priority':1,

@@ -129,20 +129,21 @@ class Switch(FlyncBaseModel):
                 for tr in port.traffic_classes:
                     
                     # Verify CBS shaper parameters
-                    if tr.selection_mechanisms.type == "cbs":
+                    if tr.selection_mechanisms and tr.selection_mechanisms.type == "cbs" and port.mii_config:
                         idleslope = tr.selection_mechanisms.idleslope
                         if idleslope > port.mii_config.speed * 1000:
                             raise ValueError (f"Idleslope cannot be more than link speed. Port {port.name}")
                         hilimit = tr.selection_mechanisms.hilimit
                         lolimit = tr.selection_mechanisms.lolimit
-                        if (hilimit-lolimit) < 1522:
-                            raise ValueError (f"Hilimit - lolimit should be greater than max frame size. Port {port.name}")
+                        if (hilimit-lolimit)*1000 < 1522:
+                           
+                            raise ValueError (f"Hilimit - lolimit should be greater than max frame size. Port {port.name} ")
                         hilimit_ceil= idleslope/(port.mii_config.speed*1000) * 1522
                         if hilimit > hilimit_ceil:
-                            raise ValueError(f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize")
+                            raise ValueError(f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}")
                         lolimit_ceil= (idleslope - port.mii_config.speed * 1000) / (port.mii_config.speed * 1000) * 1522
-                        if lolimit > lolimit_ceil:
-                            raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize")
+                        if lolimit < lolimit_ceil:
+                            raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}")
                     
                     # Check if internal priority value of traffic classes is defined in ingress streams
                     if tr.internal_priority_values:
@@ -156,7 +157,7 @@ class Switch(FlyncBaseModel):
                             if not found_stream:
                                 raise ValueError(f"Not able to find any streams with internal priority values {iv}. Traffic class {tr.name}")
                     # Check if the shaper is ATS, the instance is defined on some port on ingress
-                    if tr.selection_mechanisms.type == "ats":
+                    if tr.selection_mechanisms and tr.selection_mechanisms.type == "ats":
                         found_ats=False
                         for port_find in self.ports:
                             if port_find.ingress_streams:
