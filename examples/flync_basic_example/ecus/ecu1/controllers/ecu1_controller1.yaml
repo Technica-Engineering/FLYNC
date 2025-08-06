@@ -30,7 +30,7 @@ interfaces:
           rate: 5
           ceil: 10
           filter:
-            - src_ip: 19.2.2.2
+            - src_ipv4: 19.2.2.2
               prio: 0
           child_classes:
           - classid: 13
@@ -43,7 +43,7 @@ interfaces:
           rate: 5
           ceil: 10
           filter:
-            - src_ip: 19.2.2.1
+            - src_ipv4: 19.2.2.1
               prio: 1
           child_classes: 
     macsec_config: 

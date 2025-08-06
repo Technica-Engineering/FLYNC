@@ -19,7 +19,7 @@ ports:
     - name: stream1
       stream_identification: 
         - vlanid: 
-          src_ip: "10.10.5.5"
+          src_ipv4: "10.10.5.5"
           src_port: 40
           dst_port: 
             from_value: 4
