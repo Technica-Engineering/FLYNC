@@ -68,9 +68,9 @@ def parse_arguments():
     args=parser.parse_args()
     return args
 
-def parse_and_validate(example=None):
+def parse_and_validate(example=None,args=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
-    args=parse_arguments()
+    
     if example is not None:
         global BASE_DIR
         BASE_DIR=Path(example)
@@ -97,4 +97,5 @@ def parse_and_validate(example=None):
     
 
 if __name__ == "__main__":
-    parse_and_validate()
+    args=parse_arguments()
+    parse_and_validate(args=args)
