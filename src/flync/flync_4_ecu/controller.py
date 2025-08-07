@@ -54,6 +54,7 @@ class VirtualControllerInterface(FlyncBaseModel):
         for val in val_list:
             if val and not val.is_multicast:
                 raise ValueError("Address must be a Multicast Address. Unicast provided")
+        return val_list
     
 class ControllerInterface(FlyncBaseModel,UniqueName):
     """
