@@ -39,7 +39,7 @@ class VirtualControllerInterface(FlyncBaseModel):
     }
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field(..., min_length=1)
+    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
     multicast: Optional[List[Union[IPv4Address, IPv6Address]]] = pydantic.Field([])
 
     @field_validator('multicast', mode='after')
@@ -110,8 +110,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     @model_validator(mode='before')    
     @classmethod
     def validate_macsec_config(cls,value):
-        if 'macsec_config' in value:
-        
+        if 'macsec_config' in value and value['macsec_config'] is not None:
             
             if value['macsec_config']['mka_enabled'] == False and value['macsec_config']['macsec_mode'] != 'disabled':
                 raise ValueError(f" If MKA enabled is false, macsec mode should be disabled.{value['name']}")

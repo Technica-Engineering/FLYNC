@@ -81,7 +81,7 @@ class MulticastGroup(FlyncBaseModel):
     def validate_multicast_ip(cls, value):
         if not value.is_multicast:
             raise ValueError('Address is not a multicast address')
-
+        return value
 
 class VlanEntry(FlyncBaseModel):
     """

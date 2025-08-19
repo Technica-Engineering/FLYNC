@@ -51,16 +51,16 @@ def test_negative_controller_viface_wrong_vlanid(ipv4_entry: Ipv4AddressEntry):
         'mac_address': '00:11:22:33:44:55',
         'virtual_interfaces': [virtual_iface]})
 
-def test_negative_controller_viface_empty_addresses():
+def test_positive_controller_viface_empty_addresses():
     virtual_iface = {'name': 'viface_test',
                      'vlanid': 20,
                      'addresses': [],
                      'multicast': ['224.0.0.1']}
-    with pytest.raises(ValidationError) as e:
-       controller_iface = ControllerInterface.model_validate({
-        'name': 'controller_iface',
-        'mac_address': '00:11:22:33:44:55',
-        'virtual_interfaces': [virtual_iface]})
+
+    controller_iface = ControllerInterface.model_validate({
+    'name': 'controller_iface',
+    'mac_address': '00:11:22:33:44:55',
+    'virtual_interfaces': [virtual_iface]})
 
 def test_negative_controller_viface_missing_addresses():
     virtual_iface = {'name': 'viface_test',
