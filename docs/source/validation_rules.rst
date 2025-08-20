@@ -88,7 +88,14 @@ Policer
 ***********
 SomeIP
 ***********
-- For ever SOME/IP deployment in an ECU, the ip_address should be a valid IP address of a controller of that ECU.
+- For every SOME/IP deployment in an ECU, the ip_address should be a valid IP address of a controller of that ECU.
+- Every SOME/IP service used in the system should be deployed on one provider ECU and one or more consumer ECU(s).
+- All the SOME/IP services used in the system should use unique identifiers to identify services and their events/field notifiers/field getters/field setters/methods/eventgroups.
+- All the basic datatype restrictions shall be applied while defining input/output parameters of methods, events or fields.
+- Fire and Forget Methods of a SOME/IP Service shall not have any output parameters defined.
+- All Eventgroups should have atleast one event assigned to it.
+
+
 
 
 

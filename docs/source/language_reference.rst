@@ -22,6 +22,7 @@ The `ecus` folder contains several subfolders describing all the ECUs in the sys
 - 📁 ``switches/``
 - 📁 ``internal_topology/``
 - 📁 ``someip_deployment/``
+- 📁 ``someip/``
 - 📝 ``info.yaml``
 
 
@@ -107,7 +108,22 @@ Different ``type`` of internal connections:
 
 📁 ``someip_deployment/``
 """""""""""""""""""""""""
-tbd
+This directory contains individual SOME/IP service deployment files for each service that is either consumed or provided by the ECUs of the system.
+
+.. note:: This is a **non-mandatory** directory for the ECU configuration.
+
+
+📝 ``someip_service_deployment.yml``
+++++++++++++++++++++++++++++++++++++
+
+This file contains following configuration required to deploy a SOME/IP service that is either consumed/provided by a particular ECU of the system:
+
+- Consumed/Provided Service Instance configuration
+- Consumer/Provider ECU UDP Endpoint configuration
+- Consumer/Provider ECU TCP Endpoint configuration
+- Consumed/Provided Service SOME/IP and SD Timings configuration
+
+.. note:: There will be multiple such SOME/IP Service Deployment files to deploy all the SOME/IP services on each individual ECUs.
 
 📁 ``topology/``
 ^^^^^^^^^^^^^^^^
@@ -118,9 +134,22 @@ All the connections listed in this file shall be of the ``type`` ``ecu_port_to_e
 
 📁 ``someip/``
 ^^^^^^^^^^^^^^
-tbd
+This directory contains individual manifest files for all the SOME/IP services that are used in the system.
 
-----
+.. note:: This is a **non-mandatory** directory for the ECU configuration.
+
+📝 ``someip_service.yml``
++++++++++++++++++++++++++
+This file contains following configuration parameters required to create a manifest of a SOME/IP service used in the system:
+
+- Name of the SOME/IP Service
+- Unique Service Identifier of the SOME/IP Service
+- Optional configuration for the Fields used in the SOME/IP Service
+- Optional configuration for the Events used in the SOME/IP Service
+- Optional configuration for the Eventgroups used in the SOME/IP Service
+- Optional configuration for the Methods used in the SOME/IP Service
+
+.. note:: There will be multiple such manifest files to configure/define all the SOME/IP services used in the system.
 
 Schematics
 ---------------
@@ -195,10 +224,11 @@ Security-related Schematics
    :width: 1700px
    :align: left
 
-----
-
-
-
+SOME/IP and SOME/IP Deployment Schematics
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. image:: _static/images/schematics/someip_and_someip_deployment.png
+   :width: 1700px
+   :align: left
 
 
 
