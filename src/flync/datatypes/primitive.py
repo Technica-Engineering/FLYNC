@@ -40,6 +40,7 @@ class UInt8(BaseInt):
 
 class UInt16(BaseInt):
     """a 16 bit unsigned integer"""
+    name: str = pydantic.Field(default="UINT_16")
 
     type: typing.Literal["uint16"] = "uint16"  # type: ignore
     signed: typing.Literal[False] = False
@@ -51,7 +52,7 @@ class UInt16(BaseInt):
 
 class UInt32(BaseInt):
     """a 32 bit unsigned integer"""
-
+    name: str = pydantic.Field(default="UINT_32")
     type: typing.Literal["uint32"] = "uint32"  # type: ignore
     signed: typing.Literal[False] = False
     bit_size: typing.Annotated[int, pydantic.Field(gt=16, le=32, default=32)]
@@ -64,6 +65,7 @@ class UInt32(BaseInt):
 
 class UInt64(BaseInt):
     """a 64 bit unsigned integer"""
+    name: str = pydantic.Field(default="UINT_64")
 
     type: typing.Literal["uint64"] = "uint64"  # type: ignore
     signed: typing.Literal[False] = False
@@ -75,7 +77,7 @@ class UInt64(BaseInt):
 
 class SInt8(BaseInt):
     """a 8 bit signed integer"""
-
+    name: str = pydantic.Field(default="SINT_8")
     type: typing.Literal["sint8"] = "sint8"  # type: ignore
     signed: typing.Literal[True] = True
     bit_size: typing.Annotated[int, pydantic.Field(gt=0, le=8, default=8)]
@@ -86,7 +88,8 @@ class SInt8(BaseInt):
 
 class SInt16(BaseInt):
     """a 16 bit signed integer"""
-
+    
+    name: str = pydantic.Field(default="SINT_16")
     type: typing.Literal["sint16"] = "sint16"  # type: ignore
     signed: typing.Literal[True] = True
     bit_size: typing.Annotated[int, pydantic.Field(gt=8, le=16, default=16)]
@@ -97,7 +100,7 @@ class SInt16(BaseInt):
 
 class SInt32(BaseInt):
     """a 32 bit signed integer"""
-
+    name: str = pydantic.Field(default="SINT_32")
     type: typing.Literal["sint32"] = "sint32"  # type: ignore
     signed: typing.Literal[True] = True
     bit_size: typing.Annotated[int, pydantic.Field(gt=16, le=32, default=32)]
@@ -110,7 +113,7 @@ class SInt32(BaseInt):
 
 class SInt64(BaseInt):
     """a 64 bit signed integer"""
-
+    name: str = pydantic.Field(default="SINT_64")
     type: typing.Literal["sint64"] = "sint64"  # type: ignore
     signed: typing.Literal[True] = True
     bit_size: typing.Annotated[int, pydantic.Field(gt=32, le=64, default=64)]
