@@ -5,7 +5,7 @@ import re
 import abc
 import typing
 import pydantic
-from .service_interface import ServiceInterface
+from .service_interface import ServiceInterface,SomeIPTimings
 from .base import FlyncDocument
 if typing.TYPE_CHECKING:
     from flync.flync_model import Ecu
@@ -93,7 +93,8 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
         pydantic.Field(description='the UDP endpoint information', default=None)
     tcp_endpoint: typing.Optional[TCPDeployment] = \
         pydantic.Field(description='the TCP endpoint information', default=None)
-
+    someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for consumer service deployment")
+    
     @abc.abstractmethod
     def model_post_init(self, __context):
         return super().model_post_init(__context)
@@ -144,6 +145,7 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
         "extra": "forbid" 
     }
     type: typing.Literal['consumer'] = 'consumer'
+    someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for consumer service deployment")
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)
@@ -161,6 +163,7 @@ class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
         "extra": "forbid" 
     }
     type: typing.Literal['provider'] = 'provider'
+    someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for provider service deployment")
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)
