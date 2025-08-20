@@ -218,9 +218,28 @@ def is_multicast(v):
         raise ValueError('provided ip is not a multicast address')
     return v
 
+class SDTimings(pydantic.BaseModel):
+    """
+    SOME/IP-SD timings configuration
+    """
+    initial_delay: int = pydantic.Field(ge=0, le=10, description="Initial delay in milliseconds: This parameter keeps back service offers to pack more entries together.", default=10)
+    repetitions_base_delay: int = pydantic.Field(ge=0, le=30, description="Repetitions Base delay in milliseconds: This parameter helps in fast startup and to make startup more robust.Loss of the first offer results in this delay.", default=30)
+    repetitions_max: int = pydantic.Field(ge=0, le=3, description="Number of repetitions while doubling delay", default=3)
+    offer_cyclic_delay: int = pydantic.Field(ge=0, le=1000, description="Offer cyclic delay in milliseconds: This parameter keeps system alive with cyclic offer.", default=1000)
+    ttl: int = pydantic.Field(ge=0, le=3000, description="Time to live in milliseconds: This parameter determines how fast to age out state.", default=3000)
+    request_response_delay: int = pydantic.Field(ge=0, le=10, description="Request response delay in milliseconds: This parameter keeps back subscribes to pack more entries together.", default=10)
+
+class SomeIPTimings(pydantic.BaseModel):
+    """
+    SOME/IP timings configuration
+    """
+    debounce_time: int = pydantic.Field(ge=0, description="Debounce time in milliseconds: This time is applicable for all SOME/IP Messages like events, field notifiers, Method Request/Response, etc. ", default=0)
+    max_occupancy_time: int = pydantic.Field(ge=0, description="Maximum occupancy time in milliseconds: This time is applicable for aggregation all SOME/IP Messages like events, field notifiers, Method Request/Response, etc.", default=0)
+    request_response_delay: typing.Optional[int] = pydantic.Field(ge=0, le=10, description="Request response delay in milliseconds: This parameter defines the minimum and maximum allowed timing to answer a request.", default=10)
+    sd_timings: SDTimings = pydantic.Field(description="SOME/IP-SD timings configuration")
+
 class SDConfig(pydantic.BaseModel):
     """allows to configure the SOME/IP Service-Discovery."""
-    offer_cycle: int = pydantic.Field(default=1, description="defines the offer-cycle time of the service discovery in seconds")
     ip_address: typing.Annotated[pydantic.IPvAnyAddress, pydantic.BeforeValidator(is_multicast)] \
         = pydantic.Field(description="IP on which the service discovery operates")
     port: typing.Annotated[int, pydantic.Field(gt=0, lt=65535)] \
