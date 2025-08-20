@@ -2,7 +2,7 @@ __header__:
   imports:
     - './examples/flync_basic_example/someip/ets.flync.yml'
 type: consumer
-service: '__anchor__!!!service_0x103_0'
+service: '__anchor__!!!service_0x101_0'
 instance_id: 1
 ip_address: 10.0.0.1
 udp_endpoint:
