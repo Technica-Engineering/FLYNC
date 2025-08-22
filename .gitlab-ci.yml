@@ -63,7 +63,7 @@ pages:
     - python ./uml/create_mermaid.py
     - python -m sphinx.cmd.build -b html ./docs/source public
   rules:
-    - if: $CI_MERGE_REQUEST_APPROVED && $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
   artifacts:
     paths:
       - public
