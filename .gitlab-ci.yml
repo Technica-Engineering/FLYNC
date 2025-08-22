@@ -39,9 +39,9 @@ pytest:
     - pytest --cov --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
     - coverage xml
     - coverage report
-  only:
-    - branches
-    - merge_requests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != "main"
+  
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     when: always
@@ -54,17 +54,16 @@ pytest:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+        
 pages:
-  # rules:
-  #   - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
   stage: deploy
   script:
     - pip install --upgrade pip
     - pip install .[docs]
     - python ./uml/create_mermaid.py
     - python -m sphinx.cmd.build -b html ./docs/source public
-  only:
-    - merge_requests
+  rules:
+    - if: $CI_MERGE_REQUEST_APPROVED && $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
   artifacts:
     paths:
       - public
