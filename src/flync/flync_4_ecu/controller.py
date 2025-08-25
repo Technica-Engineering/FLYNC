@@ -130,6 +130,18 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
             htb.validate(self.name,controller_name)
         return self
     
+    def validate_firewall(self,controller):
+        """
+        Validates the htb config.
+
+        Raises:
+            ValueError: If the config is wrong or inconsistent.
+        """
+        if self.firewall is not None:
+            firewall=self.firewall
+            firewall.validate(self,controller)
+        return self
+    
             
 
 
@@ -171,4 +183,13 @@ class Controller(FlyncBaseModel,UniqueName):
         """
         for iface in self.interfaces:
             iface.validate_htb(self.name)
+        return self
+    
+    @model_validator(mode='after')
+    def validate_firewall(self):
+        """
+        validate the htb config for each interfaces
+        """
+        for iface in self.interfaces:
+            iface.validate_firewall(self)
         return self
