@@ -13,22 +13,22 @@ from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_ecu.switch import Switch
 from flync.flync_4_metadata.info import Information
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
-    from flync.flync_4_topology.system_topology import SystemTopology
-    from flync.flync_4_someip import ServiceInterface,SomeIPConfig
+
+from flync.flync_4_ecu.ecu import Ecu
+from flync.flync_4_topology.system_topology import SystemTopology
+from flync.flync_4_someip import ServiceInterface,SomeIPConfig
     
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
-    ecus: List['Ecu']
-    system_topology: 'SystemTopology'
-    info: 'Information'
-    someip_services: List['ServiceInterface'] \
+    ecus: List[Ecu] 
+    system_topology: SystemTopology
+    info: Information
+    someip_config: SomeIPConfig \
         = pydantic.Field(
-            default=[], 
-            description="contains all the SOME/IP service interfaces")
+            default=None, 
+            description="contains the SOME/IP config for the entire system.")
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
@@ -43,7 +43,7 @@ class FlyncModel(FlyncBaseModel):
     @classmethod
     def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
         """Create a FlyncModel instance from ECUs and topology."""
-        return cls.model_construct(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
+        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
@@ -85,37 +85,4 @@ class FlyncModel(FlyncBaseModel):
         return self.system_topology.model_dump()
 
 
-# ENUM DUMPER CLASS
 
-class EnumDumper(yaml.Dumper):
-    def represent_data(self, data):
-        if isinstance(data, Enum):  # Convert Enum to its value
-            return self.represent_data(data.value)
-        return super().represent_data(data)
-    def increase_indent(self, flow=False, indentless=False):
-        # Ensure consistent indentation for nested structures
-        return super(EnumDumper, self).increase_indent(flow, False)
-
-
-from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_4_metadata.info import Information
-from flync.flync_4_someip.service_interface import ServiceInterface
-
-res = FlyncModel.model_rebuild(
-    _types_namespace = dict(
-        Ecu=Ecu,
-        EcuPort=EcuPort,
-        SystemTopology=SystemTopology,
-        ServiceInterface=ServiceInterface,
-        info=Information
-        
-    )
-)
-
-__all__ = [
-    "Ecu",
-    "SystemTopology",
-    "ServiceInterface",
-    "Information"
-]

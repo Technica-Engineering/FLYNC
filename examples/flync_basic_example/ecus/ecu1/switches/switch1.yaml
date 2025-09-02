@@ -53,7 +53,24 @@ ports:
         idleslope: 20000
         hilimit: 300
         lolimit: -1000
-  
+  macsec_config: 
+      vlan_bypass:
+        - 63
+        - 64
+        - 65
+      mka_enabled: True
+      hello_time: 1000
+      bounded_hello_time: 2000
+      life_time: 100000
+      sak_retire_time: 20000
+      macsec_mode: integrity
+      kay_on: True
+      key_role: key_server
+      delay_protect: False
+      participant_activation: always
+      cipher_preference: 
+        - type: integrity_without_confidentiality
+          offset_preference: 0
       
 
 - name: couplingPort_from_switch1_to_internal_controller

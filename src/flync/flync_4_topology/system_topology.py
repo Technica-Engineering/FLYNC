@@ -84,15 +84,14 @@ class ExternalConnection(FlyncBaseModel):
         #Check timesync validity
         
         for c in self.ecu1_port.ecu.topology.connections:
-            if c.root.type=='ecu_port_to_switch_port':
+            if c.root.type=='ecu_port_to_switch_port' and c.root.ecu_port.name == self.ecu1_port.name:
                 comp1=c.root.switch_port
-            if c.root.type=='ecu_port_to_controller_interface':
+            if c.root.type=='ecu_port_to_controller_interface'and c.root.ecu_port.name == self.ecu1_port.name:
                 comp1=c.root.iface
-        for c in self.ecu2_port.ecu.topology.connections:
-            if c.root.type=='ecu_port_to_switch_port':
+        for c in self.ecu2_port.ecu.topology.connections :
+            if c.root.type=='ecu_port_to_switch_port' and c.root.ecu_port.name == self.ecu2_port.name:
                 comp2=c.root.switch_port
-            if c.root.type=='ecu_port_to_controller_interface':
- 
+            if c.root.type=='ecu_port_to_controller_interface'and c.root.ecu_port.name == self.ecu2_port.name:
                 comp2=c.root.iface
         
         ptp_roles_1=comp1.ptp_config
@@ -118,17 +117,17 @@ class ExternalConnection(FlyncBaseModel):
                     raise ValueError(f"Incompatible PTP domain: Domain ID {domain} in {comp1.name} of {self._ecu2_port.name} and{comp2.name} of {self._ecu2_port.name}")
         # Check if macsec_config is compatible
         
-        macsec1 = self.comp1.macsec_config
-        macsec2 = self.comp2.macsec_config
+        macsec1 = comp1.macsec_config
+        macsec2 = comp2.macsec_config
         
         if (macsec1 and not macsec2) or (macsec2 and not macsec1):
-            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have macsec config")
-        if macsec1.mka_enabled == False and macsec2.mka_enabled == True:
-            raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
-        if macsec1.mka_enabled == True and macsec2.mka_enabled == False:
-            raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
-        if macsec1.macsec_mode != macsec2.macsec_mode:
-            raise ValueError(f"Both port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have similar macsec_mode")
+            raise ValueError(f"Incomplete MACSec Config. Both components {comp1.name} and  {comp2.name} should have macsec config")
+        if macsec1 and macsec2 and macsec1.mka_enabled == False and macsec2.mka_enabled == True:
+            raise ValueError(f"MacSec should be enabled in both components {comp1.name} and  {comp2.name}")
+        if macsec1 and macsec2 and macsec1.mka_enabled == True and macsec2.mka_enabled == False:
+            raise ValueError(f"MacSec should be enabled in both components {comp1.name} and {comp2.name}")
+        if macsec1 and macsec2 and macsec1.macsec_mode != macsec2.macsec_mode:
+            raise ValueError(f"Both components {comp1.name} and  {comp2.name} should have similar macsec_mode")
         
         self.logger.info(f"MACSec config of system valid.")
 
