@@ -63,7 +63,7 @@ interfaces:
       participant_activation: always
     firewall:
       default_action: drop
-      rules:
+      input_rules:
         - name: allow_someip_vlan_multicast
           action: accept
           pattern: #{FrameFilter}
@@ -78,3 +78,36 @@ interfaces:
                 from_value: 30490
                 to_value: 30509
             vlan_tagged: true
+      forward_rules:
+        - name: forward_someip_vlan_multicast
+          action: accept
+          pattern: #{FrameFilter}
+            src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
+              address: 10.0.0.2
+              ipv4netmask : 255.255.255.0
+
+            dst_ipv4: 
+              address: 10.0.0.1
+              ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
+            dst_port:
+                from_value: 30490
+                to_value: 30509
+            vlan_tagged: true
+      output_rules:
+        - name: allow_someip_vlan_multicast
+          action: drop
+          pattern: #{FrameFilter}
+            src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
+              address: 10.0.0.2
+              ipv4netmask : 255.255.255.0
+
+            dst_ipv4: 
+              address: 10.0.0.1
+              ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
+            dst_port:
+                from_value: 30490
+                to_value: 30509
+            vlan_tagged: true
+      
+
+
