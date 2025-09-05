@@ -41,7 +41,7 @@ class FlyncModel(FlyncBaseModel):
         return self
 
     @classmethod
-    def from_ecus_and_topology(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
+    def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
         """Create a FlyncModel instance from ECUs and topology."""
         return cls.model_construct(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
 

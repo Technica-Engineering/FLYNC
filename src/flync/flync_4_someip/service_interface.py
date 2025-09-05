@@ -4,6 +4,9 @@ import typing
 import warnings
 import pydantic
 import ipaddress
+import logging
+import yaml
+from pathlib import Path
 from flync.datatypes import AllTypes
 from .base import FlyncDocument
 
@@ -211,6 +214,16 @@ class ServiceInterface(pydantic.BaseModel):
             if field not in all_fields_in_eg:
                 warnings.warn(f"Field '{field.name}' is not assigned to an eventgroup")
         return self
+    
+    @classmethod
+    def load_from_folder(cls, service_interface_path: Path) -> "ServiceInterface":
+        """Load ECU data from its folder."""
+        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')  
+        if service_interface_path.exists():
+            with open(service_interface_path, "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    service_interface = cls.model_validate(data)
+        return service_interface
 
 def is_multicast(v):
     """returns True if a provided ip address is multicast"""
