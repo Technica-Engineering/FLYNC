@@ -74,6 +74,21 @@ def parse_arguments():
     args=parser.parse_args()
     return args
 
+def get_vsm_config(ecus):
+    vsm_master_config = []
+    for ecu in ecus:
+        for controller in ecu.controllers:
+            for interface in controller.interfaces:
+                if interface.vsm_consumer_config is not None:
+                    key = ecu.name + "." + controller.name + "." + interface.name 
+                    vsm_master_config.append({key: interface.vsm_consumer_config})
+    for ecu in ecus:
+        for controller in ecu.controllers:
+            for interface in controller.interfaces:
+                if interface.vsm_master:
+                    interface.vsm_master_config = vsm_master_config
+    return ecus
+
 def load_model(base_dir =None,args=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
     
@@ -88,7 +103,7 @@ def load_model(base_dir =None,args=None):
     service_interfaces=load_service_interfaces(base_dir = base_dir)
     # Second Step: Parse all the ECUs.
     ecus = load_ecus(base_dir = base_dir)
-    
+    ecus = get_vsm_config(ecus)
     
     # Third Step: Parse the system topology
     system_topology = load_system_topology(base_dir = base_dir)
@@ -102,7 +117,7 @@ def load_model(base_dir =None,args=None):
 
     # Sixth step: Make the FLYNC model
     conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig)
-     
+    print(conf_model.ecus[0].controllers[0].interfaces[0].vsm_master_config)
     return conf_model
 
 

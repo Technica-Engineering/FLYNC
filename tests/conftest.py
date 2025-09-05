@@ -109,6 +109,7 @@ def switch_port():
     switch_port = SwitchPort(name='valid_switch_port', default_vlan_id=1, silicon_port_no=-1)
     yield switch_port
 
+
 @pytest.fixture(scope='session')
 def controller(virtual_controller_interface):
     ctrl = Controller(

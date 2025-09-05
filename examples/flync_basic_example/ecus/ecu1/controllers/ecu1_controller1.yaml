@@ -70,7 +70,6 @@ interfaces:
             src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
-
             dst_ipv4: 
               address: 10.0.0.1
               ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
@@ -108,6 +107,4 @@ interfaces:
                 from_value: 30490
                 to_value: 30509
             vlan_tagged: true
-      
-
-
+    vsm_master: True

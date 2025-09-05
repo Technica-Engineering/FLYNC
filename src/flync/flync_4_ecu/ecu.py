@@ -34,10 +34,10 @@ class Ecu(FlyncBaseModel,UniqueName):
     }
     name: str
     ports: List['EcuPort'] = pydantic.Field(min_length=1)
-    controllers: List['Controller']
-    switches: Optional[List['Switch']]
-    topology: 'InternalTopology'
-    info: "Information"
+    controllers: List['Controller'] = pydantic.Field()
+    switches: Optional[List['Switch']] = pydantic.Field(default = [])
+    topology: 'InternalTopology' = pydantic.Field()
+    info: "Information" = pydantic.Field()
     someip_deployments: typing.List[
         typing.Annotated[
             typing.Union[

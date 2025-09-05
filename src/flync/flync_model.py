@@ -17,7 +17,6 @@ from flync.flync_4_metadata.info import Information
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_4_someip import ServiceInterface,SomeIPConfig
-    
 
 
 # BASE CLASS FOR FLYNC MODEL
@@ -38,6 +37,14 @@ class FlyncModel(FlyncBaseModel):
         allows the children attributes to access ._ecu
         """
         self.system_topology.validate(self)
+        return self
+    
+    @pydantic.model_validator(mode='after')
+    def validate_vsm(self):
+        """
+        validates the VSM config for the system
+        """
+        VSMConfig.validate(self.ecus)
         return self
 
     @classmethod

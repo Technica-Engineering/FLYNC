@@ -21,3 +21,22 @@ interfaces:
         sync_timeout: 3
         followup_timeout: 10
     htb:
+    vsm_consumer_config:
+      efuse_id: 102
+      control_bit_position: 12
+      global_state_participant:
+        parking: True
+        veh_off_user_on: False
+        veh_on_user_on: False
+        veh_on_user_off: True
+      functional_state_participant:
+        entertainment_system: True
+        critical_ps: False
+        ext_lights: False
+        int_lights: False
+      functional_state_requester: False
+      class_id: C
+      power_distributor:
+          name: PD_B
+          id: 202
+          max_efuses_connected: 5
