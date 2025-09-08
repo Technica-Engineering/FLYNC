@@ -63,6 +63,13 @@ instance/
 # Scrapy stuff:
 .scrapy
 
+# Examples
+examples/
+
+# Library exports
+exports/
+
+
 # Sphinx documentation
 docs/_build/
 

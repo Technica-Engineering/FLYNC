@@ -14,6 +14,13 @@ interfaces:
             ipv4netmask: "255.255.255.0"
         multicast:
           - "224.0.0.1"
+      - name: vlan60
+        vlanid: 60
+        addresses: 
+          - address: "10.0.0.6"
+            ipv4netmask: "255.255.255.0"
+        multicast:
+          - "224.0.0.6"
     ptp_config:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF3344,0
