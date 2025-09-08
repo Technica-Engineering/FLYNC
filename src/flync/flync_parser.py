@@ -47,14 +47,15 @@ def load_service_interfaces(base_dir) -> list[ServiceInterface]:
     
     if not isinstance(base_dir,Path):
         base_dir = Path(base_dir)
-    for service_interface_path in someip_dir.iterdir():
-        try:
-            service_interface = ServiceInterface.load_from_folder(service_interface_path)
-            service_interfaces.append(service_interface)
-            print(f"Successfully loaded service interface {service_interface.name}")
-        
-        except ValidationError as e:
-                print(f"Validation error in service interface: {service_interface_path.name}")
+    if os.path.isdir(someip_dir):
+        for service_interface_path in someip_dir.iterdir():
+            try:
+                service_interface = ServiceInterface.load_from_folder(service_interface_path)
+                service_interfaces.append(service_interface)
+                print(f"Successfully loaded service interface {service_interface.name}")
+            
+            except ValidationError as e:
+                    print(f"Validation error in service interface: {service_interface_path.name}")
     return service_interfaces
 
 def load_flync_metadata(base_dir) -> Information:
