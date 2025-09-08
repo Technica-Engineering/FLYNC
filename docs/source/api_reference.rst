@@ -311,3 +311,18 @@ ValueRange
 
 .. autoclass:: flync.datatypes.value_range.ValueRange
 
+
+****************
+flync_4_vsm
+****************
+
+VSM Configuration
+####################
+
+.. autoclass:: flync.flync_4_vsm.vsm.VSMConfig
+
+.. autoclass:: flync.flync_4_vsm.vsm.PowerDistributor
+
+.. autoclass:: flync.flync_4_vsm.vsm.FunctionalStates
+
+.. autoclass:: flync.flync_4_vsm.vsm.GlobalStates

@@ -11,10 +11,10 @@ class GlobalStates(FlyncBaseModel):
     Represents the Global state parameters that can be set in the VSM consumer config.
 
     Args:
-        parking (bool): 
-        veh_off_user_on (bool):
-        veh_on_user_on (bool):
-        veh_on_user_off (bool):
+        - parking (bool): 
+        - veh_off_user_on (bool):
+        - veh_on_user_on (bool):
+        - veh_on_user_off (bool):
     """
     model_config = {
         "extra": "forbid" 
@@ -27,13 +27,13 @@ class GlobalStates(FlyncBaseModel):
     
 class FunctionalStates(FlyncBaseModel):
     """
-    Represents the Functionmal state parameters that can be set in the VSM consumer config.
+    Represents the Functional state parameters that can be set in the VSM consumer config.
 
     Args:
-        entertainment_system (bool):
-        critical_ps (bool):
-        ext_lights (bool): 
-        int_lights (bool):
+        - entertainment_system (bool):
+        - critical_ps (bool):
+        - ext_lights (bool): 
+        - int_lights (bool):
         
     """
     model_config = {
@@ -49,9 +49,9 @@ class PowerDistributor(FlyncBaseModel):
     Represent the attributes of the power distributor if present in the VSM consumer config.
     
     Args:
-        name(str): name of the power distributor.
-        id(int): unique ID of the power distributor.
-        max_efuses_connected(int): max number of controllers powered by the power distributor.
+        - name(str): name of the power distributor.
+        - id(int): unique ID of the power distributor.
+        - max_efuses_connected(int): max number of controllers powered by the power distributor.
     """
     model_config = {
         "extra": "forbid" 
@@ -70,9 +70,9 @@ class VSMConfig(FlyncBaseModel):
         - control_bit_position (int) : The bit position in the ECU control message used for powering on the controller.
         - global_state_participant (GlobalStates): Represents the Global States services that are part of the controller.
         - functional_state_participant (FunctionalStates): Represents the Function States services that are part of the controller.
-        - functional_state_requester (bool): 
+        - functional_state_requester (bool): Allows an ECU to request functional states of other ECU
         - class_id(Literal): represents the class of ECU. A,B or C.
-        - shutdown_time (int): 
+        - shutdown_time (int): The time ECU takes to shut down after the last control message is received
         - consumption_group (int): Represents the consumption group the controller is a part of.
     
     """
