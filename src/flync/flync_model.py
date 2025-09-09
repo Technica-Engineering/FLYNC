@@ -50,7 +50,8 @@ class FlyncModel(FlyncBaseModel):
     @classmethod
     def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
         """Create a FlyncModel instance from ECUs and topology."""
-        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_services=someipconfig)
+        
+        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_config=someipconfig)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""

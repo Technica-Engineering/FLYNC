@@ -242,13 +242,13 @@ def validate_all(
         info = load_metadata(config_dir)
 
         # Create and validate FlyncModel
-        conf_model = FlyncModel.from_ecus_and_topology(
+        conf_model = FlyncModel.build_model(
             ecus, topology, info, someip_config
         )
 
         if not quiet:
             console.print(f"[green]Full model validated successfully![/green]")
-            console.print(f"SOME/IP Services: {conf_model.someip_services}")
+            console.print(f"SOME/IP Services: {conf_model.someip_config}")
             if verbose:
                 console.print(Panel(str(conf_model), title="Flync Model Details"))
         return conf_model

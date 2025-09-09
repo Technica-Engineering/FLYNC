@@ -118,7 +118,6 @@ def load_model(base_dir =None,args=None):
 
     # Sixth step: Make the FLYNC model
     conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig)
-    print(conf_model.ecus[0].controllers[0].interfaces[0].vsm_master_config)
     return conf_model
 
 
