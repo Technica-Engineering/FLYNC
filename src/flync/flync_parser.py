@@ -23,7 +23,7 @@ def load_ecus(base_dir) -> list[Ecu]:
                 ecu = Ecu.load_from_folder(ecu_path.name, base_dir)  # Pass BASE_DIR dynamically
                 ecus.append(ecu)
                 print(f"Successfully loaded ECU: {ecu.name}")
-            except ValidationError as e:
+            except (ValueError,ValidationError) as e:
                 print(f"Validation error in ECU {ecu_path.name}: {e}")
     return ecus
 

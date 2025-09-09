@@ -98,7 +98,8 @@ class Ecu(FlyncBaseModel,UniqueName):
         if ecu_ports_path.exists():
             yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(ecu_ports_path.glob("*.yml"))
             logger.info(f"Found ECU Port files: {[f.name for f in yaml_files]}")
-
+            if (len(yaml_files) > 1):
+                raise ValueError(f"Multiple ECU port files found for {ecu_name}")
             if yaml_files:
                 with open(yaml_files[0], "r", encoding="utf-8") as file:
                     data = yaml.load(file, yaml.SafeLoader)
@@ -123,6 +124,8 @@ class Ecu(FlyncBaseModel,UniqueName):
         if int_topology_path.exists():
             yaml_files = list(int_topology_path.glob("*.yaml")) + list(int_topology_path.glob("*.yml"))
             logger.info(f"Found Internal Topology files: {[f.name for f in yaml_files]}")
+            if (len(yaml_files) > 1):
+                raise ValueError(f"Multiple internal topology files found for {ecu_name}")
             if yaml_files:
                 with open(yaml_files[0], "r", encoding="utf-8") as file:
                         int_topology = yaml.load(file, yaml.SafeLoader)
