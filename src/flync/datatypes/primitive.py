@@ -139,7 +139,7 @@ class Float64(BaseFloat):
     type: typing.Literal["float64"] = "float64"  # type: ignore
     bit_size: typing.Annotated[int, pydantic.Field(ge=33, le=64, default=64)]
     max_applicative_value: typing.Annotated[
-        float, pydantic.Field(gt=-1.7976931348623157e308, lt=1.7976931348623157e308)
+        float, pydantic.Field(ge=-1.7976931348623157e308, le=1.7976931348623157e308)
     ] = pydantic.Field(
         description=BaseFloat.MAX_APPLICATIVE_VALUE_DESC, default=1.7976931348623157e308
     )

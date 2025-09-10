@@ -77,10 +77,13 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
     :rtype: [type]
     """
     type: str
-    service: SERVICE_OBJ_OR_TUPLE =\
-        pydantic.Field(
-            description='The service to deploy'
-        )
+    service: typing.Annotated[
+            int, 
+            pydantic.BeforeValidator(lambda v: int(v, 16) if isinstance(v, str) else v),
+            pydantic.Field(gt=0, strict=True),
+            pydantic.PlainSerializer(hex, return_type=int)
+        ] \
+        = pydantic.Field(description="identifies the service")
     instance_id: typing.Annotated[int, pydantic.Field(gt=0, lt=0xffff)] =\
         pydantic.Field(
             description='The id of the service instance'
@@ -107,22 +110,18 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
 
     @pydantic.field_validator('service', mode='after')
     @classmethod
-    def _lookup_service_from_name_or_tuple(cls, value: SERVICE_OBJ_OR_TUPLE):
-        if isinstance(value, ServiceInterface):
-            return value
-        # we have to lookup the service by tuple
-        match = re.search(r'__anchor__!!!service_(0x[0-9a-fA-F]+|\d+)_(\d+)', value)
-        assert match, f'invalid anchor {value} provided'
-        service_id_str, major_version_str = match.groups()
-        service_id = int(service_id_str, 16)
-        major_version = int(major_version_str)
-        service = ServiceInterface.INSTANCES.get((service_id, major_version))
+    def _lookup_service_from_id(cls, value):
+        
+        service_id = value
+        
+        
+        service = ServiceInterface.INSTANCES.get((service_id))
         assert service, f'did not find a service definition matching the provided key "{value}"'
         return service
     
     @pydantic.field_serializer('service')
     def _serialize_field_as_service(self, service: ServiceInterface):
-        return service.name
+        return service.service_id
     
     def __str__(self) -> str:
         _str = f'\n{self.type.capitalize()}: {self.service.name}[0x{self.service.service_id:02x}:{self.service.major_version}]'

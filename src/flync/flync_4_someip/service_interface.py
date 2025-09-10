@@ -202,7 +202,7 @@ class ServiceInterface(pydantic.BaseModel):
         = pydantic.Field(default=[], description="methods of the service")
 
     def model_post_init(self, __context):
-        self.INSTANCES[(self.service_id, self.major_version)] = self
+        self.INSTANCES[(self.service_id)] = self
         return super().model_post_init(__context)
 
     @pydantic.model_validator(mode="after")

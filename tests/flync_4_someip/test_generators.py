@@ -20,7 +20,7 @@ def test_pyvsomeip_generator(tmp_path):
         ]
     )
     depl = SomeIpServiceProviderDeployment(
-        service=s,
+        service=1,
         instance_id=1,
         ip_address='160.48.199.101',
         udp_endpoint= UDPDeployment(port=35401),

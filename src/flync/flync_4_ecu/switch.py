@@ -49,7 +49,7 @@ class SwitchPort(FlyncBaseModel,UniqueName):
     @model_validator(mode='before')    
     @classmethod
     def validate_macsec_config(cls,value):
-        if 'macsec_config' in value:
+        if 'macsec_config' in value and value['macsec_config'] is not None:
             if value['macsec_config']['mka_enabled'] == False and value['macsec_config']['macsec_mode'] != 'disabled':
                 raise ValueError(f" If MKA enabled is false, macsec mode should be disabled.{value['name']}")
             if value['macsec_config']['life_time'] < value['macsec_config']['hello_time']:
