@@ -8,451 +8,1055 @@ ECU Configuration
 
 In this chapter, we will guide you through the process of configuring an ECU entity using FLYNC.
 
-.. attention:: **FLYNC** has been designed to cover all of the different use cases and device variants presented in this chapter. If your use case does not match any of them, feel free to reach out to the authors listed in the project metadata, 
+.. attention:: **FLYNC** has been designed to cover all of the different use cases and device variants presented in this chapter. If your use case does not match any of them, feel free to reach out to the authors. 
 
 General Configuration
 ^^^^^^^^^^^^^^^^^^^^^
 
-.. note:: Any ECU entity shall present some common features independently of the variant to be configured. This confioguration is mandatory for the ECU to be validated by the model.
+.. note:: Any ECU entity shall present some common features independently of the variant to be configured. This configuration is mandatory for the ECU to be validated by the model.
 
 A new ECU must have its own directory located under the 📁 ``ecus/`` folder. At the same time, some subfolders need to be added (some remain optional) to locate the individual configuration files for each element of the ECU.
 
-Mandatory dirs to add inside the new 📁 ``ecu1/``:
+**Mandatory dirs to add inside the new 📁 ecu1/:**
 
 - 📁 ``ports/``
 - 📁 ``controllers/``
 - 📁 ``internal_topology/``
 
-Inside 📁 ``ports/`` directory, a single file is expected, that contains the physical and logical information about the ECU ports, which are the connection points to other ECUs of the system
+Inside 📁 ``ports/`` directory, a single file is expected, that contains the physical and logical information about the ECU ports, which are the connection points to other ECUs of the system.
 
-.. important:: The name for the ECU ports file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+Inside 📁 ``controllers/`` directory, there will be as many files as host controllers available in the configured ECU.
+
+Inside 📁 ``internal_topology/`` directory, a single file is expected, that contains the different internal connections between the sub-components of the configured ECU.
+
+.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+
+.. important:: The name for the directory must be respected (``ports/``, ``controllers/``, ``internal_topology/``).
+
+**Mandatory files to add inside the new 📁 ecu1/:**
+
+- 📝 ``info.yaml``
+
+This file will include the metadata for the newly configured ECU.
+
+**Optional dirs to add inside the new 📁 ecu1/:**
+
+- 📁 ``switches/``
+- 📁 ``someip_deployment/``
+
+Inside 📁 ``switches/`` directory, there will be as many files as switches available in the configured ECU.
+
+Inside 📁 ``someip_deployment/`` directory, there will be as many files as deployed SOME/IP service interfaces in the configured ECU.
+
+.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+
+.. important:: The name for the directory must be respected (``switches/``, ``someip_deployment/``).
+
+ECU Variants (examples)
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Single controller, single (virtual) interface, external PHY
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/single_controller_single_iface_ext_PHY.png
+   :width: 700px
 
 
-**Configuring an ECU port with external PHY**
-
-|
-
-
-
-.. image:: ./_static/images/Port.png
-   :width: 300px
-   :align: left
-
-
-**ports.yaml** 📝
-
-.. code-block:: yaml
-
-   ports: 
-   - name: ECU1_Port1
-     mii_config:
-      type: rmii
-      speed: 1000
-      mode: phy
-     mdi_config:
-      mode: BASE-T1
-      speed: 100
-      duplex: full
-      role: master
-      autonegotiation: false
-
-|
-
-
-**Configuring an ECU port with integrated PHY**
-
-
-
-.. image:: ./_static/images/Port_with_integrated_phy.png
-   :width: 500px
-   :align: center
-
-ports.yaml
+*ecu1_ports.yaml*
 
 .. code-block:: yaml
 
-   ports: 
-   - name: ECU1_Port1
-     mdi_config:
-      mode: BASE-T1
-      speed: 100
-      duplex: full
-      role: master
-      autonegotiation: false
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
 
+.. note:: The MDI configuration must be compliant with that of the other ECU to which the port is connected to. In this case, ``mode``, ``speed`` and ``duplex`` must match; while ``role`` must oppose the other ECU config (i.e., if slave in the connected ECU, master shall be configured).
 
+.. note:: The MII configuration must be compliant with that of the ECU controller configuration. In this case, ``type`` and ``speed`` must match; while ``mode`` must oppose the controller interface config (i.e., if mac in the controller interface, phy shall be configured).
 
-----------------
-
-**Cofiguring a controller with external PHY.**
-
-|
-
-.. image:: ./_static/images/Controller_with_phy.png
-   :width: 800px
-   :align: center
-
-Controller_A.yaml
-
+*ecu1_controller1.yaml*
 
 .. code-block:: yaml
 
-   name: Controller_A
+   name: ecu1_controller1
    interfaces:
-   -  name: Iface_1
-      mac_address: 10:10:10:22:22:22
-      mii_config:
-        type: RMII
-        speed: 100
-        mode: PHY
-      virtual_interfaces:
-      -  name: vlan10
-         vlanid: 10
-         addresses:
-         - address: "10.0.10.101"
-           ipv4netmask: "255.255.255.0"
-         multicast:
-         -  "224.0.10.11"
-      -  name: vlan20
-         vlanid: 20
-         addresses:
-         - address: "10.0.20.101"
-           ipv4netmask: "255.255.255.0"
-         multicast:
-   ptp_config:
-   macsec_config:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 0
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 239.0.0.1
+                  - 239.0.0.2
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
 
+.. note:: Attributes ``ptp_config``. ``htb``, ``macsec_config``, ``firewall``, ``vsm_master`` may be left unwritten in this file, since they are not applicable for the example.
 
-
-
-
-----------------
-
-**Cofiguring a controller with integrated PHY.**
-
-|
-
-.. image:: ./_static/images/Controller_with_integrated_phy.png
-   :width: 800px
-   :align: center
-
-Controller_A.yaml
-
+*ecu1_internal_topology.yaml*
 
 .. code-block:: yaml
 
-   name: Controller_A
+   connections:
+      - type: ecu_port_to_controller_interface
+        id: conn1
+        ecu_port: ecu1_port1
+        controller_interface: ecu1_controller1_iface1
+
+
+Single controller, single (virtual) interface, integrated PHY
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/single_controller_single_iface_int_PHY.png
+   :width: 700px
+
+*ecu1_ports.yaml*
+
+.. code-block:: yaml
+
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config: null
+
+.. note:: Since PHY is integrated into the host controller, no MII configuration is needed on the port side.
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
+      interfaces:
+         - name: ecu1_controller1_iface1
+         mac_address: 00:11:22:33:44:55
+         mii_config: null
+         virtual_interfaces:
+               - name: ecu1_controller1_iface1_viface1
+               vlanid: 0
+               addresses:
+                     - address: 10.0.10.1
+                     ipv4_netmask: 255.255.255.0
+               multicast:
+                  - 239.0.0.1
+                  - 239.0.0.2
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+.. note:: Since PHY is integrated into the host controller, no MII configuration is needed here either.
+
+*ecu1_internal_topology.yaml*
+
+.. code-block:: yaml
+
+   connections:
+      - type: ecu_port_to_controller_interface
+        id: conn1
+        ecu_port: ecu1_port1
+        controller_interface: ecu1_controller1_iface1
+
+Single controller, multiple (virtual) interfaces, external PHY
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/single_controller_multiple_iface_ext_PHY.png
+   :width: 900px
+
+*ecu1_ports.yaml*
+
+.. code-block:: yaml
+
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
    interfaces:
-   -  name: Iface_1
-      mac_address: 10:10:10:22:22:22
-      mii_config:
-      virtual_interfaces:
-      -  name: vlan10
-         vlanid: 10
-         addresses:
-         - address: "10.0.10.101"
-           ipv4netmask: "255.255.255.0"
-         multicast:
-         -  "224.0.10.11"
-      -  name: vlan20
-         vlanid: 20
-         addresses:
-         - address: "10.0.20.101"
-           ipv4netmask: "255.255.255.0"
-         multicast:
-   ptp_config:
-   macsec_config:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 10
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 239.0.0.1
+                  - 239.0.0.2
+            - name: ecu1_controller1_iface1_viface2
+              vlanid: 20
+              addresses:
+                  - address: 10.0.20.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 239.0.0.3
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu1_internal_topology.yaml*
+
+.. code-block:: yaml
+
+   connections:
+      - type: ecu_port_to_controller_interface
+        id: conn1
+        ecu_port: ecu1_port1
+        controller_interface: ecu1_controller1_iface1
+
+Single controller, multiple (virtual) interfaces, integrated PHY
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/single_controller_multiple_iface_int_PHY.png
+   :width: 900px
+  
+*ecu1_ports.yaml*
+
+.. code-block:: yaml
+
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config: null
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
+   interfaces:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config: null
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 10
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 239.0.0.1
+                  - 239.0.0.2
+            - name: ecu1_controller1_iface1_viface2
+              vlanid: 20
+              addresses:
+                  - address: 10.0.20.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 239.0.0.3
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu1_internal_topology.yaml*
+
+.. code-block:: yaml
+
+   connections:
+      - type: ecu_port_to_controller_interface
+        id: conn1
+        ecu_port: ecu1_port1
+        controller_interface: ecu1_controller1_iface1
 
 
+Switch ECU, multiple (virtual) interfaces, external PHY
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/switch_ecu_ext_PHY.png
+   :width: 900px
+
+*ecu1_ports.yaml*
+
+.. code-block:: yaml
+
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+      - name: ecu1_port2
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
+   interfaces:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 10
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 224.0.0.11
+                  - 224.0.0.13
+            - name: ecu1_controller1_iface1_viface2
+              vlanid: 20
+              addresses:
+                  - address: 10.0.20.1
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu1_switch1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_switch1
+   ports:
+      - name: switch1_port1
+        silicon_port_no: 1
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port2
+        silicon_port_no: 2
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port0
+        silicon_port_no: 0
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+   vlans:
+      - name: vlan10
+        id: 10
+        default_priority: 0
+        ports:
+            - switch1_port0
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.11
+              ports:
+                  - switch1_port0
+                  - switch1_port1
+            - address: 224.0.0.13
+              ports:
+                  - switch1_port0
+                  - switch1_port2
+      - name: vlan20
+        id: 20
+        default_priority: 0
+        ports:
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.12
+              ports:
+                  - switch1_port1
+                  - switch1_port2
+   host_controller: null
+
+.. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
+
+*ecu1_internal_topology.yaml*
+
+.. code-block:: yaml
+
+   connections:
+      - type: ecu_port_to_switch_port
+        id: conn1
+        ecu_port: ecu1_port1
+        switch_port: switch1_port1
+      - type: ecu_port_to_switch_port
+        id: conn2
+        ecu_port: ecu1_port2
+        switch_port: switch1_port2
+      - type: switch_port_to_controller_interface
+        id: conn3
+        switch_port: switch1_port0
+        controller_interface: ecu1_controller1_iface1
 
 
+Switch ECU, multiple (virtual) interfaces, integrated PHY
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-----------------
+.. image:: ./_static/images/ecu_variants/switch_ecu_int_PHY.png
+   :width: 900px
 
-**Cofiguring a switch with both intergated and external phy**
+*ecu1_ports.yaml*
 
-.. image:: ./_static/images/switch.png
+.. code-block:: yaml
+
+   ports:
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config: null
+      - name: ecu1_port2
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config: null
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
+   interfaces:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 10
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 224.0.0.11
+                  - 224.0.0.13
+            - name: ecu1_controller1_iface1_viface2
+              vlanid: 20
+              addresses:
+                  - address: 10.0.20.1
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu1_switch1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_switch1
+   ports:
+      - name: switch1_port1
+        silicon_port_no: 1
+        default_vlan_id: 1
+        mii_config: null
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port2
+        silicon_port_no: 2
+        default_vlan_id: 1
+        mii_config: null
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port0
+        silicon_port_no: 0
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+   vlans:
+      - name: vlan10
+        id: 10
+        default_priority: 0
+        ports:
+            - switch1_port0
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.11
+              ports:
+                  - switch1_port0
+                  - switch1_port1
+            - address: 224.0.0.13
+              ports:
+                  - switch1_port0
+                  - switch1_port2
+      - name: vlan20
+        id: 20
+        default_priority: 0
+        ports:
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.12
+              ports:
+                  - switch1_port1
+                  - switch1_port2
+   host_controller: null
+
+.. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
+
+*ecu1_internal_topology.yaml*
+
+.. code-block:: yaml
+
+   connections:
+      - type: ecu_port_to_switch_port
+        id: conn1
+        ecu_port: ecu1_port1
+        switch_port: switch1_port1
+      - type: ecu_port_to_switch_port
+        id: conn2
+        ecu_port: ecu1_port2
+        switch_port: switch1_port2
+      - type: switch_port_to_controller_interface
+        id: conn3
+        switch_port: switch1_port0
+        controller_interface: ecu1_controller1_iface1
+
+Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/ecu_variants/switch_ecu_with_host_ext_PHY.png
    :width: 1000px
-   :align: center
 
-switch1.yaml
+*ecu1_ports.yaml*
 
 .. code-block:: yaml
 
-   name: switch1
    ports:
-   -  name: Switch1_Port1
-      silicon_port_no: 0
-      default_vlan_id: 1
-      mii_config:
-         type: RMII
-         speed: 100
-         mode: MAC
-      ptp_config:
-      ingress_streams:
-      traffic_classes:
-   macsec_config: 
-   -  name: Switch1_Port2
-      silicon_port_no: 1
-      default_vlan_id: 1
-      mii_config:
-         type: RMII
-         speed: 100
-         mode: MAC
-      ptp_config:
-      ingress_streams:
-      traffic_classes:
-      macsec_config: 
-   -  name: Switch1_Port3
-      silicon_port_no: 2
-      default_vlan_id: 1
-      mii_config:
-      ptp_config:
-      ingress_streams:
-      traffic_classes:
-      macsec_config: 
+      - name: ecu1_port1
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+      - name: ecu1_port2
+        mdi_config:
+            mode: base_t1
+            speed: 100
+            duplex: full
+            role: master
+            autonegotiation: false
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
 
-   vlans:
-   -  name: VLAN10
-      id: 10
-      default_priority: 0
-      ports:
-         - Switch1_Port1
-         - Switch1_Port2
-         - Switch1_Port3
-      multicast: 
-         - address: 224.0.0.11
-            ports: 
-            - Switch1_Port1
-            - Switch1_Port3
-         - address: 224.0.0.13
-            ports: 
-            - Switch1_Port2
-            - Switch1_Port3
-   - name: VLAN20
-   id: 20
-   default_priority: 0
-   ports:
-      - Switch1_Port1
-      - Switch1_Port2
-   multicast: 
-      - address: 224.0.0.2
-         ports: 
-         - Switch1_Port1
-         - Switch1_Port2
-
-------------
-
-**Configuring Internal topology and system topology.**
-
-|
-
-The type of connections possible in internal and system topology are shown below. System topology can only have connections of
-type ecu_port_to_ecu_port.
-
-.. image:: ./_static/images/topology_2.png
-   :width: 10000px
-   :align: center
-
-Example:
-
-Internaltopology.yaml for ECU1
+*ecu1_controller1.yaml*
 
 .. code-block:: yaml
 
-   connections:
-   -  type: ecu_port_to_controller_interface
-      id: conn5
-      ecu_port: ECU1_Port1
-      controller_interface: iface1
- 
-Internaltopology.yaml for ECU2
-
-.. code-block:: yaml
-
-   connections:
-   -  type: ecu_port_to_switch_port
-      id: conn1
-      ecu_port: ECU2_Port1
-      switch_port: Switch1_Port1
-   -  type: switch_port_to_controller_interface
-      id: conn2
-      switch_port: Switch1_Port3
-      controller_interface: iface2
-   -  type: switch_to_switch_same_ecu
-      id: conn3
-      switch_port: Switch1_Port2
-      switch2_port: Switch2_Port1
-   -  type: controller_interface_to_controller_interface
-      id: conn4
-      controller_interface1: iface2
-      controller_interface2: iface4
-
-
-
-Example: System_topology.yaml
-
-.. code-block:: yaml
-
-   connections:
-   -  type: ecu_port_to_ecu_port
-      id: conn1
-      ecu1_port: ECU1_Port1
-      ecu2_port: ECU2_Port1
-
-------------
-
-
-**Configuring Timesync configuration**
-
-For an architecture like below, we need a timetransmitter config in the interface of the host and a timereceiver config in the switch port.
-
-.. image:: ./_static/images/Timesync_example.png
-   :width: 600px
-   :align: center
-
-Example in controller
-
-controller.yaml
-
-.. code-block:: yaml
-
-   name: HOST
+   name: ecu1_controller1
    interfaces:
-   -  name: iface1
-      mac_address: 10:10:10:22:22:22
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 10
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast:
+                  - 224.0.0.11
+                  - 224.0.0.13
+            - name: ecu1_controller1_iface1_viface2
+              vlanid: 20
+              addresses:
+                  - address: 10.0.20.1
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+            - name: ecu1_controller1_iface1_viface3
+              vlanid: 30
+              addresses:
+                  - address: 10.0.30.1
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config: null
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu1_switch1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_switch1
+   ports:
+      - name: switch1_port1
+        silicon_port_no: 1
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port2
+        silicon_port_no: 2
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch1_port0
+        silicon_port_no: 0
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config: null
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+   vlans:
+      - name: vlan10
+        id: 10
+        default_priority: 0
+        ports:
+            - switch1_port0
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.11
+              ports:
+                  - switch1_port0
+                  - switch1_port1
+            - address: 224.0.0.13
+              ports:
+                  - switch1_port0
+                  - switch1_port2
+      - name: vlan20
+        id: 20
+        default_priority: 0
+        ports:
+            - switch1_port1
+            - switch1_port2
+        multicast:
+            - address: 224.0.0.12
+              ports:
+                  - switch1_port1
+                  - switch1_port2
+      - name: vlan30
+        id: 30
+        default_priority: 0
+        ports:
+            - switch1_port0
+        multicast: null
+   host_controller:
+      name: ecu1_switch1_controlleriface1
+      mac_address: 00:11:22:33:44:66
       virtual_interfaces:
-      -  name: vlan10
-         vlanid: 10
-         addresses:
-         -  address: 10.0.10.1
-            ipv4netmask: 255.255.255.0
-         multicast:
-   ptp_config: 
-   -  domain_id: 0
-      src_port_identity: 0x00112233344455fff
-      sync_config: 
-         type: time_transmitter
-         log_tx_period: -2
-         two_step: true
-         tlv: []
-         
-------------
+      - name: vlan30
+        vlanid: 30
+        addresses: 
+            - address: 10.0.30.100
+              ipv4_netmask: 255.255.255.0
+         multicast: null
 
-Example in switch 
 
-switch.yaml
+.. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
+
+.. note:: The Host controller of the switch will have the same configuration as any Controller Interface.
+
+*ecu1_internal_topology.yaml*
 
 .. code-block:: yaml
 
-   name: switch1
-   ports:
-   -  name: Switch1_Port1
-      silicon_port_no: 0
-      default_vlan_id: 1
-      mii_config:
-      ptp_config:
-         domain_id: 0
-         src_port_identity: 0x00112233344455fff
-         sync_config: 
-            type: time_receiver
-            sync_timeout: 3
-            followup_timeout: 10
-   vlans:
-   -  name: VLAN10
-      id: 10
-      default_priority: 0
-      ports:
-         - Switch1_Port1
-      multicast:
-         
+   connections:
+      - type: ecu_port_to_switch_port
+        id: conn1
+        ecu_port: ecu1_port1
+        switch_port: switch1_port1
+      - type: ecu_port_to_switch_port
+        id: conn2
+        ecu_port: ecu1_port2
+        switch_port: switch1_port2
+      - type: switch_port_to_controller_interface
+        id: conn3
+        switch_port: switch1_port0
+        controller_interface: ecu1_controller1_iface1
 
-------------
+Internal Topology (Configuration and Types)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-**Configuring QOS configuration**
+The internal topology file of each configured ECU must contain the description of all the internal connections within the device. The FLYNC model supports the connection types present in the following picture:
 
-Ingress streams and traffic classes can be configured on switch ports.
+.. important:: Be aware of the kind of connection that is added to the file, since the name of the components shall adjust to it accordingly.
 
+**Example file (dummy example)**
 
-.. image:: ./_static/images/qos.png
-   :width: 1000px
-   :align: center
-
-Example config: switch1.yaml
+.. image:: ./_static/images/internal_topology/internal_topology.png
+   :width: 1100px
 
 .. code-block:: yaml
 
-   name: switch1
+   connections:
+      - type: ecu_port_to_switch_port
+        id: conn1
+        ecu_port: ecu1_port2
+        switch_port: switch1_port1
+      - type: ecu_port_to_switch_port
+        id: conn2
+        ecu_port: ecu1_port3
+        switch_port: switch1_port2
+      - type: ecu_port_to_switch_port
+        id: conn3
+        ecu_port: ecu1_port4
+        switch_port: switch2_port1
+      - type: ecu_port_to_switch_port
+        id: conn4
+        ecu_port: ecu1_port5
+        switch_port: switch2_port2
+      - type: ecu_port_to_controller_interface
+        id: conn5
+        ecu_port: ecu1_port1
+        controller_interface: ecu1_controller1_iface1
+      - type: switch_port_to_controller_interface
+        id: conn6
+        switch_port: switch1_port0
+        controller_interface: ecu1_controller1_iface2
+      - type: switch_port_to_controller_interface
+        id: conn7
+        switch_port: switch2_port0
+        controller_interface: ecu1_controller2_iface1
+      - type: controller_interface_to_controller_interface
+        id: conn8
+        controller_interface1: ecu1_controller1_iface2
+        controller_interface2: ecu1_controller2_iface1
+      - type: switch_port_to_switch_port
+        id: conn9
+        switch_port: switch1_port3
+        switch2_port: switch2_port3
+
+
+System Topology Configuration
+-----------------------------
+
+.. image:: ./_static/images/system_topology/system_topology.png
+   :width: 700px
+
+
+TSN Features Configuration
+--------------------------
+
+Time Synchronization Configuration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Configuration for gPTP is applied in the following objects of the FLYNC model: ``SwitchPort`` and ``ControllerInterface``.
+
+FLYNC supports the configuration of single-domain gPTP and multi-domain gPTP. 
+
+Single-domain gPTP
+""""""""""""""""""
+
+In a single-domain gPTP (Generalized Precision Time Protocol) environment, all participating devices must be configured to operate within the same domain to ensure consistent and accurate time synchronization across the network. 
+The example presented here demonstrates a configuration where a controller is designated as the Grandmaster, a switch is configured to forward gPTP messages transparently, and additional controllers function as slaves. 
+While each device role requires a distinct configuration, they all share the same domain number to maintain synchronization within the domain. The following sections provide example YAML configuration files for each device type—Grandmaster controller, switch, and slave controllers—illustrating how the parameters differ across roles while collectively forming a unified gPTP domain.
+
+.. image:: ./_static/images/tsn_features/single_ptp.png
+   :width: 1200px
+
+**Grandmaster configuration**
+
+*ecu1_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu1_controller1
+   interfaces:
+      - name: ecu1_controller1_iface1
+        mac_address: 00:11:22:33:44:55
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        virtual_interfaces:
+            - name: ecu1_controller1_iface1_viface1
+              vlanid: 0
+              addresses:
+                  - address: 10.0.10.1
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config:
+            - domain_id: 0
+              src_port_identity: 0x001122fffe33445501
+              sync_config:
+                  type: time_transmitter
+                  log_tx_period: -3
+                  two_step: true
+                  tlv: []
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+**gPTP Bridge configuration**
+
+*ecu2_switch1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu2_switch1
    ports:
-   -  name: Switch1_Port1
-      silicon_port_no: 0
-      default_vlan_id: 1
-      mii_config:
-      ingress_streams:
-      -  name: Stream1
-         stream_identification: 
-         -  src_ip: 10.0.0.1
-         drop_at_ingress: True
-         max_sdu_size: 1522
-         policer: 
-            type: single_rate_two_color
-            cir: 1000
-            cbs: 1000
-            eir: 1000
-            ebs: 0
-            coupling: False
-         ipv: 1
-         ats: 
-      -  name: Stream2
-         stream_identification: 
-         -  src_ip: 10.0.0.2
-         drop_at_ingress: False
-         max_sdu_size: 1522
-         policer: 
-         ipv: 2
-         ats: 
-      -  name: Stream3
-         stream_identification: 
-         -  src_ip: 10.0.0.3
-         drop_at_ingress: False
-         max_sdu_size: 1522
-         policer: 
-            type: double_rate_three_color
-               cir: 1000
-               cbs: 1000
-               eir: 1000
-               ebs: 1000
-               coupling: False
-         ipv: 2
-         ats: 
-   -  name: Switch1_Port1
-      silicon_port_no: 0
-      default_vlan_id: 1
-      mii_config:
-      ingress_streams:
-      traffic_classes:
-      -  name: traffic_class1
-         priority: 1
-         internal_priority_values:
-         - 1
-         - 2
-         selection_mechanisms:
-      -  name: traffic_class2
-         priority: 2
-         pcp: 
-         - 1
-         - 2
-         selection_mechanisms:
-            type: cbs
-            idleslope: 20000000
-            hilimit: 100000
-            lolimit: -100000
-   vlans:
-   -  name: VLAN10
-      id: 10
-      default_priority: 0
-      ports:
-         - Switch1_Port1
-         - Switch1_Port2
-      multicast:
-         
+      - name: switch2_port1
+        silicon_port_no: 1
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config:
+          - domain_id: 0
+            src_port_identity: 0x001122fffe33446601
+            sync_config:
+                type: time_receiver
+                sync_timeout: 3
+                followup_timeout: 10
+            pdelay_config:
+                log_tx_period: 1
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch2_port2
+        silicon_port_no: 2
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config:
+          - domain_id: 0
+              src_port_identity: 0x001122fffe33446602
+              sync_config:
+                  type: time_transmitter
+                  log_tx_period: -3
+                  two_step: true
+                  tlv: []
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+      - name: switch2_port0
+        silicon_port_no: 0
+        default_vlan_id: 1
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        ptp_config:
+          - domain_id: 0
+              src_port_identity: 0x001122fffe33446603
+              sync_config:
+                  type: time_transmitter
+                  log_tx_period: -3
+                  two_step: true
+                  tlv: []
+        ingress_streams: null
+        traffic_classes: null
+        macsec_config: null
+   vlans: null
+   host_controller:
+      name: ecu2_switch1_controlleriface1
+      mac_address: 00:11:22:33:44:66
+      virtual_interfaces:
+        - name: ecu2_switch1_controlleriface1_viface
+          vlanid: 0
+          addresses: 
+              - address: 10.0.30.100
+                ipv4_netmask: 255.255.255.0
+          multicast: null
+
+**Endpoint Time Receiver configuration**
+
+*ecu2_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu2_controller1
+   interfaces:
+      - name: ecu2_controller1_iface1
+        mac_address: 00:11:22:33:44:77
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: phy
+        virtual_interfaces:
+            - name: ecu2_controller1_iface1_viface1
+              vlanid: 0
+              addresses:
+                  - address: 10.0.10.2
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config:
+          - domain_id: 0
+            src_port_identity: 0x001122fffe33447701
+            sync_config:
+                type: time_receiver
+                sync_timeout: 3
+                followup_timeout: 10
+            pdelay_config:
+                log_tx_period: 1
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+*ecu3_controller1.yaml*
+
+.. code-block:: yaml
+
+   name: ecu3_controller1
+   interfaces:
+      - name: ecu3_controller1_iface1
+        mac_address: 00:11:22:33:44:88
+        mii_config:
+            type: rmii
+            speed: 100
+            mode: mac
+        virtual_interfaces:
+            - name: ecu3_controller1_iface1_viface1
+              vlanid: 0
+              addresses:
+                  - address: 10.0.10.3
+                    ipv4_netmask: 255.255.255.0
+              multicast: null
+         ptp_config:
+          - domain_id: 0
+            src_port_identity: 0x001122fffe33448801
+            sync_config:
+                type: time_receiver
+                sync_timeout: 3
+                followup_timeout: 10
+            pdelay_config:
+                log_tx_period: 1
+         htb: null
+         macsec_config: null
+         firewall: null
+         vsm_master: false
+
+Multi-domain gPTP
+""""""""""""""""""
+
+.. image:: ./_static/images/tsn_features/multi_ptp.png
+   :width: 1200px
+
+
+Quality-of-Service Configuration (Policing, Shaping)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: ./_static/images/tsn_features/policing_shaping.png
+   :width: 1200px
