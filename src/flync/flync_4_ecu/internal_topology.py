@@ -160,7 +160,9 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
                         lolimit_ceil= (idleslope - speed * 1000) / (speed * 1000) * 1522
                         if lolimit < lolimit_ceil:
                             raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}")
-
+        
+        # Once everything is validated, copy MDI config to Switch Port from ECU Port.
+        self.switch_port.copy_mdi_config_to_switch(self.ecu_port.mdi_config)
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
     

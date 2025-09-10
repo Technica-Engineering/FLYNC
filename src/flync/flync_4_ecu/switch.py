@@ -14,7 +14,7 @@ from flync.flync_4_tsn.timesync import PtpPort
 from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
-
+from flync.flync_4_ecu.phy import *
 class SwitchPort(FlyncBaseModel,UniqueName):
     
     """
@@ -45,7 +45,14 @@ class SwitchPort(FlyncBaseModel,UniqueName):
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-
+    _mdi_config: Union[BaseT1, BaseT1S, BaseT] = PrivateAttr()
+    
+    def get_mdi_config(self):
+        return self._mdi_config
+    
+    def copy_mdi_config_to_switch(self,mdi_config):
+        self._mdi_config = mdi_config
+        
     @model_validator(mode='before')    
     @classmethod
     def validate_macsec_config(cls,value):
