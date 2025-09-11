@@ -59,7 +59,6 @@ Resources
 - **Examples & Tutorials** — :doc:`examples`
 - **API Reference** — :doc:`api_reference`
 - **Contributing** — :doc:`contributing`
-- **Roadmap** — :doc:`roadmap`
 - **License** — :doc:`license`
 
 ----
@@ -81,5 +80,7 @@ Contents
    cli_documentation
    examples
    api_reference
+   contributing
+   license
    
 

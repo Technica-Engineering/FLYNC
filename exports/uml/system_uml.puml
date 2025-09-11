@@ -5,25 +5,10 @@ top to bottom direction
 skinparam RankSep 200
 skinparam PackageStyle rectangle
 
-package "ecu1" #LightGrey {
+package "ecu2" #LightGrey {
   ' Controllers
-  package "Controller: ecu1_controller1" #LightBlue {
-    [ecu1_controller1_iface1] #White
-  }
-  package "Controller: ecu1_controller2" #LightBlue {
-    [ecu1_controller2_iface1] #White
-  }
-  package "Controller: ecu1_controller3" #LightBlue {
-    [ecu1_controller3_iface1] #White
-  }
-  ' Switches
-  package "Switch: switch1" #LightYellow{
-    [couplingPort_from_ecu1_to_ecu2] #White
-    [couplingPort_from_switch1_to_internal_controller] #White
-    [couplingPort_from_switch1_to_switch2] #White
-  }
-  package "Switch: switch2" #LightYellow{
-    [couplingPort_from_switch2_to_switch1] #White
+  package "Controller: ecu2_controller1" #LightBlue {
+    [ecu2_controller1_iface1] #White
   }
 }
 
@@ -34,18 +19,46 @@ package "ecu3" #LightGrey {
   }
 }
 
-package "ecu2" #LightGrey {
+package "ecu1" #LightGrey {
   ' Controllers
-  package "Controller: ecu2_controller1" #LightBlue {
-    [ecu2_controller1_iface1] #White
+  package "Controller: ecu1_controller1" #LightBlue {
+    [ecu1_controller1_iface1] #White
+  }
+  package "Controller: ecu1_controller3" #LightBlue {
+    [ecu1_controller3_iface1] #White
+  }
+  ' Switches
+  package "Switch: switch1" #LightYellow{
+    [couplingPort_from_ecu1_to_ecu2] #Orange
+    note right of [couplingPort_from_ecu1_to_ecu2] #Orange
+        **MACsec**
+        key_server
+    end note
+    [couplingPort_from_switch1_to_internal_controller] #Orange
+    note right of [couplingPort_from_switch1_to_internal_controller] #Orange
+        **MACsec**
+        key_server
+    end note
+    [couplingPort_from_switch1_to_switch2] #Orange
+    note right of [couplingPort_from_switch1_to_switch2] #Orange
+        **MACsec**
+        key_server
+    end note
+  }
+  package "Switch: switch2" #LightYellow{
+    [couplingPort_from_switch2_to_switch1] #Orange
+    note right of [couplingPort_from_switch2_to_switch1] #Orange
+        **MACsec**
+        key_server
+    end note
   }
 }
 
+[ecu2_port1] O--O [ecu2_controller1_iface1] : conn2
+[ecu3_port1] O--O [ecu3_controller1_iface1] : conn24
 [ecu1_port1] O--O [couplingPort_from_ecu1_to_ecu2] : conn1
 [ecu1_port2] O--O [ecu1_controller3_iface1] : conn1
 [couplingPort_from_switch1_to_internal_controller] O--O [ecu1_controller1_iface1] : conn2
-[ecu3_port1] O--O [ecu3_controller1_iface1] : conn24
-[ecu2_port1] O--O [ecu2_controller1_iface1] : conn2
 ' Inter-ECU Connections
 [ecu1_port1] O--O [ecu2_port1] : conn12
 [ecu1_port2] O--O [ecu3_port1] : conn13

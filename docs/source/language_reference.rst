@@ -1,3 +1,5 @@
+.. _flync_language:
+
 FLYNC Language
 ==============
 
