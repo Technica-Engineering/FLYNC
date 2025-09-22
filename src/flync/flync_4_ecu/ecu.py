@@ -14,9 +14,17 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.controller import Controller
     from flync.flync_4_ecu.internal_topology import InternalTopology
 from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment, Ints, AllTypes    
+from flync.flync_4_ecu.controller import ControllerInterface
+from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_metadata.info import Information
 
 # BASE CLASS for ECU CONFIG
+
+
+def reset_unique_name_cache():
+    ControllerInterface.NAMES = set()
+    SwitchPort.NAMES = set()
+    
 class Ecu(FlyncBaseModel,UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
@@ -74,6 +82,7 @@ class Ecu(FlyncBaseModel,UniqueName):
     @classmethod
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
         """Load ECU data from its folder."""
+        reset_unique_name_cache()
         logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
         ecu_path = base_dir / "ecus" / ecu_name
         controllers_path = ecu_path / "controllers"

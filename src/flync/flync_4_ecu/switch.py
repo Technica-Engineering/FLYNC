@@ -111,7 +111,7 @@ class VlanEntry(FlyncBaseModel):
     multicast: Optional[List[MulticastGroup]] = pydantic.Field(default=[])
 
 
-class Switch(FlyncBaseModel):
+class Switch(FlyncBaseModel,UniqueName):
     """
     Represents a network switch with VLAN and port configuration.
 

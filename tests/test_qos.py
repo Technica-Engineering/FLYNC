@@ -7,6 +7,7 @@ from pydantic import ValidationError
 @pytest.fixture(autouse=True)
 def reset_unique_name_cache():
     SwitchPort.NAMES = set()
+    Switch.NAMES = set()
 
 def test_positive_traffic_class_definition_cbs_shaper(CBSShaper_entry: CbsShaper):
     traffic_class_example={'name':'Low_Priority_Traffic',
