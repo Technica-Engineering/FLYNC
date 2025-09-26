@@ -74,6 +74,7 @@ class VSMConfig(FlyncBaseModel):
         - class_id(Literal): represents the class of ECU. A,B or C.
         - shutdown_time (int): The time ECU takes to shut down after the last control message is received
         - consumption_group (int): Represents the consumption group the controller is a part of.
+        - power_distributer_id (int): Represents the ID of the power distributer supplying the power
     
     """
     model_config = {
@@ -85,9 +86,9 @@ class VSMConfig(FlyncBaseModel):
     functional_state_participant: FunctionalStates = pydantic.Field()
     functional_state_requester: bool = pydantic.Field()
     class_id: Literal['A', 'B', 'C'] = pydantic.Field()
-    shutdown_time: Optional[int] = pydantic.Field(default = None)
-    consumption_group: Optional[int] = pydantic.Field(default = None)
-    power_distributor: Optional[PowerDistributor] = pydantic.Field(default = None)
+    shutdown_time: Optional[int] = pydantic.Field(default = None,ge=0)
+    consumption_group: Optional[int] = pydantic.Field(default = None, ge=0)
+    power_distributor_id: Optional[int] = pydantic.Field(default = None)
     
     @staticmethod
     def validate(ecus):
@@ -97,42 +98,146 @@ class VSMConfig(FlyncBaseModel):
             for controller in ecu.controllers:
                 for interface in controller.interfaces:
                     if interface.vsm_master:
-                        vsm_masters = vsm_masters + 1
-                        if interface.vsm_consumer_config and interface.vsm_consumer_config.power_distributor is not None:
-                            raise ValueError(f"The same controller cannot be a VSM master and have a power distributor. Controller {controller.name} of ECU {ecu.name}")
-                        
-                    
-        # Check if there is only one VSM Master in the entire system.                
+                        vsm_masters = vsm_masters + 1            
         if vsm_masters > 1:
             raise ValueError("We cannot have more than one vsm masters in the system")
         
-        # Check if there is more than one vsm consumers per ECU
+        # Check if the Power distributer is a class_id B or C ECU
         for ecu in ecus:
-            vsm_consumer = 0
             for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    if interface.vsm_consumer_config is not None:
-                        vsm_consumer = vsm_consumer + 1
-            if vsm_consumer > 1:
-                raise ValueError(f"We cannot have more than 1 one vsm consumer config per ECU. Controller {controller.name} of ECU {ecu.name}")                   
+                if controller.power_distributor_config is not None:
+                    for controller in ecu.controllers:      
+                        for interface in controller.interfaces:  
+                            result = interface.vsm_consumer_config.class_id =='B' or interface.vsm_consumer_config.class_id =='C'
+                            if not result:
+                                raise ValueError(f"We cannot have Power distributer for an ECU that is not class_id B or C. Controller {controller.name} of ECU {ecu.name} has class_id that is not B or C.")   
         
-        # Efuses Id are unique
-        # Control bits are unique
-        efuses = []
-        control_bits = []
+        # Check if the controllers within an ECU have same efuse id then they have the same control bit 
+        all_ecu_ids=dict()
         for ecu in ecus:
+            efuseids = dict()
             for controller in ecu.controllers:
                 for interface in controller.interfaces:
-                    if interface.vsm_consumer_config is not None:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.efuse_id is not None:
+                        efuse_id = interface.vsm_consumer_config.efuse_id
                         control_bit = interface.vsm_consumer_config.control_bit_position
-                        efuse_id = interface.vsm_consumer_config.efuse_id 
-                        if control_bit in control_bits:
-                            raise ValueError(f"Control Bits have to be unique for VSM config. Controller {controller.name} of ECU {ecu.name}")
-                        control_bits.append(control_bit)
-                        
-                        if efuse_id in efuses:
-                            raise ValueError(f"EFuse ID have to be unique. Controller {controller.name} of ECU {ecu.name}")
-                        
-                        efuses.append(efuse_id)
+                        if efuse_id in efuseids and efuseids[efuse_id]!= control_bit:
+                            raise ValueError(f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}")
+                        if efuse_id not in efuseids:
+                            efuseids.update({efuse_id: control_bit})
+           
+            # Check if EFuse IDs are unique across ECUs
+            for key in efuseids:
+                for key2 in all_ecu_ids:
+                    value2 = all_ecu_ids[key2]
+                    if key in value2:
+                        raise ValueError(f"EFuse ID needs to be unique across different ECUs. EFuse ID {key} in {ecu.name} is repeated")
+            
+            # Check if control bit is unique across ECUs
+            for key in efuseids:
+                value = efuseids[key]
+                for key2 in all_ecu_ids:
+                    value2=all_ecu_ids[key2]
+                    for key3 in value2:
+                        value3 = value2[key3]
+                        if value==value3:
+                            raise ValueError(f"Control bit needs to be unique across different ECUs. Control bit {value} in {ecu.name} is repeated")
+            all_ecu_ids.update({ecu.name:efuseids})
+
+        # Check if a controller does not have its own eFuse ID, it shall share its control bit on ECU level.      
+        for ecu in ecus:
+            control_bit = []
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.control_bit_position is not None:
+                        control_bit.append(interface.vsm_consumer_config.control_bit_position)
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.efuse_id is None:
+                        if interface.vsm_consumer_config.control_bit_position and interface.vsm_consumer_config.control_bit_position not in control_bit:
+                            raise ValueError(f"The controller {controller.name} does not have its own eFuse ID and it does not share its control bit on ECU {ecu.name} level.")
+
+        # Check if power distributor IDs are flat 100 based numbers
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.power_distributor_id is not None:
+                        power_distributor_id = interface.vsm_consumer_config.power_distributor_id
+                        if power_distributor_id % 100 != 0:
+                            raise ValueError(f"The power distributor ID is not a flat 100 based number in {controller.name} of {ecu.name}")
+                                       
+        # Check if power distributor names are unique
+        power_distributor_names = []
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                if controller.power_distributor_config is not None:
+                    power_distributor_name = controller.power_distributor_config.name 
+                    if power_distributor_name in power_distributor_names:
+                        raise ValueError(f"Power distributor names have to be unique. Controller {controller.name} of ECU {ecu.name}")
+                    power_distributor_names.append(power_distributor_name)
+
+        # Check if there are no efuse configurations when there is no power distributor in the ECU
+        for ecu in ecus:
+            efuses= 0
+            power_distributors = 0
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.power_distributor_id is not None:
+                        power_distributors = power_distributors + 1
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.efuse_id is not None:
+                        efuses = efuses + 1
+            if power_distributors == 0 and efuses>0:
+                raise ValueError(f"The ECU {ecu.name} with no power distributor has an efuse connection") 
+            
+        # Check if each ECU contains a class_id
+        for ecu in ecus:
+            class_ids = []
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None:
+                        class_ids.append(interface.vsm_consumer_config.class_id)
+            if(len(class_ids))==0:
+                raise ValueError(f"The ECU {ecu.name} has no class_id")
+
+        # Check if eFuse IDs are inside Power Distribution Range
+        pd_ids = [{}]
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                if controller.power_distributor_config is not None:
+                    pd_ids.append(controller.power_distributor_config)
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.efuse_id is not None:
+                        efuse_id = interface.vsm_consumer_config.efuse_id
+                        power_distributor_id = interface.vsm_consumer_config.power_distributor_id
+                        range_efuse_id = None
+                        for pd_id in pd_ids:
+                            if pd_id:
+                                if power_distributor_id == pd_id.id:
+                                    range_efuse_id = pd_id.max_efuses_connected
+                        if efuse_id is not None and power_distributor_id is not None and range_efuse_id is not None:
+                            if abs(efuse_id-power_distributor_id) > range_efuse_id:
+                                raise ValueError(f"eFuse Id is outside the Power distributor range for ECU {ecu.name} and controller {controller.name}")  
+                            
+        # Check if there is only one power distributer component per ECU or Zonal
+        for ecu in ecus:
+            power_distributors = 0
+            for controller in ecu.controllers:
+                if controller.power_distributor_config is not None:
+                    power_distributors = power_distributors + 1
+            if power_distributors > 1:
+                raise ValueError(f"There are more than one power distributer component in {ecu.name}") 
+                
+  
+
         
-        
+
+
+
+
+                    
+
+
+
+                        

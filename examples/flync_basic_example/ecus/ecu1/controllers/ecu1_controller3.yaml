@@ -1,4 +1,5 @@
 name: ecu1_controller3
+power_distributor_config:
 interfaces:
   - name: ecu1_controller3_iface1
     mac_address: 00:11:22:33:44:55
@@ -22,5 +23,22 @@ interfaces:
           log_tx_period: -2
           two_step: true
           tlv: []
+    vsm_consumer_config:
+      efuse_id: 103
+      control_bit_position: 13
+      global_state_participant:
+        parking: True
+        veh_off_user_on: False
+        veh_on_user_on: False
+        veh_on_user_off: True
+      functional_state_participant:
+        entertainment_system: True
+        critical_ps: False
+        ext_lights: False
+        int_lights: False
+      functional_state_requester: False
+      class_id: C
+      power_distributor_id: 100
     htb:
+    
 

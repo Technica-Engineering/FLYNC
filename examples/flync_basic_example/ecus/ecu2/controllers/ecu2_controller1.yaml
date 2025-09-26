@@ -56,4 +56,4 @@ interfaces:
       class_id: B
       shutdown_time: 100
       consumption_group: 1
-      power_distribtor_id: 100
+      power_distributor_id: 100

@@ -77,17 +77,26 @@ def parse_arguments():
 
 def get_vsm_config(ecus):
     vsm_master_config = []
+    power_distributor_config = []
     for ecu in ecus:
         for controller in ecu.controllers:
+            if controller.power_distributor_config is not None:
+                 key = ecu.name + "." + controller.name
+                 power_distributor_config.append({key: controller.power_distributor_config})
+        
+
             for interface in controller.interfaces:
                 if interface.vsm_consumer_config is not None:
                     key = ecu.name + "." + controller.name + "." + interface.name 
                     vsm_master_config.append({key: interface.vsm_consumer_config})
+    power_distributor = {"power_distributor": power_distributor_config}
+    vsm_master_config.append(power_distributor)
     for ecu in ecus:
         for controller in ecu.controllers:
             for interface in controller.interfaces:
                 if interface.vsm_master:
                     interface.vsm_master_config = vsm_master_config
+    print(vsm_master_config)
     return ecus
 
 def load_model(base_dir =None,args=None):

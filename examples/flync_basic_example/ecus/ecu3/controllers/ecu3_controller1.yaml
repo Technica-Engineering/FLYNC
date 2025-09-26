@@ -1,4 +1,8 @@
 name: ecu3_controller1
+power_distributor_config:
+    name: PD_C
+    id: 200
+    max_efuses_connected: 5
 interfaces:
   - name: ecu3_controller1_iface1
     mac_address: 00:11:22:33:44:33
@@ -22,8 +26,8 @@ interfaces:
         followup_timeout: 10
     htb:
     vsm_consumer_config:
-      efuse_id: 102
-      control_bit_position: 12
+      efuse_id: 205
+      control_bit_position: 15
       global_state_participant:
         parking: True
         veh_off_user_on: False
@@ -36,7 +40,6 @@ interfaces:
         int_lights: False
       functional_state_requester: False
       class_id: C
-      power_distributor:
-          name: PD_B
-          id: 202
-          max_efuses_connected: 5
+      power_distributor_id: 200
+
+    

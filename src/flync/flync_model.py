@@ -45,6 +45,7 @@ class FlyncModel(FlyncBaseModel):
         validates the VSM config for the system
         """
         VSMConfig.validate(self.ecus)
+        pass
         return self
 
     @classmethod

@@ -15,7 +15,7 @@ from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_security.firewall import Firewall
 from flync.helper_models import UniqueName
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from flync.flync_4_vsm.vsm import VSMConfig
+from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor   
 # BASE CLASSES FOR CONTROLLER CONFIG
 
 
@@ -88,6 +88,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     vsm_master: bool = pydantic.Field(default = False)
     vsm_consumer_config: Optional[VSMConfig] = pydantic.Field(default = None)
     vsm_master_config: Optional[List[Dict[str, VSMConfig]]]  = pydantic.Field(default = None)
+
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
@@ -163,6 +164,7 @@ class Controller(FlyncBaseModel,UniqueName):
     name: str
     interfaces: List[ControllerInterface]
     model_config = ConfigDict(extra='forbid')
+    power_distributor_config: Optional[PowerDistributor] = pydantic.Field(default = None)
     
     def get_all_ips(self):
         
