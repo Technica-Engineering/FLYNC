@@ -19,8 +19,8 @@ def reset_unique_name_cache():
 
 def test_positive_ecu_without_pd(virtual_controller_interface):
     vsm_example = {
-            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': {'parking': True, 'veh_off_user_on': False, 'veh_on_user_on': False, 'veh_on_user_off': False},
-                'functional_state_participant':  {'entertainment_system': True, 'critical_ps': False, 'ext_lights': False, 'int_lights': False}, 'functional_state_requester': True, 
+            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': ["parking"],
+                'functional_state_participant':  ["entertainment_system"], 'functional_state_requester': True,
                     'class_id': 'B', 'shutdown_time': 100, 'consumption_group':1
         }
     
@@ -36,8 +36,8 @@ def test_positive_ecu_without_pd(virtual_controller_interface):
 
 def test_positive_ecu_with_pd_and_other_services(virtual_controller_interface):
     vsm_example = {
-            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': {'parking': True, 'veh_off_user_on': False, 'veh_on_user_on': False, 'veh_on_user_off': False},
-                'functional_state_participant':  {'entertainment_system': True, 'critical_ps': False, 'ext_lights': False, 'int_lights': False}, 'functional_state_requester': True, 
+            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': ["veh_on_user_off"],
+                'functional_state_participant':  ["entertainment_system"], 'functional_state_requester': True, 
                     'class_id': 'B', 'shutdown_time': 100, 'consumption_group':1, 'power_distributor_id': 200
         }
     
@@ -62,8 +62,8 @@ def test_positive_ecu_with_pd_and_other_services(virtual_controller_interface):
     
 def test_positive_ecu_as_pd_only(virtual_controller_interface):
     vsm_example = {
-            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': {'parking': True, 'veh_off_user_on': False, 'veh_on_user_on': False, 'veh_on_user_off': False},
-                'functional_state_participant':  {'entertainment_system': True, 'critical_ps': False, 'ext_lights': False, 'int_lights': False}, 'functional_state_requester': True, 
+            'efuse_id': 100, 'control_bit_position': 11, 'global_state_participant': ['parking'],
+                'functional_state_participant': ['entertainment_system'],'functional_state_requester':True,
                     'class_id': 'B',  'power_distributor_id': 200
         }
     

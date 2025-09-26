@@ -29,15 +29,10 @@ interfaces:
       efuse_id: 205
       control_bit_position: 15
       global_state_participant:
-        parking: True
-        veh_off_user_on: False
-        veh_on_user_on: False
-        veh_on_user_off: True
+        - parking
+        - veh_on_user_off
       functional_state_participant:
-        entertainment_system: True
-        critical_ps: False
-        ext_lights: False
-        int_lights: False
+        - entertainment_system
       functional_state_requester: False
       class_id: C
       power_distributor_id: 200

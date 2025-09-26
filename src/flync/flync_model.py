@@ -13,7 +13,7 @@ from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_ecu.switch import Switch
 from flync.flync_4_metadata.info import Information
-
+from flync.flync_4_vsm.vsm import States
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_4_someip import ServiceInterface,SomeIPConfig
@@ -28,7 +28,7 @@ class FlyncModel(FlyncBaseModel):
         = pydantic.Field(
             default=None, 
             description="contains the SOME/IP config for the entire system.")
-
+    states: States
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
     @pydantic.model_validator(mode='after')
@@ -44,15 +44,14 @@ class FlyncModel(FlyncBaseModel):
         """
         validates the VSM config for the system
         """
-        VSMConfig.validate(self.ecus)
-        pass
+        VSMConfig.validate(self.ecus,self.states)
         return self
 
     @classmethod
-    def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig"):
+    def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig",states:"States"):
         """Create a FlyncModel instance from ECUs and topology."""
         
-        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_config=someipconfig)
+        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_config=someipconfig,states=states)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""

@@ -9,6 +9,7 @@ from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
 from flync.flync_4_someip.service_interface import ServiceInterface,SDConfig,SomeIPConfig
 from flync.flync_4_metadata.info import Information
+from flync.flync_4_vsm.vsm import States
 import logging,yaml
 
 def load_ecus(base_dir) -> list[Ecu]:
@@ -69,6 +70,17 @@ def load_flync_metadata(base_dir) -> Information:
                 print(f"Validation error in Metadata : {e}")
     return info
 
+def load_flync_vsm_states(base_dir):
+    
+    if not isinstance(base_dir,Path):
+        base_dir = Path(base_dir)
+    try:
+        states = States.load_from_folder(base_dir)
+        print(f"Successfully loaded VSM States")
+    except ValidationError as e:
+        print(f"Validation error in Metadata : {e}")
+    return states
+                
 def parse_arguments():
     parser = argparse.ArgumentParser(description='Parsing FLYNC')
     parser.add_argument('example', help='Example FLYNC path')
@@ -96,7 +108,6 @@ def get_vsm_config(ecus):
             for interface in controller.interfaces:
                 if interface.vsm_master:
                     interface.vsm_master_config = vsm_master_config
-    print(vsm_master_config)
     return ecus
 
 def load_model(base_dir =None,args=None):
@@ -123,10 +134,13 @@ def load_model(base_dir =None,args=None):
     someipconfig=SomeIPConfig(services=service_interfaces,sd_config=someipdiscovery)
     
     # Fifth step: Parse the metadata
-    info=load_flync_metadata(base_dir = base_dir)
+    info = load_flync_metadata(base_dir = base_dir)
 
-    # Sixth step: Make the FLYNC model
-    conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig)
+    # Sixth step. Parse the VSM states
+    states = load_flync_vsm_states(base_dir = base_dir)
+    
+    # Seventh step: Make the FLYNC model
+    conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig,states = states)
     return conf_model
 
 

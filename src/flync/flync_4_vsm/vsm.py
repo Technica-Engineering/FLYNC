@@ -1,48 +1,11 @@
 from flync.helper_models import UniqueName
-import pydantic
+import pydantic,yaml
 from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,ValidationError
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 from flync.base_model import FlyncBaseModel
 
-class GlobalStates(FlyncBaseModel):
-    """
-    Represents the Global state parameters that can be set in the VSM consumer config.
-
-    Args:
-        - parking (bool): 
-        - veh_off_user_on (bool):
-        - veh_on_user_on (bool):
-        - veh_on_user_off (bool):
-    """
-    model_config = {
-        "extra": "forbid" 
-    }
-    
-    parking: bool = pydantic.Field()
-    veh_off_user_on: bool = pydantic.Field()
-    veh_on_user_on: bool = pydantic.Field()
-    veh_on_user_off: bool = pydantic.Field()
-    
-class FunctionalStates(FlyncBaseModel):
-    """
-    Represents the Functional state parameters that can be set in the VSM consumer config.
-
-    Args:
-        - entertainment_system (bool):
-        - critical_ps (bool):
-        - ext_lights (bool): 
-        - int_lights (bool):
-        
-    """
-    model_config = {
-        "extra": "forbid" 
-    }
-    entertainment_system: bool = pydantic.Field()
-    critical_ps: bool = pydantic.Field()
-    ext_lights: bool = pydantic.Field()
-    int_lights: bool = pydantic.Field()
 
 class PowerDistributor(FlyncBaseModel):
     """
@@ -59,6 +22,28 @@ class PowerDistributor(FlyncBaseModel):
     name: str = pydantic.Field()
     id: int = pydantic.Field()
     max_efuses_connected: int = pydantic.Field()
+
+class States(FlyncBaseModel):
+    """
+    List of global and fuunctional states supported in the system.
+
+    Args:
+        global_states: list of the global states.
+        functional_states: list of the functional states
+        
+    """
+    global_states: list[str]
+    functional_states: list[str]
+    
+    def load_from_folder(base_dir):
+        path_yaml=base_dir / "states"
+        if path_yaml.exists():
+            yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
+            
+            if yaml_files:
+                with open(yaml_files[0], "r", encoding="utf-8") as file:
+                    states = yaml.load(file, yaml.SafeLoader)
+                return states
     
 class VSMConfig(FlyncBaseModel):
     """
@@ -82,8 +67,8 @@ class VSMConfig(FlyncBaseModel):
     }
     efuse_id: int = pydantic.Field()
     control_bit_position: int = pydantic.Field()
-    global_state_participant: GlobalStates = pydantic.Field()
-    functional_state_participant: FunctionalStates = pydantic.Field()
+    global_state_participant: list[str] = pydantic.Field(default=[])
+    functional_state_participant: list[str] = pydantic.Field(default=[])
     functional_state_requester: bool = pydantic.Field()
     class_id: Literal['A', 'B', 'C'] = pydantic.Field()
     shutdown_time: Optional[int] = pydantic.Field(default = None,ge=0)
@@ -91,7 +76,7 @@ class VSMConfig(FlyncBaseModel):
     power_distributor_id: Optional[int] = pydantic.Field(default = None)
     
     @staticmethod
-    def validate(ecus):
+    def validate(ecus, all_states):
         # Check if there is only one VSM Master in the entire system. 
         vsm_masters = 0
         for ecu in ecus:
@@ -157,6 +142,9 @@ class VSMConfig(FlyncBaseModel):
                         if interface.vsm_consumer_config.control_bit_position and interface.vsm_consumer_config.control_bit_position not in control_bit:
                             raise ValueError(f"The controller {controller.name} does not have its own eFuse ID and it does not share its control bit on ECU {ecu.name} level.")
 
+        
+                
+        
         # Check if power distributor IDs are flat 100 based numbers
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -168,26 +156,38 @@ class VSMConfig(FlyncBaseModel):
                                        
         # Check if power distributor names are unique
         power_distributor_names = []
+        power_distributor_ids = []
         for ecu in ecus:
             for controller in ecu.controllers:
                 if controller.power_distributor_config is not None:
                     power_distributor_name = controller.power_distributor_config.name 
+                    power_distributor_id = controller.power_distributor_config.id
                     if power_distributor_name in power_distributor_names:
                         raise ValueError(f"Power distributor names have to be unique. Controller {controller.name} of ECU {ecu.name}")
                     power_distributor_names.append(power_distributor_name)
-
-        # Check if there are no efuse configurations when there is no power distributor in the ECU
+                    power_distributor_ids.append(power_distributor_id)
+        # Check if the power distributor actually exists in the system
+   
         for ecu in ecus:
-            efuses= 0
-            power_distributors = 0
             for controller in ecu.controllers:
                 for interface in controller.interfaces:
-                    if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.power_distributor_id is not None:
-                        power_distributors = power_distributors + 1
+                    if interface.vsm_consumer_config is not None:
+                        if interface.vsm_consumer_config.power_distributor_id not in power_distributor_ids:
+                            raise ValueError(f"Power distributor {interface.vsm_consumer_config.power_distributor_id} should exist. VSM consumer config of interface {interface.name} of controller {controller.name} in ECU {ecu.name}")
+                        
+        # Check if there are no efuse configurations when there is no power distributor in the system
+        efuses= 0
+        power_distributors = 0
+        for ecu in ecus:
+            
+            for controller in ecu.controllers:
+                if controller.power_distributor_config is not None:
+                    power_distributors = power_distributors + 1
+                for interface in controller.interfaces:
                     if interface.vsm_consumer_config is not None and interface.vsm_consumer_config.efuse_id is not None:
                         efuses = efuses + 1
-            if power_distributors == 0 and efuses>0:
-                raise ValueError(f"The ECU {ecu.name} with no power distributor has an efuse connection") 
+        if power_distributors == 0 and efuses>0:
+            raise ValueError(f"The ECU {ecu.name} with no power distributor has an efuse connection") 
             
         # Check if each ECU contains a class_id
         for ecu in ecus:
@@ -229,7 +229,18 @@ class VSMConfig(FlyncBaseModel):
             if power_distributors > 1:
                 raise ValueError(f"There are more than one power distributer component in {ecu.name}") 
                 
-  
+        # Check if the global and functional states are defined in the global
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    if interface.vsm_consumer_config is not None:
+                        for state in interface.vsm_consumer_config.global_state_participant:
+                            if state not in all_states.global_states:
+                                raise ValueError(f"The global state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}") 
+                        for state in interface.vsm_consumer_config.functional_state_participant:
+                            if state not in all_states.functional_states:
+                                raise ValueError(f"The functional state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}") 
+                        
 
         
 
