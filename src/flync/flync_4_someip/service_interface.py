@@ -188,7 +188,7 @@ class ServiceInterface(pydantic.BaseModel):
             int, 
             pydantic.BeforeValidator(lambda v: int(v, 16) if isinstance(v, str) else v),
             pydantic.Field(gt=0, strict=True),
-            pydantic.PlainSerializer(hex, return_type=int)
+            pydantic.PlainSerializer(hex, return_type=str)
         ] \
         = pydantic.Field(description="identifies the service")
     major_version: typing.Annotated[int, pydantic.Field(ge=0, strict=True)] \
@@ -224,7 +224,7 @@ class ServiceInterface(pydantic.BaseModel):
                     data = yaml.load(file, yaml.SafeLoader)
                     service_interface = cls.model_validate(data)
         return service_interface
-
+    
 def is_multicast(v):
     """returns True if a provided ip address is multicast"""
     if not ipaddress.ip_address(v).is_multicast:

@@ -1,5 +1,5 @@
 name: Enhanced Testability Services (High)
-service_id: 257
+service_id: 0x101
 fields:
 - &field_0x8005
   name: InterfaceVersion
