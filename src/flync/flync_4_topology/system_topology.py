@@ -94,27 +94,31 @@ class ExternalConnection(FlyncBaseModel):
             if c.root.type=='ecu_port_to_controller_interface'and c.root.ecu_port.name == self.ecu2_port.name:
                 comp2=c.root.iface
         
-        ptp_roles_1=comp1.ptp_config
+        ptp_config_1 = comp1.ptp_config
+        ptp_config_2 = comp2.ptp_config
         
-        
-        ptp_roles_2=comp2.ptp_config
-        if (ptp_roles_1 and ptp_roles_2==None) or (ptp_roles_2 and ptp_roles_1==None):
+        if (ptp_config_1 and ptp_config_2 is None) or (ptp_config_2 and ptp_config_1 is None):
             raise ValueError(f"Incompatible PTP config. PTP config not present in {comp1.name} of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}")
-        if ptp_roles_2 and ptp_roles_1:
-            for ptp_ports in ptp_roles_1:
-                domain=ptp_ports.domain_id
-                ptp_port_comp_2 = next((p for p in ptp_roles_2 if p.domain_id == domain), None)
-                if ptp_port_comp_2==None:
-                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {comp2.name} of {self._ecu2_port.name}")
-                if ptp_ports.sync_config.type==ptp_port_comp_2.sync_config.type:
-                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
-            for ptp_ports in ptp_roles_2:
-                domain=ptp_ports.domain_id
-                ptp_port_comp_1 = next((p for p in ptp_roles_1 if p.domain_id == domain), None)
-                if ptp_port_comp_1==None:
-                    raise ValueError(f"Incompatible PTP Config: DOmain <{domain} PTP domain not present in {comp1.name} of {self._ecu1_port.name}")
-                if ptp_ports.sync_config.type==ptp_port_comp_1.sync_config.type:
-                    raise ValueError(f"Incompatible PTP domain: Domain ID {domain} in {comp1.name} of {self._ecu2_port.name} and{comp2.name} of {self._ecu2_port.name}")
+        
+        if ptp_config_1 and ptp_config_2:
+            ptp_ports_1 = ptp_config_1.ptp_ports
+            ptp_ports_2 = ptp_config_2.ptp_ports
+        
+            for port_1 in ptp_ports_1:
+                domain = port_1.domain_id
+                port_2 = next((p for p in ptp_ports_2 if p.domain_id == domain), None)
+                if port_2 is None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {comp2.name} of {self._ecu2_port.name}")
+                if port_1.sync_config.type == port_2.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
+        
+            for port_2 in ptp_ports_2:
+                domain = port_2.domain_id
+                port_1 = next((p for p in ptp_ports_1 if p.domain_id == domain), None)
+                if port_1 is None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {comp1.name} of {self._ecu1_port.name}")
+                if port_2.sync_config.type == port_1.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
+        
+            if ptp_config_1.cmlds_linkport_enabled != ptp_config_2.cmlds_linkport_enabled:
+                raise ValueError(f"CMLDS mismatch between {comp1.name} and {comp2.name} on ports {self._ecu1_port.name} and {self._ecu2_port.name}")
+        
         # Check if macsec_config is compatible
         
         macsec1 = comp1.macsec_config

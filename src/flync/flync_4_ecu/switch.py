@@ -10,7 +10,7 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_ecu.controller import ControllerInterface
-from flync.flync_4_tsn.timesync import PtpPort
+from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
@@ -28,7 +28,7 @@ class SwitchPort(FlyncBaseModel,UniqueName):
         - silicon_port_no (int): Silicon HW port number (vendor-specific).
         - default_vlan_id (int): VLAN ID to be added to an untagged frame ingressing on the port.
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
-        - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`] | None): Precision Time Protocol port configuration.
+        - ptp_config (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol port configuration.
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
     """
     
@@ -41,7 +41,7 @@ class SwitchPort(FlyncBaseModel,UniqueName):
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
-    ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
+    ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)

@@ -15,13 +15,15 @@ interfaces:
         multicast:
           - "224.0.0.1"
     ptp_config:
-      - domain_id: 0
-        src_port_identity: 0x001122FFFFFF3344,0
-        sync_config:
-          type: time_transmitter
-          log_tx_period: -2
-          two_step: true
-          tlv: []
+      cmlds_linkport_enabled: false
+      ptp_ports:
+        - domain_id: 0
+          src_port_identity: 0x001122FFFFFF3344,0 
+          sync_config:
+            type: time_transmitter
+            log_tx_period: -2
+            two_step: true
+            tlv: []
     htb: 
       root_id: "1:"  
       default_class: 11

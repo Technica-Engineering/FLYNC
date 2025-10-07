@@ -16,7 +16,7 @@ classDiagram
         mac_address: str
         mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
         virtual_interfaces: list[VirtualControllerInterface]
-        ptp_config: list[PtpPort] | None = []
+        ptp_config: PtpConfig | None = None
         macsec_config: MacsecConfig | None = None
         firewall: Firewall | None = None
         htb: HTBInstance | None = None
@@ -91,6 +91,11 @@ classDiagram
         name: str
     }
 
+    class PtpConfig {
+        cmlds_linkport_enabled : bool
+        list[PtpPort]
+    }
+
     class PtpPort {
         domain_id: int
         src_port_identity: str
@@ -101,6 +106,8 @@ classDiagram
     class FlyncBaseModel {
     }
 
+
+    PtpConfig ..> PtpPort
     PtpPort ..> PtpPdelayConfig
     PtpPort ..> PtpTimeReceiverConfig
     PtpPort ..> PtpTimeTransmitterConfig
@@ -122,6 +129,6 @@ classDiagram
     ControllerInterface ..> HTBInstance
     ControllerInterface ..> Firewall
     ControllerInterface ..> Sgmii
-    ControllerInterface ..> PtpPort
+    ControllerInterface ..> PtpConfig
     Controller ..> ControllerInterface
 

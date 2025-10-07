@@ -894,10 +894,12 @@ While each device role requires a distinct configuration, they all share the sam
                   - address: 10.0.10.1
                     ipv4_netmask: 255.255.255.0
               multicast: null
-         ptp_config:
-            - domain_id: 0
-              src_port_identity: 0x001122fffe33445501
-              sync_config:
+        ptp_config:
+            cmlds_linkport_enabled: true
+            ptp_ports:
+              - domain_id: 0
+                src_port_identity: 0x001122fffe33445501
+                sync_config:
                   type: time_transmitter
                   log_tx_period: -3
                   two_step: true
@@ -923,14 +925,16 @@ While each device role requires a distinct configuration, they all share the sam
             speed: 100
             mode: mac
         ptp_config:
-          - domain_id: 0
-            src_port_identity: 0x001122fffe33446601
-            sync_config:
-                type: time_receiver
-                sync_timeout: 3
-                followup_timeout: 10
-            pdelay_config:
-                log_tx_period: 1
+            cmlds_linkport_enabled: true
+            ptp_ports:
+              - domain_id: 0
+                src_port_identity: 0x001122fffe33446601
+                sync_config:
+                  type: time_receiver
+                  sync_timeout: 3
+                  sync_followup_timeout: 10
+                pdelay_config:
+                  log_tx_period: 1
         ingress_streams: null
         traffic_classes: null
         macsec_config: null
@@ -942,13 +946,15 @@ While each device role requires a distinct configuration, they all share the sam
             speed: 100
             mode: mac
         ptp_config:
-          - domain_id: 0
-              src_port_identity: 0x001122fffe33446602
-              sync_config:
-                  type: time_transmitter
-                  log_tx_period: -3
-                  two_step: true
-                  tlv: []
+          cmlds_linkport_enabled: true
+          ptp_ports:
+            - domain_id: 0
+                src_port_identity: 0x001122fffe33446602
+                sync_config:
+                    type: time_transmitter
+                    log_tx_period: -3
+                    two_step: true
+                    tlv: []
         ingress_streams: null
         traffic_classes: null
         macsec_config: null
@@ -960,13 +966,15 @@ While each device role requires a distinct configuration, they all share the sam
             speed: 100
             mode: mac
         ptp_config:
-          - domain_id: 0
-              src_port_identity: 0x001122fffe33446603
-              sync_config:
-                  type: time_transmitter
-                  log_tx_period: -3
-                  two_step: true
-                  tlv: []
+          cmlds_linkport_enabled: true
+          ptp_ports:
+            - domain_id: 0
+                src_port_identity: 0x001122fffe33446603
+                sync_config:
+                    type: time_transmitter
+                    log_tx_period: -3
+                    two_step: true
+                    tlv: []
         ingress_streams: null
         traffic_classes: null
         macsec_config: null
@@ -1003,15 +1011,17 @@ While each device role requires a distinct configuration, they all share the sam
                   - address: 10.0.10.2
                     ipv4_netmask: 255.255.255.0
               multicast: null
-         ptp_config:
-          - domain_id: 0
-            src_port_identity: 0x001122fffe33447701
-            sync_config:
-                type: time_receiver
-                sync_timeout: 3
-                followup_timeout: 10
-            pdelay_config:
-                log_tx_period: 1
+        ptp_config:
+          cmlds_linkport_enabled: true
+          ptp_ports:
+            - domain_id: 0
+              src_port_identity: 0x001122fffe33447701
+              sync_config:
+                  type: time_receiver
+                  sync_timeout: 3
+                  sync_followup_timeout: 10
+              pdelay_config:
+                  log_tx_period: 1
          htb: null
          macsec_config: null
          firewall: null
@@ -1036,15 +1046,17 @@ While each device role requires a distinct configuration, they all share the sam
                   - address: 10.0.10.3
                     ipv4_netmask: 255.255.255.0
               multicast: null
-         ptp_config:
-          - domain_id: 0
-            src_port_identity: 0x001122fffe33448801
-            sync_config:
-                type: time_receiver
-                sync_timeout: 3
-                followup_timeout: 10
-            pdelay_config:
-                log_tx_period: 1
+        ptp_config:
+            cmlds_linkport_enabled: true
+            ptp_ports:
+              - domain_id: 0
+                src_port_identity: 0x001122fffe33448801
+                sync_config:
+                    type: time_receiver
+                    sync_timeout: 3
+                    sync_followup_timeout: 10
+                pdelay_config:
+                    log_tx_period: 1
          htb: null
          macsec_config: null
          firewall: null

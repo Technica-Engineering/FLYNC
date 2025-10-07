@@ -270,20 +270,22 @@ generate_template
          multicast:
          - example_endpoint_multicast (X.X.X.X)
    ptp_config:
-   - domain_id: example_domainID_gptp_transmitter (int)
-     src_port_identity: example_src_port_id
-     sync_config:
-         type: time_transmitter
-         log_tx_period: log_sync_interval (-7 - 1)
-         two_step: True | False (bool)
-         tlv:
-         - example_tlv_entry
-   - domain_id: example_domainID_gptp_receiver (int)
-     src_port_identity: example_src_port_id
-     sync_config:
-         type: time_receiver
-         sync_timeout: example_sync_tiemout (int)
-         followup_timeout: example_followup_timeout (int)
+     cmlds_linkport_enabled: Ture | False (bool) 
+     ptp_ports:
+      - domain_id: example_domainID_gptp_transmitter (int)
+        src_port_identity: example_src_port_id
+        sync_config:
+            type: time_transmitter
+            log_tx_period: log_sync_interval (-7 - 1)
+            two_step: True | False (bool)
+            tlv:
+            - example_tlv_entry
+      - domain_id: example_domainID_gptp_receiver (int)
+        src_port_identity: example_src_port_id
+        sync_config:
+            type: time_receiver
+            sync_timeout: example_sync_tiemout (int)
+            sync_followup_timeout: example_sync_followup_timeout (int)
    macsec_config:
          vlan_bypass:
          - name_vlan1

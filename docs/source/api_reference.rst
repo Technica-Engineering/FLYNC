@@ -169,6 +169,7 @@ Time Synchronization (gPTP)
 .. autoclass:: flync.flync_4_tsn.timesync.PtpTimeReceiverConfig
 .. autoclass:: flync.flync_4_tsn.timesync.PtpPdelayConfig
 .. autoclass:: flync.flync_4_tsn.timesync.PtpPort
+.. autoclass:: flync.flync_4_tsn.timesync.PtpConfig
 
 
 Ingress Per-Stream Filtering and Policing

@@ -17,7 +17,7 @@ ptp_receiver_template = {
     "sync_config": {
         "type": "time_receiver",
         "sync_timeout": "example_sync_tiemout (int)",
-        "followup_timeout": "example_followup_timeout (int)",
+        "sync_followup_timeout": "example_sync_followup_timeout (int)",
     },
 }
 
@@ -80,7 +80,7 @@ controller_template = {
                     "multicast": ["example_endpoint_multicast (X.X.X.X)"],
                 }
             ],
-            "ptp_config": [ptp_transmitter_template, ptp_receiver_template],
+            "ptp_config": {"cmlds_linkport_enabled": "True | False (bool)","ptp_ports": [ptp_transmitter_template, ptp_receiver_template]},
             "macsec_config": macsec_template,
         }
     ],
@@ -103,7 +103,7 @@ switch_template = {
             "silicon_port_no": "example_hw_port_no (int)",
             "default_vlan_id": "default_vlan_id (0-4095)",
             "mii_config": mii_config_template,
-            "ptp_config": ptp_receiver_template,
+            "ptp_config": {"cmlds_linkport_enabled": False,"ptp_ports": ptp_receiver_template},
             "ingress_streams": "",
             "traffic classes": "",
             "macsec_config": macsec_template,

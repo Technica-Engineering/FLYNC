@@ -9,7 +9,7 @@ import pydantic
 import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
-from flync.flync_4_tsn.timesync import PtpPort
+from flync.flync_4_tsn.timesync import PtpConfig
 from flync.flync_4_tsn.qos import HTBInstance
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_security.firewall import Firewall
@@ -80,7 +80,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
         - mac_address (str): MAC address in standard format.
         - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
         - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
-        - ptp_config (List[:class:`~flync.flync_4_tsn.timesync.PtpPort`]| None): Precision Time Protocol port configuration.
+        - ptp_config (:class:`~flync.flync_4_tsn.timesync.PtpConfig`| None): Precision Time Protocol port configuration.
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
         - firewall: (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
         - htb: (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration .
@@ -96,7 +96,7 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     mac_address: str
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
-    ptp_config: Optional[List[PtpPort]] = pydantic.Field(default=[])
+    ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
     firewall: Optional[Firewall] = pydantic.Field(default=None)
     htb: Optional[HTBInstance] = pydantic.Field(default=None)

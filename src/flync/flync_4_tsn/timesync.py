@@ -15,7 +15,7 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
 
     Parameters:
         - log_tx_period (int): Logarithmic mean message interval for Sync messages (2^x seconds). Range: -7 (128 messages/s) to 1 (1 message every 2 seconds).
-        - two_step (bool): Whether two-step synchronization is used. Default is True.
+        - two_step (bool): Whether two_step synchronization is used. Default is True.
         - tlv (Optional[List[str]]): Optional list of TLV (Type-Length-Value) extensions for Sync messages.
         
     """
@@ -35,7 +35,7 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
 
     Parameters:
         - sync_timeout (int): Timeout (in milliseconds or implementation-specific units) for receiving Sync messages.
-        - followup_timeout (int): Timeout for receiving Follow_Up messages after Sync.
+        - sync_followup_timeout (int): Timeout for receiving Follow_Up messages after Sync.
 
     """
     model_config = {
@@ -43,7 +43,7 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     }
     type: typing.Literal["time_receiver"] = pydantic.Field(default="time_receiver")
     sync_timeout: int
-    followup_timeout: int
+    sync_followup_timeout: int
 
 class PtpPdelayConfig(FlyncBaseModel):
     """
@@ -61,8 +61,6 @@ class PtpPdelayConfig(FlyncBaseModel):
     }
     log_tx_period: int = pydantic.Field(..., ge=-4, le=3)
 
-
-"""Class associated with each ECU"""  
 class PtpPort(FlyncBaseModel):
     """
     PTP port configuration for an ECU (Electronic Control Unit).
@@ -84,3 +82,20 @@ class PtpPort(FlyncBaseModel):
     src_port_identity: str
     sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]
     pdelay_config: Optional[PtpPdelayConfig] = pydantic.Field(default=None)
+
+"""Class associated with each ECU"""  
+class PtpConfig(FlyncBaseModel):
+    """
+    Top-level PTP configuration for an ECU.
+
+    Parameters:
+        - cmlds_linkport_enabled (bool): Enable the Common Mean Link Delay Service (CMLDS) on the physical Link Port that these PTP ports share. 
+                True -> share meanLinkDelay/neighborRateRatio across all domains using delayMechanism=COMMON_P2P. False -> instance-specific peer delay.
+        - ptp_ports (List[PtpPort]): List of PTP port configurations contained in this ECU.
+    """
+    model_config = {
+        "extra": "forbid"
+    }
+    cmlds_linkport_enabled: bool = pydantic.Field(default=False)
+    ptp_ports: List[PtpPort] = pydantic.Field([])
+    
