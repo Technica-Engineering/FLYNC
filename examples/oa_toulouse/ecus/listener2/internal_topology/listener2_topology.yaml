@@ -1,0 +1,5 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: conn10
+    ecu_port: listener2_port
+    controller_interface: listener2_controller_iface1

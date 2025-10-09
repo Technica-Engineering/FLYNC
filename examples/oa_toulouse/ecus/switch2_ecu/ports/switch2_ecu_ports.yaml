@@ -1,0 +1,36 @@
+ports:
+  - name: switch2_ecu_port_switch1_ecu
+    mdi_config:
+      mode: BASE-T1
+      speed: 1000
+      duplex: full
+      role: slave
+      autonegotiation: false
+    mii_config:  #external PHY
+      type: RGMII
+      speed: 1000
+      mode: PHY
+
+  - name: switch2_ecu_port_listener1
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config:  #external PHY
+      type: RMII
+      speed: 100
+      mode: PHY
+
+  - name: switch2_ecu_port_listener2
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config:  #external PHY
+      type: RMII
+      speed: 100
+      mode: PHY

@@ -1,0 +1,9 @@
+ports:
+  - name: talker2_port
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config: null

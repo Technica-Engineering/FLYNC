@@ -1,0 +1,13 @@
+connections:
+  - type: ecu_port_to_switch_port
+    id: conn3
+    ecu_port: switch1_ecu_port_talker1
+    switch_port: couplingPort_talker1
+  - type: ecu_port_to_switch_port
+    id: conn4
+    ecu_port: switch1_ecu_port_talker2
+    switch_port: couplingPort_talker2
+  - type: ecu_port_to_switch_port
+    id: conn5
+    ecu_port: switch1_ecu_port_switch2_ecu
+    switch_port: couplingPort_switch2_ecu

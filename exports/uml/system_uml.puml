@@ -5,61 +5,120 @@ top to bottom direction
 skinparam RankSep 200
 skinparam PackageStyle rectangle
 
-package "ecu2" #LightGrey {
+package "listener2" #WhiteSmoke {
+  [listener2_port] #PaleGreen
   ' Controllers
-  package "Controller: ecu2_controller1" #LightBlue {
-    [ecu2_controller1_iface1] #White
+  package "Controller: listener2_controller" #LightSteelBlue {
+    [listener2_controller_iface1] #SteelBlue
   }
 }
 
-package "ecu3" #LightGrey {
+package "listener1" #WhiteSmoke {
+  [listener1_port] #PaleGreen
   ' Controllers
-  package "Controller: ecu3_controller1" #LightBlue {
-    [ecu3_controller1_iface1] #White
+  package "Controller: listener1_controller" #LightSteelBlue {
+    [listener1_controller_iface1] #SteelBlue
   }
 }
 
-package "ecu1" #LightGrey {
+package "switch1_ecu" #WhiteSmoke {
+  [switch1_ecu_port_talker2] #PaleGreen
+  [switch1_ecu_port_talker1] #PaleGreen
+  [switch1_ecu_port_switch2_ecu] #PaleGreen
   ' Controllers
-  package "Controller: ecu1_controller1" #LightBlue {
-    [ecu1_controller1_iface1] #White
-  }
-  package "Controller: ecu1_controller3" #LightBlue {
-    [ecu1_controller3_iface1] #White
+  package "Controller: switch1_ecu_controller" #LightSteelBlue {
+    [switch1_ecu_controller_iface1] #SteelBlue
   }
   ' Switches
-  package "Switch: switch1" #LightYellow{
-    [couplingPort_from_ecu1_to_ecu2] #Orange
-    note right of [couplingPort_from_ecu1_to_ecu2] #Orange
-        **MACsec**
-        key_server
-    end note
-    [couplingPort_from_switch1_to_internal_controller] #Orange
-    note right of [couplingPort_from_switch1_to_internal_controller] #Orange
-        **MACsec**
-        key_server
-    end note
-    [couplingPort_from_switch1_to_switch2] #Orange
-    note right of [couplingPort_from_switch1_to_switch2] #Orange
-        **MACsec**
-        key_server
-    end note
-  }
-  package "Switch: switch2" #LightYellow{
-    [couplingPort_from_switch2_to_switch1] #Orange
-    note right of [couplingPort_from_switch2_to_switch1] #Orange
-        **MACsec**
-        key_server
+  package "Switch: switch1" #LightGoldenRodYellow{
+    [couplingPort_talker1] #LightSalmon
+    [couplingPort_talker2] #LightSalmon
+    [couplingPort_switch2_ecu] #LightSalmon
+    note right of [couplingPort_switch2_ecu] #Gold
+        **av_data**
+        pcp: [3]
+        ipv: None
+        **CBS**
+        idle: 70000
+        hilimit: 100
+        lolimit: -400
     end note
   }
 }
 
-[ecu2_port1] O--O [ecu2_controller1_iface1] : conn2
-[ecu3_port1] O--O [ecu3_controller1_iface1] : conn24
-[ecu1_port1] O--O [couplingPort_from_ecu1_to_ecu2] : conn1
-[ecu1_port2] O--O [ecu1_controller3_iface1] : conn1
-[couplingPort_from_switch1_to_internal_controller] O--O [ecu1_controller1_iface1] : conn2
+package "talker2" #WhiteSmoke {
+  [talker2_port] #PaleGreen
+  ' Controllers
+  package "Controller: talker2_controller" #LightSteelBlue {
+    [talker2_controller_iface1] #SteelBlue
+  }
+}
+
+package "talker1" #WhiteSmoke {
+  [talker1_port] #PaleGreen
+  ' Controllers
+  package "Controller: talker1_controller" #LightSteelBlue {
+    [talker1_controller_iface1] #SteelBlue
+  }
+}
+
+package "switch2_ecu" #WhiteSmoke {
+  [switch2_ecu_port_listener2] #PaleGreen
+  [switch2_ecu_port_listener1] #PaleGreen
+  [switch2_ecu_port_switch1_ecu] #PaleGreen
+  ' Controllers
+  package "Controller: switch2_ecu_controller" #LightSteelBlue {
+    [switch2_ecu_controller_iface1] #SteelBlue
+  }
+  ' Switches
+  package "Switch: switch2" #LightGoldenRodYellow{
+    [couplingPort_switch1_ecu] #LightSalmon
+    [couplingPort_listener1] #LightSalmon
+    note right of [couplingPort_listener1] #Gold
+        **av_data**
+        pcp: [3]
+        ipv: None
+        **CBS**
+        idle: 70000
+        hilimit: 800
+        lolimit: -400
+    end note
+    [couplingPort_listener2] #LightSalmon
+    note right of [couplingPort_listener2] #Gold
+        **av_data**
+        pcp: [3]
+        ipv: None
+        **CBS**
+        idle: 55000
+        hilimit: 800
+        lolimit: -400
+    end note
+    note right of [couplingPort_listener2] #Gold
+        **gerard_subnormal**
+        pcp: None
+        ipv: [4, 5, 6]
+        **ATS**
+        cir: None
+        cbs: None
+        max_res_time: None
+    end note
+  }
+}
+
+[listener2_port] O--O [listener2_controller_iface1] : conn10
+[listener1_port] O--O [listener1_controller_iface1] : conn9
+[switch1_ecu_port_talker1] O--O [couplingPort_talker1] : conn3
+[switch1_ecu_port_talker2] O--O [couplingPort_talker2] : conn4
+[switch1_ecu_port_switch2_ecu] O--O [couplingPort_switch2_ecu] : conn5
+[talker2_port] O--O [talker2_controller_iface1] : conn2
+[talker1_port] O--O [talker1_controller_iface1] : conn1
+[switch2_ecu_port_switch1_ecu] O--O [couplingPort_switch1_ecu] : conn6
+[switch2_ecu_port_listener1] O--O [couplingPort_listener1] : conn7
+[switch2_ecu_port_listener2] O--O [couplingPort_listener2] : conn8
 ' Inter-ECU Connections
-[ecu1_port1] O--O [ecu2_port1] : conn12
-[ecu1_port2] O--O [ecu3_port1] : conn13
+[talker1_port] O--O [switch1_ecu_port_talker1] : connA
+[talker2_port] O--O [switch1_ecu_port_talker2] : connB
+[switch1_ecu_port_switch2_ecu] O--O [switch2_ecu_port_switch1_ecu] : connC
+[switch2_ecu_port_listener1] O--O [listener1_port] : connD
+[switch2_ecu_port_listener2] O--O [listener2_port] : connE
 @enduml

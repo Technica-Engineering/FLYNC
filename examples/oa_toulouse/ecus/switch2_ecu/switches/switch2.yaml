@@ -1,0 +1,124 @@
+name: switch2
+ports:
+  - name: couplingPort_switch1_ecu
+    silicon_port_no: 4
+    default_vlan_id: 1
+    mii_config:  #external PHY
+      type: RGMII
+      speed: 1000
+      mode: MAC
+    ptp_config:
+        - domain_id: 0
+          src_port_identity: 0x001122FFFFFF334488,4
+          sync_config:
+            type: time_receiver
+            sync_timeout: 3
+            followup_timeout: 10
+    ingress_streams: null
+    traffic_classes:
+      - name: default
+        priority: 1
+        frame_priority_values: [1, 2, 3, 4, 5, 6, 7]
+        internal_priority_values: null
+        selection_mechanisms: null
+      - name: best_effort
+        priority: 2
+        frame_priority_values: [0]
+        internal_priority_values: null
+        selection_mechanisms: null
+    macsec_config: null
+
+  - name: couplingPort_listener1
+    silicon_port_no: 3
+    default_vlan_id: 1
+    mii_config:  #external PHY
+      type: RMII
+      speed: 100
+      mode: MAC
+    ptp_config:
+      - domain_id: 0
+        src_port_identity: 0x001122FFFFFF334488,3
+        sync_config:
+          type: time_transmitter
+          log_tx_period: -3
+          two_step: true
+          tlv: []
+    ingress_streams: null
+    traffic_classes:
+      - name: av_data
+        priority: 1
+        frame_priority_values: [3]
+        internal_priority_values: null
+        selection_mechanisms:
+          type: cbs
+          idleslope: 70000
+          hilimit: 800
+          lolimit: -400
+      - name: default
+        priority: 2
+        frame_priority_values: [1, 2, 4, 5, 6, 7]
+        internal_priority_values: null
+        selection_mechanisms: null
+      - name: best_effort
+        priority: 3
+        frame_priority_values: [0]
+        internal_priority_values: null
+        selection_mechanisms: null
+    macsec_config: null
+
+  - name: couplingPort_listener2
+    silicon_port_no: 2
+    default_vlan_id: 1
+    mii_config:  #external PHY
+      type: RMII
+      speed: 100
+      mode: MAC
+    ptp_config:
+      - domain_id: 0
+        src_port_identity: 0x001122FFFFFF334488,2
+        sync_config:
+          type: time_transmitter
+          log_tx_period: -3
+          two_step: true
+          tlv: []
+    ingress_streams: null
+    traffic_classes:
+      - name: av_data
+        priority: 1
+        frame_priority_values: [3]
+        internal_priority_values: null
+        selection_mechanisms:
+          type: cbs
+          idleslope: 55000
+          hilimit: 800
+          lolimit: -400
+      - name: default
+        priority: 2
+        frame_priority_values: [1, 2, 4, 5, 6, 7]
+        internal_priority_values: null
+        selection_mechanisms: null
+      - name: best_effort
+        priority: 3
+        frame_priority_values: [0]
+        internal_priority_values: null
+        selection_mechanisms: null
+    macsec_config: null
+         
+vlans:
+- name: v1
+  id: 1
+  default_priority: 3
+  ports:
+    - couplingPort_switch1_ecu
+    - couplingPort_listener1
+    - couplingPort_listener2
+  multicast:
+    - address: 224.0.0.1
+      ports:
+        - couplingPort_listener1
+    - address: 224.0.0.2
+      ports:
+        - couplingPort_listener1
+        - couplingPort_listener2
+
+host_controller:  null

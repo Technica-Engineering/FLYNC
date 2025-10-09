@@ -439,7 +439,9 @@ def generate_system_uml(
     config_dir: str = typer.Option("./configs", "--config-dir", help="Root directory containing ecus/"),
     output: str = typer.Option("exports/uml/system_uml.puml", "--output", "-o", help="Output file path for UML diagram"),
     vlan_id: Optional[int] = typer.Option(None, "--vlan-id", help="Filter diagram to only include components using this VLAN ID"),
-    show_macsec: Optional[bool] = typer.Option(False, "--macsec-status", help="Show the MACsec annotation if present in the ports")
+    show_macsec: Optional[bool] = typer.Option(False, "--macsec-status", help="Show the MACsec annotation if present in the ports"),
+    show_qos: Optional[bool] = typer.Option(False, "--qos-status", help="Show the QoS annotation if present in the ports"),
+    show_iface_info: Optional[bool] = typer.Option(False, "--iface-info", help="Show the Information of the Interface (VLANs, Multicast, IPs)")
 ):
     output_dir = os.path.dirname(output)
     os.makedirs(output_dir, exist_ok=True)
@@ -460,6 +462,8 @@ def generate_system_uml(
     included_ecus = set()
     internally_connected_ports = set()
     macsec_nodes = {}
+    qos_nodes = {}
+    interface_nodes = {}
 
     ecu_data = {}
 
@@ -507,11 +511,40 @@ def generate_system_uml(
                             virtual_ifaces = iface.get("virtual_interfaces", [])
                             include_iface = any(vif.get("vlanid") == vlan_id for vif in virtual_ifaces)
                         if include_iface:
+                            virtual_ifaces = iface.get("virtual_interfaces", [])
                             iface_dict[iface_name] = True
                             node_types[iface_name] = "controller_interface"
                             include_controller = True
                     if include_controller:
                         ecu_nodes["controllers"][controller_name] = iface_dict
+                    
+                    """From here: Specific features enabled by command."""
+                    # Show interface information
+                    iface_info_nodes = {}
+
+                    if show_iface_info:
+                        for iface in interfaces:
+                            iface_name = iface.get("name", f"{ecu_name}_{controller_name}_unknown_interface")
+                            viface_list = []  # reset here for each interface
+
+                            vifaces = iface.get("virtual_interfaces", [])
+                            mac_address = iface.get("mac_address", None)
+
+                            for viface in vifaces:
+                                viface_info = {
+                                    "name": viface.get("name", None),
+                                    "vlanid": viface.get("vlanid", None),
+                                    "multicast": viface.get("multicast", []),
+                                    "addresses": [addr.get("address") for addr in viface.get("addresses", [])],
+                                }
+                                viface_list.append(viface_info)
+
+                            # assign per-interface
+                            iface_info_nodes[iface_name] = {
+                                "mac": mac_address,
+                                "vfaces": viface_list
+                            }
+
                 except Exception as e:
                     console.print(f"[red]Error processing controller {controller_file}: {str(e)}[/red]")
                     raise typer.Exit(code=1)
@@ -547,6 +580,9 @@ def generate_system_uml(
                                 node_types[port_name] = "switch_port"
                         ecu_nodes["switches"][switch_name] = port_dict
 
+
+                    """From here: Specific features enabled by command."""
+
                     # Get the MACsec nodes
                     if show_macsec:
                         for port in ports:
@@ -558,6 +594,45 @@ def generate_system_uml(
                                     macsec_config = port.get("macsec_config")
                                     key_role = macsec_config.get("key_role", [])
                                     macsec_nodes[port_name] = key_role
+                    # Get the QoS nodes
+                    if show_qos:
+                        for port in ports:
+                            port_shaper_list = []
+                            # Check if port is a dictionary and has a name
+                            if isinstance(port, dict) and port.get("name") is not None:
+                                port_name = port.get("name")
+                                # traffic classes
+                                traffic_classes = port.get("traffic_classes", [])
+                                if traffic_classes is not None:
+                                    for tc in traffic_classes:
+                                        sm = tc.get("selection_mechanisms")
+                                        if sm and isinstance(sm, dict):
+                                            shaper_info = {
+                                                "tc_name": tc.get("name"),
+                                                "pcp": tc.get("frame_priority_values"),
+                                                "ipv": tc.get("internal_priority_values")
+                                            }
+
+                                            if sm.get("type") == "cbs":
+                                                shaper_info["type"] = "CBS"
+                                                shaper_info["params"] = [
+                                                    "idle: " + str(sm.get("idleslope")),
+                                                    "hilimit: " + str(sm.get("hilimit")),
+                                                    "lolimit: " + str(sm.get("lolimit")),
+                                                ]
+
+                                            elif sm.get("type") == "ats":
+                                                shaper_info["type"] = "ATS"
+                                                shaper_info["params"] = [
+                                                    "cir: " + str(sm.get("committed_information_rate")),
+                                                    "cbs: " + str(sm.get("committed_burst_size")),
+                                                    "max_res_time: " + str(sm.get("max_residence_time")),
+                                                ]
+
+                                            port_shaper_list.append(shaper_info)
+
+                                # assign the collected list (after processing all TCs)
+                                qos_nodes[port_name] = port_shaper_list
                                 
                 except Exception as e:
                     console.print(f"[red]Error processing switch {switch_file}: {str(e)}[/red]")
@@ -570,18 +645,29 @@ def generate_system_uml(
 
     # Second pass: build UML lines
     for ecu_name in included_ecus:
-        uml_lines.append(f'package "{ecu_name}" #LightGrey {{')
+        uml_lines.append(f'package "{ecu_name}" #WhiteSmoke {{')
         ecu_nodes = ecu_data[ecu_name]
 
         for port_name in ecu_nodes["ports"]:
-            defined_nodes.add(port_name)
+            uml_lines.append(f'  [{port_name}] #PaleGreen')   # draw inside ECU
+            defined_nodes.add(port_name)                  # so connections can find it
+            included_nodes.add(port_name)
 
         if ecu_nodes["controllers"]:
             uml_lines.append("  ' Controllers")
             for controller_name, iface_dict in ecu_nodes["controllers"].items():
-                uml_lines.append(f'  package "Controller: {controller_name}" #LightBlue {{')
+                uml_lines.append(f'  package "Controller: {controller_name}" #LightSteelBlue {{')
                 for iface_name in iface_dict:
-                    uml_lines.append(f'    [{iface_name}] #White')
+                    uml_lines.append(f'    [{iface_name}] #SteelBlue')
+                    # For Interface information
+                    if iface_name in iface_info_nodes:
+                        for viface in iface_info_nodes[iface_name]:
+                            uml_lines.append(f'    note right of [{iface_name}] #LimeGreen')
+                            uml_lines.append(f'        **viface: {viface.get("name")}**')
+                            uml_lines.append(f'        vlan_id: {viface.get("vlanid")}')
+                            uml_lines.append(f'        multicast: {", ".join(viface.get("multicast", [])) or "None"}')
+                            uml_lines.append(f'        ip_addresses: {", ".join(viface.get("addresses", [])) or "None"}')
+                            uml_lines.append(f'    end note') 
                     defined_nodes.add(iface_name)
                     included_nodes.add(iface_name)
                 uml_lines.append("  }")
@@ -589,8 +675,10 @@ def generate_system_uml(
         if ecu_nodes["switches"]:
             uml_lines.append("  ' Switches")
             for switch_name, port_dict in ecu_nodes["switches"].items():
-                uml_lines.append(f'  package "Switch: {switch_name}" #LightYellow{{')
+                uml_lines.append(f'  package "Switch: {switch_name}" #LightGoldenRodYellow{{')
                 for port_name in port_dict:
+
+                    # For MACsec config
                     if port_name in macsec_nodes.keys():
                         uml_lines.append(f'    [{port_name}] #Orange')
                         uml_lines.append(f'    note right of [{port_name}] #Orange')
@@ -598,7 +686,27 @@ def generate_system_uml(
                         uml_lines.append(f'        {macsec_nodes[port_name]}')
                         uml_lines.append(f'    end note')
                     else:
-                        uml_lines.append(f'    [{port_name}] #White')
+                        uml_lines.append(f'    [{port_name}] #LightSalmon')
+                    
+                    # For Shaping config
+                    if port_name in qos_nodes:
+                        for tc in qos_nodes[port_name]:
+                            uml_lines.append(f'    note right of [{port_name}] #Gold')
+                            uml_lines.append(f'        **{tc["tc_name"]}**')
+                            uml_lines.append(f'        pcp: {tc["pcp"]}')
+                            uml_lines.append(f'        ipv: {tc["ipv"]}')
+
+                            # shaper type
+                            uml_lines.append(f'        **{tc.get("type", "None")}**')
+
+                            # params
+                            params = tc.get("params", [])
+                            for param in params:
+                                uml_lines.append(f'        {param}')
+
+                            uml_lines.append(f'    end note')
+
+
                     defined_nodes.add(port_name)
                     included_nodes.add(port_name)
                 uml_lines.append("  }")

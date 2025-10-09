@@ -1,0 +1,25 @@
+ports:
+  - name: switch1_ecu_port_talker1
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: slave
+      autonegotiation: false
+    mii_config: null #integrated PHY
+  - name: switch1_ecu_port_talker2
+    mdi_config:
+      mode: BASE-T1
+      speed: 100
+      duplex: full
+      role: slave
+      autonegotiation: false
+    mii_config: null #integrated PHY
+  - name: switch1_ecu_port_switch2_ecu
+    mdi_config:
+      mode: BASE-T1
+      speed: 1000
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config: null #integrated PHY
