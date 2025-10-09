@@ -189,15 +189,7 @@ class VSMConfig(FlyncBaseModel):
         if power_distributors == 0 and efuses>0:
             raise ValueError(f"The ECU {ecu.name} with no power distributor has an efuse connection") 
             
-        # Check if each ECU contains a class_id
-        for ecu in ecus:
-            class_ids = []
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    if interface.vsm_consumer_config is not None:
-                        class_ids.append(interface.vsm_consumer_config.class_id)
-            if(len(class_ids))==0:
-                raise ValueError(f"The ECU {ecu.name} has no class_id")
+        
 
         # Check if eFuse IDs are inside Power Distribution Range
         pd_ids = [{}]

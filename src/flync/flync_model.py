@@ -28,7 +28,7 @@ class FlyncModel(FlyncBaseModel):
         = pydantic.Field(
             default=None, 
             description="contains the SOME/IP config for the entire system.")
-    states: States
+    states: Optional[States] = pydantic.Field(default = None)
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
     @pydantic.model_validator(mode='after')
