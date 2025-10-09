@@ -441,7 +441,9 @@ def generate_system_uml(
     vlan_id: Optional[int] = typer.Option(None, "--vlan-id", help="Filter diagram to only include components using this VLAN ID"),
     show_macsec: Optional[bool] = typer.Option(False, "--macsec-status", help="Show the MACsec annotation if present in the ports"),
     show_qos: Optional[bool] = typer.Option(False, "--qos-status", help="Show the QoS annotation if present in the ports"),
-    show_iface_info: Optional[bool] = typer.Option(False, "--iface-info", help="Show the Information of the Interface (VLANs, Multicast, IPs)")
+    show_iface_info: Optional[bool] = typer.Option(False, "--iface-info", help="Show the Information of the Interface (VLANs, Multicast, IPs)"),
+    show_ptp_info: Optional[bool] = typer.Option(False, "--ptp-info", help="Show the PTP role if present in the port")
+    
 ):
     output_dir = os.path.dirname(output)
     os.makedirs(output_dir, exist_ok=True)
@@ -462,11 +464,12 @@ def generate_system_uml(
     included_ecus = set()
     internally_connected_ports = set()
     macsec_nodes = {}
+    ptp_nodes = {}
     qos_nodes = {}
     interface_nodes = {}
 
     ecu_data = {}
-
+    iface_info_nodes = {}
     # First pass: gather nodes by ECU
     for ecu_path in ecus_dir.iterdir():
         if not ecu_path.is_dir():
@@ -520,7 +523,7 @@ def generate_system_uml(
                     
                     """From here: Specific features enabled by command."""
                     # Show interface information
-                    iface_info_nodes = {}
+                    
 
                     if show_iface_info:
                         for iface in interfaces:
@@ -544,7 +547,24 @@ def generate_system_uml(
                                 "mac": mac_address,
                                 "vfaces": viface_list
                             }
-
+                    if show_ptp_info:
+                       for iface in interfaces:
+                            iface_name = iface.get("name", f"{ecu_name}_{controller_name}_unknown_interface")
+                            ptp_port_list = []
+                            if 'ptp_config' in iface:
+                                for ptp_port in iface['ptp_config']:
+                                    if ptp_port['sync_config']['type'] == 'time_transmitter':
+                                        role = "Time Transmitter"
+                                    else:
+                                        role = "Time Receiver"
+                                    ptp_info = {
+                                    "domain_id" : ptp_port['domain_id'],
+                                    "role" : role
+                                    }
+                                    ptp_port_list.append(ptp_info)
+                                if ptp_port_list is not []:
+                                    ptp_nodes[iface_name] = ptp_port_list
+                                        
                 except Exception as e:
                     console.print(f"[red]Error processing controller {controller_file}: {str(e)}[/red]")
                     raise typer.Exit(code=1)
@@ -594,6 +614,29 @@ def generate_system_uml(
                                     macsec_config = port.get("macsec_config")
                                     key_role = macsec_config.get("key_role", [])
                                     macsec_nodes[port_name] = key_role
+                    
+                    # Get the PTP nodes
+                    if show_ptp_info:
+                        for port in ports:
+                            # Check if port is a dictionary and has a name
+                            if isinstance(port, dict) and port.get("name") is not None:
+                                port_name = port.get("name")
+                                ptp_port_list = []
+                                # Check if macsec_config exists and is a dictionary
+                                if "ptp_config" in port and port["ptp_config"] is not None:
+                                    for ptp_port in port['ptp_config']:
+                                        if ptp_port['sync_config']['type'] == 'time_transmitter':
+                                            role = "Time Transmitter"
+                                        else:
+                                            role = "Time Receiver"
+                                        ptp_info = {
+                                        "domain_id" : ptp_port['domain_id'],
+                                        "role" : role
+                                        }
+                                        ptp_port_list.append(ptp_info)
+                                if ptp_port_list is not []:
+                                    ptp_nodes[port_name] = ptp_port_list
+                    
                     # Get the QoS nodes
                     if show_qos:
                         for port in ports:
@@ -661,15 +704,24 @@ def generate_system_uml(
                     uml_lines.append(f'    [{iface_name}] #SteelBlue')
                     # For Interface information
                     if iface_name in iface_info_nodes:
-                        for viface in iface_info_nodes[iface_name]:
-                            uml_lines.append(f'    note right of [{iface_name}] #LimeGreen')
+                        for viface in iface_info_nodes[iface_name]["vfaces"]:
+                            uml_lines.append(f'    note right of [{iface_name}] #RosyBrown')
                             uml_lines.append(f'        **viface: {viface.get("name")}**')
                             uml_lines.append(f'        vlan_id: {viface.get("vlanid")}')
                             uml_lines.append(f'        multicast: {", ".join(viface.get("multicast", [])) or "None"}')
                             uml_lines.append(f'        ip_addresses: {", ".join(viface.get("addresses", [])) or "None"}')
                             uml_lines.append(f'    end note') 
+                    # For PTP Roles
+                    if iface_name in ptp_nodes:
+                        for ptp_port in ptp_nodes[iface_name]:
+                            uml_lines.append(f'    note right of [{iface_name}] #HotPink') 
+                            uml_lines.append(f'        **PTP Domain: {ptp_port.get("domain_id")}**')
+                            uml_lines.append(f'        PTP Role: {ptp_port.get("role")}')      
+                            uml_lines.append(f'    end note')    
+                    
                     defined_nodes.add(iface_name)
                     included_nodes.add(iface_name)
+                
                 uml_lines.append("  }")
 
         if ecu_nodes["switches"]:
@@ -681,12 +733,20 @@ def generate_system_uml(
                     # For MACsec config
                     if port_name in macsec_nodes.keys():
                         uml_lines.append(f'    [{port_name}] #Orange')
-                        uml_lines.append(f'    note right of [{port_name}] #Orange')
+                        uml_lines.append(f'    note right of [{port_name}] #MediumOrchid')
                         uml_lines.append(f'        **MACsec**')
                         uml_lines.append(f'        {macsec_nodes[port_name]}')
                         uml_lines.append(f'    end note')
                     else:
                         uml_lines.append(f'    [{port_name}] #LightSalmon')
+                    # For PTP config
+                    if port_name in ptp_nodes:
+                        for ptp_port in ptp_nodes[port_name]:
+                            uml_lines.append(f'    note right of [{port_name}] #HotPink') 
+                            uml_lines.append(f'        **PTP Domain: {ptp_port.get("domain_id")}**')
+                            uml_lines.append(f'        PTP Role: {ptp_port.get("role")}')      
+                            uml_lines.append(f'    end note')    
+                    
                     
                     # For Shaping config
                     if port_name in qos_nodes:
