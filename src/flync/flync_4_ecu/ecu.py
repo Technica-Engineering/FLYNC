@@ -75,6 +75,11 @@ class Ecu(FlyncBaseModel,UniqueName):
             ip_list=[]
             for controller in self.controllers:
                 ip_list.extend(controller.get_all_ips())
+            for switch in self.switches:
+                if switch.host_controller is not None:
+                    for viface in switch.host_controller.virtual_interfaces:
+                        for address in viface.addresses:
+                            ip_list.append(address.address)
             if ip not in ip_list:
                 raise ValueError(f"Invalid someIP deployment ECU {self.name}. IP {ip} does not exist in ECU")
         return self
