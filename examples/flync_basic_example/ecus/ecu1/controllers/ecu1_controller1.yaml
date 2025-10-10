@@ -18,6 +18,7 @@ interfaces:
             ipv4netmask: "255.255.255.0"
         multicast:
           - "224.0.0.1"
+          - 01:00:5E:00:00:00
       - name: vlan60
         vlanid: 60
         addresses: 

@@ -4,7 +4,7 @@ import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
-from ipaddress import IPv4Address, IPv6Address
+from ipaddress import IPv4Address, IPv6Address, ip_address
 import pydantic
 import re
 from flync.base_model import FlyncBaseModel
@@ -79,14 +79,31 @@ class MulticastGroup(FlyncBaseModel):
     model_config = {
         "extra": "forbid" 
     }
-    address: Union[IPv4Address, IPv6Address]
+    address: Union[IPv4Address, IPv6Address,str]
     ports: List[str]
     
 
     @field_validator("address", mode="after")
     @classmethod
     def validate_multicast_ip(cls, value):
-        if not value.is_multicast:
+        
+        
+        try:
+            address = ip_address(value) 
+        except:
+            # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
+            mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+            if not mac_pattern.match(value):
+                raise ValueError("Invalid multicast MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+            # Check if the MAC address is unicast (first byte's least significant bit should be 0)
+            mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
+            first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
+            
+            if first_byte & 1 == 0:  # If the least significant bit is 1, it's multicast
+                raise ValueError("MAC address must be multicast. The first byte's least significant bit should  be 1.")
+            return value
+        if not address.is_multicast:
+                
             raise ValueError('Address is not a multicast address')
         return value
 

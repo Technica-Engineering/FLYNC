@@ -708,8 +708,20 @@ def generate_system_uml(
                             uml_lines.append(f'    note right of [{iface_name}] #RosyBrown')
                             uml_lines.append(f'        **viface: {viface.get("name")}**')
                             uml_lines.append(f'        vlan_id: {viface.get("vlanid")}')
-                            uml_lines.append(f'        multicast: {", ".join(viface.get("multicast", [])) or "None"}')
-                            uml_lines.append(f'        ip_addresses: {", ".join(viface.get("addresses", [])) or "None"}')
+                            if not viface.get("multicast"):
+                                
+                                uml_lines.append(f'        multicast: None')
+                            else:
+                                uml_lines.append(f'        multicast:')
+                                for add in viface.get("multicast"):
+                                    uml_lines.append(f'        - {add}')
+                            if not viface.get("addresses"):
+                                
+                                uml_lines.append(f'        ip_addresses: None')
+                            else:
+                                uml_lines.append(f'        ip_addresses:')
+                                for add in viface.get("addresses"):
+                                    uml_lines.append(f'        - {add}')        
                             uml_lines.append(f'    end note') 
                     # For PTP Roles
                     if iface_name in ptp_nodes:
