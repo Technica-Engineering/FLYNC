@@ -56,6 +56,25 @@ class Ecu(FlyncBaseModel,UniqueName):
         ]
     ] = pydantic.Field(default=[])
 
+    @staticmethod
+    def validate(ecus):
+        ip_list = []
+        for ecu in ecus:
+            for controller in ecu.controllers:
+                for interface in controller.interfaces:
+                    for virtual_interface in interface.virtual_interfaces:
+                        for address in virtual_interface.addresses:
+                            if address.address in ip_list:  
+                                raise ValueError(f"The ip address {address.address} has already been defined and is being repeated")
+                            ip_list.append(address.address)
+                        
+
+
+   
+
+
+            
+
 
     @pydantic.model_validator(mode='after')
     def post_validation(self, info):

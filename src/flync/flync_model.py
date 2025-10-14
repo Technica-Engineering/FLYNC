@@ -46,6 +46,14 @@ class FlyncModel(FlyncBaseModel):
         """
         VSMConfig.validate(self.ecus,self.states)
         return self
+    
+    @pydantic.model_validator(mode='after')
+    def validate_ips(self):
+        """
+        validates the VSM config for the system
+        """
+        Ecu.validate(self.ecus)
+        return self
 
     @classmethod
     def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig",states:"States"):

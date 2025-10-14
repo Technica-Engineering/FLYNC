@@ -196,7 +196,21 @@ class Controller(FlyncBaseModel,UniqueName):
                     all_ips.append(address.address)
         return all_ips
     
-    
+    @model_validator(mode='after')
+    def validate_vlans(self):
+        if self.interfaces is not None:
+            for interface in self.interfaces:
+                all_vlans = []
+                for virtual_interface in interface.virtual_interfaces:
+                    if virtual_interface.vlanid in all_vlans:
+                        raise ValueError(f"VLAN with ID {virtual_interface.vlanid} already exists")
+                    all_vlans.append(virtual_interface.vlanid)
+        return self
+
+
+
+
+
     @model_validator(mode='after')
     def validate_htb(self):
         """

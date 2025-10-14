@@ -11,7 +11,7 @@ interfaces:
       - name: vlan10
         vlanid: 10
         addresses: 
-          - address: "10.0.0.1"
+          - address: "10.0.0.4"
             ipv4netmask: "255.255.255.0"
         multicast:
           - "224.0.0.1"
