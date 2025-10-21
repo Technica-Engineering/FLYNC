@@ -143,7 +143,7 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
     eir: typing.Literal[0] = pydantic.Field(0)
-    ebs: int = pydantic.Field(..., gt=0)
+    ebs: int = pydantic.Field(..., ge=0)
     coupling: typing.Literal[False] = pydantic.Field(False)
 
 class SingleRateThreeColorMarker(FlyncBaseModel):
@@ -217,8 +217,8 @@ class Stream(FlyncBaseModel):
     drop_at_ingress: bool = pydantic.Field(default=False)
     max_sdu_size: int = pydantic.Field(default=1522, ge=0)
     policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
-    ipv: Optional[int] = pydantic.Field(..., ge=0, le=7)
-    ats: Optional[AtsInstance] = pydantic.Field()
+    ipv: Optional[int] = pydantic.Field(default = None, ge=0, le=7)
+    ats: Optional[AtsInstance] = pydantic.Field(default = None)
 
 class TrafficClass(FlyncBaseModel):
     """
@@ -325,10 +325,13 @@ class HTBInstance(FlyncBaseModel):
             if child_class.child_classes:
                 raise ValueError(f"Default class must be a leaf class in HTB comfig of {name} interface in controller{controller_name}")
             return True
+        exists = False
         if child_class.child_classes:
+            
             for child in child_class.child_classes:
-                return self.check_default(child,default,name,controller_name)
-        return False
+                if self.check_default(child,default,name,controller_name):
+                    exists = True
+        return exists
     
     def check_ceil_greater_than_rate(self,child,name,controller_name):
         if child.ceil<child.rate:

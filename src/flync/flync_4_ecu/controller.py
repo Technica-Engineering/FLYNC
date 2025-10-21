@@ -10,7 +10,7 @@ import re
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_tsn.timesync import PtpConfig
-from flync.flync_4_tsn.qos import HTBInstance
+from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_security.firewall import Firewall
 from flync.helper_models import UniqueName
@@ -84,6 +84,8 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
         - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
         - firewall: (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
         - htb: (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration .
+        - ingress_streams: (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): IEEE802.1Qci configuration
+        - traffic_classes: (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): Traffic class configuration
     Methods:
         - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
     """
@@ -100,6 +102,8 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
     firewall: Optional[Firewall] = pydantic.Field(default=None)
     htb: Optional[HTBInstance] = pydantic.Field(default=None)
+    ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
+    traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     vsm_master: bool = pydantic.Field(default = False)
     vsm_consumer_config: Optional[VSMConfig] = pydantic.Field(default = None)
     vsm_master_config: Optional[List[Dict[str, VSMConfig]]]  = pydantic.Field(default = None)
@@ -160,8 +164,6 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
             firewall.validate(self,controller)
         return self
     
-            
-
 
 class Controller(FlyncBaseModel,UniqueName):
     """
@@ -204,6 +206,7 @@ class Controller(FlyncBaseModel,UniqueName):
             iface.validate_htb(self.name)
         return self
     
+    
     @model_validator(mode='after')
     def validate_firewall(self):
         """
@@ -212,3 +215,20 @@ class Controller(FlyncBaseModel,UniqueName):
         for iface in self.interfaces:
             iface.validate_firewall(self)
         return self
+    
+    @model_validator(mode='after')
+    def validate_ingress_streams(self):
+        if self.interfaces is not None:
+            for interface in self.interfaces:
+                for ingress_stream in interface.ingress_streams:
+                    if ingress_stream is not None:
+                        if hasattr(ingress_stream, "ipv"):
+                            value = getattr(ingress_stream, "ipv")
+                            if value is not None:
+                                raise ValueError(f"ingress stream {ingress_stream.name} at the controller interface {interface.name} should not have an ipv value.")
+                        if hasattr(ingress_stream, "ats"):
+                            value = getattr(ingress_stream, "ipv")
+                            if value is not None:
+                                raise ValueError(f"ingress stream {ingress_stream} at the controller interface {interface.name} should not have an ats value")
+        return self
+                        
