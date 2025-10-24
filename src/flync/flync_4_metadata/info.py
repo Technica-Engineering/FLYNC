@@ -21,13 +21,14 @@ class Information(FlyncBaseModel):
     name: str = pydantic.Field()
     version: str = pydantic.Field()
     date: str = pydantic.Field()
+
     def load_from_folder(Base_dir):
         path_yaml=Base_dir / "info"
-        if path_yaml.exists():
-            yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
-            
-            if yaml_files:
-                with open(yaml_files[0], "r", encoding="utf-8") as file:
-                    info = yaml.load(file, yaml.SafeLoader)
-                return info
-            
+        if not path_yaml.exists():
+            raise FileNotFoundError("'info' folder not found")
+
+        yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
+        if yaml_files:
+            with open(yaml_files[0], "r", encoding="utf-8") as file:
+                info = yaml.load(file, yaml.SafeLoader)
+            return info

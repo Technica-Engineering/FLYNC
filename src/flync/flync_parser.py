@@ -17,7 +17,9 @@ def load_ecus(base_dir) -> list[Ecu]:
     if not isinstance(base_dir,Path):
         base_dir = Path(base_dir)
     ecu_dir = base_dir / "ecus"
-    ecus = [] 
+    ecus = []
+    if not ecu_dir.exists():
+        print(f"Validation error in ECUs: 'ecus' folder not found")
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():
             try:
@@ -36,8 +38,8 @@ def load_system_topology(base_dir) -> SystemTopology:
     try:
         system_topology = SystemTopology.load_from_folder(base_dir)
         print(f"Successfully loaded System Topology")
-    except ValidationError as e:
-                print(f"Validation error in System Topology: {e}")
+    except Exception as e:
+        print(f"Validation error in System Topology: {e}")
     return system_topology
 
 def load_service_interfaces(base_dir) -> list[ServiceInterface]:
@@ -66,8 +68,8 @@ def load_flync_metadata(base_dir) -> Information:
     try:
         info = Information.load_from_folder(base_dir)
         print(f"Successfully loaded Metadata")
-    except ValidationError as e:
-                print(f"Validation error in Metadata : {e}")
+    except Exception as e:
+        print(f"Validation error in Metadata: {e}")
     return info
 
 def load_flync_vsm_states(base_dir):
@@ -77,8 +79,8 @@ def load_flync_vsm_states(base_dir):
     try:
         states = States.load_from_folder(base_dir)
         print(f"Successfully loaded VSM States")
-    except ValidationError as e:
-        print(f"Validation error in Metadata : {e}")
+    except Exception as e:
+        print(f"Validation error in VSM States: {e}")
     return states
                 
 def parse_arguments():

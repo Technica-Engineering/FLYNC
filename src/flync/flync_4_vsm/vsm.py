@@ -37,13 +37,14 @@ class States(FlyncBaseModel):
     
     def load_from_folder(base_dir):
         path_yaml=base_dir / "states"
-        if path_yaml.exists():
-            yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
-            
-            if yaml_files:
-                with open(yaml_files[0], "r", encoding="utf-8") as file:
-                    states = yaml.load(file, yaml.SafeLoader)
-                return states
+        if not path_yaml.exists():
+            raise FileNotFoundError("'states' folder not found")
+
+        yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
+        if yaml_files:
+            with open(yaml_files[0], "r", encoding="utf-8") as file:
+                states = yaml.load(file, yaml.SafeLoader)
+            return states
     
 class VSMConfig(FlyncBaseModel):
     """
