@@ -76,7 +76,6 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
     :return: [description]
     :rtype: [type]
     """
-    type: str
     service: typing.Annotated[
             int, 
             pydantic.BeforeValidator(lambda v: int(v, 16) if isinstance(v, str) else v),
@@ -88,25 +87,19 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
         pydantic.Field(
             description='The id of the service instance'
         )
-    ip_address: pydantic.IPvAnyAddress = \
-        pydantic.Field('the ip_address')
     multicast_endpoint: typing.Optional[MulticastEndpoint] = \
         pydantic.Field(description='a multicast endpoint', default=None)
-    udp_endpoint: typing.Optional[UDPDeployment] = \
-        pydantic.Field(description='the UDP endpoint information', default=None)
-    tcp_endpoint: typing.Optional[TCPDeployment] = \
-        pydantic.Field(description='the TCP endpoint information', default=None)
     someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for consumer service deployment")
     
     @abc.abstractmethod
     def model_post_init(self, __context):
         return super().model_post_init(__context)
 
-    @pydantic.model_validator(mode="before")
-    @staticmethod
-    def either_udp_or_tcp_endpoint(val: typing.Dict[str, typing.Any]):
-        assert val.get("udp_endpoint") or val.get("tcp_endpoint"), 'must at least define one endpoint type'
-        return val
+    # @pydantic.model_validator(mode="before")
+    # @staticmethod
+    # def either_udp_or_tcp_endpoint(val: typing.Dict[str, typing.Any]):
+    #     assert val.get("udp_endpoint") or val.get("tcp_endpoint"), 'must at least define one endpoint type'
+    #     return val
 
     @pydantic.field_validator('service', mode='after')
     @classmethod
@@ -122,16 +115,6 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
     @pydantic.field_serializer('service')
     def _serialize_field_as_service(self, service: ServiceInterface):
         return service.service_id
-    
-    def __str__(self) -> str:
-        _str = f'\n{self.type.capitalize()}: {self.service.name}[0x{self.service.service_id:02x}:{self.service.major_version}]'
-        if self.udp_endpoint:
-            _str+= f'\n\t@udp://{self.ip_address}:{self.udp_endpoint.port}'
-        if self.udp_endpoint.multicast:
-            _str+= f'\n\t@multicast://{self.udp_endpoint.multicast.ip_address}:{self.udp_endpoint.multicast.port}'
-        if self.tcp_endpoint:
-            _str+= f'\n\t@tcp://{self.ip_address}:{self.tcp_endpoint.port}'
-        return _str
 
 class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
     """Defines the consumer of a SOME/IP service instance (like subscribing & calling methods).
@@ -144,8 +127,7 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
         "extra": "forbid" 
     }
     type: typing.Literal['consumer'] = 'consumer'
-    someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for consumer service deployment")
-
+    deployment_type: typing.Literal['someip'] = 'someip'
     def model_post_init(self, __context):
         return super().model_post_init(__context)
 
@@ -162,8 +144,8 @@ class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
         "extra": "forbid" 
     }
     type: typing.Literal['provider'] = 'provider'
-    someip_timings: SomeIPTimings = pydantic.Field(description="SOME/IP configuration for provider service deployment")
-
+    
+    deployment_type: typing.Literal['someip'] = 'someip'
     def model_post_init(self, __context):
         return super().model_post_init(__context)
 

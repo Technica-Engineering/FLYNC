@@ -32,9 +32,6 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
         ports=[
             EcuPort(name='test_ecu_port',mdi_config=BaseT1(speed=100,role="slave"),mii_config = Mii(mode="PHY"))   
         ],
-        someip_deployments=[
-            
-        ],
         info={
                 'name': 'ecu1',
                 'date': '01.04.2025',

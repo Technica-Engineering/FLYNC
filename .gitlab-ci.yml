@@ -36,7 +36,7 @@ pytest:
     - pip install -e . --config-settings editable_mode=compat
     - pip install -U .[test]
   script:
-    - pytest --cov --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
+    - pytest --cov=/usr/local/lib/python3.11/site-packages/flync --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
     - coverage xml
     - coverage report
   rules:

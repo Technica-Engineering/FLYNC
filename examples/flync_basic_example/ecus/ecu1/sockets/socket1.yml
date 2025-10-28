@@ -1,0 +1,44 @@
+ip: 10.0.0.1
+name: my_cool_socket
+port_no: 1234
+vsm_master: True
+protocol: udp
+udp_options:
+  udp_cork: False
+deployments:
+  - ets_consumer:
+      deployment_type: someip
+      type: consumer
+      service: 257
+      instance_id: 1
+      multicast_endpoint:
+        ip_address: 224.223.221.123
+        port: 7890
+      someip_timings:
+        debounce_time: 0
+        max_occupancy_time: 0
+        sd_timings:
+          initial_delay: 10
+          repetitions_base_delay: 30
+          repetitions_max: 3
+          offer_cyclic_delay: 1000
+          ttl: 3000
+          request_response_delay: 10
+  - vsm_consumer: 
+      deployment_type: vsm_consumer
+      efuse_id: 104
+      control_bit_position: 12
+      global_state_participant:
+        - parking
+      functional_state_participant:
+        - entertainment_system
+        - critical_ps
+      functional_state_requester: False
+      class_id: C
+      power_distributor_id: 100
+  - my_power_distributor:
+      deployment_type: power_distributor
+      name: PD_A
+      id: 100
+      max_efuses_connected: 10
+  

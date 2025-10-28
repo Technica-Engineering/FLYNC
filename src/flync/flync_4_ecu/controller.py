@@ -21,6 +21,7 @@ from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor
 
 
 class VirtualControllerInterface(FlyncBaseModel):
+
     """
     Represents a virtual interface on a controller.
 
@@ -104,10 +105,8 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     htb: Optional[HTBInstance] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
-    vsm_master: bool = pydantic.Field(default = False)
-    vsm_consumer_config: Optional[VSMConfig] = pydantic.Field(default = None)
-    vsm_master_config: Optional[List[Dict[str, VSMConfig]]]  = pydantic.Field(default = None)
-
+    vsm_master_config: Optional[bool] = pydantic.Field(default = False)
+    
     @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
@@ -181,7 +180,6 @@ class Controller(FlyncBaseModel,UniqueName):
     name: str
     interfaces: List[ControllerInterface]
     model_config = ConfigDict(extra='forbid')
-    power_distributor_config: Optional[PowerDistributor] = pydantic.Field(default = None)
     
     def get_all_ips(self):
         

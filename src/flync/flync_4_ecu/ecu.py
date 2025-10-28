@@ -1,4 +1,5 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,ValidationError
+from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,ValidationError
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from flync.flync_4_ecu.controller import Controller
     from flync.flync_4_ecu.internal_topology import InternalTopology
 from flync.flync_4_someip import SomeIpServiceProviderDeployment, SomeIpServiceConsumerDeployment, Ints, AllTypes    
+from flync.datatypes.ipaddress import SocketsTCP,SocketsUDP
+from flync.datatypes.ipaddress import SocketsTCP,SocketsUDP
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_metadata.info import Information
@@ -46,15 +49,6 @@ class Ecu(FlyncBaseModel,UniqueName):
     switches: Optional[List['Switch']] = pydantic.Field(default = [])
     topology: 'InternalTopology' = pydantic.Field()
     info: "Information" = pydantic.Field()
-    someip_deployments: typing.List[
-        typing.Annotated[
-            typing.Union[
-                'SomeIpServiceProviderDeployment', 
-                'SomeIpServiceConsumerDeployment'
-            ],
-            pydantic.Field(discriminator='type')
-        ]
-    ] = pydantic.Field(default=[])
 
     @staticmethod
     def validate(ecus):
@@ -67,17 +61,8 @@ class Ecu(FlyncBaseModel,UniqueName):
                             if address.address in ip_list:  
                                 raise ValueError(f"The ip address {address.address} has already been defined and is being repeated")
                             ip_list.append(address.address)
-                        
-
-
-   
-
-
-            
-
-
     @pydantic.model_validator(mode='after')
-    def post_validation(self, info):
+    def post_validation(self):
         """
         allows the children attributes to access ._ecu
         """
@@ -87,21 +72,9 @@ class Ecu(FlyncBaseModel,UniqueName):
         [c.root.validate(self) for c in self.topology.connections]
         if self.switches is not None:
             [s.validate() for s in self.switches]
-            
-        # validate SOMEIP IPs
-        for sd in self.someip_deployments:
-            ip=sd.ip_address
-            ip_list=[]
-            for controller in self.controllers:
-                ip_list.extend(controller.get_all_ips())
-            for switch in self.switches:
-                if switch.host_controller is not None:
-                    for viface in switch.host_controller.virtual_interfaces:
-                        for address in viface.addresses:
-                            ip_list.append(address.address)
-            if ip not in ip_list:
-                raise ValueError(f"Invalid someIP deployment ECU {self.name}. IP {ip} does not exist in ECU")
         return self
+
+
 
     @classmethod
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
@@ -113,7 +86,7 @@ class Ecu(FlyncBaseModel,UniqueName):
         switches_path = ecu_path / "switches"
         ecu_ports_path = ecu_path / "ports"
         int_topology_path = ecu_path / "internal_topology"
-        someip_deployments_path = ecu_path / "someip_deployment"
+        path_sockets = ecu_path / "sockets"
         metadata_path = ecu_path
 
         logger.info(f"\nLoading ECU: {ecu_name}")
@@ -122,9 +95,10 @@ class Ecu(FlyncBaseModel,UniqueName):
         logger.info(f"Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})")
         logger.info(f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})")
         logger.info(f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})")
-        logger.info(f"SOME/IP Deployment: {someip_deployments_path.resolve()} (Exists? {someip_deployments_path.exists()})")
-        
+        logger.info(f"Sockets: {path_sockets.resolve()} (Exists? {path_sockets.exists()})")
         logger.info(f"Metadata: {metadata_path.resolve()} (Exists? {metadata_path.exists()})")
+        
+        
         import yaml
         # Parse ECU Ports (Single File Expected)
         ecu_ports = []
@@ -151,7 +125,18 @@ class Ecu(FlyncBaseModel,UniqueName):
                         switch = yaml.load(f, yaml.SafeLoader)
                         logger.info(f"Parsed Switch: {switch['name']}")
                         switches.append(switch)
-
+        # Parse Sockets (Multiple Files Possible)
+        sockets = []
+        if path_sockets.exists():
+            yaml_files = list(path_sockets.glob("*.yaml")) + list(path_sockets.glob("*.yml"))
+            logger.info(f"Found Socket files: {[f.name for f in yaml_files]}")
+            if yaml_files:
+                for file in yaml_files:
+                    with open(file, "r", encoding="utf-8") as f:
+                        socket = yaml.load(f, yaml.SafeLoader)
+                        logger.info(f"Parsed socket: socket['name']")
+                        sockets.append(socket)
+                        
         # Parse Internal Topology (Single File Expected)
         int_topology = None
         if int_topology_path.exists():
@@ -175,16 +160,6 @@ class Ecu(FlyncBaseModel,UniqueName):
                         logger.info(f"Parsed Controller: {controller['name']}")
                         controllers.append(controller)
 
-        # Parse SOME/IP Deployment
-        someip_deployments = []
-        if someip_deployments_path.exists():
-            yaml_files = list(someip_deployments_path.glob("*.yaml")) + list(someip_deployments_path.glob("*.yml"))
-            logger.info(f"Found SOME/IP Files: {[f.name for f in yaml_files]}")
-            for file in yaml_files:
-                    with open(file, "r", encoding="utf-8") as f:
-                        someip_deployment = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed SOME/IP deployment file: {file}")
-                        someip_deployments.append(someip_deployment)
         
         metadata=None
         if metadata_path.exists():
@@ -202,14 +177,35 @@ class Ecu(FlyncBaseModel,UniqueName):
                 ports=ecu_ports,
                 switches=switches if switches else None,  # Avoid empty lists if no switches
                 topology=int_topology,
-                someip_deployments=someip_deployments,
                 info=metadata
             )
         )
-
         logger.info(f"Finished Parsing ECU: {ecu_name}")
+        ecu.add_sockets_to_ip(sockets)
         return ecu
     
+    def add_sockets_to_ip(self,sockets):
+        
+        for socket in sockets:
+            
+            exists_ok = False
+            if socket['protocol'] == 'tcp':
+                validated_socket = SocketsTCP.model_validate(socket)
+                
+                
+            else:
+                validated_socket = SocketsUDP.model_validate(socket)
+            for controller in self.controllers:
+                for interface in controller.interfaces:
+                    for v_int in interface.virtual_interfaces:
+                        for ip_addr in v_int.addresses:
+                            if str(ip_addr.address) == socket["ip"]:
+                                ip_addr.sockets.append(validated_socket)
+                                exists_ok = True
+                                break
+            if not exists_ok:
+                raise ValueError(f"The IP {socket['ip']} for socket {validated_socket['name']} does not exist in ECU {self.name}")        
+        return self
     def get_all_controllers(self):
         """Return a list of all controllers of the ECU."""
         return self.controllers

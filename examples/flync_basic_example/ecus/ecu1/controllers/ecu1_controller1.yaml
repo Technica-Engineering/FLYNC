@@ -1,8 +1,4 @@
 name: ecu1_controller1
-power_distributor_config:
-    name: PD_A
-    id: 100
-    max_efuses_connected: 5
 interfaces:
   - name: ecu1_controller1_iface1
     mac_address: 00:11:22:33:44:55
@@ -60,17 +56,6 @@ interfaces:
             - src_ipv4: 19.2.2.1
               prio: 1
           child_classes: 
-    vsm_consumer_config:
-      efuse_id: 104
-      control_bit_position: 12
-      global_state_participant:
-        - parking
-      functional_state_participant:
-        - entertainment_system
-        - critical_ps
-      functional_state_requester: False
-      class_id: C
-      power_distributor_id: 100
     macsec_config: 
       vlan_bypass:
         - 63
@@ -132,4 +117,3 @@ interfaces:
                 from_value: 30490
                 to_value: 30509
             vlan_tagged: true
-    vsm_master: True

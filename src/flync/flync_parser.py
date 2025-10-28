@@ -94,22 +94,37 @@ def get_vsm_config(ecus):
     power_distributor_config = []
     for ecu in ecus:
         for controller in ecu.controllers:
-            if controller.power_distributor_config is not None:
-                 key = ecu.name + "." + controller.name
-                 power_distributor_config.append({key: controller.power_distributor_config})
+            for interface in controller.interfaces:
+                    for v_int in interface.virtual_interfaces:
+                        for address in v_int.addresses:
+                            for socket in address.sockets:
+                                for deployment in socket.deployments:
+                                    value = next(iter(deployment.values()))
+                                    if value.deployment_type == 'power_distributor': 
+                                        key = ecu.name + "." + controller.name + "." + interface.name + "." + v_int.name +"." + str(address.address) + "." + socket.name
+                                        power_distributor_config.append({key: value})
         
 
             for interface in controller.interfaces:
-                if interface.vsm_consumer_config is not None:
-                    key = ecu.name + "." + controller.name + "." + interface.name 
-                    vsm_master_config.append({key: interface.vsm_consumer_config})
+                for v_int in interface.virtual_interfaces:
+                        for address in v_int.addresses:
+                            for socket in address.sockets:
+                                for deployment in socket.deployments:
+                                    value = next(iter(deployment.values()))
+                                    if value.deployment_type == 'vsm_consumer': 
+                                        key = ecu.name + "." + controller.name + "." + interface.name + "." + v_int.name +"." + str(address.address) + "." + socket.name
+                                        vsm_master_config.append({key: value})
     power_distributor = {"power_distributor": power_distributor_config}
     vsm_master_config.append(power_distributor)
+    print(vsm_master_config)
     for ecu in ecus:
         for controller in ecu.controllers:
             for interface in controller.interfaces:
-                if interface.vsm_master:
-                    interface.vsm_master_config = vsm_master_config
+                for v_int in interface.virtual_interfaces:
+                        for address in v_int.addresses:
+                            for socket in address.sockets:
+                                if socket.vsm_master:
+                                    interface.vsm_master_config = vsm_master_config
     return ecus
 
 def load_model(base_dir =None,args=None):
