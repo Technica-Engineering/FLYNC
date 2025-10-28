@@ -48,7 +48,8 @@ docs = [
   "sphinx-autodoc-typehints",
   "py2puml==0.10.0",
   "pydantic-2-mermaid",
-  "sphinxcontrib-plantuml==0.30"
+  "sphinxcontrib-plantuml==0.30",
+  "sphinx-copybutton==0.5.2"
 ]
 test = [
     "pytest",
