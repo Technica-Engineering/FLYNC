@@ -15,21 +15,27 @@ from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_ecu.phy import *
+
+
 class SwitchPort(FlyncBaseModel,UniqueName):
-    
     """
     Represents an Switch Port and its configuration.
 
-    In case of a switch port with an integrated PHY: :class `Mii` shall be empty.
-    In case of a switch port without integrated PHY: :class `Mii` shall be provided with a correct configuration.
+    .. note::
+    
+        In case of a switch port with an integrated PHY: :class:`~flync.flync_4_ecu.phy.Mii` shall be empty.
 
-    Parameters:
-        - name (str): Name of the Switch Port.
-        - silicon_port_no (int): Silicon HW port number (vendor-specific).
-        - default_vlan_id (int): VLAN ID to be added to an untagged frame ingressing on the port.
-        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
-        - ptp_config (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol port configuration.
-        - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
+        In case of a switch port without integrated PHY: :class:`~flync.flync_4_ecu.phy.Mii` shall be provided with a correct configuration.
+
+    **Parameters**:
+        - **name** (str): Name of the Switch Port.
+        - **silicon_port_no** (int): Silicon HW port number (vendor-specific).
+        - **default_vlan_id** (int): VLAN ID to be added to an untagged frame ingressing on the port.
+        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
+        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol configuration.
+        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): stream-based IEEE802.1Qci configuration.
+        - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on egress port queues.
+        - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
     """
     
     model_config = {
@@ -71,10 +77,9 @@ class MulticastGroup(FlyncBaseModel):
     """
     Represents a multicast group configuration.
 
-    Parameters:
-        - address (:class:`IPv4Address` | :class:`IPv6Address`): The multicast IP address. Must be a valid multicast address.
-        - ports (List[str]): A list of switch port names that are part of the multicast group.
-
+    **Parameters**:
+        - **address** (:class:`IPv4Address` | :class:`IPv6Address`): The multicast IP address. Must be a valid multicast address.
+        - **ports** (List[str]): A list of switch port names that are part of the multicast group.
     """
     model_config = {
         "extra": "forbid" 
@@ -86,8 +91,6 @@ class MulticastGroup(FlyncBaseModel):
     @field_validator("address", mode="after")
     @classmethod
     def validate_multicast_ip(cls, value):
-        
-        
         try:
             address = ip_address(value) 
         except:
@@ -111,12 +114,12 @@ class VlanEntry(FlyncBaseModel):
     """
     Represents a VLAN entry for a switch.
 
-    Parameters:
-        - name (str): Human-readable name for the VLAN.
-        - id (int): VLAN ID (0-4095).
-        - default_priority (int): Default frame priority for the VLAN (0-7).
-        - ports (List[str]): List of switch port names members of this VLAN.
-        - multicast (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
+    **Parameters**:
+        - **name** (str): Human-readable name for the VLAN.
+        - **id** (int): VLAN ID (0-4095).
+        - **default_priority** (int): Default frame priority for the VLAN (0-7).
+        - **ports** (List[str]): List of switch port names members of this VLAN.
+        - **multicast** (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
     """
     model_config = {
         "extra": "forbid" 
@@ -132,10 +135,11 @@ class Switch(FlyncBaseModel,UniqueName):
     """
     Represents a network switch with VLAN and port configuration.
 
-    Parameters:
-        - name (str): Name of the switch.
-        - ports (List[:class:`SwitchPort`]): List of external (connected to ECU Ports) or internal (connected to internal ECU interfaces) switch ports.
-        - vlans (List[:class:`VlanEntry`]): List of VLAN entries configured on the switch.
+    **Parameters**:
+        - **name** (str): Name of the switch.
+        - **ports** (List[:class:`SwitchPort`]): List of external (connected to ECU Ports) or internal (connected to internal ECU interfaces) switch ports.
+        - **vlans** (List[:class:`VlanEntry`]): List of VLAN entries configured on the switch.
+        - **host_controller** (:class:`~flync.flync_4_ecu.controller.ControllerInterface`] | None): Switch Host Controller configuration.
     """
     model_config = {
         "extra": "forbid" 

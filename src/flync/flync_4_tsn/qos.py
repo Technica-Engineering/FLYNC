@@ -9,15 +9,14 @@ import re
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from ipaddress import IPv4Address, IPv6Address
 
-# BASE CLASSES FOR IEEE802.1Q QoS CONFIG
 class AtsInstance(FlyncBaseModel):
     """
     Defines an ATS (Asynchronous Traffic Shaping) instance configuration for an ingress stream. ATS Shaping will take place on egress, when :class:`AtsShaper` configured.
 
-    Parameters:
-        - committed_information_rate (int): Guaranteed data rate in kilobits per second (kbps).
-        - committed_burst_size (int): Maximum burst size allowed within the committed rate in kilobytes (kB).
-        - max_residence_time (int): Maximum time a frame can reside within the switch in microseconds (us).
+    **Parameters**:
+        - **committed_information_rate** (int): Guaranteed data rate in kilobits per second (kbps).
+        - **committed_burst_size** (int): Maximum burst size allowed within the committed rate in kilobytes (kB).
+        - **max_residence_time** (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
     model_config = {
         "extra": "forbid" 
@@ -45,10 +44,10 @@ class CbsShaper(FlyncBaseModel):
     time-sensitive networking (TSN) streams. CBS uses a credit-based algorithm
     to control frame transmission rates.
 
-    Parameters:
-        - idleslope (int): The rate at which credits accumulate when the stream is not transmitting. Determines bandwidth allocation. Value specified in kilobits per second (kbps). Must be between 0 and 1000000.
-        - hilimit (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
-        - lolimit (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
+    **Parameters**:
+        - **idleslope** (int): The rate at which credits accumulate when the stream is not transmitting. Determines bandwidth allocation. Value specified in kilobits per second (kbps). Must be between 0 and 1000000.
+        - **hilimit** (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
+        - **lolimit** (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
     """
     model_config = {
         "extra": "forbid" 
@@ -63,19 +62,19 @@ class FrameFilter(FlyncBaseModel):
     """
     Defines filtering rules for frames based on MAC/IP addresses, VLAN, and transport protocol ports.
 
-    Parameters:
-        - src_mac (str | None): Source MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
-        - dst_mac (str | None): Destination MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
-        - vlan_tagged (bool | None): Whether the frame has a 802.1Q VLAN tag.
-        - vlanid (int | None): VLAN Identifier. Accepted values: 0 to 4095.
-        - pcp (int | None): Priority Code Point (IEEE 802.1p traffic class). Accepted values: 0 to 7.
-        - src_ipv4 (Ipv4AddressEntry | IPv4Address | None): Source IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
-        - dst_ipv4 (Ipv4AddressEntry | IPv4Address | None): Destination IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
-        - src_ipv6 (Ipv6AddressEntry | IPv6Address | None): Source IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
-        - dst_ipv6 (Ipv6AddressEntry | IPv6Address | None): Destination IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
-        - protocol ( "tcp" | "udp" | None): Transport protocol to filter by. Accepted values: "udp" or "tcp".
-        - src_port (int | ValueRange | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
-        - dst_port (int | ValueRange | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+    **Parameters**:
+        - **src_mac** (str | None): Source MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
+        - **dst_mac** (str | None): Destination MAC address to filter by. Format: "xx:xx:xx:xx:xx:xx" or "xx-xx-xx-xx-xx-xx" (hexadecimal).
+        - **vlan_tagged** (bool | None): Whether the frame has a 802.1Q VLAN tag.
+        - **vlanid** (int | None): VLAN Identifier. Accepted values: 0 to 4095.
+        - **pcp**(int | None): Priority Code Point (IEEE 802.1p traffic class). Accepted values: 0 to 7.
+        - **src_ipv4** (Ipv4AddressEntry | IPv4Address | None): Source IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
+        - **dst_ipv4** (Ipv4AddressEntry | IPv4Address | None): Destination IP address to filter by. Accepted types: IPv4Address or Ipv4AddressEntry.
+        - **src_ipv6** (Ipv6AddressEntry | IPv6Address | None): Source IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
+        - **dst_ipv6** (Ipv6AddressEntry | IPv6Address | None): Destination IP address to filter by. Accepted types: IPv6Address or Ipv6AddressEntry.
+        - **protocol** ( "tcp" | "udp" | None): Transport protocol to filter by. Accepted values: "udp" or "tcp".
+        - **src_port** (int | ValueRange | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
+        - **dst_port** (int | ValueRange | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
     model_config = {
         "extra": "forbid" 
@@ -129,12 +128,12 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
     conforming and exceeding. It does not support excess information rate (EIR) and
     operates without coupling.
 
-    Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
-        - eir (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
-        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
-        - coupling (Literal[False]): Coupling Flag. Disabled for two-color model.
+    **Parameters**:
+        - **cir** (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - **cbs** (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - **eir** (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
+        - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - **coupling** (Literal[False]): Coupling Flag. Disabled for two-color model.
     """
     model_config = {
         "extra": "forbid" 
@@ -154,12 +153,12 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
     exceeding, or violating based on bucket fill levels. Coupling is enabled to
     allow the excess bucket to draw from the committed bucket.
 
-    Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
-        - eir (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
-        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
-        - coupling (Literal[True]): Coupling Flag. Enabled for three-color behavior.
+    **Parameters**:
+        - **cir** (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - **cbs** (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - **eir** (Literal[0]): Excess Information Rate. Fixed at 0 for this model.
+        - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - **coupling** (Literal[True]): Coupling Flag. Enabled for three-color behavior.
     """
     model_config = {
         "extra": "forbid" 
@@ -179,12 +178,12 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     and marks traffic with three colors: conforming, exceeding, and violating.
     Coupling behavior is configurable.
 
-    Parameters:
-        - cir (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
-        - cbs (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
-        - eir (int): Excess Information Rate in kilobits per second (kbps). Must be greater than 0.
-        - ebs (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
-        - coupling (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
+    **Parameters**:
+        - **cir** (int): Committed Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - **cbs** (int): Committed Burst Size in kilobytes (kB). Must be greater than 0.
+        - **eir** (int): Excess Information Rate in kilobits per second (kbps). Must be greater than 0.
+        - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
+        - **coupling** (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
     """
     model_config = {
         "extra": "forbid" 
@@ -200,14 +199,14 @@ class Stream(FlyncBaseModel):
     """
     Represents a IEEE802.1Qci stream with optional traffic policing and filtering.
 
-    Parameters:
-        - name (str): Unique name of the stream.
-        - stream_identification (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
-        - drop_at_ingress (bool): Whether to drop traffic at ingress.
-        - max_sdu_size (int): Maximum size of the Service Data Unit (default: 1522 bytes).
-        - policer (:class:`SingleRateTwoColorMarker` | :class:`SingleRateThreeColorMarker` | :class:`DoubleRateThreeColorMarker` | None): Optional traffic policer configuration, based on metering algorithm.
-        - ipv (int | None): Internal priority value (0-7) assigned to the stream, if applied.
-        - ats (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
+    **Parameters**:
+        - **name** (str): Unique name of the stream.
+        - **stream_identification** (List[:class:`FrameFilter`]): Filters used to identify stream traffic.
+        - **drop_at_ingress** (bool): Whether to drop traffic at ingress.
+        - **max_sdu_size** (int): Maximum size of the Service Data Unit (default: 1522 bytes).
+        - **policer** (:class:`SingleRateTwoColorMarker` | :class:`SingleRateThreeColorMarker` | :class:`DoubleRateThreeColorMarker` | None): Optional traffic policer configuration, based on metering algorithm.
+        - **ipv** (int | None): Internal priority value (0-7) assigned to the stream, if applied.
+        - **ats** (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
     """
     model_config = {
         "extra": "forbid" 
@@ -224,12 +223,12 @@ class TrafficClass(FlyncBaseModel):
     """
     Defines a traffic class for prioritizing and shaping traffic on device egress queues.
 
-    Parameters:
-        - name (str): Name of the traffic class.
-        - priority (int): Priority value (1-8).
-        - frame_priority_values (List[int] | None): Mapped priority values from Ethernet frame (PCP values) (1-7).
-        - internal_priority_values (List[int] | None): Mapped internal switch priority values (1-7).
-        - selection_mechanisms (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
+    **Parameters**:
+        - **name** (str): Name/description of the traffic class.
+        - **priority** (int): Traffic Class priority value (1-8).
+        - **frame_priority_values** (List[int] | None): Mapped priority values from Ethernet frame (PCP values) (1-7).
+        - **internal_priority_values** (List[int] | None): Mapped internal switch priority values (IPV) (1-7).
+        - **selection_mechanisms** (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
     """
     model_config = {
         "extra": "forbid" 
@@ -266,10 +265,12 @@ class TrafficClass(FlyncBaseModel):
 
 class HTBFilter(FrameFilter):
     """
-    Defines HTB filter for child classes. 
-    prio: priority of the filter.    
-    
+    Defines a filter for HTB child classes.
+
+    **Parameters**:
+        - **prio**: priority of the filter.   
     """
+
     model_config = {
         "extra": "forbid" 
     }
@@ -277,14 +278,14 @@ class HTBFilter(FrameFilter):
 
 class ChildClass(FlyncBaseModel):
     """
-    Defines a child class for htb.
+    Defines a child class for HTB.
 
-    Parameters:
-        - classid (int): An int describing classid.
-        - rate (int): the minimum rate guranteed for the child class.
-        - ceil (int): The maximum rate in MBPS the child class can take if there is leftover bandwidth.
-        - filter : (List[:class:`HTBFilter`]): Filters used to identify stream traffic.
-        - child_classes : (List[:class:`ChildClass`]): list of the child classes.
+    **Parameters**:
+        - **classid** (int): int describing classid.
+        - **rate** (int): minimum rate guranteed for the child class.
+        - **ceil** (int): maximum rate in MBPS the child class can take if there is leftover bandwidth.
+        - **filter** (List[:class:`HTBFilter`]): filters used to identify stream traffic.
+        - **child_classes** : (List[:class:`ChildClass`]): list of the child classes.
     """
     model_config = {
         "extra": "forbid" 
@@ -301,10 +302,10 @@ class HTBInstance(FlyncBaseModel):
     """
     Defines a HTB instance for dividing the traffic into classes and then shaping it.
 
-    Parameters:
-        - root_id (str): root id of htb.
-        - default_class (int): The default class where the traffic which does not fit into any class is directed
-        - child (List[:class:`ChildClass`]): list of child classes of the htb root
+    **Parameters**:
+        - **root_id** (str): root id of HTB.
+        - **default_class** (int): default class where the traffic which does not fit into any class is directed.
+        - **child** (List[:class:`ChildClass`]): list of child classes of the htb root.
     """
     model_config = {
         "extra": "forbid" 

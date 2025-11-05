@@ -6,7 +6,6 @@ from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
 import pydantic
 from flync.base_model import FlyncBaseModel
 
-# BASE CLASSES FOR MACsec and MKA Configuratiom
 
 class IntegrityWithoutConfidentiality(FlyncBaseModel):
     """
@@ -14,9 +13,9 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
 
     This configuration supports authentication and integrity checks but does not encrypt the data.
 
-    Parameters:
-        - type (Literal["integrity_without_confidentiality"]): Identifier for the cipher type. Always "integrity_without_confidentiality".
-        - offset_preference (Literal[0]): Preference for offset timing (always 0 for this cipher).
+    **Parameters**:
+        - **type** (Literal["integrity_without_confidentiality"]): Identifier for the cipher type. Always "integrity_without_confidentiality".
+        - **offset_preference** (Literal[0]): Preference for offset timing (always 0 for this cipher).
     
     """
     model_config = {
@@ -31,9 +30,9 @@ class IntegrityWithConfidentiality(FlyncBaseModel):
 
     This configuration includes both encryption and authentication features.
 
-    Parameters:
-        - type (Literal["integrity_with_confidentiality"]): Identifier for the cipher type. Always "integrity_with_confidentiality".
-        - offset_preference (Literal[0, 30, 50]): Offset timing preference for transmission (in nanoseconds). Allows choosing between no offset, 30ns, or 50ns.
+    **Parameters**:
+        - **type** (Literal["integrity_with_confidentiality"]): Identifier for the cipher type. Always "integrity_with_confidentiality".
+        - **offset_preference** (Literal[0, 30, 50]): Offset timing preference for transmission (in nanoseconds). Allows choosing between no offset, 30ns, or 50ns.
 
     """
     
@@ -55,22 +54,22 @@ class MacsecConfig(FlyncBaseModel):
 
     Includes global MKA (MACsec Key Agreement) settings and per-port security configuration.
 
-    Parameters:
-        - vlan_bypass (List[int]): VLANs which shall not be protected with MACsec.
-        - mka_enabled (bool): Whether MACsec Key Agreement (MKA) is enabled. Default is True.
-        - hello_time (int): MKPDU period when a connection is established, applicable when delay_protect is disabled (milliseconds).
-        - bounded_hello_time (int): Hello time applicable with delay_protect (milliseconds).
-        - life_time (int): Life time for a peer to transmit MKPDU's in order to consider it alive (milliseconds).
-        - sak_retire_time (int): During a key rotation, time to retire the previous SAK key (milliseconds).
-        - hello_time_rampup (List[int]): Periods between initial MKA messages after linkup (milliseconds).
-        - sak_rekey_time (int): Minimum interval (in seconds) before rekeying the SAK.
-        - macsec_mode (Literal["disabled", "integrity", "integrity_confidentiality"]): MACsec operation mode. Options include disabled, integrity-only, and full encryption.
-        - kay_on (bool): Whether to activate the KaY (Key Agreement Entity) module. When disabled, MACsec is not negotiated.
-        - key_role (Literal["key_server", "key_client"]): Role of the device in key negotiation (server or client).
-        - delay_protect (bool): When enabled, performs frequent updates of the packet number on the receiving side to prevent the possibility of an attacker delaying MACSEC frames.
-        - participant_activation (Literal["disabled", "onoperup", "always"]): Strategy for participant activation.
-        - sci_included (bool): Whether to include the Secure Channel Identifier (SCI) in MACsec frames.
-        - cipher_preference (List[DiscriminatedCipher]): List of preferred ciphers to negotiate, ordered by priority. Defaults to using integrity-only without confidentiality.
+    **Parameters**:
+        - **vlan_bypass** (List[int]): VLANs which shall not be protected with MACsec.
+        - **mka_enabled** (bool): Whether MACsec Key Agreement (MKA) is enabled. Default is True.
+        - **hello_time** (int): MKPDU period when a connection is established, applicable when delay_protect is disabled (milliseconds).
+        - **bounded_hello_time** (int): Hello time applicable with delay_protect (milliseconds).
+        - **life_time** (int): Life time for a peer to transmit MKPDU's in order to consider it alive (milliseconds).
+        - **sak_retire_time** (int): During a key rotation, time to retire the previous SAK key (milliseconds).
+        - **hello_time_rampup** (List[int]): Periods between initial MKA messages after linkup (milliseconds).
+        - **sak_rekey_time** (int): Minimum interval (in seconds) before rekeying the SAK.
+        - **macsec_mode** (Literal["disabled", "integrity", "integrity_confidentiality"]): MACsec operation mode. Options include disabled, integrity-only, and full encryption.
+        - **kay_on** (bool): Whether to activate the KaY (Key Agreement Entity) module. When disabled, MACsec is not negotiated.
+        - **key_role** (Literal["key_server", "key_client"]): Role of the device in key negotiation (server or client).
+        - **delay_protect** (bool): When enabled, performs frequent updates of the packet number on the receiving side to prevent the possibility of an attacker delaying MACSEC frames.
+        - **participant_activation** (Literal["disabled", "onoperup", "always"]): Strategy for participant activation.
+        - **sci_included** (bool): Whether to include the Secure Channel Identifier (SCI) in MACsec frames.
+        - **cipher_preference** (List[DiscriminatedCipher]): List of preferred ciphers to negotiate, ordered by priority. Defaults to using integrity-only without confidentiality.
     """
     
     model_config = {

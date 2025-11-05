@@ -16,10 +16,10 @@ class EcuPort(FlyncBaseModel, UniqueName):
 
     This class encapsulates both the media-dependent (MDI) and media-independent (MII) interface configurations for a port.
 
-    Parameters:
-        - name (str): Name of the ECU Port.
-        - mdi_config (:class:`~flync.flync_4_ecu.phy.BaseT1` | :class:`~flync.flync_4_ecu.phy.BaseT1S`): Media-Dependent Interface configuration (e.g., BASE-T1 or BASE-T1S).
-        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
+    **Parameters**:
+        - **name** (str): Name of the ECU Port.
+        - **mdi_config** (:class:`~flync.flync_4_ecu.phy.BaseT1` | :class:`~flync.flync_4_ecu.phy.BaseT1S`): Media-Dependent Interface configuration (e.g., BASE-T1 or BASE-T1S).
+        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
     """
     
     model_config = {

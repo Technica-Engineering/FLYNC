@@ -9,7 +9,6 @@ from flync.flync_4_ecu.port import EcuPort
 if TYPE_CHECKING:
     from flync.flync_model import FlyncModel
 
-# BASE CLASSES FOR SYSTEM TOPOLOGY
 
 class ExternalConnection(FlyncBaseModel):
     """
@@ -18,15 +17,15 @@ class ExternalConnection(FlyncBaseModel):
     This model captures a directed or undirected link between two named ports
     on separate ECUs.
 
-    Parameters:
-        - type (Literal["ecu_port_to_ecu_port"]): The type of the connection. Fixed to "ecu_port_to_ecu_port" for schema identification.
-        - id (str): A unique identifier for the external connection.
-        - ecu1_port_name (str): The name of the first ECU port (alias: "ecu1_port").
-        - ecu2_port_name (str): The name of the second ECU port (alias: "ecu2_port").
+    **Parameters**:
+        - **type** (Literal["ecu_port_to_ecu_port"]): The type of the connection. Fixed to "ecu_port_to_ecu_port" for schema identification.
+        - **id** (str): A unique identifier for the external connection.
+        - **ecu1_port_name** (str): The name of the first ECU port (alias: "ecu1_port").
+        - **ecu2_port_name** (str): The name of the second ECU port (alias: "ecu2_port").
 
-    Private Attributes:
-        - _ecu1_port (EcuPort): Runtime reference to the first EcuPort object.
-        - _ecu2_port (EcuPort): Runtime reference to the second EcuPort object.
+    **Private Attributes**:
+        - **_ecu1_port** (EcuPort): Runtime reference to the first EcuPort object.
+        - **_ecu2_port** (EcuPort): Runtime reference to the second EcuPort object.
     """
     model_config = {
         "extra": "forbid" 
@@ -139,8 +138,8 @@ class SystemTopology(FlyncBaseModel):
     """
     Represents the system-wide topology consisting of external connections between ECUs.
 
-    Parameters:
-        connections (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
+    **Parameters**:
+        **connections** (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
     """
     model_config = {
         "extra": "forbid" 

@@ -20,7 +20,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
             dict(
                 name="a",
                 ports=[
-                    dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=Mii(mode="MAC")),
+                    dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=Mii(mode="mac")),
                     dict(name="c", silicon_port_no=1, default_vlan_id=1)
                 ],
                 vlans=[
@@ -30,7 +30,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
         ],
         controllers= [],
         ports=[
-            EcuPort(name='test_ecu_port',mdi_config=BaseT1(speed=100,role="slave"),mii_config = Mii(mode="PHY"))   
+            EcuPort(name='test_ecu_port',mdi_config=BaseT1(speed=100,role="slave"),mii_config = Mii(mode="phy"))   
         ],
         info={
                 'name': 'ecu1',

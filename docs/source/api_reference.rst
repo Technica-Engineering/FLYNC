@@ -326,6 +326,6 @@ VSM Configuration
 
 .. autoclass:: flync.flync_4_vsm.vsm.PowerDistributor
 
-.. autoclass:: flync.flync_4_vsm.vsm.FunctionalStates
+.. autoclass:: flync.flync_4_vsm.vsm.States
 
-.. autoclass:: flync.flync_4_vsm.vsm.GlobalStates
+.. autoclass:: flync.flync_4_vsm.vsm.VSMConfig

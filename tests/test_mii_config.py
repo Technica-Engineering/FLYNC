@@ -12,8 +12,8 @@ def reset_unique_name_cache():
     SwitchPort.NAMES = set()
     
 def test_positive_mii_config_ecu_port():
-    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "mii",'mode': "mac", 'speed': 100}
+    mii_config2 = {'type': "mii",'mode': "phy", 'speed': 100}
 
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
@@ -30,8 +30,8 @@ def test_positive_mii_config_ecu_port():
     assert isinstance(ecu_port2.mii_config, Mii)
 
 def test_positive_rmii_config_ecu_port():
-    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "rmii",'mode': "mac", 'speed': 100}
+    mii_config2 = {'type': "rmii",'mode': "phy", 'speed': 100}
 
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
@@ -49,8 +49,8 @@ def test_positive_rmii_config_ecu_port():
 
 
 def test_positive_sgmii_config_ecu_port():
-    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "sgmii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "sgmii",'mode': "phy", 'speed': 1000}
 
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
@@ -68,8 +68,8 @@ def test_positive_sgmii_config_ecu_port():
 
 
 def test_positive_rgmii_config_ecu_port():
-    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "rgmii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "rgmii",'mode': "phy", 'speed': 1000}
 
     ecu_port1 = EcuPort.model_validate({
         'name': "test_ecu_port1",
@@ -89,8 +89,8 @@ def test_positive_rgmii_config_ecu_port():
 # Negative Tests for MII Config in ECU Ports
 
 def test_negative_speed_for_mii_ecu_port():
-    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "mii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "mii",'mode': "phy", 'speed': 1000}
 
     with pytest.raises(ValidationError) as val_error_port1:
         ecu_port1 = EcuPort.model_validate({
@@ -107,8 +107,8 @@ def test_negative_speed_for_mii_ecu_port():
         })
 
 def test_negative_speed_for_rmii_ecu_port():
-    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "rmii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "rmii",'mode': "phy", 'speed': 1000}
 
     with pytest.raises(ValidationError) as val_error_port1:
         ecu_port1 = EcuPort.model_validate({
@@ -125,8 +125,8 @@ def test_negative_speed_for_rmii_ecu_port():
         })
 
 def test_negative_speed_for_sgmii_ecu_port():
-    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "sgmii",'mode': "mac", 'speed': 10000}
+    mii_config2 = {'type': "sgmii",'mode': "phy", 'speed': 10000}
 
     with pytest.raises(ValidationError) as val_error_port1:
         ecu_port1 = EcuPort.model_validate({
@@ -143,8 +143,8 @@ def test_negative_speed_for_sgmii_ecu_port():
         })
 
 def test_negative_speed_for_rgmii_ecu_port():
-    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "rgmii",'mode': "mac", 'speed': 10000}
+    mii_config2 = {'type': "rgmii",'mode': "phy", 'speed': 10000}
 
     with pytest.raises(ValidationError) as val_error_port1:
         ecu_port1 = EcuPort.model_validate({
@@ -163,8 +163,8 @@ def test_negative_speed_for_rgmii_ecu_port():
 # Positive Tests for MII Config in Switch Ports
 
 def test_positive_mii_config_switch_port():
-    mii_config1 = {'type': "MII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "MII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "mii",'mode': "mac", 'speed': 100}
+    mii_config2 = {'type': "mii",'mode': "phy", 'speed': 100}
 
     switch_port1 = SwitchPort.model_validate({
         'name': "test_switch_port1",
@@ -183,8 +183,8 @@ def test_positive_mii_config_switch_port():
     assert isinstance(switch_port2.mii_config, Mii)
 
 def test_positive_rmii_config_switch_port():
-    mii_config1 = {'type': "RMII",'mode': "MAC", 'speed': 100}
-    mii_config2 = {'type': "RMII",'mode': "PHY", 'speed': 100}
+    mii_config1 = {'type': "rmii",'mode': "mac", 'speed': 100}
+    mii_config2 = {'type': "rmii",'mode': "phy", 'speed': 100}
 
     switch_port1 = SwitchPort.model_validate({
         'name': "test_switch_port1",
@@ -203,8 +203,8 @@ def test_positive_rmii_config_switch_port():
     assert isinstance(switch_port2.mii_config, Rmii)
 
 def test_positive_sgmii_config_switch_port():
-    mii_config1 = {'type': "SGMII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "SGMII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "sgmii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "sgmii",'mode': "phy", 'speed': 1000}
 
     switch_port1 = SwitchPort.model_validate({
         'name': "test_switch_port1",
@@ -223,8 +223,8 @@ def test_positive_sgmii_config_switch_port():
     assert isinstance(switch_port2.mii_config, Sgmii)
 
 def test_positive_rgmii_config_switch_port():
-    mii_config1 = {'type': "RGMII",'mode': "MAC", 'speed': 1000}
-    mii_config2 = {'type': "RGMII",'mode': "PHY", 'speed': 1000}
+    mii_config1 = {'type': "rgmii",'mode': "mac", 'speed': 1000}
+    mii_config2 = {'type': "rgmii",'mode': "phy", 'speed': 1000}
 
     switch_port1 = SwitchPort.model_validate({
         'name': "test_switch_port1",

@@ -9,10 +9,10 @@ class Information(FlyncBaseModel):
     """
     Metadata about the ECUs or the4 model
 
-    Parameters:
-        - name (str) : name of the ECU/model
-        - version (str) : version of the ECU/model
-        - date (str) :date created/updated
+    **Parameters**:
+        - **name** (str): name of the ECU/model
+        - **version** (str): version of the ECU/model
+        - **date** (str): date created/updated
     """
     
     model_config = {

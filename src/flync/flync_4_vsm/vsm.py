@@ -11,10 +11,10 @@ class PowerDistributor(FlyncBaseModel):
     """
     Represent the attributes of the power distributor if present in the VSM consumer config.
     
-    Args:
-        - name(str): name of the power distributor.
-        - id(int): unique ID of the power distributor.
-        - max_efuses_connected(int): max number of controllers powered by the power distributor.
+    **Parameters**:
+        - **name** (str): name of the power distributor.
+        - **id** (int): unique ID of the power distributor.
+        - **max_efuses_connected** (int): max number of controllers powered by the power distributor.
     """
     model_config = {
         "extra": "forbid" 
@@ -29,10 +29,9 @@ class States(FlyncBaseModel):
     """
     List of global and fuunctional states supported in the system.
 
-    Args:
-        global_states: list of the global states.
-        functional_states: list of the functional states
-        
+    **Parameters**:
+        - **global_states**: list of the global states.
+        - **functional_states**: list of the functional states
     """
     global_states: list[str]
     functional_states: list[str]
@@ -53,17 +52,16 @@ class VSMConfig(FlyncBaseModel):
     Represents a consumer vsm config on a controller interface. The consumer can have only a Power distributor, a power distributor and other services, or a ECU without 
     a power distributor and with an efuse. 
 
-    Parameters:
-        - efuse_id (int): The unique ID of the efuse powering on the controller.
-        - control_bit_position (int) : The bit position in the ECU control message used for powering on the controller.
-        - global_state_participant (GlobalStates): Represents the Global States services that are part of the controller.
-        - functional_state_participant (FunctionalStates): Represents the Function States services that are part of the controller.
-        - functional_state_requester (bool): Allows an ECU to request functional states of other ECU
-        - class_id(Literal): represents the class of ECU. A,B or C.
-        - shutdown_time (int): The time ECU takes to shut down after the last control message is received
-        - consumption_group (int): Represents the consumption group the controller is a part of.
-        - power_distributer_id (int): Represents the ID of the power distributer supplying the power
-    
+    **Parameters**:
+        - **efuse_id** (int): The unique ID of the efuse powering on the controller.
+        - **control_bit_position** (int) : The bit position in the ECU control message used for powering on the controller.
+        - **global_state_participant** (GlobalStates): Represents the Global States services that are part of the controller.
+        - **functional_state_participant** (FunctionalStates): Represents the Function States services that are part of the controller.
+        - **functional_state_requester** (bool): Allows an ECU to request functional states of other ECU
+        - **class_id** (Literal): represents the class of ECU. A,B or C.
+        - **shutdown_time** (int): The time ECU takes to shut down after the last control message is received
+        - **consumption_group** (int): Represents the consumption group the controller is a part of.
+        - **power_distributer_id** (int): Represents the ID of the power distributer supplying the power.
     """
     model_config = {
         "extra": "forbid" 

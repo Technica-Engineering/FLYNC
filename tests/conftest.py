@@ -58,7 +58,7 @@ def integrity_with_confidentiality_entry():
     
 @pytest.fixture(scope="session")
 def MII_entry():
-    MII_entry=Mii(type="MII",speed=100,mode="MAC")
+    MII_entry=Mii(type="mii",speed=100,mode="mac")
     yield MII_entry  
       
 @pytest.fixture(scope="session")
@@ -90,7 +90,7 @@ def ecu_port():
     ecu_port = EcuPort(
         name='valid_ecu_port', 
         mdi_config=BaseT1(speed=100,role="slave"),
-        mii_config=Mii(mode="PHY")
+        mii_config=Mii(mode="phy")
     )
     yield ecu_port
 
@@ -118,7 +118,7 @@ def controller(virtual_controller_interface):
             ControllerInterface(
                 name='ci',
                 mac_address='de:ad:be:ef:69:69',
-                mii_config=Mii(mode="MAC"),
+                mii_config=Mii(mode="mac"),
                 virtual_interfaces=[]
             )
         ])

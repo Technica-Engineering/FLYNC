@@ -16,23 +16,16 @@ from flync.flync_4_security.firewall import Firewall
 from flync.helper_models import UniqueName
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor   
-# BASE CLASSES FOR CONTROLLER CONFIG
-
-
 
 class VirtualControllerInterface(FlyncBaseModel):
-
     """
     Represents a virtual interface on a controller.
 
-    Parameters:
-        - name (str): Name of the virtual interface.
-        - vlanid (int): VLAN ID (0-4095).
-        - addresses (List[:class:`Ipv4AddressEntry` | :class:`Ipv6AddressEntry`]): List of assigned IPv4/IPv6 addresses.
-        - multicast (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
-
-    Methods:
-        - validate_multicast_ip: Validates that all provided multicast addresses are indeed multicast.
+    **Parameters**:
+        - **name** (str): Name of the virtual interface.
+        - **vlanid** (int): VLAN ID (0-4095).
+        - **addresses** (List[:class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` | :class:`~flync.datatypes.ipaddress.Ipv6AddressEntry`]): List of assigned IPv4/IPv6 entries.
+        - **multicast** (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
     """
     
     model_config = {
@@ -68,7 +61,6 @@ class VirtualControllerInterface(FlyncBaseModel):
                     raise ValueError("MAC address must be multicast. The first byte's least significant bit should  be 1.")
                 
             if not address.is_multicast:
-                    
                 raise ValueError('Address is not a multicast address')
         return val_list
     
@@ -76,19 +68,18 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
     """
     Represents a physical controller interface including virtual interfaces and optional PTP configuration.
 
-    Parameters:
-        - name (str): Interface name.
-        - mac_address (str): MAC address in standard format.
-        - mii_config (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
-        - virtual_interfaces (List[:class:`VirtualControllerInterface`]): Virtual interfaces under this controller.
-        - ptp_config (:class:`~flync.flync_4_tsn.timesync.PtpConfig`| None): Precision Time Protocol port configuration.
-        - macsec_config (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
-        - firewall: (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
-        - htb: (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration .
-        - ingress_streams: (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): IEEE802.1Qci configuration
-        - traffic_classes: (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): Traffic class configuration
-    Methods:
-        - validate_mac_address: Ensures the MAC address is in correct format and is unicast.
+    **Parameters**:
+        - **name** (str): Interface name.
+        - **mac_address** (str): MAC address in standard format.
+        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
+        - **virtual_interfaces** (List[:class:`VirtualControllerInterface`]): Virtual interfaces configured on top of the physical controller interface.
+        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig`| None): Precision Time Protocol configuration.
+        - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec configuration.
+        - **firewall** (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
+        - **htb** (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration.
+        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): stream-based IEEE802.1Qci configuration
+        - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on interface egress queues.
+        - **vsm_master** (bool | None): Flag indicating whether the interface acts as a Vehicle State Manager master.
     """
     
     model_config = {
@@ -168,9 +159,9 @@ class Controller(FlyncBaseModel,UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 
-    Parameters:
-        - name (str): Name of the controller.
-        - interfaces (List[:class:`ControllerInterface`]): List of physical interfaces associated with the controller.
+    **Parameters**:
+        - **name** (str): Name of the controller.
+        - **interfaces** (List[:class:`ControllerInterface`]): List of physical interfaces of the controller.
     """
     
     model_config = {
@@ -182,15 +173,10 @@ class Controller(FlyncBaseModel,UniqueName):
     model_config = ConfigDict(extra='forbid')
     
     def get_all_ips(self):
-        
         all_ips=[]
-        
         for i in self.interfaces:
-        
             for vi in i.virtual_interfaces:
-        
                 for address in vi.addresses:
-                    
                     all_ips.append(address.address)
         return all_ips
     
@@ -204,9 +190,6 @@ class Controller(FlyncBaseModel,UniqueName):
                         raise ValueError(f"VLAN with ID {virtual_interface.vlanid} already exists")
                     all_vlans.append(virtual_interface.vlanid)
         return self
-
-
-
 
 
     @model_validator(mode='after')

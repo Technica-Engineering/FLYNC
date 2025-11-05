@@ -21,9 +21,6 @@ from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_metadata.info import Information
 
-# BASE CLASS for ECU CONFIG
-
-
 def reset_unique_name_cache():
     ControllerInterface.NAMES = set()
     SwitchPort.NAMES = set()
@@ -32,12 +29,13 @@ class Ecu(FlyncBaseModel,UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 
-    Parameters:
-        - name (str): Name of the ECU.
-        - ports (List[:class:`~flync.flync_4_ecu.port.EcuPort`]): List of physical ECU ports. Must include at least one.
-        - controllers (List[:class:`~flync.flync_4_ecu.controller.Controller`]): List of controllers associated with this ECU.
-        - switches (List[:class:`~flync.flync_4_ecu.switch.Switch`] | None): List of switches integrated within the ECU.
-        - topology (:class:`~flync.flync_4_ecu.internal_topology.InternalTopology`): Internal topology definition connecting the components of the ECU.
+    **Parameters**:
+        - **name** (str): Name of the ECU.
+        - **ports** (List[:class:`~flync.flync_4_ecu.port.EcuPort`]): List of physical ECU ports. Must include at least one.
+        - **controllers** (List[:class:`~flync.flync_4_ecu.controller.Controller`]): List of controllers associated with this ECU.
+        - **switches** (List[:class:`~flync.flync_4_ecu.switch.Switch`] | None): List of switches integrated within the ECU.
+        - **topology** (:class:`~flync.flync_4_ecu.internal_topology.InternalTopology`): Internal topology definition connecting the components of the ECU.
+        - **info** (:class:`~flync.flync_4_metadata.info.Information`): Metadata information of the ECU.
     """
     
     model_config = {
@@ -48,7 +46,7 @@ class Ecu(FlyncBaseModel,UniqueName):
     controllers: List['Controller'] = pydantic.Field()
     switches: Optional[List['Switch']] = pydantic.Field(default = [])
     topology: 'InternalTopology' = pydantic.Field()
-    info: "Information" = pydantic.Field()
+    info: 'Information' = pydantic.Field()
 
     @staticmethod
     def validate(ecus):
@@ -66,8 +64,6 @@ class Ecu(FlyncBaseModel,UniqueName):
         """
         allows the children attributes to access ._ecu
         """
-        
-        
         [setattr(p, '_ecu', self) for p in self.ports]
         [c.root.validate(self) for c in self.topology.connections]
         if self.switches is not None:
@@ -160,7 +156,7 @@ class Ecu(FlyncBaseModel,UniqueName):
                         logger.info(f"Parsed Controller: {controller['name']}")
                         controllers.append(controller)
 
-        
+        # Parse metadata
         metadata=None
         if metadata_path.exists():
             yaml_files = list(metadata_path.glob("*.yaml")) + list(metadata_path.glob("*.yml"))
@@ -206,6 +202,7 @@ class Ecu(FlyncBaseModel,UniqueName):
             if not exists_ok:
                 raise ValueError(f"The IP {socket['ip']} for socket {validated_socket['name']} does not exist in ECU {self.name}")        
         return self
+    
     def get_all_controllers(self):
         """Return a list of all controllers of the ECU."""
         return self.controllers
