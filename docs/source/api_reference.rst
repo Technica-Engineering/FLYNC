@@ -218,6 +218,18 @@ AtsShaper
 
 .. autoclass:: flync.flync_4_tsn.qos.AtsShaper
 
+HTB Shaper
+========
+
+.. autoclass:: flync.flync_4_tsn.qos.HTBInstance
+
+.. autoclass:: flync.flync_4_tsn.qos.HTBFilter
+
+.. autoclass:: flync.flync_4_tsn.qos.ChildClass
+
+
+
+
 ****************
 flync_4_someip
 ****************
@@ -309,10 +321,46 @@ Ipv4AddressEntry
 
 .. autoclass:: flync.datatypes.ipaddress.Ipv4AddressEntry
 
+Sockets
+================
+
+.. autoclass:: flync.datatypes.ipaddress.Sockets
+
+TCPOption
+================
+
+.. autoclass:: flync.datatypes.ipaddress.TCPOption
+
+
+UDPOption
+================
+
+.. autoclass:: flync.datatypes.ipaddress.UDPOption
+
+SocketsUDP
+================
+
+.. autoclass:: flync.datatypes.ipaddress.SocketsUDP
+
+SocketsTCP
+================
+
+.. autoclass:: flync.datatypes.ipaddress.SocketsTCP
+
+
 ValueRange
 ==========
 
 .. autoclass:: flync.datatypes.value_range.ValueRange
+
+****************
+flync_4_metadata
+****************
+Information
+####################
+
+.. autoclass:: flync.flync_4_metadata.info.Information
+
 
 
 ****************
