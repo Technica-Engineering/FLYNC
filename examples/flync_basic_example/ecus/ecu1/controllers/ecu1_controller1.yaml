@@ -117,3 +117,16 @@ interfaces:
                 from_value: 30490
                 to_value: 30509
             vlan_tagged: true
+gateway:
+- name: Diag_PDU1
+  pdu_id: 20
+  pdu_length: 8
+  pdu_long_name: Diagnostics_PDU1
+  routes:
+    - in_interface:
+        - channel: CAN_FD_1
+          can_id: 2587465
+          pdu_offset: 0
+          msg_length: 64
+      out_interface:
+        -  channel: Container_1

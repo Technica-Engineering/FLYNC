@@ -16,6 +16,10 @@ from flync.flync_4_security.firewall import Firewall
 from flync.helper_models import UniqueName
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor   
+from flync.flync_4_fdn.fdn import PDU
+# BASE CLASSES FOR CONTROLLER CONFIG
+
+
 
 class VirtualControllerInterface(FlyncBaseModel):
     """
@@ -170,6 +174,7 @@ class Controller(FlyncBaseModel,UniqueName):
     type: Literal['Controller'] = 'Controller'
     name: str
     interfaces: List[ControllerInterface]
+    gateway: List[PDU] = pydantic.Field(default = [])
     model_config = ConfigDict(extra='forbid')
     
     def get_all_ips(self):

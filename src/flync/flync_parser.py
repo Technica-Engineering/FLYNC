@@ -9,6 +9,7 @@ from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
 from flync.flync_4_someip.service_interface import ServiceInterface,SDConfig,SomeIPConfig
 from flync.flync_4_metadata.info import Information
+from flync.flync_4_fdn.fdn import Channel
 from flync.flync_4_vsm.vsm import States
 import logging,yaml
 
@@ -82,7 +83,19 @@ def load_flync_vsm_states(base_dir):
     except Exception as e:
         print(f"Validation error in VSM States: {e}")
     return states
-                
+
+def load_channels(base_dir):
+    
+    if not isinstance(base_dir,Path):
+        base_dir = Path(base_dir)
+    try:
+        channels = Channel.load_from_folder(base_dir)
+        print(f"Successfully loaded Channels")
+    except Exception as e:
+        print(f"Validation error in Channels: {e}")
+    return channels
+ 
+            
 def parse_arguments():
     parser = argparse.ArgumentParser(description='Parsing FLYNC')
     parser.add_argument('example', help='Example FLYNC path')
@@ -156,8 +169,11 @@ def load_model(base_dir =None,args=None):
     # Sixth step. Parse the VSM states
     states = load_flync_vsm_states(base_dir = base_dir)
     
-    # Seventh step: Make the FLYNC model
-    conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig,states = states)
+    #Seventh step, Parse the Channels
+    channels = load_channels(base_dir=base_dir)
+    
+    # Eigth step: Make the FLYNC model
+    conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig,states = states,channels=channels)
     return conf_model
 
 
