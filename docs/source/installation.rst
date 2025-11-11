@@ -7,7 +7,7 @@ Welcome to the installation guide for the ``flync`` package! This document will 
 
 .. note::
 
-   This package requires **Python 3.10 or higher**.
+   This package requires **Python 3.11 or higher**.
 
 ----
 
@@ -113,7 +113,7 @@ Python Compatibility
 
 .. important::
 
-   ``flync`` requires **Python 3.10+** due to newer typing features and package requirements.
+   ``flync`` requires **Python 3.11+** due to newer typing features and package requirements.
 
 Check your version with:
 
@@ -121,13 +121,13 @@ Check your version with:
 
    python --version
 
-If you have multiple Python versions, use ``python3.10`` or create a virtual environment with:
+If you have multiple Python versions, use ``python3.11`` or create a virtual environment with:
 
 **For Linux**
 
 .. code-block:: bash
 
-   python3.10 -m venv .venv
+   python3.11 -m venv .venv
    source .venv/bin/activate
    pip install -e ".[test,docs]"
 

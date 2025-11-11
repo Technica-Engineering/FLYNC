@@ -1074,3 +1074,68 @@ Quality-of-Service Configuration (Policing, Shaping)
 
 .. image:: ./_static/images/tsn_features/policing_shaping.png
    :width: 1200px
+
+
+Security Features Configuration
+-------------------------------
+
+
+Firewall Configuration
+^^^^^^^^^^^^^^^^^^^^^^
+
+The Firewall model consists of a default action and three lists defining rules for input, output and forward traffic, respectively.
+Each of these rules contains a pattern the packets are matched agaisnt, and an action executed when this check is positive:
+
+.. code-block:: yaml
+
+  name: ecu1_controller1
+  interfaces:
+    - name: ecu1_controller1_iface1
+      mac_address: 00:11:22:33:44:88
+      mii_config:
+        type: rmii
+        speed: 100
+        mode: mac
+      virtual_interfaces:
+        - name: ecu1_controller1_iface1_viface1
+          vlanid: 0
+          addresses:
+            - address: 10.0.10.3
+              ipv4_netmask: 255.255.255.0
+          multicast: null
+      firewall:
+        default_action: drop
+        input_rules:
+          - name: allow_ssh
+            action: accept
+            pattern:
+              src_ipv4: 10.0.0.2
+              protocol: tcp
+              dst_port: 22
+              vlan_tagged: true
+        output_rules:
+          - name: drop_output_vlan_33
+            action: drop
+            pattern:
+              dst_ipv4:
+                address: 10.0.0.1
+                ipv4netmask : 255.255.255.0
+              vlanid: 33
+        forward_rules:
+          - name: allow_forwarded_udp
+            action: accept
+            pattern:
+              src_ipv4:
+                address: 10.0.0.2
+                ipv4netmask : 255.255.255.0
+              dst_ipv4:
+                address: 10.0.0.3
+                ipv4netmask : 255.255.255.0
+              protocol: udp
+              dst_port:
+                  from_value: 30490
+                  to_value: 30509
+      ptp_config: null
+      htb: null
+      macsec_config: null
+      vsm_master: false
