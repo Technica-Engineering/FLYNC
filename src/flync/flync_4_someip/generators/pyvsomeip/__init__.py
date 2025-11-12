@@ -2,6 +2,4 @@
 
 from .flync_to_pyvsomeip import FlyncToPyVSomeipGenerator
 
-__all__ = [
-    'FlyncToPyVSomeipGenerator'
-]
+__all__ = ["FlyncToPyVSomeipGenerator"]

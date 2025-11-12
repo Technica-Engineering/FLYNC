@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
 import typing
 import logging
@@ -16,13 +15,15 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
     **Parameters**:
         - **type** (Literal["integrity_without_confidentiality"]): Identifier for the cipher type. Always "integrity_without_confidentiality".
         - **offset_preference** (Literal[0]): Preference for offset timing (always 0 for this cipher).
-    
+
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["integrity_without_confidentiality"] = pydantic.Field(default="integrity_without_confidentiality")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["integrity_without_confidentiality"] = pydantic.Field(
+        default="integrity_without_confidentiality"
+    )
     offset_preference: typing.Literal[0] = pydantic.Field(default=0)
+
 
 class IntegrityWithConfidentiality(FlyncBaseModel):
     """
@@ -35,18 +36,19 @@ class IntegrityWithConfidentiality(FlyncBaseModel):
         - **offset_preference** (Literal[0, 30, 50]): Offset timing preference for transmission (in nanoseconds). Allows choosing between no offset, 30ns, or 50ns.
 
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["integrity_with_confidentiality"] = pydantic.Field(default="integrity_with_confidentiality")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["integrity_with_confidentiality"] = pydantic.Field(
+        default="integrity_with_confidentiality"
+    )
     offset_preference: typing.Literal[0, 30, 50] = pydantic.Field(default=0)
 
 
 DiscriminatedCipher = Annotated[
-    Union['IntegrityWithoutConfidentiality', 'IntegrityWithConfidentiality'],
-    pydantic.Field(discriminator='type')
+    Union["IntegrityWithoutConfidentiality", "IntegrityWithConfidentiality"],
+    pydantic.Field(discriminator="type"),
 ]
+
 
 class MacsecConfig(FlyncBaseModel):
     """
@@ -71,10 +73,8 @@ class MacsecConfig(FlyncBaseModel):
         - **sci_included** (bool): Whether to include the Secure Channel Identifier (SCI) in MACsec frames.
         - **cipher_preference** (List[DiscriminatedCipher]): List of preferred ciphers to negotiate, ordered by priority. Defaults to using integrity-only without confidentiality.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     # MKA global settings
     vlan_bypass: List[Annotated[int, Field(ge=1, le=4095)]] = pydantic.Field()
     mka_enabled: bool = pydantic.Field(default=True)
@@ -86,13 +86,18 @@ class MacsecConfig(FlyncBaseModel):
     sak_rekey_time: int = pydantic.Field(default=3, ge=0)
 
     # Port/Iface settings for MKA
-    macsec_mode: typing.Literal["disabled", "integrity", "integrity_confidentiality"] = pydantic.Field()
-    kay_on: bool = pydantic.Field() # Whether to enable/disable KaY module in MKA. When KaY module is disabled, no MACSEC is negotiated.
+    macsec_mode: typing.Literal[
+        "disabled", "integrity", "integrity_confidentiality"
+    ] = pydantic.Field()
+    kay_on: bool = (
+        pydantic.Field()
+    )  # Whether to enable/disable KaY module in MKA. When KaY module is disabled, no MACSEC is negotiated.
     key_role: typing.Literal["key_server", "key_client"] = pydantic.Field()
     delay_protect: bool = pydantic.Field()
-    participant_activation: typing.Literal["disabled","onoperup","always"] = pydantic.Field()
+    participant_activation: typing.Literal["disabled", "onoperup", "always"] = (
+        pydantic.Field()
+    )
     sci_included: bool = pydantic.Field(default=False)
     cipher_preference: List[DiscriminatedCipher] = pydantic.Field(
-        default_factory=lambda: [IntegrityWithoutConfidentiality()])
-
-
+        default_factory=lambda: [IntegrityWithoutConfidentiality()]
+    )

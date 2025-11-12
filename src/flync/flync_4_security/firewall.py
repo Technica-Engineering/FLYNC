@@ -14,26 +14,35 @@ class FirewallRule(FlyncBaseModel):
         - **action** (Literal['reject', 'accept', 'drop']): The action to take when the pattern matches. Can be one of: `'reject'`, `'accept'`, or `'drop'`.
         - **pattern** (FrameFilter): The filter pattern used to match frames for this rule.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     name: str
-    action: Literal['reject', 'accept', 'drop']
+    action: Literal["reject", "accept", "drop"]
     pattern: FrameFilter
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_pattern(self):
         pattern = self.pattern
         if all(field is None for field in vars(pattern).values()):
-            raise ValueError(f"At least one of the fields in pattern of firewall rule should be present")
+            raise ValueError(
+                f"At least one of the fields in pattern of firewall rule should be present"
+            )
         if pattern.dst_ipv4 is not None and pattern.dst_ipv6 is not None:
-            raise ValueError(f"Firewall rule cannot have both dst ipv4 and dst ipv6 set")
+            raise ValueError(
+                f"Firewall rule cannot have both dst ipv4 and dst ipv6 set"
+            )
         if pattern.src_ipv4 is not None and pattern.src_ipv6 is not None:
-            raise ValueError(f"Firewall rule cannot have both src ipv4 and src ipv6 set")
+            raise ValueError(
+                f"Firewall rule cannot have both src ipv4 and src ipv6 set"
+            )
         if pattern.src_ipv4 is not None and pattern.dst_ipv6 is not None:
-            raise ValueError(f"Firewall rule cannot have both src ipv4 and dst ipv6 set")
+            raise ValueError(
+                f"Firewall rule cannot have both src ipv4 and dst ipv6 set"
+            )
         if pattern.src_ipv6 is not None and pattern.dst_ipv4 is not None:
-            raise ValueError(f"Firewall rule cannot have both src ipv6 and dst ipv4 set")
+            raise ValueError(
+                f"Firewall rule cannot have both src ipv6 and dst ipv4 set"
+            )
         return self
 
 
@@ -45,15 +54,14 @@ class Firewall(FlyncBaseModel):
         - **default_action** (Literal['reject', 'accept', 'drop']): The action to apply to packets that do not match any rule. Can be one of: `'reject'`, `'accept'`, or `'drop'`.
         - **rules** (List[FirewallRule]): A list of `FirewallRule` objects that define matching conditions and actions.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    default_action: Literal['reject', 'accept', 'drop'] = Field(default='reject')
+
+    model_config = {"extra": "forbid"}
+    default_action: Literal["reject", "accept", "drop"] = Field(default="reject")
     input_rules: List[FirewallRule] = Field([])
     output_rules: List[FirewallRule] = Field([])
     forward_rules: List[FirewallRule] = Field([])
 
-    @field_validator('input_rules', 'output_rules', 'forward_rules')
+    @field_validator("input_rules", "output_rules", "forward_rules")
     @classmethod
     def check_duplicate_rules(cls, rules: List[FirewallRule]) -> List[FirewallRule]:
         filter_list = []

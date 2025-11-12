@@ -2,8 +2,9 @@ from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
-import pydantic,yaml
+import pydantic, yaml
 from flync.base_model import FlyncBaseModel
+
 
 class Information(FlyncBaseModel):
     """
@@ -14,16 +15,14 @@ class Information(FlyncBaseModel):
         - **version** (str): version of the ECU/model
         - **date** (str): date created/updated
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     name: str = pydantic.Field()
     version: str = pydantic.Field()
     date: str = pydantic.Field()
 
     def load_from_folder(Base_dir):
-        path_yaml=Base_dir / "info"
+        path_yaml = Base_dir / "info"
         if not path_yaml.exists():
             raise FileNotFoundError("'info' folder not found")
 

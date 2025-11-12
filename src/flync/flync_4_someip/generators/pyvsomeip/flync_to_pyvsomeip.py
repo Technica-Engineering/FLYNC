@@ -25,18 +25,24 @@ base_path = os.path.dirname(os.path.abspath(__file__))
 environment = jinja2.Environment(loader=jinja2.FileSystemLoader(base_path))
 template = environment.get_template("service.py.j2")
 vsomeip_json_template = environment.get_template("vsomeip.config.json.j2")
-dockerfile_template = environment.get_template('Dockerfile.j2')
-docker_entrypoint_template = environment.get_template('entrypoint.sh.j2')
-requirements_txt_template = environment.get_template('requirements.txt.j2')
-main_py_template = environment.get_template('main.py.j2')
-consumer_template = environment.get_template('consumer.py.j2')
-consumer_main_py_template = environment.get_template('consumer.main.py.j2')
+dockerfile_template = environment.get_template("Dockerfile.j2")
+docker_entrypoint_template = environment.get_template("entrypoint.sh.j2")
+requirements_txt_template = environment.get_template("requirements.txt.j2")
+main_py_template = environment.get_template("main.py.j2")
+consumer_template = environment.get_template("consumer.py.j2")
+consumer_main_py_template = environment.get_template("consumer.main.py.j2")
 
 
 def camel_case_to_snake_case(name: str) -> str:
     """converts CamelCase to snake_case"""
     name = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
-    return re.sub("([a-z0-9])([A-Z])", r"\1_\2", name).lower().replace(" ", "").replace("(", "").replace(")", "")
+    return (
+        re.sub("([a-z0-9])([A-Z])", r"\1_\2", name)
+        .lower()
+        .replace(" ", "")
+        .replace("(", "")
+        .replace(")", "")
+    )
 
 
 class FlyncToPyVSomeipGenerator(BaseGenerator):
@@ -52,10 +58,15 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
 
         @cli.command(cls.type)
         @click.argument(
-            "FLYNC_FILES", type=click.Path(file_okay=True, dir_okay=True, exists=False), nargs=-1
+            "FLYNC_FILES",
+            type=click.Path(file_okay=True, dir_okay=True, exists=False),
+            nargs=-1,
         )
         @click.option(
-            "-d", "--dest-path", type=click.Path(file_okay=False, dir_okay=True, exists=False), required=True
+            "-d",
+            "--dest-path",
+            type=click.Path(file_okay=False, dir_okay=True, exists=False),
+            required=True,
         )
         @click.pass_context
         def __command__(ctx, flync_files: typing.Tuple[str], dest_path: str):
@@ -63,27 +74,48 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             converts a list of flync configuration objects
             to python-code-stubs which are using pyvsomeip
             """
-            click.echo('flync-4-someip pyvsomeip-generator')
-            logger = logging.getLogger('flync').getChild('flync-4-someip').getChild('cli')
-            logger.info(f'flync files {flync_files}')
-            deployments: typing.Dict[typing.Type[SomeIpServiceConsumerDeployment] | typing.Type[SomeIpServiceProviderDeployment]: typing.List[SomeIpServiceConsumerDeployment] | typing.List[SomeIpServiceProviderDeployment]] = {
+            click.echo("flync-4-someip pyvsomeip-generator")
+            logger = (
+                logging.getLogger("flync").getChild("flync-4-someip").getChild("cli")
+            )
+            logger.info(f"flync files {flync_files}")
+            deployments: typing.Dict[
+                typing.Type[SomeIpServiceConsumerDeployment]
+                | typing.Type[SomeIpServiceProviderDeployment] : typing.List[
+                    SomeIpServiceConsumerDeployment
+                ]
+                | typing.List[SomeIpServiceProviderDeployment]
+            ] = {
                 SomeIpServiceConsumerDeployment: [],
-                SomeIpServiceProviderDeployment: []
+                SomeIpServiceProviderDeployment: [],
             }
             for flync_file in flync_files:
                 try:
-                    logger.info(f'converting flync-file {flync_file} into {dest_path}')
+                    logger.info(f"converting flync-file {flync_file} into {dest_path}")
                     instance: FlyncToPyVSomeipGenerator = cls()
-                    deployment: SomeIpServiceDeployment = pydantic_yaml.parse_yaml_file_as(
-                        typing.Annotated[SomeIpServiceConsumerDeployment | SomeIpServiceProviderDeployment, pydantic.Field(discriminator='type')], flync_file
+                    deployment: SomeIpServiceDeployment = (
+                        pydantic_yaml.parse_yaml_file_as(
+                            typing.Annotated[
+                                SomeIpServiceConsumerDeployment
+                                | SomeIpServiceProviderDeployment,
+                                pydantic.Field(discriminator="type"),
+                            ],
+                            flync_file,
+                        )
                     )
                     deployments.setdefault(type(deployment), []).append(deployment)
-                    logger.debug(f'parsed deployment {deployment} ({type(deployment)}) from file {flync_file}')
+                    logger.debug(
+                        f"parsed deployment {deployment} ({type(deployment)}) from file {flync_file}"
+                    )
                 except Exception as e:
                     logger.exception(e)
                     exit(1)
-            instance.generate(deployments[SomeIpServiceConsumerDeployment] + deployments[SomeIpServiceProviderDeployment], dest_path)
-            click.echo(f'generated results were stored into {dest_path}')
+            instance.generate(
+                deployments[SomeIpServiceConsumerDeployment]
+                + deployments[SomeIpServiceProviderDeployment],
+                dest_path,
+            )
+            click.echo(f"generated results were stored into {dest_path}")
 
     def generate(
         self, deployments: typing.List[SomeIpServiceDeployment], dest_path: str
@@ -92,26 +124,30 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
         converts a list of flync configuration objects
         to python-code-stubs which are using pyvsomeip
         """
-        self.logger.debug(f'removing dest_path {dest_path}...')
+        self.logger.debug(f"removing dest_path {dest_path}...")
         shutil.rmtree(dest_path, ignore_errors=True)
-        self.logger.debug(f'dest_path {dest_path} removed')
-        self.logger.debug(f'creating dest folder {dest_path}...')
+        self.logger.debug(f"dest_path {dest_path} removed")
+        self.logger.debug(f"creating dest folder {dest_path}...")
         os.makedirs(dest_path, exist_ok=True)
-        self.logger.debug(f'{dest_path} created successfully')
-        self.logger.debug(f'{[type(d) for d in deployments]}')
+        self.logger.debug(f"{dest_path} created successfully")
+        self.logger.debug(f"{[type(d) for d in deployments]}")
         consumer_main_py_kwargs = {
-            'service_classes': [],
-            'camel_case_to_snake_case': camel_case_to_snake_case
+            "service_classes": [],
+            "camel_case_to_snake_case": camel_case_to_snake_case,
         }
-        for depl in [d for d in deployments if type(d) is SomeIpServiceConsumerDeployment]:
-            self.logger.debug(f'Deployment-Type: {depl.type}')
-            self.logger.debug(f'creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]')
+        for depl in [
+            d for d in deployments if type(d) is SomeIpServiceConsumerDeployment
+        ]:
+            self.logger.debug(f"Deployment-Type: {depl.type}")
+            self.logger.debug(
+                f"creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]"
+            )
             service = depl.service
             snake_case_name = camel_case_to_snake_case(service.name)
             eventgroups = []
-            service_class_name = service.name.replace(" ", "")\
-                .replace("(", "_")\
-                .replace(")", "")
+            service_class_name = (
+                service.name.replace(" ", "").replace("(", "_").replace(")", "")
+            )
             rendered = consumer_template.render(
                 deployment=depl,
                 service=service,
@@ -141,18 +177,29 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             with open(os.path.join(dest_path, py_filename), "w") as f:
                 f.write("# TODO\n")
                 f.write(rendered)
-            self.logger.debug(f'template successfully rendered into {os.path.join(dest_path, py_filename)}')
+            self.logger.debug(
+                f"template successfully rendered into {os.path.join(dest_path, py_filename)}"
+            )
 
             consumer_main_py_kwargs["service_classes"].append(
-                (os.path.splitext(py_filename)[0], 
-                 service_class_name + "_Consumer",
-                 service)) 
-        with open(os.path.join(dest_path, "consumer.py"), 'w') as consumer_py:
-            consumer_py.write(consumer_main_py_template.render(**consumer_main_py_kwargs))
+                (
+                    os.path.splitext(py_filename)[0],
+                    service_class_name + "_Consumer",
+                    service,
+                )
+            )
+        with open(os.path.join(dest_path, "consumer.py"), "w") as consumer_py:
+            consumer_py.write(
+                consumer_main_py_template.render(**consumer_main_py_kwargs)
+            )
 
-        for depl in [d for d in deployments if type(d) is SomeIpServiceProviderDeployment]:
-            self.logger.debug(f'Deployment-Type: {depl.type}')
-            self.logger.debug(f'creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]')
+        for depl in [
+            d for d in deployments if type(d) is SomeIpServiceProviderDeployment
+        ]:
+            self.logger.debug(f"Deployment-Type: {depl.type}")
+            self.logger.debug(
+                f"creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]"
+            )
             service = depl.service
             snake_case_name = camel_case_to_snake_case(service.name)
             eventgroups = []
@@ -186,7 +233,9 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             with open(os.path.join(dest_path, py_filename), "w") as f:
                 f.write("# TODO\n")
                 f.write(rendered)
-            self.logger.debug(f'template successfully rendered into {os.path.join(dest_path, py_filename)}')
+            self.logger.debug(
+                f"template successfully rendered into {os.path.join(dest_path, py_filename)}"
+            )
             vsomeip_json = vsomeip_json_template.render(
                 deployments=deployments,
                 service=service,
@@ -203,33 +252,32 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
                 type=type,
                 camel_case_to_snake_case=camel_case_to_snake_case,
             )
-            with open(os.path.join(dest_path, 'vsomeip.server-config.json'), 'w') as f:
+            with open(os.path.join(dest_path, "vsomeip.server-config.json"), "w") as f:
                 f.write(vsomeip_json)
 
             docker_entrypoint = docker_entrypoint_template.render(
-                deployments=deployments,
-                py_filename=py_filename
+                deployments=deployments, py_filename=py_filename
             )
-            with open(os.path.join(dest_path, 'entrypoint.sh'), 'w') as f:
+            with open(os.path.join(dest_path, "entrypoint.sh"), "w") as f:
                 f.write(docker_entrypoint)
 
             dockerfile = dockerfile_template.render()
-            with open(os.path.join(dest_path, 'Dockerfile'), 'w') as f:
+            with open(os.path.join(dest_path, "Dockerfile"), "w") as f:
                 f.write(dockerfile)
 
             requirements_txt = requirements_txt_template.render()
-            with open(os.path.join(dest_path, 'requirements.txt'), 'w') as f:
+            with open(os.path.join(dest_path, "requirements.txt"), "w") as f:
                 f.write(requirements_txt)
             self.logger.info("DONE")
 
             main_py = main_py_template.render(
                 service_class_name=service.name.replace(" ", "")
-                    .replace("(", "_")
-                    .replace(")", ""),
+                .replace("(", "_")
+                .replace(")", ""),
                 py_module=os.path.splitext(py_filename)[0],
-                instance_id=1
+                instance_id=1,
             )
-            with open(os.path.join(dest_path, 'main.py'), 'w') as f:
+            with open(os.path.join(dest_path, "main.py"), "w") as f:
                 f.write(main_py)
             self.logger.info("DONE")
 

@@ -16,16 +16,18 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
         - **log_tx_period** (int): Logarithmic mean message interval for Sync messages (2^x seconds). Range: -7 (128 messages/s) to 1 (1 message every 2 seconds).
         - **two_step** (bool): Whether two_step synchronization is used. Default is True.
         - **tlv** (Optional[List[str]]): Optional list of TLV (Type-Length-Value) extensions for Sync messages.
-        
+
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["time_transmitter"] = pydantic.Field(default="time_transmitter")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["time_transmitter"] = pydantic.Field(
+        default="time_transmitter"
+    )
     log_tx_period: int = pydantic.Field(..., ge=-7, le=1)
     two_step: bool = pydantic.Field(default=True)
     tlv: Optional[List[str]] = pydantic.Field([])
-    
+
+
 class PtpTimeReceiverConfig(FlyncBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time receiver.
@@ -37,12 +39,12 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
         - **sync_followup_timeout** (int): Timeout for receiving Follow_Up messages after Sync.
 
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["time_receiver"] = pydantic.Field(default="time_receiver")
     sync_timeout: int
     sync_followup_timeout: int
+
 
 class PtpPdelayConfig(FlyncBaseModel):
     """
@@ -55,10 +57,10 @@ class PtpPdelayConfig(FlyncBaseModel):
         - **log_tx_period** (int): Logarithmic mean message interval for PDelay messages (2^x seconds). Range: -4 to 3.
 
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     log_tx_period: int = pydantic.Field(..., ge=-4, le=3)
+
 
 class PtpPort(FlyncBaseModel):
     """
@@ -74,15 +76,14 @@ class PtpPort(FlyncBaseModel):
         - **pdelay_config** (Optional[PtpPdelayConfig]): Optional configuration for peer delay measurements.
 
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     domain_id: int = pydantic.Field(..., ge=0)
     src_port_identity: str
     sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]
     pdelay_config: Optional[PtpPdelayConfig] = pydantic.Field(default=None)
 
- 
+
 class PtpConfig(FlyncBaseModel):
     """
     Top-level PTP configuration for an ECU.
@@ -91,9 +92,7 @@ class PtpConfig(FlyncBaseModel):
         - **cmlds_linkport_enabled** (bool): Enable the Common Mean Link Delay Service (CMLDS) on the physical Link Port that these PTP ports share. True -> share meanLinkDelay/neighborRateRatio across all domains using delayMechanism=COMMON_P2P. False -> instance-specific peer delay.
         - **ptp_ports** (List[PtpPort]): List of PTP port configurations contained in this ECU.
     """
-    model_config = {
-        "extra": "forbid"
-    }
+
+    model_config = {"extra": "forbid"}
     cmlds_linkport_enabled: bool = pydantic.Field(default=False)
     ptp_ports: List[PtpPort] = pydantic.Field([])
-    

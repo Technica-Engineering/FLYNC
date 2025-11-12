@@ -28,20 +28,22 @@ UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
 Ints = typing.Union[SignedInts, UnsignedInts]
 Floats = typing.Union[Float32, Float64]
 
-AllTypes = typing.Annotated[typing.Union[
-    Ints,
-    Floats,
-    Enum,
-    Boolean,
-    Struct,
-    Union,
-    FixedLengthArray,
-    DynamicLengthArray,
-    DynamicLengthString,
-    FixedLengthString,
-    Bitfield,
-],
-pydantic.Field(discriminator='type')]
+AllTypes = typing.Annotated[
+    typing.Union[
+        Ints,
+        Floats,
+        Enum,
+        Boolean,
+        Struct,
+        Union,
+        FixedLengthArray,
+        DynamicLengthArray,
+        DynamicLengthString,
+        FixedLengthString,
+        Bitfield,
+    ],
+    pydantic.Field(discriminator="type"),
+]
 
 __all__ = [
     "Ints",

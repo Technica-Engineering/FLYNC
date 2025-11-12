@@ -1,6 +1,13 @@
 from flync.helper_models import UniqueName
-import pydantic,yaml
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,ValidationError
+import pydantic, yaml
+from pydantic import (
+    BaseModel,
+    field_validator,
+    Field,
+    ConfigDict,
+    PrivateAttr,
+    ValidationError,
+)
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
@@ -10,20 +17,20 @@ from flync.base_model import FlyncBaseModel
 class PowerDistributor(FlyncBaseModel):
     """
     Represent the attributes of the power distributor if present in the VSM consumer config.
-    
+
     **Parameters**:
         - **name** (str): name of the power distributor.
         - **id** (int): unique ID of the power distributor.
         - **max_efuses_connected** (int): max number of controllers powered by the power distributor.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    
-    deployment_type: typing.Literal['power_distributor'] = 'power_distributor'
+
+    model_config = {"extra": "forbid"}
+
+    deployment_type: typing.Literal["power_distributor"] = "power_distributor"
     name: str = pydantic.Field()
     id: int = pydantic.Field()
     max_efuses_connected: int = pydantic.Field()
+
 
 class States(FlyncBaseModel):
     """
@@ -33,11 +40,12 @@ class States(FlyncBaseModel):
         - **global_states**: list of the global states.
         - **functional_states**: list of the functional states
     """
+
     global_states: list[str]
     functional_states: list[str]
-    
+
     def load_from_folder(base_dir):
-        path_yaml=base_dir / "states"
+        path_yaml = base_dir / "states"
         if not path_yaml.exists():
             raise FileNotFoundError("'states' folder not found")
 
@@ -46,11 +54,12 @@ class States(FlyncBaseModel):
             with open(yaml_files[0], "r", encoding="utf-8") as file:
                 states = yaml.load(file, yaml.SafeLoader)
             return states
-    
+
+
 class VSMConfig(FlyncBaseModel):
     """
-    Represents a consumer vsm config on a controller interface. The consumer can have only a Power distributor, a power distributor and other services, or a ECU without 
-    a power distributor and with an efuse. 
+    Represents a consumer vsm config on a controller interface. The consumer can have only a Power distributor, a power distributor and other services, or a ECU without
+    a power distributor and with an efuse.
 
     **Parameters**:
         - **efuse_id** (int): The unique ID of the efuse powering on the controller.
@@ -63,24 +72,23 @@ class VSMConfig(FlyncBaseModel):
         - **consumption_group** (int): Represents the consumption group the controller is a part of.
         - **power_distributer_id** (int): Represents the ID of the power distributer supplying the power.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    
-    deployment_type: typing.Literal['vsm_consumer'] = 'vsm_consumer'
+
+    model_config = {"extra": "forbid"}
+
+    deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"
     efuse_id: int = pydantic.Field()
     control_bit_position: int = pydantic.Field()
     global_state_participant: list[str] = pydantic.Field(default=[])
     functional_state_participant: list[str] = pydantic.Field(default=[])
     functional_state_requester: bool = pydantic.Field()
-    class_id: Literal['A', 'B', 'C'] = pydantic.Field()
-    shutdown_time: Optional[int] = pydantic.Field(default = None,ge=0)
-    consumption_group: Optional[int] = pydantic.Field(default = None, ge=0)
-    power_distributor_id: Optional[int] = pydantic.Field(default = None)
-    
+    class_id: Literal["A", "B", "C"] = pydantic.Field()
+    shutdown_time: Optional[int] = pydantic.Field(default=None, ge=0)
+    consumption_group: Optional[int] = pydantic.Field(default=None, ge=0)
+    power_distributor_id: Optional[int] = pydantic.Field(default=None)
+
     @staticmethod
     def validate(ecus, all_states):
-        # Check if there is only one VSM Master in the entire system. 
+        # Check if there is only one VSM Master in the entire system.
         vsm_masters = 0
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -89,10 +97,10 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 if socket.vsm_master:
-                                    vsm_masters = vsm_masters + 1 
+                                    vsm_masters = vsm_masters + 1
         if vsm_masters > 1:
             raise ValueError("We cannot have more than one vsm masters in the system")
-        
+
         # Check if the Power distributer is a class_id B or C ECU
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -102,51 +110,66 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'vsm_consumer':
+                                    if value.deployment_type == "vsm_consumer":
                                         if value.power_distributor_id is not None:
-                                            result = value.class_id =='B' or value.class_id =='C'
+                                            result = (
+                                                value.class_id == "B"
+                                                or value.class_id == "C"
+                                            )
                                             if not result:
-                                                raise ValueError(f"We cannot have Power distributer for an ECU that is not class_id B or C. Controller {controller.name} of ECU {ecu.name} has class_id that is not B or C.")   
-            
-        # Check if the controllers within an ECU have same efuse id then they have the same control bit 
-        all_ecu_ids=dict()
+                                                raise ValueError(
+                                                    f"We cannot have Power distributer for an ECU that is not class_id B or C. Controller {controller.name} of ECU {ecu.name} has class_id that is not B or C."
+                                                )
+
+        # Check if the controllers within an ECU have same efuse id then they have the same control bit
+        all_ecu_ids = dict()
         for ecu in ecus:
             efuseids = dict()
             for controller in ecu.controllers:
                 for interface in controller.interfaces:
                     for v_int in interface.virtual_interfaces:
                         for address in v_int.addresses:
-                                for socket in address.sockets:
-                                    for deployment in socket.deployments:
-                                        value = next(iter(deployment.values()))
-                                        if value.deployment_type == 'vsm_consumer' and value.efuse_id is not None :
-                                            efuse_id = value.efuse_id
-                                            control_bit = value.control_bit_position
-                                            if efuse_id in efuseids and efuseids[efuse_id]!= control_bit:
-                                                raise ValueError(f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}")
-                                            if efuse_id not in efuseids:
-                                                efuseids.update({efuse_id: control_bit})
-                        
+                            for socket in address.sockets:
+                                for deployment in socket.deployments:
+                                    value = next(iter(deployment.values()))
+                                    if (
+                                        value.deployment_type == "vsm_consumer"
+                                        and value.efuse_id is not None
+                                    ):
+                                        efuse_id = value.efuse_id
+                                        control_bit = value.control_bit_position
+                                        if (
+                                            efuse_id in efuseids
+                                            and efuseids[efuse_id] != control_bit
+                                        ):
+                                            raise ValueError(
+                                                f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}"
+                                            )
+                                        if efuse_id not in efuseids:
+                                            efuseids.update({efuse_id: control_bit})
+
             # Check if EFuse IDs are unique across ECUs
             for key in efuseids:
                 for key2 in all_ecu_ids:
                     value2 = all_ecu_ids[key2]
                     if key in value2:
-                        raise ValueError(f"EFuse ID needs to be unique across different ECUs. EFuse ID {key} in {ecu.name} is repeated")
-            
+                        raise ValueError(
+                            f"EFuse ID needs to be unique across different ECUs. EFuse ID {key} in {ecu.name} is repeated"
+                        )
+
             # Check if control bit is unique across ECUs
             for key in efuseids:
                 value = efuseids[key]
                 for key2 in all_ecu_ids:
-                    value2=all_ecu_ids[key2]
+                    value2 = all_ecu_ids[key2]
                     for key3 in value2:
                         value3 = value2[key3]
-                        if value==value3:
-                            raise ValueError(f"Control bit needs to be unique across different ECUs. Control bit {value} in {ecu.name} is repeated")
-            all_ecu_ids.update({ecu.name:efuseids})
+                        if value == value3:
+                            raise ValueError(
+                                f"Control bit needs to be unique across different ECUs. Control bit {value} in {ecu.name} is repeated"
+                            )
+            all_ecu_ids.update({ecu.name: efuseids})
 
-                
-        
         # Check if power distributor IDs are flat 100 based numbers
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -156,11 +179,16 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'vsm_consumer':
-                                        if value.power_distributor_id is not None and value.power_distributor_id % 100 != 0:
+                                    if value.deployment_type == "vsm_consumer":
+                                        if (
+                                            value.power_distributor_id is not None
+                                            and value.power_distributor_id % 100 != 0
+                                        ):
 
-                                            raise ValueError(f"The power distributor ID is not a flat 100 based number in {controller.name} of {ecu.name}")
-                                       
+                                            raise ValueError(
+                                                f"The power distributor ID is not a flat 100 based number in {controller.name} of {ecu.name}"
+                                            )
+
         # Check if power distributor names are unique
         power_distributor_names = []
         power_distributor_ids = []
@@ -172,17 +200,25 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'power_distributor':
-                                        power_distributor_name = value.name 
+                                    if value.deployment_type == "power_distributor":
+                                        power_distributor_name = value.name
                                         power_distributor_id = value.id
-                                        if power_distributor_name in power_distributor_names:
-                                            raise ValueError(f"Power distributor names have to be unique. Controller {controller.name} of ECU {ecu.name}")
-                                        power_distributor_names.append(power_distributor_name)
-                                        power_distributor_ids.append(power_distributor_id)
-                            
-                            
+                                        if (
+                                            power_distributor_name
+                                            in power_distributor_names
+                                        ):
+                                            raise ValueError(
+                                                f"Power distributor names have to be unique. Controller {controller.name} of ECU {ecu.name}"
+                                            )
+                                        power_distributor_names.append(
+                                            power_distributor_name
+                                        )
+                                        power_distributor_ids.append(
+                                            power_distributor_id
+                                        )
+
         # Check if the power distributor actually exists in the system
-   
+
         for ecu in ecus:
             for controller in ecu.controllers:
                 for interface in controller.interfaces:
@@ -191,11 +227,14 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'vsm_consumer':
-                                        if value.power_distributor_id not in power_distributor_ids:
-                                            raise ValueError(f"Power distributor {value.power_distributor_id} in controller {controller.name} of ECU {ecu.name} should exist. VSM consumer config of interface {interface.name} of controller {controller.name} in ECU {ecu.name}")
-                                        
-            
+                                    if value.deployment_type == "vsm_consumer":
+                                        if (
+                                            value.power_distributor_id
+                                            not in power_distributor_ids
+                                        ):
+                                            raise ValueError(
+                                                f"Power distributor {value.power_distributor_id} in controller {controller.name} of ECU {ecu.name} should exist. VSM consumer config of interface {interface.name} of controller {controller.name} in ECU {ecu.name}"
+                                            )
 
         # Check if eFuse IDs are inside Power Distribution Range
         pd_ids = [{}]
@@ -207,7 +246,7 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'power_distributor':
+                                    if value.deployment_type == "power_distributor":
                                         pd_ids.append(value)
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -217,18 +256,34 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'vsm_consumer' and value.efuse_id is not None:
+                                    if (
+                                        value.deployment_type == "vsm_consumer"
+                                        and value.efuse_id is not None
+                                    ):
                                         efuse_id = value.efuse_id
-                                        power_distributor_id = value.power_distributor_id
+                                        power_distributor_id = (
+                                            value.power_distributor_id
+                                        )
                                         range_efuse_id = None
                                         for pd_id in pd_ids:
                                             if pd_id:
                                                 if power_distributor_id == pd_id.id:
-                                                    range_efuse_id = pd_id.max_efuses_connected
-                                        if efuse_id is not None and power_distributor_id is not None and range_efuse_id is not None:
-                                            if abs(efuse_id-power_distributor_id) > range_efuse_id:
-                                                raise ValueError(f"eFuse Id is outside the Power distributor range for ECU {ecu.name} and controller {controller.name}")  
-                            
+                                                    range_efuse_id = (
+                                                        pd_id.max_efuses_connected
+                                                    )
+                                        if (
+                                            efuse_id is not None
+                                            and power_distributor_id is not None
+                                            and range_efuse_id is not None
+                                        ):
+                                            if (
+                                                abs(efuse_id - power_distributor_id)
+                                                > range_efuse_id
+                                            ):
+                                                raise ValueError(
+                                                    f"eFuse Id is outside the Power distributor range for ECU {ecu.name} and controller {controller.name}"
+                                                )
+
         # Check if there is only one power distributer component per ECU or Zonal
         for ecu in ecus:
             power_distributors = 0
@@ -239,11 +294,13 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'power_distributor':
+                                    if value.deployment_type == "power_distributor":
                                         power_distributors = power_distributors + 1
             if power_distributors > 1:
-                raise ValueError(f"There are more than one power distributer component in {ecu.name}") 
-                
+                raise ValueError(
+                    f"There are more than one power distributer component in {ecu.name}"
+                )
+
         # Check if the global and functional states are defined in the global
         for ecu in ecus:
             for controller in ecu.controllers:
@@ -253,23 +310,18 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     value = next(iter(deployment.values()))
-                                    if value.deployment_type == 'vsm_consumer':
+                                    if value.deployment_type == "vsm_consumer":
 
                                         for state in value.global_state_participant:
                                             if state not in all_states.global_states:
-                                                raise ValueError(f"The global state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}") 
+                                                raise ValueError(
+                                                    f"The global state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}"
+                                                )
                                         for state in value.functional_state_participant:
-                                            if state not in all_states.functional_states:
-                                                raise ValueError(f"The functional state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}") 
-                                        
-
-        
-
-
-
-
-                    
-
-
-
-                        
+                                            if (
+                                                state
+                                                not in all_states.functional_states
+                                            ):
+                                                raise ValueError(
+                                                    f"The functional state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}"
+                                                )

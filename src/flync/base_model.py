@@ -2,6 +2,7 @@ from pydantic import BaseModel
 import logging
 import pydantic
 
+
 class FlyncBaseModel(BaseModel):
     _logger: logging.Logger = pydantic.PrivateAttr(default=None)
 

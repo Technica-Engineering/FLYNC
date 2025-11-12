@@ -2,6 +2,7 @@ import typing
 import pydantic
 from flync.base_model import FlyncBaseModel
 
+
 class BaseT1(FlyncBaseModel):
     """
     Represents a BASE-T1 Ethernet interface configuration.
@@ -13,15 +14,14 @@ class BaseT1(FlyncBaseModel):
         - **role** ("master" | "slave"]): Role of the PHY (master or slave).
         - **autonegotiation** (bool): Whether autonegotiation is enabled.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     mode: typing.Literal["base_t1"] = pydantic.Field(default="base_t1")
     speed: typing.Literal[100, 1000] = pydantic.Field()
     duplex: typing.Literal["full"] = pydantic.Field(default="full")
     role: typing.Literal["master", "slave"] = pydantic.Field()
     autonegotiation: bool = pydantic.Field(default=False)
+
 
 class BaseT1S(FlyncBaseModel):
     """
@@ -34,15 +34,14 @@ class BaseT1S(FlyncBaseModel):
         - **role** ("master" | "slave"): Role of the PHY (master or slave).
         - **autonegotiation** (bool): Whether autonegotiation is enabled.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     mode: typing.Literal["base_t1s"] = pydantic.Field(default="base_t1s")
     speed: typing.Literal[10] = pydantic.Field(default=10)
     duplex: typing.Literal["half"] = pydantic.Field(default="half")
     role: typing.Literal["master", "slave"] = pydantic.Field()
     autonegotiation: bool = pydantic.Field(default=False)
+
 
 class BaseT(FlyncBaseModel):
     """
@@ -54,10 +53,8 @@ class BaseT(FlyncBaseModel):
         - **duplex** ("full"): Duplex mode, fixed to "full".
         - **autonegotiation** (bool): Whether autonegotiation is enabled.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     mode: typing.Literal["base_t"] = pydantic.Field(default="base_t")
     speed: typing.Literal[100, 1000] = pydantic.Field()
     duplex: typing.Literal["full"] = pydantic.Field(default="full")
@@ -73,13 +70,12 @@ class Mii(FlyncBaseModel):
         - **speed** (10 | 100): Supported speeds (10 or 100 Mbps).
         - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["mii"] = pydantic.Field(default="mii")
     speed: typing.Literal[10, 100] = pydantic.Field(default=100)
-    mode: typing.Literal["mac","phy"] = pydantic.Field()
+    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+
 
 class Rmii(FlyncBaseModel):
     """
@@ -90,13 +86,12 @@ class Rmii(FlyncBaseModel):
         - **speed** (100, 10): Supported speeds (10 or 100 Mbps).
         - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["rmii"] = pydantic.Field(default="rmii")
-    speed: typing.Literal[10,100] = pydantic.Field(default=100)
-    mode: typing.Literal["mac","phy"] = pydantic.Field()
+    speed: typing.Literal[10, 100] = pydantic.Field(default=100)
+    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+
 
 class Sgmii(FlyncBaseModel):
     """
@@ -107,13 +102,12 @@ class Sgmii(FlyncBaseModel):
         - **speed** (10 | 100 | 1000 | 2500): Supported speed, default to 1000 (Mbps).
         - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["sgmii"] = pydantic.Field(default="sgmii")
     speed: typing.Literal[10, 100, 1000, 2500] = pydantic.Field(default=1000)
-    mode: typing.Literal["mac","phy"] = pydantic.Field()
+    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+
 
 class Rgmii(FlyncBaseModel):
     """
@@ -124,13 +118,11 @@ class Rgmii(FlyncBaseModel):
         - **speed** (10 | 100 | 1000): Supported speed, default to 1000 (Mbps).
         - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["rgmii"] = pydantic.Field(default="rgmii")
     speed: typing.Literal[10, 100, 1000] = pydantic.Field(default=1000)
-    mode: typing.Literal["mac","phy"] = pydantic.Field()
+    mode: typing.Literal["mac", "phy"] = pydantic.Field()
 
 
 __all__ = ["BaseT1", "BaseT1S", "BaseT", "Mii", "Rmii", "Sgmii", "Rgmii"]

@@ -4,8 +4,10 @@ import typing
 import pydantic
 from .base import Datatype
 from .primitive import UInt8
+
 if typing.TYPE_CHECKING:
     from . import Ints
+
 
 class EnumEntry(pydantic.BaseModel):
     """
@@ -23,8 +25,7 @@ class Enum(Datatype):
     """
 
     type: typing.Literal["enum"] = "enum"
-    base_type: typing.Union["Ints"
-    ] = pydantic.Field(default_factory=lambda: UInt8())
+    base_type: typing.Union["Ints"] = pydantic.Field(default_factory=lambda: UInt8())
     entries: list[EnumEntry] = pydantic.Field(default_factory=list)
     BASE_TYPE_RANGES: typing.ClassVar[dict[str, tuple[int, int]]] = {
         "UInt8": (0, 2**8 - 1),

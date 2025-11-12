@@ -14,8 +14,11 @@ from rich.panel import Panel
 from _templates.generate_template import *
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_metadata.info import Information
-from flync.flync_4_someip.service_interface import (SDConfig, ServiceInterface,
-                                                    SomeIPConfig)
+from flync.flync_4_someip.service_interface import (
+    SDConfig,
+    ServiceInterface,
+    SomeIPConfig,
+)
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
 from utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY

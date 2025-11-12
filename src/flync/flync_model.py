@@ -16,40 +16,42 @@ from flync.flync_4_metadata.info import Information
 from flync.flync_4_vsm.vsm import States
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_4_someip import ServiceInterface,SomeIPConfig
+from flync.flync_4_someip import ServiceInterface, SomeIPConfig
 from flync.flync_4_fdn.fdn import Channel
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
-    ecus: List[Ecu] 
+    ecus: List[Ecu]
     system_topology: SystemTopology
-    channels: List[Channel] = pydantic.Field(default = [])
+    channels: List[Channel] = pydantic.Field(default=[])
     info: Information
-    someip_config: SomeIPConfig \
-        = pydantic.Field(
-            default=None, 
-            description="contains the SOME/IP config for the entire system.")
-    states: Optional[States] = pydantic.Field(default = None)
-    _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
+    someip_config: SomeIPConfig = pydantic.Field(
+        default=None, description="contains the SOME/IP config for the entire system."
+    )
+    states: Optional[States] = pydantic.Field(default=None)
+    _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
+        VirtualControllerInterface,
+        VlanEntry,
+    )
 
-    @pydantic.model_validator(mode='after')
+    @pydantic.model_validator(mode="after")
     def post_validation(self, info):
         """
         allows the children attributes to access ._ecu
         """
         self.system_topology.validate(self)
         return self
-    
-    @pydantic.model_validator(mode='after')
+
+    @pydantic.model_validator(mode="after")
     def validate_vsm(self):
         """
         validates the VSM config for the system
         """
-        VSMConfig.validate(self.ecus,self.states)
+        VSMConfig.validate(self.ecus, self.states)
         return self
-    
-    @pydantic.model_validator(mode='after')
+
+    @pydantic.model_validator(mode="after")
     def validate_ips(self):
         """
         validates the VSM config for the system
@@ -58,10 +60,25 @@ class FlyncModel(FlyncBaseModel):
         return self
 
     @classmethod
-    def build_model(cls, ecus: List['Ecu'], system_topology: 'SystemTopology',info:'Information',someipconfig:"SomeIPConfig",states:"States",channels:List["Channel"]):
+    def build_model(
+        cls,
+        ecus: List["Ecu"],
+        system_topology: "SystemTopology",
+        info: "Information",
+        someipconfig: "SomeIPConfig",
+        states: "States",
+        channels: List["Channel"],
+    ):
         """Create a FlyncModel instance from ECUs and topology."""
-        
-        return cls(ecus=ecus, system_topology=system_topology,info=info,someip_config=someipconfig,states=states,channels =channels)
+
+        return cls(
+            ecus=ecus,
+            system_topology=system_topology,
+            info=info,
+            someip_config=someipconfig,
+            states=states,
+            channels=channels,
+        )
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
@@ -80,27 +97,28 @@ class FlyncModel(FlyncBaseModel):
         for ecu in self.ecus:
             controllers.extend(ecu.controllers)
         return controllers
-    
-    def get_all_ecu_ports(self) -> typing.List['EcuPort']:
+
+    def get_all_ecu_ports(self) -> typing.List["EcuPort"]:
         """Return a list of all ECU ports"""
         ecu_ports = []
         for ecu in self.ecus:
             ecu_ports.extend(ecu.get_all_ports())
         return ecu_ports
-    
-    def get_all_ecu_ports_by_name(self) -> typing.Dict[str, 'EcuPort']:
-        return { e.name: e for e in self.get_all_ecu_ports() }
+
+    def get_all_ecu_ports_by_name(self) -> typing.Dict[str, "EcuPort"]:
+        return {e.name: e for e in self.get_all_ecu_ports()}
 
     def get_interfaces_for_ecu(self, ecu_name: str):
         """Return a list of all interfaces for a given ECU."""
         ecu = self.get_ecu_by_name(ecu_name)
         if ecu:
-            return [iface.name for controller in ecu.controllers for iface in controller.interfaces]
+            return [
+                iface.name
+                for controller in ecu.controllers
+                for iface in controller.interfaces
+            ]
         return []
 
     def get_system_topology_info(self):
         """Return system topology details."""
         return self.system_topology.model_dump()
-
-
-

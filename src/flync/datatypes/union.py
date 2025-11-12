@@ -24,9 +24,9 @@ class Union(Datatype):
     )
     length_of_length_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
         default=32,
-        description='defines the length of the length-field in bits for the union',
+        description="defines the length of the length-field in bits for the union",
     )
     length_of_type_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
         default=32,
-        description='defines the length of the type-selector-field in bits for the union',
+        description="defines the length of the type-selector-field in bits for the union",
     )

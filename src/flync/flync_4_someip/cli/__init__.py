@@ -19,6 +19,7 @@ import flync
 import flync.flync_4_someip
 from flync.flync_4_someip.generators.base_generator import BaseGenerator
 
+
 @click.group
 @click.option(
     "--log-level",
@@ -30,6 +31,7 @@ def cli(log_level: str = "warning"):
     loglevel_to_set = getattr(logging, log_level.upper())
     logging.basicConfig(level=loglevel_to_set, handlers=[logging.StreamHandler()])
     logging.getLogger("flync").setLevel(loglevel_to_set)
+
 
 @cli.command
 def info():
@@ -126,6 +128,7 @@ def generate(ctx, **kwargs):
     convert a provided flync-file to a desired output
     """
     pass
+
 
 for _subclass in recursive_subclasses(BaseGenerator):
     try:

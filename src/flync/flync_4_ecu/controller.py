@@ -1,7 +1,15 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr,model_validator
+from pydantic import (
+    BaseModel,
+    field_validator,
+    Field,
+    ConfigDict,
+    PrivateAttr,
+    model_validator,
+)
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
+
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
 from ipaddress import IPv4Address, IPv6Address, ip_address
@@ -15,10 +23,10 @@ from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_security.firewall import Firewall
 from flync.helper_models import UniqueName
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor   
+from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor
 from flync.flync_4_fdn.fdn import PDU
-# BASE CLASSES FOR CONTROLLER CONFIG
 
+# BASE CLASSES FOR CONTROLLER CONFIG
 
 
 class VirtualControllerInterface(FlyncBaseModel):
@@ -31,16 +39,14 @@ class VirtualControllerInterface(FlyncBaseModel):
         - **addresses** (List[:class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` | :class:`~flync.datatypes.ipaddress.Ipv6AddressEntry`]): List of assigned IPv4/IPv6 entries.
         - **multicast** (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
-    multicast: Optional[List[Union[IPv4Address, IPv6Address,str]]] = pydantic.Field([])
+    multicast: Optional[List[Union[IPv4Address, IPv6Address, str]]] = pydantic.Field([])
 
-    @field_validator('multicast', mode='after')
+    @field_validator("multicast", mode="after")
     @classmethod
     def validate_multicast_ip(cls, val_list):
         """
@@ -51,24 +57,33 @@ class VirtualControllerInterface(FlyncBaseModel):
         """
         for value in val_list:
             try:
-                address = ip_address(value) 
+                address = ip_address(value)
             except:
                 # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-                mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+                mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
                 if not mac_pattern.match(value):
-                    raise ValueError("Invalid multicast MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+                    raise ValueError(
+                        "Invalid multicast MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
+                    )
                 # Check if the MAC address is unicast (first byte's least significant bit should be 0)
                 mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
-                first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
-                
-                if first_byte & 1 == 0:  # If the least significant bit is 1, it's multicast
-                    raise ValueError("MAC address must be multicast. The first byte's least significant bit should  be 1.")
-                
+                first_byte = int(
+                    mac_bytes[:2], 16
+                )  # Convert the first byte to an integer
+
+                if (
+                    first_byte & 1 == 0
+                ):  # If the least significant bit is 1, it's multicast
+                    raise ValueError(
+                        "MAC address must be multicast. The first byte's least significant bit should  be 1."
+                    )
+
             if not address.is_multicast:
-                raise ValueError('Address is not a multicast address')
+                raise ValueError("Address is not a multicast address")
         return val_list
-    
-class ControllerInterface(FlyncBaseModel,UniqueName):
+
+
+class ControllerInterface(FlyncBaseModel, UniqueName):
     """
     Represents a physical controller interface including virtual interfaces and optional PTP configuration.
 
@@ -85,24 +100,26 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
         - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on interface egress queues.
         - **vsm_master** (bool | None): Flag indicating whether the interface acts as a Vehicle State Manager master.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
-    virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(..., min_length=1)
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
+        default=None, discriminator="type"
+    )
+    virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(
+        ..., min_length=1
+    )
     ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
     firewall: Optional[Firewall] = pydantic.Field(default=None)
     htb: Optional[HTBInstance] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
-    vsm_master_config: Optional[bool] = pydantic.Field(default = False)
-    
-    @field_validator('mac_address')
+    vsm_master_config: Optional[bool] = pydantic.Field(default=False)
+
+    @field_validator("mac_address")
     @classmethod
     def validate_mac_address(cls, value):
         """
@@ -112,29 +129,43 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
             ValueError: If the MAC address is invalid or multicast.
         """
         # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-        mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+        mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
         if not mac_pattern.match(value):
-            raise ValueError("Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+            raise ValueError(
+                "Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
+            )
         # Check if the MAC address is unicast (first byte's least significant bit should be 0)
         mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
         first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
-        
+
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
-            raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
+            raise ValueError(
+                "MAC address must be unicast. The first byte's least significant bit should be 0."
+            )
         return value
-    
-    @model_validator(mode='before')    
+
+    @model_validator(mode="before")
     @classmethod
-    def validate_macsec_config(cls,value):
-        if 'macsec_config' in value and value['macsec_config'] is not None:
-            
-            if value['macsec_config']['mka_enabled'] == False and value['macsec_config']['macsec_mode'] != 'disabled':
-                raise ValueError(f" If MKA enabled is false, macsec mode should be disabled.{value['name']}")
-            if value['macsec_config']['life_time'] < value['macsec_config']['hello_time']:
-                raise ValueError(f" Life time should be greater than hello time. {value['name']}")
+    def validate_macsec_config(cls, value):
+        if "macsec_config" in value and value["macsec_config"] is not None:
+
+            if (
+                value["macsec_config"]["mka_enabled"] == False
+                and value["macsec_config"]["macsec_mode"] != "disabled"
+            ):
+                raise ValueError(
+                    f" If MKA enabled is false, macsec mode should be disabled.{value['name']}"
+                )
+            if (
+                value["macsec_config"]["life_time"]
+                < value["macsec_config"]["hello_time"]
+            ):
+                raise ValueError(
+                    f" Life time should be greater than hello time. {value['name']}"
+                )
         return value
-    
-    def validate_htb(self,controller_name):
+
+    def validate_htb(self, controller_name):
         """
         Validates the htb config.
 
@@ -142,12 +173,12 @@ class ControllerInterface(FlyncBaseModel,UniqueName):
             ValueError: If the config is wrong or inconsistent.
         """
         if self.htb is not None:
-            htb=self.htb
-            htb.validate(self.name,controller_name)
+            htb = self.htb
+            htb.validate(self.name, controller_name)
         return self
 
 
-class Controller(FlyncBaseModel,UniqueName):
+class Controller(FlyncBaseModel, UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 
@@ -155,37 +186,36 @@ class Controller(FlyncBaseModel,UniqueName):
         - **name** (str): Name of the controller.
         - **interfaces** (List[:class:`ControllerInterface`]): List of physical interfaces of the controller.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: Literal['Controller'] = 'Controller'
+
+    model_config = {"extra": "forbid"}
+    type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]
-    gateway: List[PDU] = pydantic.Field(default = [])
-    model_config = ConfigDict(extra='forbid')
-    
+    gateway: List[PDU] = pydantic.Field(default=[])
+    model_config = ConfigDict(extra="forbid")
+
     def get_all_ips(self):
-        all_ips=[]
+        all_ips = []
         for i in self.interfaces:
             for vi in i.virtual_interfaces:
                 for address in vi.addresses:
                     all_ips.append(address.address)
         return all_ips
-    
-    @model_validator(mode='after')
+
+    @model_validator(mode="after")
     def validate_vlans(self):
         if self.interfaces is not None:
             for interface in self.interfaces:
                 all_vlans = []
                 for virtual_interface in interface.virtual_interfaces:
                     if virtual_interface.vlanid in all_vlans:
-                        raise ValueError(f"VLAN with ID {virtual_interface.vlanid} already exists")
+                        raise ValueError(
+                            f"VLAN with ID {virtual_interface.vlanid} already exists"
+                        )
                     all_vlans.append(virtual_interface.vlanid)
         return self
 
-
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_htb(self):
         """
         validate the htb config for each interfaces
@@ -193,8 +223,8 @@ class Controller(FlyncBaseModel,UniqueName):
         for iface in self.interfaces:
             iface.validate_htb(self.name)
         return self
-    
-    @model_validator(mode='after')
+
+    @model_validator(mode="after")
     def validate_ingress_streams(self):
         if self.interfaces is not None:
             for interface in self.interfaces:
@@ -203,10 +233,13 @@ class Controller(FlyncBaseModel,UniqueName):
                         if hasattr(ingress_stream, "ipv"):
                             value = getattr(ingress_stream, "ipv")
                             if value is not None:
-                                raise ValueError(f"ingress stream {ingress_stream.name} at the controller interface {interface.name} should not have an ipv value.")
+                                raise ValueError(
+                                    f"ingress stream {ingress_stream.name} at the controller interface {interface.name} should not have an ipv value."
+                                )
                         if hasattr(ingress_stream, "ats"):
                             value = getattr(ingress_stream, "ipv")
                             if value is not None:
-                                raise ValueError(f"ingress stream {ingress_stream} at the controller interface {interface.name} should not have an ats value")
+                                raise ValueError(
+                                    f"ingress stream {ingress_stream} at the controller interface {interface.name} should not have an ats value"
+                                )
         return self
-                        

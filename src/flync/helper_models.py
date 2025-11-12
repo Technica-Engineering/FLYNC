@@ -1,10 +1,11 @@
 import typing
 import pydantic
 
+
 class UniqueName(pydantic.BaseModel):
     NAMES: typing.ClassVar[typing.Set[str]] = set()
     name: str
-    
+
     @pydantic.model_validator(mode="before")
     def ensure_unique_name(cls, val):
         # print("val", val.get("name"))

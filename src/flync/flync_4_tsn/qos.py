@@ -1,4 +1,11 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr, model_validator
+from pydantic import (
+    BaseModel,
+    field_validator,
+    Field,
+    ConfigDict,
+    PrivateAttr,
+    model_validator,
+)
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict
@@ -9,6 +16,7 @@ import re
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from ipaddress import IPv4Address, IPv6Address
 
+
 class AtsInstance(FlyncBaseModel):
     """
     Defines an ATS (Asynchronous Traffic Shaping) instance configuration for an ingress stream. ATS Shaping will take place on egress, when :class:`AtsShaper` configured.
@@ -18,22 +26,22 @@ class AtsInstance(FlyncBaseModel):
         - **committed_burst_size** (int): Maximum burst size allowed within the committed rate in kilobytes (kB).
         - **max_residence_time** (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     committed_information_rate: int = pydantic.Field(..., ge=0)
     committed_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
+
 
 class AtsShaper(FlyncBaseModel):
     """
     Specifies a shaper using ATS (Asynchronous Traffic Shaping) mechanism. This shaper will apply for a specific stream ATS instance configured on an :class:`AtsInstance`.
 
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["ats"] = pydantic.Field(default="ats")
+
 
 class CbsShaper(FlyncBaseModel):
     """
@@ -49,9 +57,8 @@ class CbsShaper(FlyncBaseModel):
         - **hilimit** (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
         - **lolimit** (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
     hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
@@ -76,40 +83,51 @@ class FrameFilter(FlyncBaseModel):
         - **src_port** (int | ValueRange | None): Source transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
         - **dst_port** (int | ValueRange | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
     vlan_tagged: Optional[bool] = pydantic.Field(default=None)
     vlanid: Optional[int] = pydantic.Field(default=None, ge=0, le=4095)
     pcp: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
-    src_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(default=None)
-    dst_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(default=None)
-    src_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(default=None)
-    dst_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(default=None)
+    src_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(
+        default=None
+    )
+    dst_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address]] = pydantic.Field(
+        default=None
+    )
+    src_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(
+        default=None
+    )
+    dst_ipv6: Optional[Union[Ipv6AddressEntry, IPv6Address]] = pydantic.Field(
+        default=None
+    )
     protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(default=None)
-    src_port: Optional[Union[int,ValueRange]] = pydantic.Field(default=None)
-    dst_port: Optional[Union[int,ValueRange]] = pydantic.Field(default=None)
+    src_port: Optional[Union[int, ValueRange]] = pydantic.Field(default=None)
+    dst_port: Optional[Union[int, ValueRange]] = pydantic.Field(default=None)
 
-    @field_validator('src_mac', 'dst_mac', mode="after")
+    @field_validator("src_mac", "dst_mac", mode="after")
     @classmethod
     def validate_mac_address(cls, value):
         # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-        mac_pattern = re.compile(r'^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$')
+        mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
         if not mac_pattern.match(value):
-            raise ValueError("Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx.")
+            raise ValueError(
+                "Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
+            )
         # Check if the MAC address is unicast (first byte's least significant bit should be 0)
         mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
         first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
-        
+
         if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
-            raise ValueError("MAC address must be unicast. The first byte's least significant bit should be 0.")
+            raise ValueError(
+                "MAC address must be unicast. The first byte's least significant bit should be 0."
+            )
         return value
-    
-    @field_validator('src_port', 'dst_port', mode='after')
+
+    @field_validator("src_port", "dst_port", mode="after")
     @classmethod
-    def validate_port_assignment(cls,value):
+    def validate_port_assignment(cls, value):
         if type(value) == ValueRange:
             if value.from_value <= 0 or value.to_value <= 0:
                 raise ValueError("Transport protocol port must be greater than 0.")
@@ -118,7 +136,6 @@ class FrameFilter(FlyncBaseModel):
                 raise ValueError("Transport protocol port must be greater than 0.")
         return value
 
-    
 
 class SingleRateTwoColorMarker(FlyncBaseModel):
     """
@@ -135,15 +152,17 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
         - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - **coupling** (Literal[False]): Coupling Flag. Disabled for two-color model.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["single_rate_two_color"] = pydantic.Field(default="single_rate_two_color")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["single_rate_two_color"] = pydantic.Field(
+        default="single_rate_two_color"
+    )
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
     eir: typing.Literal[0] = pydantic.Field(0)
     ebs: int = pydantic.Field(..., ge=0)
     coupling: typing.Literal[False] = pydantic.Field(False)
+
 
 class SingleRateThreeColorMarker(FlyncBaseModel):
     """
@@ -160,15 +179,17 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
         - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - **coupling** (Literal[True]): Coupling Flag. Enabled for three-color behavior.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["single_rate_three_color"] = pydantic.Field(default="single_rate_three_color")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["single_rate_three_color"] = pydantic.Field(
+        default="single_rate_three_color"
+    )
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
     eir: typing.Literal[0] = pydantic.Field(0)
     ebs: int = pydantic.Field(..., gt=0)
     coupling: typing.Literal[True] = pydantic.Field(True)
+
 
 class DoubleRateThreeColorMarker(FlyncBaseModel):
     """
@@ -185,15 +206,17 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
         - **ebs** (int): Excess Burst Size in kilobytes (kB). Must be greater than 0.
         - **coupling** (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["double_rate_three_color"] = pydantic.Field(default="double_rate_three_color")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["double_rate_three_color"] = pydantic.Field(
+        default="double_rate_three_color"
+    )
     cir: int = pydantic.Field(..., gt=0)
     cbs: int = pydantic.Field(..., gt=0)
     eir: int = pydantic.Field(..., gt=0)
     ebs: int = pydantic.Field(..., gt=0)
     coupling: bool = pydantic.Field(default=True)
+
 
 class Stream(FlyncBaseModel):
     """
@@ -208,16 +231,22 @@ class Stream(FlyncBaseModel):
         - **ipv** (int | None): Internal priority value (0-7) assigned to the stream, if applied.
         - **ats** (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     name: str = pydantic.Field()
     stream_identification: List[FrameFilter] = pydantic.Field([])
     drop_at_ingress: bool = pydantic.Field(default=False)
     max_sdu_size: int = pydantic.Field(default=1522, ge=0)
-    policer: Optional[Union[SingleRateTwoColorMarker, SingleRateThreeColorMarker, DoubleRateThreeColorMarker]] = pydantic.Field(discriminator='type')
-    ipv: Optional[int] = pydantic.Field(default = None, ge=0, le=7)
-    ats: Optional[AtsInstance] = pydantic.Field(default = None)
+    policer: Optional[
+        Union[
+            SingleRateTwoColorMarker,
+            SingleRateThreeColorMarker,
+            DoubleRateThreeColorMarker,
+        ]
+    ] = pydantic.Field(discriminator="type")
+    ipv: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
+    ats: Optional[AtsInstance] = pydantic.Field(default=None)
+
 
 class TrafficClass(FlyncBaseModel):
     """
@@ -230,51 +259,55 @@ class TrafficClass(FlyncBaseModel):
         - **internal_priority_values** (List[int] | None): Mapped internal switch priority values (IPV) (1-7).
         - **selection_mechanisms** (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
     internal_priority_values: Optional[List[int]] = pydantic.Field([])
-    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(discriminator="type")
+    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(
+        discriminator="type"
+    )
 
-    @field_validator('frame_priority_values', 'internal_priority_values', mode='after')
+    @field_validator("frame_priority_values", "internal_priority_values", mode="after")
     def validate_numbers(cls, v):
         if v:
             for num in v:
                 if not 0 <= num <= 7:
-                    raise ValueError(f"All values must be between 0 and 7. Found: {num}")
+                    raise ValueError(
+                        f"All values must be between 0 and 7. Found: {num}"
+                    )
         return v
 
-    @field_validator('internal_priority_values', mode='after')
+    @field_validator("internal_priority_values", mode="after")
     def validate_at_least_one_list(
-        cls, 
-        internal_priority_values: Optional[List[int]], 
-        values: dict  # Contains previously validated fields
+        cls,
+        internal_priority_values: Optional[List[int]],
+        values: dict,  # Contains previously validated fields
     ) -> Optional[List[int]]:
-        frame_priority_values = values.data.get('frame_priority_values')
-        
+        frame_priority_values = values.data.get("frame_priority_values")
+
         # Check if both are None or empty lists
-        if (frame_priority_values is None or len(frame_priority_values) == 0) and \
-           (internal_priority_values is None or len(internal_priority_values) == 0):
+        if (frame_priority_values is None or len(frame_priority_values) == 0) and (
+            internal_priority_values is None or len(internal_priority_values) == 0
+        ):
             raise ValueError(
                 "At least one of frame_priority_values or internal_priority_values must be provided and non-empty"
             )
         return internal_priority_values
+
 
 class HTBFilter(FrameFilter):
     """
     Defines a filter for HTB child classes.
 
     **Parameters**:
-        - **prio**: priority of the filter.   
+        - **prio**: priority of the filter.
     """
 
-    model_config = {
-        "extra": "forbid" 
-    }
-    prio:int = pydantic.Field()
+    model_config = {"extra": "forbid"}
+    prio: int = pydantic.Field()
+
 
 class ChildClass(FlyncBaseModel):
     """
@@ -287,17 +320,15 @@ class ChildClass(FlyncBaseModel):
         - **filter** (List[:class:`HTBFilter`]): filters used to identify stream traffic.
         - **child_classes** : (List[:class:`ChildClass`]): list of the child classes.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     classid: int = pydantic.Field()
     rate: int = pydantic.Field()
     ceil: int = pydantic.Field()
-    filter: Optional[List[HTBFilter]] = pydantic.Field(default = [])
-    child_classes: Optional[List["ChildClass"]] = pydantic.Field(default = [])
+    filter: Optional[List[HTBFilter]] = pydantic.Field(default=[])
+    child_classes: Optional[List["ChildClass"]] = pydantic.Field(default=[])
 
 
-  
 class HTBInstance(FlyncBaseModel):
     """
     Defines a HTB instance for dividing the traffic into classes and then shaping it.
@@ -307,107 +338,123 @@ class HTBInstance(FlyncBaseModel):
         - **default_class** (int): default class where the traffic which does not fit into any class is directed.
         - **child** (List[:class:`ChildClass`]): list of child classes of the htb root.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    root_id:str = pydantic.Field(..., pattern=r"^\d+:$")
+
+    model_config = {"extra": "forbid"}
+    root_id: str = pydantic.Field(..., pattern=r"^\d+:$")
     default_class: Optional[int] = pydantic.Field(default=None)
     child_classes: list[ChildClass] = pydantic.Field()
-    
+
     @field_validator("root_id")
     @classmethod
     def must_start_with(cls, value):
         if not value.startswith("1:"):
             raise ValueError("path must start with '..'")
         return value
-    
-    def check_default(self,child_class,default,name,controller_name):
+
+    def check_default(self, child_class, default, name, controller_name):
         if child_class.classid == default:
             if child_class.child_classes:
-                raise ValueError(f"Default class must be a leaf class in HTB comfig of {name} interface in controller{controller_name}")
+                raise ValueError(
+                    f"Default class must be a leaf class in HTB comfig of {name} interface in controller{controller_name}"
+                )
             return True
         exists = False
         if child_class.child_classes:
-            
+
             for child in child_class.child_classes:
-                if self.check_default(child,default,name,controller_name):
+                if self.check_default(child, default, name, controller_name):
                     exists = True
         return exists
-    
-    def check_ceil_greater_than_rate(self,child,name,controller_name):
-        if child.ceil<child.rate:
-            raise ValueError(f"Incompatible HTB config.Ceil cannot be less than  rate. Class {child.classid} of interface {name} in controller {controller_name}")
+
+    def check_ceil_greater_than_rate(self, child, name, controller_name):
+        if child.ceil < child.rate:
+            raise ValueError(
+                f"Incompatible HTB config.Ceil cannot be less than  rate. Class {child.classid} of interface {name} in controller {controller_name}"
+            )
         else:
             if child.child_classes:
                 for child_class in child.child_classes:
-                    self.check_ceil_greater_than_rate(child_class,name,controller_name)
+                    self.check_ceil_greater_than_rate(
+                        child_class, name, controller_name
+                    )
         return
-    
-    def check_all_classes_unique(self,child_classes,name,controller_name,names):
+
+    def check_all_classes_unique(self, child_classes, name, controller_name, names):
         for child in child_classes:
             if child.classid in names:
-                raise ValueError(f"All classids must be unique, classid {child.classid} of interface {name} in controller {controller_name}")
+                raise ValueError(
+                    f"All classids must be unique, classid {child.classid} of interface {name} in controller {controller_name}"
+                )
             else:
                 names.append(child.classid)
                 if child.child_classes:
-                    self.check_all_classes_unique(child.child_classes,name,controller_name,names)
-        return   
-    
-    def check_rate_consistency(self,child_classes,name,controller_name):
-        
+                    self.check_all_classes_unique(
+                        child.child_classes, name, controller_name, names
+                    )
+        return
+
+    def check_rate_consistency(self, child_classes, name, controller_name):
+
         rate = 0
         for child in child_classes:
             if child.child_classes:
-                rate_sum_child = self.check_rate_consistency(child.child_classes,name,controller_name)
+                rate_sum_child = self.check_rate_consistency(
+                    child.child_classes, name, controller_name
+                )
                 if rate_sum_child > child.rate:
-                    raise ValueError(f"Incompatible HTB config. Sum of rate of child classes is greater than the rate of parent class. Class {child.classid} of interface {name} in controller {controller_name}")
+                    raise ValueError(
+                        f"Incompatible HTB config. Sum of rate of child classes is greater than the rate of parent class. Class {child.classid} of interface {name} in controller {controller_name}"
+                    )
             rate = rate + child.rate
-        
-        return rate    
-    
-    def check_ceil_consistency(self,child_classes,name,controller_name):
-        
-        ceil=0
+
+        return rate
+
+    def check_ceil_consistency(self, child_classes, name, controller_name):
+
+        ceil = 0
         for child in child_classes:
             if child.child_classes:
-                ceil_child = self.check_ceil_consistency(child.child_classes,name,controller_name)
+                ceil_child = self.check_ceil_consistency(
+                    child.child_classes, name, controller_name
+                )
                 if ceil_child > child.ceil:
-                    raise ValueError(f"Incompatible HTB config. Ceil of child class should be less than parent's class. Class {child.classid} of interface {name} in controller {controller_name}")
-            ceil = max(ceil,child.ceil)
+                    raise ValueError(
+                        f"Incompatible HTB config. Ceil of child class should be less than parent's class. Class {child.classid} of interface {name} in controller {controller_name}"
+                    )
+            ceil = max(ceil, child.ceil)
         return ceil
-    
-    def validate(self,name,controller_name):
+
+    def validate(self, name, controller_name):
         """
         Validate the HTB config
         """
-        
-        #Default class should exist if specified and must be a leaf class.
-        
+
+        # Default class should exist if specified and must be a leaf class.
+
         if self.default_class is not None:
-            default=self.default_class
-            exists=False
+            default = self.default_class
+            exists = False
             for child in self.child_classes:
-                if (self.check_default(child,default,name,controller_name)):
-                    exists=True
+                if self.check_default(child, default, name, controller_name):
+                    exists = True
                     break
             if not exists:
-                raise ValueError(f"Default class {default} should exist in the HTB config of interface {name} in controller {controller_name}")
-            
+                raise ValueError(
+                    f"Default class {default} should exist in the HTB config of interface {name} in controller {controller_name}"
+                )
+
         # Ceil must be greater than rate for every child class.
 
-        
         for child in self.child_classes:
-            self.check_ceil_greater_than_rate(child,name,controller_name)
-            
+            self.check_ceil_greater_than_rate(child, name, controller_name)
+
         # Each classid must be unique
-        self.check_all_classes_unique(self.child_classes,name,controller_name,[])
-        
+        self.check_all_classes_unique(self.child_classes, name, controller_name, [])
+
         # Check that sum of child's rate should be less than parent's rate
-        
-        self.check_rate_consistency(self.child_classes,name,controller_name)
-        
+
+        self.check_rate_consistency(self.child_classes, name, controller_name)
+
         # Check if child's ceil is lower than parent's ceil
-        
-        self.check_ceil_consistency(self.child_classes,name,controller_name)
-        
-        
+
+        self.check_ceil_consistency(self.child_classes, name, controller_name)

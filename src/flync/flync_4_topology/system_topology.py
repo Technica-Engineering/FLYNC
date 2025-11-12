@@ -6,6 +6,7 @@ import pydantic
 from pathlib import Path
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.port import EcuPort
+
 if TYPE_CHECKING:
     from flync.flync_model import FlyncModel
 
@@ -27,10 +28,11 @@ class ExternalConnection(FlyncBaseModel):
         - **_ecu1_port** (EcuPort): Runtime reference to the first EcuPort object.
         - **_ecu2_port** (EcuPort): Runtime reference to the second EcuPort object.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(default="ecu_port_to_ecu_port")
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(
+        default="ecu_port_to_ecu_port"
+    )
     id: str
     ecu1_port_name: str = pydantic.Field(alias="ecu1_port")
     ecu2_port_name: str = pydantic.Field(alias="ecu2_port")
@@ -46,9 +48,9 @@ class ExternalConnection(FlyncBaseModel):
     def ecu2_port(self) -> EcuPort:
         return self._ecu2_port
 
-    _system_topology: 'SystemTopology' = pydantic.PrivateAttr(default=None)
+    _system_topology: "SystemTopology" = pydantic.PrivateAttr(default=None)
 
-    def validate(self, flync_model: 'FlyncModel', system_topology: 'SystemTopology'):
+    def validate(self, flync_model: "FlyncModel", system_topology: "SystemTopology"):
         self._system_topology = system_topology
         self._ecu1_port = flync_model.get_all_ecu_ports_by_name()[self.ecu1_port_name]
         self._ecu2_port = flync_model.get_all_ecu_ports_by_name()[self.ecu2_port_name]
@@ -57,82 +59,146 @@ class ExternalConnection(FlyncBaseModel):
 
         # If no MDI config exists, error
         if not mdi_ecu1_port or not mdi_ecu2_port:
-            raise ValueError(f"One or both ports missing MDI config: {self.ecu1_port.ecu.name}:{self.ecu1_port_name}, {self.ecu2_port.ecu.name}:{self.ecu2_port_name}")
+            raise ValueError(
+                f"One or both ports missing MDI config: {self.ecu1_port.ecu.name}:{self.ecu1_port_name}, {self.ecu2_port.ecu.name}:{self.ecu2_port_name}"
+            )
         # Check mdi mode
         if mdi_ecu1_port.mode != mdi_ecu2_port.mode:
-            raise ValueError(f"Incompatible MDI Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.mode}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.mode})")
+            raise ValueError(
+                f"Incompatible MDI Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.mode}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.mode})"
+            )
         # Check mdi speed
         if mdi_ecu1_port.speed != mdi_ecu2_port.speed:
-            raise ValueError(f"Incompatible MDI Speed: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.speed}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.speed})")
+            raise ValueError(
+                f"Incompatible MDI Speed: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.speed}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.speed})"
+            )
 
         # Check mdi duplex mode
         if mdi_ecu1_port.duplex != mdi_ecu2_port.duplex:
-            raise ValueError(f"Incompatible MDI Duplex Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.duplex}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.duplex})")
+            raise ValueError(
+                f"Incompatible MDI Duplex Mode: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.duplex}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.duplex})"
+            )
 
         # Check mdi role (should be complementary, e.g., MASTER ↔ SLAVE)
         if mdi_ecu1_port.role == mdi_ecu2_port.role:
-            raise ValueError(f"Incompatible MDI Roles: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.role}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.role})")
+            raise ValueError(
+                f"Incompatible MDI Roles: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.role}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.role})"
+            )
 
         # Check mdi autonegotiation
         if mdi_ecu1_port.autonegotiation != mdi_ecu2_port.autonegotiation:
-            raise ValueError(f"Incompatible MDI Autonegotiation: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.autonegotiation}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.autonegotiation})")
+            raise ValueError(
+                f"Incompatible MDI Autonegotiation: {self.ecu1_port.ecu.name}:{self.ecu1_port_name} ({mdi_ecu1_port.autonegotiation}) ↔ {self.ecu2_port.ecu.name}:{self.ecu2_port_name} ({mdi_ecu2_port.autonegotiation})"
+            )
         # Check mdi speed
 
         self.logger.info(f"Connection {self.id} passed MDI compatibility check.")
-        
-        #Check timesync validity
-        
+
+        # Check timesync validity
+
         for c in self.ecu1_port.ecu.topology.connections:
-            if c.root.type=='ecu_port_to_switch_port' and c.root.ecu_port.name == self.ecu1_port.name:
-                comp1=c.root.switch_port
-            if c.root.type=='ecu_port_to_controller_interface'and c.root.ecu_port.name == self.ecu1_port.name:
-                comp1=c.root.iface
-        for c in self.ecu2_port.ecu.topology.connections :
-            if c.root.type=='ecu_port_to_switch_port' and c.root.ecu_port.name == self.ecu2_port.name:
-                comp2=c.root.switch_port
-            if c.root.type=='ecu_port_to_controller_interface'and c.root.ecu_port.name == self.ecu2_port.name:
-                comp2=c.root.iface
-        
+            if (
+                c.root.type == "ecu_port_to_switch_port"
+                and c.root.ecu_port.name == self.ecu1_port.name
+            ):
+                comp1 = c.root.switch_port
+            if (
+                c.root.type == "ecu_port_to_controller_interface"
+                and c.root.ecu_port.name == self.ecu1_port.name
+            ):
+                comp1 = c.root.iface
+        for c in self.ecu2_port.ecu.topology.connections:
+            if (
+                c.root.type == "ecu_port_to_switch_port"
+                and c.root.ecu_port.name == self.ecu2_port.name
+            ):
+                comp2 = c.root.switch_port
+            if (
+                c.root.type == "ecu_port_to_controller_interface"
+                and c.root.ecu_port.name == self.ecu2_port.name
+            ):
+                comp2 = c.root.iface
+
         ptp_config_1 = comp1.ptp_config
         ptp_config_2 = comp2.ptp_config
-        
-        if (ptp_config_1 and ptp_config_2 is None) or (ptp_config_2 and ptp_config_1 is None):
-            raise ValueError(f"Incompatible PTP config. PTP config not present in {comp1.name} of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}")
-        
+
+        if (ptp_config_1 and ptp_config_2 is None) or (
+            ptp_config_2 and ptp_config_1 is None
+        ):
+            raise ValueError(
+                f"Incompatible PTP config. PTP config not present in {comp1.name} of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}"
+            )
+
         if ptp_config_1 and ptp_config_2:
             ptp_ports_1 = ptp_config_1.ptp_ports
             ptp_ports_2 = ptp_config_2.ptp_ports
-        
+
             for port_1 in ptp_ports_1:
                 domain = port_1.domain_id
                 port_2 = next((p for p in ptp_ports_2 if p.domain_id == domain), None)
-                if port_2 is None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {comp2.name} of {self._ecu2_port.name}")
-                if port_1.sync_config.type == port_2.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
-        
+                if port_2 is None:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} not present in {comp2.name} of {self._ecu2_port.name}"
+                    )
+                if port_1.sync_config.type == port_2.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}"
+                    )
+
             for port_2 in ptp_ports_2:
                 domain = port_2.domain_id
                 port_1 = next((p for p in ptp_ports_1 if p.domain_id == domain), None)
-                if port_1 is None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {comp1.name} of {self._ecu1_port.name}")
-                if port_2.sync_config.type == port_1.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}")
-        
-            if ptp_config_1.cmlds_linkport_enabled != ptp_config_2.cmlds_linkport_enabled:
-                raise ValueError(f"CMLDS mismatch between {comp1.name} and {comp2.name} on ports {self._ecu1_port.name} and {self._ecu2_port.name}")
-        
+                if port_1 is None:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} not present in {comp1.name} of {self._ecu1_port.name}"
+                    )
+                if port_2.sync_config.type == port_1.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}"
+                    )
+
+            if (
+                ptp_config_1.cmlds_linkport_enabled
+                != ptp_config_2.cmlds_linkport_enabled
+            ):
+                raise ValueError(
+                    f"CMLDS mismatch between {comp1.name} and {comp2.name} on ports {self._ecu1_port.name} and {self._ecu2_port.name}"
+                )
+
         # Check if macsec_config is compatible
-        
+
         macsec1 = comp1.macsec_config
         macsec2 = comp2.macsec_config
-        
+
         if (macsec1 and not macsec2) or (macsec2 and not macsec1):
-            raise ValueError(f"Incomplete MACSec Config. Both components {comp1.name} and  {comp2.name} should have macsec config")
-        if macsec1 and macsec2 and macsec1.mka_enabled == False and macsec2.mka_enabled == True:
-            raise ValueError(f"MacSec should be enabled in both components {comp1.name} and  {comp2.name}")
-        if macsec1 and macsec2 and macsec1.mka_enabled == True and macsec2.mka_enabled == False:
-            raise ValueError(f"MacSec should be enabled in both components {comp1.name} and {comp2.name}")
+            raise ValueError(
+                f"Incomplete MACSec Config. Both components {comp1.name} and  {comp2.name} should have macsec config"
+            )
+        if (
+            macsec1
+            and macsec2
+            and macsec1.mka_enabled == False
+            and macsec2.mka_enabled == True
+        ):
+            raise ValueError(
+                f"MacSec should be enabled in both components {comp1.name} and  {comp2.name}"
+            )
+        if (
+            macsec1
+            and macsec2
+            and macsec1.mka_enabled == True
+            and macsec2.mka_enabled == False
+        ):
+            raise ValueError(
+                f"MacSec should be enabled in both components {comp1.name} and {comp2.name}"
+            )
         if macsec1 and macsec2 and macsec1.macsec_mode != macsec2.macsec_mode:
-            raise ValueError(f"Both components {comp1.name} and  {comp2.name} should have similar macsec_mode")
-        
+            raise ValueError(
+                f"Both components {comp1.name} and  {comp2.name} should have similar macsec_mode"
+            )
+
         self.logger.info(f"MACSec config of system valid.")
+
 
 class SystemTopology(FlyncBaseModel):
     """
@@ -141,37 +207,41 @@ class SystemTopology(FlyncBaseModel):
     **Parameters**:
         **connections** (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
     """
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     connections: List[ExternalConnection] = pydantic.Field([])
-    _flync_model: 'FlyncModel' = pydantic.PrivateAttr(default=None)
+    _flync_model: "FlyncModel" = pydantic.PrivateAttr(default=None)
 
     @property
-    def flync_model(self) -> 'FlyncModel':
+    def flync_model(self) -> "FlyncModel":
         return self._flync_model
 
-    def validate(self, flync_model: 'FlyncModel'):
+    def validate(self, flync_model: "FlyncModel"):
         self._flync_model = flync_model
         [c.validate(flync_model, self) for c in self.connections]
 
     @classmethod
     def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
         """Load System Topology from its folder."""
-        logger = logging.getLogger(cls.__name__).getChild('load_from_folder')
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         topology_path = base_dir / "topology"
 
         logger.info(f"\nLoading System Topology")
         logger.info(f"Checking directory: {topology_path.resolve()}")
-        logger.info(f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})")
+        logger.info(
+            f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})"
+        )
 
         import yaml
+
         topology_conns = []
         # Parse Topology (Single File Expected)
         if not topology_path.exists():
             raise FileNotFoundError("'topology' folder not found")
 
-        yaml_files = list(topology_path.glob("*.yaml")) + list(topology_path.glob("*.yml"))
+        yaml_files = list(topology_path.glob("*.yaml")) + list(
+            topology_path.glob("*.yml")
+        )
         logger.info(f"Found System Topology file: {[f.name for f in yaml_files]}")
 
         if yaml_files:
@@ -180,12 +250,8 @@ class SystemTopology(FlyncBaseModel):
                 topology_conns = data.get("connections", [])
 
         logger.info(f"Parsed Topology Connections: {topology_conns}")
-            
-        system_topology = cls.model_validate(
-            dict(
-                connections= topology_conns
-            )
-        )
+
+        system_topology = cls.model_validate(dict(connections=topology_conns))
 
         logger.info(f"Finished Parsing System Topology")
         return system_topology

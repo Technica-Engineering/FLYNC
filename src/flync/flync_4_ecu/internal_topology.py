@@ -4,6 +4,7 @@ from typing import List, Optional, Union, ClassVar, Dict, TYPE_CHECKING
 from ipaddress import IPv4Address, IPv6Address
 import pydantic
 from flync.base_model import FlyncBaseModel
+
 if TYPE_CHECKING:
     from flync.flync_4_ecu.port import EcuPort
     from flync.flync_4_ecu.switch import SwitchPort
@@ -22,15 +23,16 @@ class InternalConnection(FlyncBaseModel):
         - **component2_name** (Optional[str]): Name of the second component in the connection.
         - **_ecu** (Ecu): The ECU object to which this connection belongs.
     """
-    
+
     type: str
     id: str
     component1_name: typing.Optional[str] = None
     component2_name: typing.Optional[str] = None
-    _ecu: 'Ecu' = pydantic.PrivateAttr(default=None)
+    _ecu: "Ecu" = pydantic.PrivateAttr(default=None)
 
-    def validate(self, ecu: 'Ecu'):
+    def validate(self, ecu: "Ecu"):
         self._ecu = ecu
+
 
 class EcuPortToXConnection(InternalConnection):
     """
@@ -40,15 +42,16 @@ class EcuPortToXConnection(InternalConnection):
         - **ecu_port_name** (str): Name of the ECU port (alias: 'ecu_port').
         - **_ecu_port** (EcuPort): Private attribute for the actual ECU port object.
     """
-    ecu_port_name: str = pydantic.Field(alias='ecu_port')
-    _ecu_port: 'EcuPort' = pydantic.PrivateAttr(default=None)
+
+    ecu_port_name: str = pydantic.Field(alias="ecu_port")
+    _ecu_port: "EcuPort" = pydantic.PrivateAttr(default=None)
 
     @property
-    def ecu_port(self) -> 'EcuPort':
+    def ecu_port(self) -> "EcuPort":
         return self._ecu_port
-    
+
     @ecu_port.setter
-    def ecu_port(self, val: 'EcuPort'):
+    def ecu_port(self, val: "EcuPort"):
         """
         this allows me to do <connection>.ecu_port = <some-other-port>
         """
@@ -57,9 +60,10 @@ class EcuPortToXConnection(InternalConnection):
         self._ecu_port = val
         self.validate(self._ecu)
 
-    def validate(self, ecu: 'Ecu'):
+    def validate(self, ecu: "Ecu"):
         self._ecu_port = {p.name: p for p in ecu.ports}[self.ecu_port_name]
         return super().validate(ecu)
+
 
 class SwitchPortToXConnection(InternalConnection):
     """
@@ -70,15 +74,15 @@ class SwitchPortToXConnection(InternalConnection):
         - **_ecu_switch_port** (SwitchPort): Private attribute for the actual switch port object.
     """
 
-    ecu_switch_port_name: str = pydantic.Field(alias='switch_port')
-    _ecu_switch_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
+    ecu_switch_port_name: str = pydantic.Field(alias="switch_port")
+    _ecu_switch_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
 
     @property
-    def ecu_switch_port(self) -> 'SwitchPort':
+    def ecu_switch_port(self) -> "SwitchPort":
         return self._ecu_switch_port
-    
+
     @ecu_switch_port.setter
-    def ecu_switch_port(self, val: 'SwitchPort'):
+    def ecu_switch_port(self, val: "SwitchPort"):
         """
         this allows me to do <connection>.ecu_switch_port = <some-other-port>
         """
@@ -87,176 +91,241 @@ class SwitchPortToXConnection(InternalConnection):
         self._ecu_switch_port = val
         self.validate(self._ecu)
 
-    def validate(self, ecu: 'Ecu'):
-        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_ports()}[self.ecu_switch_port_name]
+    def validate(self, ecu: "Ecu"):
+        self._ecu_switch_port = {p.name: p for p in ecu.get_all_switch_ports()}[
+            self.ecu_switch_port_name
+        ]
         return super().validate(ecu)
 
-class EcuPortToSwitchPort(EcuPortToXConnection):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field("ecu_port_to_switch_port")
-    
-    switch_port_name: str = pydantic.Field(alias='switch_port')
 
-    _switch_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
+class EcuPortToSwitchPort(EcuPortToXConnection):
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field(
+        "ecu_port_to_switch_port"
+    )
+
+    switch_port_name: str = pydantic.Field(alias="switch_port")
+
+    _switch_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
 
     @property
-    def switch_port(self) -> 'SwitchPort':
+    def switch_port(self) -> "SwitchPort":
         return self._switch_port
 
-    def validate(self, ecu: 'Ecu'):
+    def validate(self, ecu: "Ecu"):
         super().validate(ecu)
-        self._switch_port = {s.name: s for s in ecu.get_all_switch_ports()}[self.switch_port_name]
-        
+        self._switch_port = {s.name: s for s in ecu.get_all_switch_ports()}[
+            self.switch_port_name
+        ]
+
         mii_port = self.ecu_port.mii_config
         mii_sw_port = self.switch_port.mii_config
 
         # Look for wrong config variants: neither external or internal PHYs used
-        if (not mii_port or mii_port is None) and (mii_sw_port and mii_sw_port is not None):
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_port_name} ↔ {self.switch_port_name} which is not correct neither for external or internal PHY variants.")
-        if (mii_port and mii_port is not None) and (not mii_sw_port or mii_sw_port is None):
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_port_name} ↔ {self.switch_port_name} which is not correct neither for external or internal PHY variants.")
-        
+        if (not mii_port or mii_port is None) and (
+            mii_sw_port and mii_sw_port is not None
+        ):
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_port_name} ↔ {self.switch_port_name} which is not correct neither for external or internal PHY variants."
+            )
+        if (mii_port and mii_port is not None) and (
+            not mii_sw_port or mii_sw_port is None
+        ):
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_port_name} ↔ {self.switch_port_name} which is not correct neither for external or internal PHY variants."
+            )
+
         # External PHY is used for this connection
-        if (mii_port and mii_port is not None) and (mii_sw_port and mii_sw_port is not None):
+        if (mii_port and mii_port is not None) and (
+            mii_sw_port and mii_sw_port is not None
+        ):
             if mii_port.mode == mii_sw_port.mode:
-                    raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.switch_port.name}({mii_sw_port.mode})")
+                raise ValueError(
+                    f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.switch_port.name}({mii_sw_port.mode})"
+                )
             if mii_port.speed != mii_sw_port.speed:
-                    raise ValueError(f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.switch_port.name}({mii_sw_port.speed})")
+                raise ValueError(
+                    f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.switch_port.name}({mii_sw_port.speed})"
+                )
             if mii_port.type != mii_sw_port.type:
-                    raise ValueError(f"Incompatible MII Type: {self.ecu_port.name} ({mii_port.type}) ↔ {self.switch_port.name}({mii_sw_port.type})")
-            
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an external PHY are correct and compatible")
-            
+                raise ValueError(
+                    f"Incompatible MII Type: {self.ecu_port.name} ({mii_port.type}) ↔ {self.switch_port.name}({mii_sw_port.type})"
+                )
+
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' using an external PHY are correct and compatible"
+            )
+
         # Internal PHY on the controller side is used for this connection
-        if (not mii_port or mii_port is None) and (not mii_sw_port or mii_sw_port is None):
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible")
-            
+        if (not mii_port or mii_port is None) and (
+            not mii_sw_port or mii_sw_port is None
+        ):
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible"
+            )
+
         # If the switch port has CBS, validate the CBS parameters
-        
+
         speed = self.ecu_port.mdi_config.speed
-        
+
         if self.switch_port.traffic_classes:
             for tr in self.switch_port.traffic_classes:
                 if tr.selection_mechanisms and tr.selection_mechanisms.type == "cbs":
-                        idleslope = tr.selection_mechanisms.idleslope
-                        if idleslope > speed * 1000:
-                            raise ValueError (f"Idleslope cannot be more than link speed. Switch Port {self.switch_port.name} of {ecu.name}")
+                    idleslope = tr.selection_mechanisms.idleslope
+                    if idleslope > speed * 1000:
+                        raise ValueError(
+                            f"Idleslope cannot be more than link speed. Switch Port {self.switch_port.name} of {ecu.name}"
+                        )
 
-                        hilimit = tr.selection_mechanisms.hilimit
-                        lolimit = tr.selection_mechanisms.lolimit
-                        if (hilimit-lolimit)*1000 < 1522:
-                            raise ValueError (f"Hilimit - lolimit should be greater than max frame size. Switch Port {self.switch_port.name} of {ecu.name}")
-                        hilimit_ceil= idleslope/(speed*1000) * 1522
-                        if hilimit > hilimit_ceil:
-                            raise ValueError(f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}")
-                        lolimit_ceil= (idleslope - speed * 1000) / (speed * 1000) * 1522
-                        if lolimit < lolimit_ceil:
-                            raise ValueError(f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}")
-        
+                    hilimit = tr.selection_mechanisms.hilimit
+                    lolimit = tr.selection_mechanisms.lolimit
+                    if (hilimit - lolimit) * 1000 < 1522:
+                        raise ValueError(
+                            f"Hilimit - lolimit should be greater than max frame size. Switch Port {self.switch_port.name} of {ecu.name}"
+                        )
+                    hilimit_ceil = idleslope / (speed * 1000) * 1522
+                    if hilimit > hilimit_ceil:
+                        raise ValueError(
+                            f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}"
+                        )
+                    lolimit_ceil = (idleslope - speed * 1000) / (speed * 1000) * 1522
+                    if lolimit < lolimit_ceil:
+                        raise ValueError(
+                            f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}"
+                        )
+
         # Once everything is validated, copy MDI config to Switch Port from ECU Port.
         self.switch_port.copy_mdi_config_to_switch(self.ecu_port.mdi_config)
 
-class EcuPortToControllerInterface(EcuPortToXConnection):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field("ecu_port_to_controller_interface")
 
-    _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
+class EcuPortToControllerInterface(EcuPortToXConnection):
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field(
+        "ecu_port_to_controller_interface"
+    )
+
+    _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
     iface_name: str = pydantic.Field(alias="controller_interface")
 
     @property
-    def iface(self) -> 'ControllerInterface':
+    def iface(self) -> "ControllerInterface":
         return self._iface
-    
-    def validate(self, ecu: 'Ecu'):
+
+    def validate(self, ecu: "Ecu"):
         self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
         super().validate(ecu)
 
-        '''Validation of the MII compatibility of the connection'''
+        """Validation of the MII compatibility of the connection"""
 
         mii_port = self.ecu_port.mii_config
         mii_iface = self.iface.mii_config
 
         # Case: Invalid config (only one has MII Config, neither purely external nor internal PHY)
-        if (mii_port is None and mii_iface is not None) or (mii_port is not None and mii_iface is None):
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_port.name} ↔ {self.iface.name} (MII mismatch for PHY type).")
+        if (mii_port is None and mii_iface is not None) or (
+            mii_port is not None and mii_iface is None
+        ):
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_port.name} ↔ {self.iface.name} (MII mismatch for PHY type)."
+            )
 
         # Case: External PHY - both must have MII Config and be compatible
         if mii_port and mii_iface:
             if mii_port.mode == mii_iface.mode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})")
+                raise ValueError(
+                    f"Incompatible MII Mode: {self.ecu_port.name} ({mii_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})"
+                )
             if mii_port.speed != mii_iface.speed:
-                raise ValueError(f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})")
+                raise ValueError(
+                    f"Incompatible MII Speed: {self.ecu_port.name} ({mii_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})"
+                )
             if mii_port.type != mii_iface.type:
-                raise ValueError(f"Incompatible MII Type: {self.ecu_port.name} ({mii_port.type}) ↔ {self.iface.name} ({mii_iface.type})")
+                raise ValueError(
+                    f"Incompatible MII Type: {self.ecu_port.name} ({mii_port.type}) ↔ {self.iface.name} ({mii_iface.type})"
+                )
 
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an external PHY are correct and compatible.")
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' using an external PHY are correct and compatible."
+            )
 
         # Case: Internal PHY - neither should have MII Config
         if not mii_port and not mii_iface:
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible.")
-            
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' using an internal PHY are correct and compatible."
+            )
+
         # Check if HTB rate in the controller interface is less than link speed of the interface
-        
+
         if mii_iface:
             speed = mii_iface.speed
         else:
             speed = self.ecu_port.mdi_config.speed
         if self.iface.htb:
-            sum_child_rates=0
+            sum_child_rates = 0
             for child in self.iface.htb.child_classes:
                 sum_child_rates = sum_child_rates + child.rate
             if sum_child_rates > speed:
-                raise ValueError(f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")       
+                raise ValueError(
+                    f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed."
+                )
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field("switch_port_to_controller_interface")
 
-    _iface: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field(
+        "switch_port_to_controller_interface"
+    )
+
+    _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
     iface_name: str = pydantic.Field(alias="controller_interface")
 
     @property
-    def iface(self) -> 'ControllerInterface':
+    def iface(self) -> "ControllerInterface":
         return self._iface
-    
-    def validate(self, ecu: 'Ecu'):
+
+    def validate(self, ecu: "Ecu"):
         self._iface = {c.name: c for c in ecu.get_all_interfaces()}[self.iface_name]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_iface = self.iface.mii_config
-    
+
         # Case: Correct - both must have MII Config and be compatible
         if mii_switch_port and mii_iface:
             if mii_switch_port.mode == mii_iface.mode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})")
+                raise ValueError(
+                    f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.iface.name} ({mii_iface.mode})"
+                )
             if mii_switch_port.speed != mii_iface.speed:
-                raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})")
+                raise ValueError(
+                    f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.iface.name} ({mii_iface.speed})"
+                )
             if mii_switch_port.type != mii_iface.type:
-                raise ValueError(f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.iface.name} ({mii_iface.type})")
+                raise ValueError(
+                    f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.iface.name} ({mii_iface.type})"
+                )
 
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
-        
-        
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible."
+            )
+
         # Case: Not correct MII config
         if not mii_switch_port or not mii_iface:
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing).")
-        
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.iface.name} (MII configuration missing)."
+            )
+
         self.logger.info(f"PTP config valid.")
         ptp_config_switch_port = self.ecu_switch_port.ptp_config
         ptp_config_controller_iface = self._iface.ptp_config
 
-        if (ptp_config_switch_port and ptp_config_controller_iface==None) or (ptp_config_controller_iface and ptp_config_switch_port==None):
-            raise ValueError(f"Incompatible PTP config: PTP config not present in {self.ecu_switch_port.name} or {self.iface.name} of {ecu.name}")
+        if (ptp_config_switch_port and ptp_config_controller_iface == None) or (
+            ptp_config_controller_iface and ptp_config_switch_port == None
+        ):
+            raise ValueError(
+                f"Incompatible PTP config: PTP config not present in {self.ecu_switch_port.name} or {self.iface.name} of {ecu.name}"
+            )
 
         if ptp_config_switch_port and ptp_config_controller_iface:
             switch_ports = ptp_config_switch_port.ptp_ports
@@ -264,18 +333,39 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
             for switch_port in switch_ports:
                 domain = switch_port.domain_id
-                iface_port = next((p for p in iface_ports if p.domain_id == domain), None)
-                if iface_port==None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {self._iface.name} of {ecu.name}")
-                if switch_port.sync_config.type == iface_port.sync_config.type: raise ValueError(f"Incompatible PTP Config: Same sync type in domain {domain} on both {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}")
+                iface_port = next(
+                    (p for p in iface_ports if p.domain_id == domain), None
+                )
+                if iface_port == None:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} not present in {self._iface.name} of {ecu.name}"
+                    )
+                if switch_port.sync_config.type == iface_port.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Same sync type in domain {domain} on both {self.ecu_switch_port.name} and {self._iface.name} of {ecu.name}"
+                    )
 
             for iface_port in iface_ports:
                 domain = iface_port.domain_id
-                switch_port = next((p for p in switch_ports if p.domain_id == domain), None)
-                if switch_port==None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {self.ecu_switch_port.name} of {ecu.name}")
-                if iface_port.sync_config.type == switch_port.sync_config.type: raise ValueError(f"Incompatible PTP Config: Same sync type in domain {domain} on both {self._iface.name} and {self.ecu_switch_port.name} of {ecu.name}")
+                switch_port = next(
+                    (p for p in switch_ports if p.domain_id == domain), None
+                )
+                if switch_port == None:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} not present in {self.ecu_switch_port.name} of {ecu.name}"
+                    )
+                if iface_port.sync_config.type == switch_port.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Same sync type in domain {domain} on both {self._iface.name} and {self.ecu_switch_port.name} of {ecu.name}"
+                    )
 
-            if ptp_config_switch_port.cmlds_linkport_enabled != ptp_config_controller_iface.cmlds_linkport_enabled:
-                self.logger.warning(f"CMLDS mismatch: {self.ecu_switch_port.name} has cmlds_linkport_enabled={ptp_config_switch_port.cmlds_linkport_enabled}, but {self._iface.name} has {ptp_config_controller_iface.cmlds_linkport_enabled}")
+            if (
+                ptp_config_switch_port.cmlds_linkport_enabled
+                != ptp_config_controller_iface.cmlds_linkport_enabled
+            ):
+                self.logger.warning(
+                    f"CMLDS mismatch: {self.ecu_switch_port.name} has cmlds_linkport_enabled={ptp_config_switch_port.cmlds_linkport_enabled}, but {self._iface.name} has {ptp_config_controller_iface.cmlds_linkport_enabled}"
+                )
 
             self.logger.info(f"PTP config of {ecu.name} is valid.")
 
@@ -283,130 +373,198 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
         macsec_switch = self.ecu_switch_port.macsec_config
         macsec_interface = self.iface.macsec_config
-        
-        if (macsec_switch and not macsec_interface) or (macsec_interface and not macsec_switch):
-            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and interface {self.iface_name} should have macsec config")
+
+        if (macsec_switch and not macsec_interface) or (
+            macsec_interface and not macsec_switch
+        ):
+            raise ValueError(
+                f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and interface {self.iface_name} should have macsec config"
+            )
         if macsec_switch and macsec_interface:
-            if macsec_switch.mka_enabled == False and macsec_interface.mka_enabled == True:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}")
-            if macsec_switch.mka_enabled == True and macsec_interface.mka_enabled == False:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}")
+            if (
+                macsec_switch.mka_enabled == False
+                and macsec_interface.mka_enabled == True
+            ):
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}"
+                )
+            if (
+                macsec_switch.mka_enabled == True
+                and macsec_interface.mka_enabled == False
+            ):
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and interface {self.iface_name}"
+                )
             if macsec_switch.macsec_mode != macsec_interface.macsec_mode:
-                raise ValueError(f"Both port {self.ecu_switch_port.name} and interface {self.iface_name} should have similar macsec_mode")
-        
+                raise ValueError(
+                    f"Both port {self.ecu_switch_port.name} and interface {self.iface_name} should have similar macsec_mode"
+                )
+
         self.logger.info(f"MACSec config of {ecu.name} valid.")
-        
-        
+
         # Check if HTB rate in the controller interface is less than link speed of the interface
-        
+
         speed = mii_iface.speed
         if self.iface.htb:
-            sum_child_rates=0
+            sum_child_rates = 0
             for child in self.iface.htb.child_classes:
                 sum_child_rates = sum_child_rates + child.rate
             if sum_child_rates > speed:
-                raise ValueError(f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")          
+                raise ValueError(
+                    f"Incompatible HTB config for {self.iface_name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed."
+                )
+
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field("switch_to_switch_same_ecu")
 
-    _switch2_port: 'SwitchPort' = pydantic.PrivateAttr(default=None)
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field(
+        "switch_to_switch_same_ecu"
+    )
+
+    _switch2_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
     switch2_port_name: str = pydantic.Field(alias="switch2_port")
 
     @property
-    def switch2_port(self) -> 'SwitchPort':
+    def switch2_port(self) -> "SwitchPort":
         return self._switch2_port
-    
-    def validate(self, ecu: 'Ecu'):
-        self._switch2_port = {c.name: c for c in ecu.get_all_switch_ports()}[self.switch2_port_name]
+
+    def validate(self, ecu: "Ecu"):
+        self._switch2_port = {c.name: c for c in ecu.get_all_switch_ports()}[
+            self.switch2_port_name
+        ]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_switch2_port = self.switch2_port.mii_config
 
         # Case: Correct - both must have MII Config and be compatible
-        
+
         if mii_switch_port and mii_switch2_port:
             if mii_switch_port.mode == mii_switch2_port.mode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.switch2_port.name} ({mii_switch2_port.mode})")
+                raise ValueError(
+                    f"Incompatible MII Mode: {self.ecu_switch_port.name} ({mii_switch_port.mode}) ↔ {self.switch2_port.name} ({mii_switch2_port.mode})"
+                )
             if mii_switch_port.speed != mii_switch2_port.speed:
-                raise ValueError(f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.switch2_port.name} ({mii_switch2_port.speed})")
+                raise ValueError(
+                    f"Incompatible MII Speed: {self.ecu_switch_port.name} ({mii_switch_port.speed}) ↔ {self.switch2_port.name} ({mii_switch2_port.speed})"
+                )
             if mii_switch_port.type != mii_switch2_port.type:
-                raise ValueError(f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.switch2_port.name} ({mii_switch2_port.type})")
+                raise ValueError(
+                    f"Incompatible MII Type: {self.ecu_switch_port.name} ({mii_switch_port.type}) ↔ {self.switch2_port.name} ({mii_switch2_port.type})"
+                )
 
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible."
+            )
 
         # Case: Not correct MII config
         if not mii_switch_port or not mii_switch2_port:
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing).")
-        
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_switch_port.name} ↔ {self.switch2_port.name} (MII configuration missing)."
+            )
+
         # verify ptp config between two switch ports
         ptp_config_switch_port_1 = self.ecu_switch_port.ptp_config
         ptp_config_switch_port_2 = self.switch2_port.ptp_config
-        
-        if (ptp_config_switch_port_1 and ptp_config_switch_port_2 is None) or (ptp_config_switch_port_2 and ptp_config_switch_port_1 is None):
-            raise ValueError(f"Incompatible PTP config. PTP config not present in {self.ecu_switch_port.name} or {self.switch2_port.name} of {ecu.name}")
-        
+
+        if (ptp_config_switch_port_1 and ptp_config_switch_port_2 is None) or (
+            ptp_config_switch_port_2 and ptp_config_switch_port_1 is None
+        ):
+            raise ValueError(
+                f"Incompatible PTP config. PTP config not present in {self.ecu_switch_port.name} or {self.switch2_port.name} of {ecu.name}"
+            )
+
         if ptp_config_switch_port_1 and ptp_config_switch_port_2:
             ports_1 = ptp_config_switch_port_1.ptp_ports
             ports_2 = ptp_config_switch_port_2.ptp_ports
-        
+
             for port_1 in ports_1:
                 domain = port_1.domain_id
                 port_2 = next((p for p in ports_2 if p.domain_id == domain), None)
-                if port_2 is None: raise ValueError(f"Incompatible PTP Config: Domain {domain} not present in {self.switch2_port.name} of {ecu.name}")
-                if port_1.sync_config.type == port_2.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}")
-        
+                if port_2 is None:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} not present in {self.switch2_port.name} of {ecu.name}"
+                    )
+                if port_1.sync_config.type == port_2.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}"
+                    )
+
             for port_2 in ports_2:
                 domain = port_2.domain_id
                 port_1 = next((p for p in ports_1 if p.domain_id == domain), None)
-                if port_1 is None: raise ValueError(f"Incompatible PTP domain: {domain} not present in {self.ecu_switch_port.name}")
-                if port_2.sync_config.type == port_1.sync_config.type: raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}")
-        
+                if port_1 is None:
+                    raise ValueError(
+                        f"Incompatible PTP domain: {domain} not present in {self.ecu_switch_port.name}"
+                    )
+                if port_2.sync_config.type == port_1.sync_config.type:
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_switch_port.name} and {self.switch2_port.name} of {ecu.name}"
+                    )
+
             # check cmlds_linkport_enabled match between the two ports
-            if ptp_config_switch_port_1.cmlds_linkport_enabled != ptp_config_switch_port_2.cmlds_linkport_enabled:
-                self.logger.warning(f"CMLDS mismatch: {self.ecu_switch_port.name} has cmlds_linkport_enabled={ptp_config_switch_port_1.cmlds_linkport_enabled}, but {self.switch2_port.name} has {ptp_config_switch_port_2.cmlds_linkport_enabled}")
-        
+            if (
+                ptp_config_switch_port_1.cmlds_linkport_enabled
+                != ptp_config_switch_port_2.cmlds_linkport_enabled
+            ):
+                self.logger.warning(
+                    f"CMLDS mismatch: {self.ecu_switch_port.name} has cmlds_linkport_enabled={ptp_config_switch_port_1.cmlds_linkport_enabled}, but {self.switch2_port.name} has {ptp_config_switch_port_2.cmlds_linkport_enabled}"
+                )
+
         self.logger.info(f"PTP config of {ecu.name} valid.")
 
         # Check if macsec_config is compatible
-        
+
         macsec_switch = self.ecu_switch_port.macsec_config
         macsec_switch2 = self.switch2_port.macsec_config
-        
-        if (macsec_switch and not macsec_switch2) or (macsec_switch2 and not macsec_switch):
-            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have macsec config")
-        if macsec_switch and macsec_switch2:
-            if macsec_switch.mka_enabled == False and macsec_switch2.mka_enabled == True:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
-            if macsec_switch.mka_enabled == True and macsec_switch2.mka_enabled == False:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}")
-            if macsec_switch.macsec_mode != macsec_switch2.macsec_mode:
-                raise ValueError(f"Both port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have similar macsec_mode")
-        
-        self.logger.info(f"MACSec config of {ecu.name} valid.")
-        
-class ControllerInterfaceToControllerInterface(InternalConnection):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    type: typing.Literal["controller_interface_to_controller_interface"] = pydantic.Field("controller_interface_to_controller_interface")
-    ecu_iface1_name: str = pydantic.Field(alias='controller_interface1')
-    _ecu_iface1: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
 
-    ecu_iface2_name: str = pydantic.Field(alias='controller_interface2')
-    _ecu_iface2: 'ControllerInterface' = pydantic.PrivateAttr(default=None)
+        if (macsec_switch and not macsec_switch2) or (
+            macsec_switch2 and not macsec_switch
+        ):
+            raise ValueError(
+                f"Incomplete MACSec Config. Both switch port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have macsec config"
+            )
+        if macsec_switch and macsec_switch2:
+            if (
+                macsec_switch.mka_enabled == False
+                and macsec_switch2.mka_enabled == True
+            ):
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}"
+                )
+            if (
+                macsec_switch.mka_enabled == True
+                and macsec_switch2.mka_enabled == False
+            ):
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_switch_port.name} and port {self.switch2_port.name}"
+                )
+            if macsec_switch.macsec_mode != macsec_switch2.macsec_mode:
+                raise ValueError(
+                    f"Both port {self.ecu_switch_port.name} and port {self.switch2_port.name} should have similar macsec_mode"
+                )
+
+        self.logger.info(f"MACSec config of {ecu.name} valid.")
+
+
+class ControllerInterfaceToControllerInterface(InternalConnection):
+
+    model_config = {"extra": "forbid"}
+    type: typing.Literal["controller_interface_to_controller_interface"] = (
+        pydantic.Field("controller_interface_to_controller_interface")
+    )
+    ecu_iface1_name: str = pydantic.Field(alias="controller_interface1")
+    _ecu_iface1: "ControllerInterface" = pydantic.PrivateAttr(default=None)
+
+    ecu_iface2_name: str = pydantic.Field(alias="controller_interface2")
+    _ecu_iface2: "ControllerInterface" = pydantic.PrivateAttr(default=None)
 
     @property
-    def ecu_iface1(self) -> 'ControllerInterface':
+    def ecu_iface1(self) -> "ControllerInterface":
         return self._ecu_iface1
-    
+
     @ecu_iface1.setter
-    def ecu_iface1(self, val: 'ControllerInterface'):
+    def ecu_iface1(self, val: "ControllerInterface"):
         """
         this allows me to do <connection>.ecu_iface1 = <some-other-port>
         """
@@ -416,11 +574,11 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         self.validate(self._ecu)
 
     @property
-    def ecu_iface2(self) -> 'ControllerInterface':
+    def ecu_iface2(self) -> "ControllerInterface":
         return self._ecu_iface2
-    
+
     @ecu_iface2.setter
-    def ecu_iface2(self, val: 'ControllerInterface'):
+    def ecu_iface2(self, val: "ControllerInterface"):
         """
         this allows me to do <connection>.ecu_iface2 = <some-other-port>
         """
@@ -429,98 +587,146 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         self._ecu_iface2 = val
         self.validate(self._ecu)
 
-    def validate(self, ecu: 'Ecu'):
-        self._ecu_iface1 = {p.name: p for p in ecu.get_all_interfaces()}[self.ecu_iface1_name]
-        self._ecu_iface2 = {p.name: p for p in ecu.get_all_interfaces()}[self.ecu_iface2_name]
+    def validate(self, ecu: "Ecu"):
+        self._ecu_iface1 = {p.name: p for p in ecu.get_all_interfaces()}[
+            self.ecu_iface1_name
+        ]
+        self._ecu_iface2 = {p.name: p for p in ecu.get_all_interfaces()}[
+            self.ecu_iface2_name
+        ]
         super().validate(ecu)
-    
+
         mii_iface1 = self.ecu_iface1.mii_config
         mii_iface2 = self.ecu_iface2.mii_config
 
         # Case: Correct - both must have MII Config and be compatible
         if mii_iface1 and mii_iface2:
             if mii_iface1.mode == mii_iface2.mode:
-                raise ValueError(f"Incompatible MII Mode: {self.ecu_iface1.name} ({mii_iface1.mode}) ↔ {self.ecu_iface2.name} ({mii_iface2.mode})")
+                raise ValueError(
+                    f"Incompatible MII Mode: {self.ecu_iface1.name} ({mii_iface1.mode}) ↔ {self.ecu_iface2.name} ({mii_iface2.mode})"
+                )
             if mii_iface1.speed != mii_iface2.speed:
-                raise ValueError(f"Incompatible MII Speed: {self.ecu_iface1.name} ({mii_iface1.speed}) ↔ {self.ecu_iface2.name} ({mii_iface2.speed})")
+                raise ValueError(
+                    f"Incompatible MII Speed: {self.ecu_iface1.name} ({mii_iface1.speed}) ↔ {self.ecu_iface2.name} ({mii_iface2.speed})"
+                )
             if mii_iface1.type != mii_iface2.type:
-                raise ValueError(f"Incompatible MII Type: {self.ecu_iface1.name} ({mii_iface1.type}) ↔ {self.ecu_iface2.name} ({mii_iface2.type})")
+                raise ValueError(
+                    f"Incompatible MII Type: {self.ecu_iface1.name} ({mii_iface1.type}) ↔ {self.ecu_iface2.name} ({mii_iface2.type})"
+                )
 
-            self.logger.info(f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible.")
+            self.logger.info(
+                f"MII Config for connection {self.id} of ECU '{ecu.name}' are correct and compatible."
+            )
 
         # Case: Not correct MII config
         if not mii_iface1 or not mii_iface2:
-            raise ValueError(f"Invalid MII config in connection {self.id}: {self.ecu_iface1.name} ↔ {self.ecu_iface2.name} (MII configuration missing).")
-                    
+            raise ValueError(
+                f"Invalid MII config in connection {self.id}: {self.ecu_iface1.name} ↔ {self.ecu_iface2.name} (MII configuration missing)."
+            )
+
         # verify ptp config
         ptp_config_interface1 = self.ecu_switch_port.ptp_config
         ptp_config_interface2 = self.switch2_port.ptp_config
-        
-        if (ptp_config_interface1 and ptp_config_interface2 is None) or (ptp_config_interface2 and ptp_config_interface1 is None):
-            raise ValueError(f"Incompatible PTP config. PTP config not present in {self.ecu_iface1.name} or {self.ecu_iface2.name} of {ecu.name}")
-        
+
+        if (ptp_config_interface1 and ptp_config_interface2 is None) or (
+            ptp_config_interface2 and ptp_config_interface1 is None
+        ):
+            raise ValueError(
+                f"Incompatible PTP config. PTP config not present in {self.ecu_iface1.name} or {self.ecu_iface2.name} of {ecu.name}"
+            )
+
         if ptp_config_interface1 and ptp_config_interface2:
 
             ptp_ports_interface1 = ptp_config_interface1.ptp_ports
             ptp_ports_interface2 = ptp_config_interface2.ptp_ports
-        
+
             for ptp_port_iface1 in ptp_ports_interface1:
                 domain = ptp_port_iface1.domain_id
-                ptp_port_iface2 = next((p for p in ptp_ports_interface2 if p.domain_id == domain), None)
+                ptp_port_iface2 = next(
+                    (p for p in ptp_ports_interface2 if p.domain_id == domain), None
+                )
                 if ptp_port_iface2 is None:
-                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface2.name} of {ecu.name}")
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface2.name} of {ecu.name}"
+                    )
                 if ptp_port_iface1.sync_config.type == ptp_port_iface2.sync_config.type:
-                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}")
-        
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}"
+                    )
+
             for ptp_port_iface2 in ptp_ports_interface2:
                 domain = ptp_port_iface2.domain_id
-                ptp_port_iface1 = next((p for p in ptp_ports_interface1 if p.domain_id == domain), None)
+                ptp_port_iface1 = next(
+                    (p for p in ptp_ports_interface1 if p.domain_id == domain), None
+                )
                 if ptp_port_iface1 is None:
-                    raise ValueError(f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface1.name} of {ecu.name}")
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain {domain} PTP domain not present in {self.ecu_iface1.name} of {ecu.name}"
+                    )
                 if ptp_port_iface2.sync_config.type == ptp_port_iface1.sync_config.type:
-                    raise ValueError(f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}")
-            
-            if ptp_config_interface1.cmlds_linkport_enabled != ptp_config_interface2.cmlds_linkport_enabled:
-                raise ValueError(f"CMLDS mismatch: {self.ecu_iface1.name} has cmlds_linkport_enabled={ptp_config_interface1.cmlds_linkport_enabled}, but {self.ecu_iface2.name} has {ptp_config_interface2.cmlds_linkport_enabled}")
+                    raise ValueError(
+                        f"Incompatible PTP Config: Domain ID {domain} in {self.ecu_iface1.name} and {self.ecu_iface2.name} of {ecu.name}"
+                    )
+
+            if (
+                ptp_config_interface1.cmlds_linkport_enabled
+                != ptp_config_interface2.cmlds_linkport_enabled
+            ):
+                raise ValueError(
+                    f"CMLDS mismatch: {self.ecu_iface1.name} has cmlds_linkport_enabled={ptp_config_interface1.cmlds_linkport_enabled}, but {self.ecu_iface2.name} has {ptp_config_interface2.cmlds_linkport_enabled}"
+                )
 
         self.logger.info(f"PTP config of {ecu} valid.")
-        
+
         # Check if macsec_config is compatible
-        
+
         macsec_i1 = self.ecu_iface1.macsec_config
         macsec_i2 = self.ecu_iface2.macsec_config
-        
+
         if (macsec_i1 and not macsec_i2) or (macsec_i2 and not macsec_i1):
-            raise ValueError(f"Incomplete MACSec Config. Both switch port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have macsec config")
+            raise ValueError(
+                f"Incomplete MACSec Config. Both switch port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have macsec config"
+            )
         if macsec_i1 and macsec_i2:
             if macsec_i1.mka_enabled == False and macsec_i2.mka_enabled == True:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}")
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}"
+                )
             if macsec_i1.mka_enabled == True and macsec_i2.mka_enabled == False:
-                raise ValueError(f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}")
+                raise ValueError(
+                    f"MacSec should be enabled in both - port {self.ecu_iface1.name} and port {self.ecu_iface2.name}"
+                )
             if macsec_i1.macsec_mode != macsec_i2.macsec_mode:
-                raise ValueError(f"Both port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have similar macsec_mode")
-            
+                raise ValueError(
+                    f"Both port {self.ecu_iface1.name} and port {self.ecu_iface2.name} should have similar macsec_mode"
+                )
+
         self.logger.info(f"MACSec config of {ecu.name} valid.")
 
         # Check if HTB rate in the controller interface is less than link speed of the interface
-        
+
         speed1 = self.mii_iface1.speed
         speed2 = self.mii_iface2.speed
-        
+
         if self.ecu_iface1.htb:
-            sum_child_rates=0
+            sum_child_rates = 0
             for child in self.ecu_iface1.htb.child_classes:
                 sum_child_rates = sum_child_rates + child.rate
             if sum_child_rates > speed1:
-                raise ValueError(f"Incompatible HTB config for {self.ecu_iface1.name} of ecu {self.ecu.name}. Sum of all child classes rates should be less than link speed.")       
-        
+                raise ValueError(
+                    f"Incompatible HTB config for {self.ecu_iface1.name} of ecu {self.ecu.name}. Sum of all child classes rates should be less than link speed."
+                )
+
         if self.ecu_iface2.htb:
-            sum_child_rates=0
+            sum_child_rates = 0
             for child in self.ecu_iface2.htb.child_classes:
                 sum_child_rates = sum_child_rates + child.rate
             if sum_child_rates > speed1:
-                raise ValueError(f"Incompatible HTB config for {self.ecu_iface2.name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed.")       
-        
+                raise ValueError(
+                    f"Incompatible HTB config for {self.ecu_iface2.name} of ecu {ecu.name}. Sum of all child classes rates should be less than link speed."
+                )
+
+
 class InternalConnectionUnion(pydantic.RootModel):
     """
     Union type representing a connection between two internal components.
@@ -535,14 +741,18 @@ class InternalConnectionUnion(pydantic.RootModel):
         - :class:`~flync.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface`
     """
 
-    root: Union[EcuPortToSwitchPort, EcuPortToControllerInterface, SwitchPortToControllerInterface, 
-                            SwitchPortToSwitchPort, ControllerInterfaceToControllerInterface] = pydantic.Field(discriminator='type')
+    root: Union[
+        EcuPortToSwitchPort,
+        EcuPortToControllerInterface,
+        SwitchPortToControllerInterface,
+        SwitchPortToSwitchPort,
+        ControllerInterfaceToControllerInterface,
+    ] = pydantic.Field(discriminator="type")
+
 
 class InternalTopology(FlyncBaseModel):
-    
-    model_config = {
-        "extra": "forbid" 
-    }
+
+    model_config = {"extra": "forbid"}
     connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):
