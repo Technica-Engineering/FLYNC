@@ -1,45 +1,29 @@
+variables:
+  TWINE_USERNAME: gitlab-ci-token
+  TWINE_PASSWORD: ${CI_JOB_TOKEN}
+
 image: python:3.11
 default:
   tags:
     - docker-linux
+  before_script:
+    - pip install --upgrade pip
+    - pip install "poetry>=1.0.0,<2.0.0" "poetry-dynamic-versioning>=1.0.0,<2.0.0"
 stages:
   - static-analysis
   - test
   - code_review
   - deploy
 
-# sonarqube-check:
-#   stage: code_review
-#   image:
-#     name: sonarsource/sonar-scanner-cli:5.0
-#     entrypoint: [""]
-#   variables:
-#     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-#     GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
-#   cache:
-#     key: "${CI_JOB_NAME}"
-#     paths:
-#       - .sonar/cache
-#   script:
-#     - sonar-scanner
-#   needs:
-#     - job: pytest
-#       artifacts: true
-#   allow_failure: true
-#   only:
-#     - merge_requests
-#     - master
-#     - main
-#     - develop
-
 lint:
   stage: static-analysis
   allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != "main"
+  only:
+    - main
+    - merge_requests
   script:
-    - pip install flake8 flake8-html
-    - flake8 src --format=html --htmldir=flake8-report
+    - poetry install --no-root --only static-analysis
+    - poetry run flake8 src --format=html --htmldir=flake8-report
   artifacts:
     expire_in: 2 days
     paths:
@@ -49,12 +33,13 @@ lint:
 format:
   stage: static-analysis
   allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != "main"
+  only:
+    - main
+    - merge_requests
   script:
-    - pip install black
+    - poetry install --no-root --only static-analysis
     - mkdir format-reports
-    - black --check --diff --color src > format-reports/black-report.diff
+    - poetry run black --check --diff --color src > format-reports/black-report.diff
   artifacts:
     expire_in: 2 days
     paths:
@@ -64,30 +49,29 @@ format:
 type_check:
   stage: static-analysis
   allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != "main"
+  only:
+    - main
+    - merge_requests
   script:
-    - pip install mypy
+    - poetry install --no-root --only static-analysis
     - mkdir type-check-reports
-    - mypy src --show-error-codes --pretty > type-check-reports/mypy-report.txt
+    - poetry run mypy src --show-error-codes --pretty | tee type-check-reports/mypy-report.txt
   artifacts:
     expire_in: 2 days
     paths:
-      - type-check-reports
+      - type-check-reports/
     when: on_failure
 
 pytest:
   stage: test
-  before_script:
-    - pip install -e . --config-settings editable_mode=compat
-    - pip install -U .[test]
+  only:
+    - main
+    - merge_requests
   script:
-    - pytest --cov=/usr/local/lib/python3.11/site-packages/flync --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
-    - coverage xml
-    - coverage report
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH != "main"
-
+    - poetry install --with test
+    - poetry run pytest
+    - poetry run coverage xml
+    - poetry run coverage report
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     when: always
@@ -103,13 +87,38 @@ pytest:
 
 pages:
   stage: deploy
+  needs: [pytest]
   script:
-    - pip install --upgrade pip
-    - pip install .[docs]
-    - python ./uml/create_mermaid.py
-    - python -m sphinx.cmd.build -b html ./docs/source public
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+    - poetry install --with docs
+    - poetry run python ./uml/create_mermaid.py
+    - poetry run python -m sphinx.cmd.build -b html ./docs/source public
+  only:
+    - main
   artifacts:
     paths:
       - public
+
+build:
+  stage: deploy
+  needs: [pytest]
+  script:
+    - poetry build
+  only:
+    - merge_requests
+    - main
+    - tags
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - dist
+
+deploy_gitlab:
+  stage: deploy
+  needs: [build]
+  only:
+    - tags
+  script:
+    - poetry install --with docs
+    - poetry run twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
+# todo
+# deploy_nexus
