@@ -67,6 +67,7 @@ pytest:
   only:
     - main
     - merge_requests
+    - tags
   script:
     - poetry install --with test
     - poetry run pytest
