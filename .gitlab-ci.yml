@@ -2,25 +2,28 @@ variables:
   TWINE_USERNAME: gitlab-ci-token
   TWINE_PASSWORD: ${CI_JOB_TOKEN}
 
-image: python:3.11
-default:
+.base:
+  image: python:3.11
   tags:
     - docker-linux
   before_script:
     - pip install --upgrade pip
     - pip install "poetry>=1.0.0,<2.0.0" "poetry-dynamic-versioning>=1.0.0,<2.0.0"
+
 stages:
   - static-analysis
   - test
+  - sonar
   - code_review
   - deploy
 
 lint:
+  extends: .base
   stage: static-analysis
   allow_failure: true
-  only:
-    - main
-    - merge_requests
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
     - poetry install --no-root --only static-analysis
     - poetry run flake8 src --format=html --htmldir=flake8-report
@@ -31,11 +34,12 @@ lint:
     when: on_failure
 
 format:
+  extends: .base
   stage: static-analysis
   allow_failure: true
-  only:
-    - main
-    - merge_requests
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
     - poetry install --no-root --only static-analysis
     - mkdir format-reports
@@ -47,11 +51,12 @@ format:
     when: on_failure
 
 type_check:
+  extends: .base
   stage: static-analysis
   allow_failure: true
-  only:
-    - main
-    - merge_requests
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
     - poetry install --no-root --only static-analysis
     - mkdir type-check-reports
@@ -63,11 +68,12 @@ type_check:
     when: on_failure
 
 pytest:
+  extends: .base
   stage: test
-  only:
-    - main
-    - merge_requests
-    - tags
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
+    - if: '$CI_COMMIT_TAG'
   script:
     - poetry install --with test
     - poetry run pytest
@@ -86,38 +92,62 @@ pytest:
         coverage_format: cobertura
         path: coverage.xml
 
+sonar:scan:
+  stage: sonar
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"
+  needs:
+    - job: pytest
+      artifacts: true
+  script:
+    - sonar-scanner
+  allow_failure: false
+  interruptible: true
+  tags:
+    - docker-linux
+
 pages:
+  extends: .base
   stage: deploy
   needs: [pytest]
   script:
     - poetry install --with docs
     - poetry run python ./uml/create_mermaid.py
     - poetry run python -m sphinx.cmd.build -b html ./docs/source public
-  only:
-    - main
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"
   artifacts:
     paths:
       - public
 
 build:
+  extends: .base
   stage: deploy
   needs: [pytest]
   script:
     - poetry build
-  only:
-    - merge_requests
-    - main
-    - tags
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
+    - if: '$CI_COMMIT_TAG'
   artifacts:
     expire_in: 30 days
     paths:
       - dist
 
 deploy_gitlab:
+  extends: .base
   stage: deploy
   needs: [build]
-  only:
-    - tags
+  rules:
+    - if: '$CI_COMMIT_TAG'
   script:
     - poetry install --with docs
     - poetry run twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
