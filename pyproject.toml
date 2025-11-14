@@ -45,6 +45,9 @@ pydantic-2-mermaid = "*"
 sphinxcontrib-plantuml = "0.30"
 sphinx-copybutton = "0.5.2"
 
+[tool.poetry.group.dev.dependencies]
+pre-commit = "^4.4.0"
+
 [tool.poetry.group.test.dependencies]
 pytest = "*"
 pytest-cov = "*"
@@ -60,7 +63,6 @@ black = "^25.11.0"
 mypy = "^1.18.2"
 flake8 = "^7.3.0"
 flake8-html = "^0.4.3"
-
 
 [tool.poetry.group.deploy.dependencies]
 twine = "^6.2.0"

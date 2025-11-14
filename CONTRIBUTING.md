@@ -4,6 +4,8 @@
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) to structure commit messages. This helps understand the nature of changes in the project and automate the release process later by using [Semantic Release GitLab CI component.](https://gitlab.com/to-be-continuous/semantic-release)
 
+This convention will be enforced by pre-commit hook (see [Git hooks](#git-hooks) section).
+
 We will be based on the [Angular convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines), which is as follows:
 
 ```txt
@@ -71,10 +73,30 @@ The commit types are described as follows:
 
 In order to maintain consistent and readable code, this project adheres to certain code style guidelines. Please follow these guidelines when contributing to the project.
 
+#### Git hooks
+
+In order to make sure that everyone aheres with the Code Style and Conventional Commits guidelines - we have implemented pre-commit hook so that whenever a contributor wants to commit the code - it gets checked in following ways:
+1. Ensuring correct end of the file
+2. Ensuring absence of trailing whitespace
+3. Ensuring code formatting with Black formatter
+4. Ensuring that commit message is in accordance with Conventional Commits guidelines
+
+**Set up**
+
+In order to set up Git hooks - please use pre-commit tool that is included in project's dependencies (dev group), so make sure it's installed in your Python environment.
+
+Next you need to apply these hooks so that your local Git instance knows what and how to execute. To do that - please use the following command:
+
+```bash
+poetry run pre-commit install --install-hooks
+```
+
+After you've done this - you should all set up and see the provided checks when you make next commit.
+
 #### Linter
 
-@mmarchuk you can complete this.
+To ensure a consistent code style and eliminate common bugs across the repository, a lint CI job runs the [flake8](https://flake8.pycqa.org/en/latest/#) tool. It checks the code base for existing issues, displays the results in the pipeline console, and provides an HTML report as an artifact.
 
 #### Formatter
 
-@mmarchuk you can complete this.
+To guarantee consistent code formatting that follows PEP 8 conventions, a format CI job uses the [Black](https://black.readthedocs.io/en/stable/) formatter in diff mode. The job streams any formatting issues to the pipeline console and stores the diffs in a separate file included in the job’s artifacts.
