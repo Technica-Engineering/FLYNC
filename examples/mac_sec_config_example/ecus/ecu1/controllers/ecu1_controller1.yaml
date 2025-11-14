@@ -1,0 +1,25 @@
+name: ecu1_controller1
+interfaces:
+  - name: ecu1_controller1_iface1
+    mac_address: 00:11:22:33:44:55
+    mii_config:
+      type: rmii
+      speed: 100
+      mode: phy
+    virtual_interfaces:
+      - name: vlan10
+        vlanid: 10
+        addresses: 
+          - address: "10.0.0.1"
+            ipv4netmask: "255.255.255.0"
+        multicast:
+          - "224.0.0.1"
+          - 01:00:5E:00:00:00
+      - name: vlan60
+        vlanid: 60
+        addresses: 
+          - address: "10.0.0.6"
+            ipv4netmask: "255.255.255.0"
+        multicast:
+          - "224.0.0.6"
+    

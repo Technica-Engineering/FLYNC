@@ -4,12 +4,13 @@ from typing import Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
 import pydantic
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S, BaseT
 import os
 from flync.helper_models import UniqueName
 
 
+@register_flync_model(pattern="*ecus/*/ports", mandatory=True)
 class EcuPort(FlyncBaseModel, UniqueName):
     """
     Represents an ECU  Port and its configuration.

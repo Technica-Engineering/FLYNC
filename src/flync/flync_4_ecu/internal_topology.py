@@ -1,15 +1,15 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
 import typing
-from typing import List, Optional, Union, ClassVar, Dict, TYPE_CHECKING
-from ipaddress import IPv4Address, IPv6Address
+from typing import TYPE_CHECKING, List, Union
+
 import pydantic
-from flync.base_model import FlyncBaseModel
+
+from flync.base_model import FlyncBaseModel, register_flync_model
 
 if TYPE_CHECKING:
-    from flync.flync_4_ecu.port import EcuPort
-    from flync.flync_4_ecu.switch import SwitchPort
     from flync.flync_4_ecu.controller import ControllerInterface
     from flync.flync_4_ecu.ecu import Ecu
+    from flync.flync_4_ecu.port import EcuPort
+    from flync.flync_4_ecu.switch import SwitchPort
 
 
 class InternalConnection(FlyncBaseModel):
@@ -750,6 +750,7 @@ class InternalConnectionUnion(pydantic.RootModel):
     ] = pydantic.Field(discriminator="type")
 
 
+@register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
 class InternalTopology(FlyncBaseModel):
 
     model_config = {"extra": "forbid"}

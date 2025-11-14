@@ -22,6 +22,7 @@ from flync.flync_4_someip.service_interface import (
 from flync.flync_4_topology.system_topology import SystemTopology
 from flync.flync_model import FlyncModel
 from utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY
+from utils.flync_config_loader import load_flync_config
 
 app = typer.Typer(
     help="FLYNC CLI tool for generation of configuration templates and configuration validation.",
@@ -987,6 +988,21 @@ def check_available_models():
     rprint(MODEL_REGISTRY)
     rprint("These models need unique names:")
     rprint(UNIQUE_REGISTRY)
+
+
+@app.command(help="Validate a Flync Model or parts of a Model.")
+def validate(
+    config_dir: str = typer.Option(
+        "./configs",
+        "--config-dir",
+        help="Path to flync config directory or to a flync config yaml file.",
+    )
+):
+    try:
+        load_flync_config(config_dir)
+    except Exception as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

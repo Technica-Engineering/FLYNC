@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 import logging
 import pydantic
+from utils.flync_config_schema import register_flync_model
 
 
 class FlyncBaseModel(BaseModel):

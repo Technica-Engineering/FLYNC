@@ -11,7 +11,7 @@ from pydantic import (
 import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 
 
 class PowerDistributor(FlyncBaseModel):
@@ -32,6 +32,7 @@ class PowerDistributor(FlyncBaseModel):
     max_efuses_connected: int = pydantic.Field()
 
 
+@register_flync_model(pattern="*vsm_states.y*ml")
 class States(FlyncBaseModel):
     """
     List of global and fuunctional states supported in the system.

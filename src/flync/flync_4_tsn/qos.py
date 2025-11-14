@@ -11,7 +11,7 @@ import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict
 from flync.datatypes.value_range import ValueRange
 import pydantic
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 import re
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from ipaddress import IPv4Address, IPv6Address
@@ -218,6 +218,7 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     coupling: bool = pydantic.Field(default=True)
 
 
+@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="ingress_streams")
 class Stream(FlyncBaseModel):
     """
     Represents a IEEE802.1Qci stream with optional traffic policing and filtering.
@@ -248,6 +249,7 @@ class Stream(FlyncBaseModel):
     ats: Optional[AtsInstance] = pydantic.Field(default=None)
 
 
+@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="traffic_classes")
 class TrafficClass(FlyncBaseModel):
     """
     Defines a traffic class for prioritizing and shaping traffic on device egress queues.
@@ -329,6 +331,7 @@ class ChildClass(FlyncBaseModel):
     child_classes: Optional[List["ChildClass"]] = pydantic.Field(default=[])
 
 
+@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
 class HTBInstance(FlyncBaseModel):
     """
     Defines a HTB instance for dividing the traffic into classes and then shaping it.

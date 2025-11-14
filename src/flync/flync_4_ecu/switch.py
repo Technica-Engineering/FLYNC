@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 from ipaddress import IPv4Address, IPv6Address, ip_address
 import pydantic
 import re
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_tsn.timesync import PtpConfig
@@ -25,6 +25,7 @@ from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_ecu.phy import *
 
 
+@register_flync_model(pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports")
 class SwitchPort(FlyncBaseModel, UniqueName):
     """
     Represents an Switch Port and its configuration.
@@ -152,6 +153,7 @@ class VlanEntry(FlyncBaseModel):
     multicast: Optional[List[MulticastGroup]] = pydantic.Field(default=[])
 
 
+@register_flync_model(pattern="*ecus/*/switches/*", multiple=True)
 class Switch(FlyncBaseModel, UniqueName):
     """
     Represents a network switch with VLAN and port configuration.

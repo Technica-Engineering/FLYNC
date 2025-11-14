@@ -4,7 +4,7 @@ import logging
 from typing import List, TYPE_CHECKING
 import pydantic
 from pathlib import Path
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.port import EcuPort
 
 if TYPE_CHECKING:
@@ -200,6 +200,7 @@ class ExternalConnection(FlyncBaseModel):
         self.logger.info(f"MACSec config of system valid.")
 
 
+@register_flync_model(pattern="*system_topology.y*ml", mandatory=True)
 class SystemTopology(FlyncBaseModel):
     """
     Represents the system-wide topology consisting of external connections between ECUs.

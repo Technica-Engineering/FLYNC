@@ -3,7 +3,7 @@ import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
 import pydantic
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 
 
 class IntegrityWithoutConfidentiality(FlyncBaseModel):
@@ -50,6 +50,7 @@ DiscriminatedCipher = Annotated[
 ]
 
 
+@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="macsec_config")
 class MacsecConfig(FlyncBaseModel):
     """
     Configuration for MACsec (Media Access Control Security).

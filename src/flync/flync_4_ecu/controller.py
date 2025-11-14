@@ -1,34 +1,37 @@
+from typing import TYPE_CHECKING, ClassVar, Dict, List, Literal, Optional, Union
+
 from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
     ConfigDict,
+    Field,
     PrivateAttr,
+    field_validator,
     model_validator,
 )
-import typing
-import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
-from ipaddress import IPv4Address, IPv6Address, ip_address
-import pydantic
+    pass
+
 import re
-from flync.base_model import FlyncBaseModel
-from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
-from flync.flync_4_tsn.timesync import PtpConfig
-from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
-from flync.flync_4_security.macsec import MacsecConfig
-from flync.flync_4_security.firewall import Firewall
-from flync.helper_models import UniqueName
+from ipaddress import IPv4Address, IPv6Address, ip_address
+
+import pydantic
+
+from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor
+from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_fdn.fdn import PDU
+from flync.flync_4_security.firewall import Firewall
+from flync.flync_4_security.macsec import MacsecConfig
+from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
+from flync.flync_4_tsn.timesync import PtpConfig
+from flync.helper_models import UniqueName
 
 # BASE CLASSES FOR CONTROLLER CONFIG
 
 
+@register_flync_model(
+    pattern="*ecus/*/controllers/*", multiple=True, yaml_key="virtual_interfaces"
+)
 class VirtualControllerInterface(FlyncBaseModel):
     """
     Represents a virtual interface on a controller.
@@ -83,6 +86,9 @@ class VirtualControllerInterface(FlyncBaseModel):
         return val_list
 
 
+@register_flync_model(
+    pattern="*ecus/*/controllers/*", multiple=True, yaml_key="interfaces"
+)
 class ControllerInterface(FlyncBaseModel, UniqueName):
     """
     Represents a physical controller interface including virtual interfaces and optional PTP configuration.
@@ -178,6 +184,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         return self
 
 
+@register_flync_model(pattern="*ecus/*/controllers/*", multiple=True)
 class Controller(FlyncBaseModel, UniqueName):
     """
     Represents a controller device that contains multiple interfaces.

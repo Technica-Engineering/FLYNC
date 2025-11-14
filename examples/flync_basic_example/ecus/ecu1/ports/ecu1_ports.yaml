@@ -7,9 +7,9 @@ ports:
       role: master
       autonegotiation: false
     mii_config:
-      type: RMII
+      type: rmii
       speed: 100
-      mode: PHY
+      mode: phy
 
   - name: ecu1_port2
     mdi_config:
@@ -19,6 +19,6 @@ ports:
       role: master
       autonegotiation: false
     mii_config:
-      type: RMII
+      type: rmii
       speed: 100
-      mode: PHY
+      mode: phy

@@ -3,12 +3,13 @@ import typing
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
 import pydantic, yaml
-from flync.base_model import FlyncBaseModel
+from flync.base_model import FlyncBaseModel, register_flync_model
 
 
+@register_flync_model("*info.y*ml")
 class Information(FlyncBaseModel):
     """
-    Metadata about the ECUs or the4 model
+    Metadata about the ECUs or the model
 
     **Parameters**:
         - **name** (str): name of the ECU/model
