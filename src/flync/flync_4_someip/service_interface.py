@@ -298,6 +298,10 @@ class SomeIPTimings(pydantic.BaseModel):
     SOME/IP timings configuration
     """
 
+    time_domain: int = pydantic.Field(
+        ge=0,
+        description="A unique ID for the SOMEIP/timings domain so that it can be imported in the services easily",
+    )
     debounce_time: int = pydantic.Field(
         ge=0,
         description="Debounce time in milliseconds: This time is applicable for all SOME/IP Messages like events, field notifiers, Method Request/Response, etc. ",
@@ -317,6 +321,18 @@ class SomeIPTimings(pydantic.BaseModel):
     sd_timings: SDTimings = pydantic.Field(
         description="SOME/IP-SD timings configuration"
     )
+
+    def load_from_folder(base_dir):
+        path_yaml = base_dir / "general" / "someip_timings.yml"
+        if not path_yaml.exists():
+            path_yaml = base_dir / "general" / "someip_timings.yaml"
+            if not path_yaml.exists():
+                return []
+        timings = []
+        with open(path_yaml, "r", encoding="utf-8") as file:
+            someip_times = yaml.load(file, yaml.SafeLoader)
+            timings.extend(someip_times["timing_profiles"])
+        return timings
 
 
 class SDConfig(pydantic.BaseModel):

@@ -1,7 +1,9 @@
 import pydantic_yaml
 from flync.flync_4_someip import ServiceInterface
 
-def test_ets():
-    ets_high: ServiceInterface = pydantic_yaml.parse_yaml_file_as(ServiceInterface, './examples/flync_basic_example/someip/ets.flync.yml')
-    assert ets_high.service_id == 0x101
 
+def test_ets():
+    ets_high: ServiceInterface = pydantic_yaml.parse_yaml_file_as(
+        ServiceInterface, "./examples/flync_basic_example/someip/ets.flync.yml"
+    )
+    assert ets_high.service_id == 0x101

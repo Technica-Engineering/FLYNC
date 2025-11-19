@@ -3,7 +3,7 @@ ports:
   - name: couplingPort_talker1
     silicon_port_no: 4
     default_vlan_id: 1
-    mii_config: null #integrated PHY
+    mii_config: null #integrated phy
     ptp_config:
         - domain_id: 0
           src_port_identity: 0x001122FFFFFF334477,4
@@ -28,7 +28,7 @@ ports:
   - name: couplingPort_talker2
     silicon_port_no: 3
     default_vlan_id: 1
-    mii_config: null #integrated PHY
+    mii_config: null #integrated phy
     ptp_config:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334477,3
@@ -54,7 +54,7 @@ ports:
   - name: couplingPort_switch2_ecu
     silicon_port_no: 2
     default_vlan_id: 1
-    mii_config: null #integrated PHY
+    mii_config: null #integrated phy
     ptp_config:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334477,2

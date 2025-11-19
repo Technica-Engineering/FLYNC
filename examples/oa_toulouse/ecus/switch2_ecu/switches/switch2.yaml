@@ -3,10 +3,10 @@ ports:
   - name: couplingPort_switch1_ecu
     silicon_port_no: 4
     default_vlan_id: 1
-    mii_config:  #external PHY
-      type: RGMII
+    mii_config:  #external phy
+      type: rgmii
       speed: 1000
-      mode: MAC
+      mode: mac
     ptp_config:
         - domain_id: 0
           src_port_identity: 0x001122FFFFFF334488,4
@@ -31,10 +31,10 @@ ports:
   - name: couplingPort_listener1
     silicon_port_no: 3
     default_vlan_id: 1
-    mii_config:  #external PHY
-      type: RMII
+    mii_config:  #external phy
+      type: rmii
       speed: 100
-      mode: MAC
+      mode: mac
     ptp_config:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334488,3
@@ -69,10 +69,10 @@ ports:
   - name: couplingPort_listener2
     silicon_port_no: 2
     default_vlan_id: 1
-    mii_config:  #external PHY
-      type: RMII
+    mii_config:  #external phy
+      type: rmii
       speed: 100
-      mode: MAC
+      mode: mac
     ptp_config:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334488,2

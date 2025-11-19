@@ -12,9 +12,8 @@ from flync.flync_4_someip.service_interface import (
     SDConfig,
     SomeIPConfig,
 )
+from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_metadata.info import Information
-from flync.flync_4_fdn.fdn import Channel
-from flync.flync_4_vsm.vsm import States
 import logging, yaml
 
 
@@ -88,28 +87,17 @@ def load_flync_metadata(base_dir) -> Information:
     return info
 
 
-def load_flync_vsm_states(base_dir):
-
+def load_general_config(base_dir):
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
+    general_config = None
     try:
-        states = States.load_from_folder(base_dir)
-        print(f"Successfully loaded VSM States")
+        general_config = FlyncGeneralConfig.load_from_folder(base_dir)
+        print(f"Successfully loaded General config")
     except Exception as e:
-        print(f"Validation error in VSM States: {e}")
-    return states
+        print(f"Validation error in General Config: {e}")
 
-
-def load_channels(base_dir):
-
-    if not isinstance(base_dir, Path):
-        base_dir = Path(base_dir)
-    try:
-        channels = Channel.load_from_folder(base_dir)
-        print(f"Successfully loaded Channels")
-    except Exception as e:
-        print(f"Validation error in Channels: {e}")
-    return channels
+    return general_config
 
 
 def parse_arguments():
@@ -129,8 +117,7 @@ def get_vsm_config(ecus):
                     for address in v_int.addresses:
                         for socket in address.sockets:
                             for deployment in socket.deployments:
-                                value = next(iter(deployment.values()))
-                                if value.deployment_type == "power_distributor":
+                                if deployment.deployment_type == "power_distributor":
                                     key = (
                                         ecu.name
                                         + "."
@@ -144,6 +131,7 @@ def get_vsm_config(ecus):
                                         + "."
                                         + socket.name
                                     )
+                                    value = deployment
                                     power_distributor_config.append({key: value})
 
             for interface in controller.interfaces:
@@ -151,8 +139,7 @@ def get_vsm_config(ecus):
                     for address in v_int.addresses:
                         for socket in address.sockets:
                             for deployment in socket.deployments:
-                                value = next(iter(deployment.values()))
-                                if value.deployment_type == "vsm_consumer":
+                                if deployment.deployment_type == "vsm_consumer":
                                     key = (
                                         ecu.name
                                         + "."
@@ -173,11 +160,12 @@ def get_vsm_config(ecus):
     for ecu in ecus:
         for controller in ecu.controllers:
             for interface in controller.interfaces:
-                for v_int in interface.virtual_interfaces:
-                    for address in v_int.addresses:
+                for vint in interface.virtual_interfaces:
+                    for address in vint.addresses:
                         for socket in address.sockets:
-                            if socket.vsm_master:
-                                interface.vsm_master_config = vsm_master_config
+                            for deployment in socket.deployments:
+                                if deployment.deployment_type == "vsm_master":
+                                    interface._vsm_master_config = vsm_master_config
     return ecus
 
 
@@ -207,15 +195,12 @@ def load_model(base_dir=None, args=None):
     # Fifth step: Parse the metadata
     info = load_flync_metadata(base_dir=base_dir)
 
-    # Sixth step. Parse the VSM states
-    states = load_flync_vsm_states(base_dir=base_dir)
+    # Sixth step. Parse the general configs
+    general = load_general_config(base_dir=base_dir)
 
-    # Seventh step, Parse the Channels
-    channels = load_channels(base_dir=base_dir)
-
-    # Eigth step: Make the FLYNC model
+    # Seventh step: Make the FLYNC model
     conf_model = FlyncModel.build_model(
-        ecus, system_topology, info, someipconfig, states=states, channels=channels
+        ecus, system_topology, info, someipconfig, general=general
     )
     return conf_model
 

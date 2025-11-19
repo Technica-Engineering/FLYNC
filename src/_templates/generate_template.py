@@ -49,7 +49,7 @@ mii_config_template = {
 }
 
 mdi_config_template = {
-    "mode": "base-t1 | base-t1s",
+    "mode": "base_t1 | base_t1s",
     "speed": "100 | 1000",
     "duplex": "full | half",
     "role": "master | slave",

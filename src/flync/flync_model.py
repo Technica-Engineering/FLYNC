@@ -13,23 +13,22 @@ from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_ecu.switch import Switch
 from flync.flync_4_metadata.info import Information
-from flync.flync_4_vsm.vsm import States
+from flync.flync_4_someip.service_interface import SomeIPConfig
+from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
+from flync.flync_4_vsm.vsm import VSMConfig
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_4_someip import ServiceInterface, SomeIPConfig
-from flync.flync_4_fdn.fdn import Channel
 
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
-    channels: List[Channel] = pydantic.Field(default=[])
     info: Information
     someip_config: SomeIPConfig = pydantic.Field(
         default=None, description="contains the SOME/IP config for the entire system."
     )
-    states: Optional[States] = pydantic.Field(default=None)
+    general: Optional[FlyncGeneralConfig] = pydantic.Field(default=None)
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,
         VlanEntry,
@@ -48,7 +47,7 @@ class FlyncModel(FlyncBaseModel):
         """
         validates the VSM config for the system
         """
-        VSMConfig.validate(self.ecus, self.states)
+        VSMConfig.validate(self.ecus, self.general.states)
         return self
 
     @pydantic.model_validator(mode="after")
@@ -66,18 +65,14 @@ class FlyncModel(FlyncBaseModel):
         system_topology: "SystemTopology",
         info: "Information",
         someipconfig: "SomeIPConfig",
-        states: "States",
-        channels: List["Channel"],
+        general: "FlyncGeneralConfig",
     ):
-        """Create a FlyncModel instance from ECUs and topology."""
-
         return cls(
             ecus=ecus,
             system_topology=system_topology,
             info=info,
             someip_config=someipconfig,
-            states=states,
-            channels=channels,
+            general=general,
         )
 
     def get_all_ecus(self):

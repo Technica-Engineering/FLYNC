@@ -652,7 +652,7 @@ def generate_system_uml(
 
                     """From here: Specific features enabled by command."""
 
-                    # Get the MACsec nodes
+                    # Get the macsec nodes
                     if show_macsec:
                         for port in ports:
                             # Check if port is a dictionary and has a name
@@ -828,7 +828,7 @@ def generate_system_uml(
                 )
                 for port_name in port_dict:
 
-                    # For MACsec config
+                    # For macsec config
                     if port_name in macsec_nodes.keys():
                         uml_lines.append(f"    [{port_name}] #Orange")
                         uml_lines.append(

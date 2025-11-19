@@ -1,48 +1,63 @@
 import pytest
-from flync.flync_model import Ecu, Controller, EcuPort, Switch, VlanEntry, Mii, Rmii, Sgmii, Rgmii,BaseT1
+from flync.flync_model import (
+    Ecu,
+    Controller,
+    EcuPort,
+    Switch,
+    VlanEntry,
+    Mii,
+    Rmii,
+    Sgmii,
+    Rgmii,
+    BaseT1,
+)
 from flync.flync_4_someip import ServiceInterface, SomeIpServiceDeployment
 
-def test_ecu_parsing_from_dicts(ecu_port: EcuPort,MII_entry):
+
+def test_ecu_parsing_from_dicts(ecu_port: EcuPort, MII_entry):
     ServiceInterface(name="s", service_id=1)
     kwargs = dict(
-        name = "test",
-        topology = {
+        name="test",
+        topology={
             "connections": [
                 {
                     "type": "ecu_port_to_switch_port",
                     "id": "1",
                     "ecu_port": "test_ecu_port",
-                    "switch_port": "b"
+                    "switch_port": "b",
                 },
             ]
         },
-        switches = [
+        switches=[
             dict(
                 name="a",
                 ports=[
-                    dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=Mii(mode="mac")),
-                    dict(name="c", silicon_port_no=1, default_vlan_id=1)
+                    dict(
+                        name="b",
+                        silicon_port_no=1,
+                        default_vlan_id=1,
+                        mii_config=Mii(mode="mac"),
+                    ),
+                    dict(name="c", silicon_port_no=1, default_vlan_id=1),
                 ],
-                vlans=[
-                    VlanEntry(name="vlan10", id=1, default_priority=1, ports=["a"])
-                ]
+                vlans=[VlanEntry(name="vlan10", id=1, default_priority=1, ports=["a"])],
             )
         ],
-        controllers= [],
+        controllers=[],
         ports=[
-            EcuPort(name='test_ecu_port',mdi_config=BaseT1(speed=100,role="slave"),mii_config = Mii(mode="phy"))   
+            EcuPort(
+                name="test_ecu_port",
+                mdi_config=BaseT1(speed=100, role="slave"),
+                mii_config=Mii(mode="phy"),
+            )
         ],
-        info={
-                'name': 'ecu1',
-                'date': '01.04.2025',
-                'version': '1.1'
-        }
+        info={"name": "ecu1", "date": "01.04.2025", "version": "1.1"},
     )
     # print(ecu_port_example)
     # assert isinstance(ecu_port_example,EcuPort)
-    print("JOb", kwargs)      
+    print("JOb", kwargs)
     ecu: Ecu = Ecu.model_validate(kwargs)
-    
+
     # test if connections[0].ecu_port belongs to our created Ecu
     # assert id(ecu.topology.connections[0].root.ecu_port) in [id(e) for e in ecu.ports]
     # switches = Switch.model_validate(

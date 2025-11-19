@@ -3,9 +3,9 @@ interfaces:
   - name: ecu1_controller1_iface1
     mac_address: 00:11:22:33:44:55
     mii_config:
-      type: RMII
+      type: rmii
       speed: 100
-      mode: PHY
+      mode: phy
     virtual_interfaces:
       - name: vlan10
         vlanid: 10

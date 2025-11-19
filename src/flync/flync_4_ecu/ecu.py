@@ -24,23 +24,15 @@ from pathlib import Path
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
 
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.port import EcuPort
-    from flync.flync_4_ecu.switch import Switch, SwitchPort
-    from flync.flync_4_ecu.controller import Controller
-    from flync.flync_4_ecu.internal_topology import InternalTopology
-from flync.flync_4_someip import (
-    SomeIpServiceProviderDeployment,
-    SomeIpServiceConsumerDeployment,
-    Ints,
-    AllTypes,
-)
-from flync.datatypes.ipaddress import SocketsTCP, SocketsUDP
-from flync.datatypes.ipaddress import SocketsTCP, SocketsUDP
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_metadata.info import Information
-from flync.flync_4_fdn.fdn import Channel, PDU
+from flync.flync_4_ecu.port import EcuPort
+from flync.flync_4_ecu.controller import Controller
+from flync.flync_4_ecu.switch import Switch
+from flync.flync_4_ecu.internal_topology import InternalTopology
+from flync.flync_4_ecu.sockets import SocketsTCP, SocketsUDP
+
 
 # BASE CLASS for ECU CONFIG
 
@@ -236,26 +228,29 @@ class Ecu(FlyncBaseModel, UniqueName):
 
     def add_sockets_to_ip(self, sockets):
 
-        for socket in sockets:
-
-            exists_ok = False
-            if socket["protocol"] == "tcp":
-                validated_socket = SocketsTCP.model_validate(socket)
-
-            else:
-                validated_socket = SocketsUDP.model_validate(socket)
-            for controller in self.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for ip_addr in v_int.addresses:
-                            if str(ip_addr.address) == socket["ip"]:
-                                ip_addr.sockets.append(validated_socket)
-                                exists_ok = True
-                                break
-            if not exists_ok:
-                raise ValueError(
-                    f"The IP {socket['ip']} for socket {validated_socket['name']} does not exist in ECU {self.name}"
-                )
+        for vlans in sockets:
+            for socket in vlans["sockets"]:
+                exists_ok = False
+                if socket["protocol"] == "tcp":
+                    validated_socket = SocketsTCP.model_validate(socket)
+                else:
+                    validated_socket = SocketsUDP.model_validate(socket)
+                for controller in self.controllers:
+                    for interface in controller.interfaces:
+                        for v_int in interface.virtual_interfaces:
+                            for ip_addr in v_int.addresses:
+                                if str(ip_addr.address) == socket["endpoint_address"]:
+                                    if v_int.name != vlans["vlan_name"]:
+                                        raise ValueError(
+                                            f"The endpoint address for the socket is not a part of the virtual_interace {vlans['vlan_name']}"
+                                        )
+                                    ip_addr.sockets.append(validated_socket)
+                                    exists_ok = True
+                                    break
+                if not exists_ok:
+                    raise ValueError(
+                        f"The IP {socket['endpoint_address']} for socket {validated_socket['name']} does not exist in ECU {self.name}"
+                    )
         return self
 
     def get_all_controllers(self):
@@ -300,22 +295,3 @@ class Ecu(FlyncBaseModel, UniqueName):
                 if switch.name == switch_name:
                     return switch
         return None  # Return None if not found
-
-
-from flync.flync_4_ecu import port, switch, controller, internal_topology
-from flync.flync_4_someip import deployment
-from flync.flync_4_metadata.info import Information
-
-Ecu.model_rebuild(
-    _types_namespace=dict(
-        EcuPort=port.EcuPort,
-        Switch=switch.Switch,
-        Controller=controller.Controller,
-        InternalTopology=internal_topology.InternalTopology,
-        SomeIpServiceConsumerDeployment=deployment.SomeIpServiceConsumerDeployment,
-        SomeIpServiceProviderDeployment=deployment.SomeIpServiceProviderDeployment,
-        info=Information,
-        Ints=Ints,
-        AllTypes=AllTypes,
-    )
-)

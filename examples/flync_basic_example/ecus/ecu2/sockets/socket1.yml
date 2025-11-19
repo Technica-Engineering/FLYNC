@@ -1,12 +1,13 @@
-ip: 10.0.0.2
-name: my_nice_socket
-port_no: 1234
-protocol: udp
-udp_options:
-  udp_cork: False
-deployments:
-  - vsm_consumer: 
-      deployment_type: vsm_consumer
+vlan_name: vlan10
+sockets:
+- endpoint_address: 10.0.0.2
+  name: my_nice_socket
+  port_no: 1234
+  protocol: udp
+  udp_options:
+    udp_cork: False
+  deployments:
+    - deployment_type: vsm_consumer
       efuse_id: 107
       control_bit_position: 18
       global_state_participant:
@@ -17,4 +18,4 @@ deployments:
       functional_state_requester: False
       class_id: C
       power_distributor_id: 100
-    
+  

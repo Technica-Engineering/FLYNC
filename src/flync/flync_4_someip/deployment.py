@@ -96,11 +96,11 @@ class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
     instance_id: typing.Annotated[int, pydantic.Field(gt=0, lt=0xFFFF)] = (
         pydantic.Field(description="The id of the service instance")
     )
-    multicast_endpoint: typing.Optional[MulticastEndpoint] = pydantic.Field(
+    find_service_multicast: typing.Optional[MulticastEndpoint] = pydantic.Field(
         description="a multicast endpoint", default=None
     )
-    someip_timings: SomeIPTimings = pydantic.Field(
-        description="SOME/IP configuration for consumer service deployment"
+    someip_timings_profile: int = pydantic.Field(
+        description="The SOME/IP timings profile ussed for the deployment."
     )
 
     @abc.abstractmethod

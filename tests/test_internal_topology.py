@@ -1,5 +1,11 @@
 import pytest
-from flync.flync_4_ecu.internal_topology import InternalTopology, EcuPortToSwitchPort,SwitchPortToSwitchPort,SwitchPortToControllerInterface
+from flync.flync_4_ecu.internal_topology import (
+    InternalTopology,
+    EcuPortToSwitchPort,
+    SwitchPortToSwitchPort,
+    SwitchPortToControllerInterface,
+)
+
 
 def test_internal_topology_chooses_ecu_port_to_switch_port_if_type_expected():
     kwargs = {
@@ -8,12 +14,13 @@ def test_internal_topology_chooses_ecu_port_to_switch_port_if_type_expected():
                 "type": "ecu_port_to_switch_port",
                 "id": "1",
                 "ecu_port": "a",
-                "switch_port": "b"
+                "switch_port": "b",
             }
         ]
     }
     st = InternalTopology.model_validate(kwargs)
     assert isinstance(st.connections[0].root, EcuPortToSwitchPort)
+
 
 def test_internal_topology_chooses_switch_port_to_controller_interface_if_type_expected():
     kwargs = {
@@ -22,12 +29,13 @@ def test_internal_topology_chooses_switch_port_to_controller_interface_if_type_e
                 "type": "switch_port_to_controller_interface",
                 "id": "1",
                 "switch_port": "a",
-                "controller_interface": "b"
+                "controller_interface": "b",
             }
         ]
     }
     st = InternalTopology.model_validate(kwargs)
     assert isinstance(st.connections[0].root, SwitchPortToControllerInterface)
+
 
 def test_internal_topology_chooses_switch_to_switch_same_ecu_if_type_expected():
     kwargs = {
@@ -36,7 +44,7 @@ def test_internal_topology_chooses_switch_to_switch_same_ecu_if_type_expected():
                 "type": "switch_to_switch_same_ecu",
                 "id": "1",
                 "switch_port": "a",
-                "switch2_port": "b"
+                "switch2_port": "b",
             }
         ]
     }

@@ -14,6 +14,7 @@ from py2puml.parsing.parseclassconstructor import parse_class_constructor
 from py2puml.parsing import compoundtypesplitter
 from flync.ecu.ecu import Ecu
 
+
 def inspect_static_attributes(
     class_type: Type,
     class_type_fqn: str,
@@ -29,12 +30,15 @@ def inspect_static_attributes(
     # defines the class being inspected
     definition_attrs = []
     uml_class = UmlClass(
-        name=class_type.__name__, fqn=class_type_fqn, attributes=definition_attrs, is_abstract=isabstract(class_type)
+        name=class_type.__name__,
+        fqn=class_type_fqn,
+        attributes=definition_attrs,
+        is_abstract=isabstract(class_type),
     )
     domain_items_by_fqn[class_type_fqn] = uml_class
     # investigate_domain_definition(class_type)
 
-    type_annotations = getattr(class_type, '__annotations__', None)
+    type_annotations = getattr(class_type, "__annotations__", None)
     if type_annotations is not None:
         # stores only once the compositions towards the same class
         relations_by_target_fqdn: Dict[str:UmlRelation] = {}
@@ -44,27 +48,33 @@ def inspect_static_attributes(
         # builds the definitions of the class attrbutes and their relationships by iterating over the type annotations
         for attr_name, attr_class in type_annotations.items():
             attr_raw_type = str(attr_class)
-            concrete_type_match = inspectclass.CONCRETE_TYPE_PATTERN.search(attr_raw_type)
+            concrete_type_match = inspectclass.CONCRETE_TYPE_PATTERN.search(
+                attr_raw_type
+            )
             # basic type
             if concrete_type_match:
                 concrete_type = concrete_type_match.group(1)
                 # appends a composition relationship if the attribute is a class from the inspected domain
                 if attr_class.__module__.startswith(root_module_name):
                     attr_type = attr_class.__name__
-                    attr_fqn = f'{attr_class.__module__}.{attr_class.__name__}'
-                    relations_by_target_fqdn[attr_fqn] = UmlRelation(uml_class.fqn, attr_fqn, RelType.COMPOSITION)
+                    attr_fqn = f"{attr_class.__module__}.{attr_class.__name__}"
+                    relations_by_target_fqdn[attr_fqn] = UmlRelation(
+                        uml_class.fqn, attr_fqn, RelType.COMPOSITION
+                    )
                 else:
                     attr_type = concrete_type
             # compound type (tuples, lists, dictionaries, etc.)
-            elif 'typing.Literal' in attr_raw_type:
+            elif "typing.Literal" in attr_raw_type:
                 continue
             else:
-                attr_type, full_namespaced_definitions = shorten_compound_type_annotation(
-                    attr_raw_type, module_resolver
+                attr_type, full_namespaced_definitions = (
+                    shorten_compound_type_annotation(attr_raw_type, module_resolver)
                 )
                 relations_by_target_fqdn.update(
                     {
-                        attr_fqn: UmlRelation(uml_class.fqn, attr_fqn, RelType.COMPOSITION)
+                        attr_fqn: UmlRelation(
+                            uml_class.fqn, attr_fqn, RelType.COMPOSITION
+                        )
                         for attr_fqn in full_namespaced_definitions
                         if attr_fqn.startswith(root_module_name)
                     }
@@ -77,23 +87,29 @@ def inspect_static_attributes(
 
     return definition_attrs
 
+
 inspectclass.inspect_static_attributes = inspect_static_attributes
+
 
 def remove_forward_references(fr, mod):
     if "Ecu" in fr:
         return Ecu.__module__ + ".Ecu"
+
+
 # compoundtypesplitter.remove_forward_references = remove_forward_references
+
 
 def create_puml_main():
     print("creating puml")
     try:
-        with open('docs/flync.puml', 'w', encoding='utf8') as puml_file:
-            puml_file.writelines(py2puml('src/flync', 'flync'))
+        with open("docs/flync.puml", "w", encoding="utf8") as puml_file:
+            puml_file.writelines(py2puml("src/flync", "flync"))
     except Exception as e:
         print(e)
         raise
 
+
 from py2puml.py2puml import py2puml
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     create_puml_main()

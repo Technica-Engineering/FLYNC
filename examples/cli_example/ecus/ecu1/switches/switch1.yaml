@@ -4,9 +4,9 @@ ports:
   silicon_port_no: 4
   default_vlan_id: 1
   mii_config:
-    type: RMII
+    type: rmii
     speed: 100
-    mode: MAC
+    mode: mac
   ptp_config:
     cmlds_linkport_enabled: false
     ptp_ports:
@@ -58,9 +58,9 @@ ports:
   silicon_port_no: 7
   default_vlan_id: 1
   mii_config:
-    type: RMII
+    type: rmii
     speed: 100
-    mode: MAC
+    mode: mac
   ptp_config:
     cmlds_linkport_enabled: false
     ptp_ports:
@@ -89,9 +89,9 @@ ports:
   silicon_port_no: 2
   default_vlan_id: 1
   mii_config:
-    type: RMII
+    type: rmii
     speed: 100
-    mode: MAC
+    mode: mac
   ptp_config: null
   ingress_streams:
   traffic_classes:

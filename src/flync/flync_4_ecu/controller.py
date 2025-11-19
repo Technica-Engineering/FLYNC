@@ -17,11 +17,12 @@ from ipaddress import IPv4Address, IPv6Address, ip_address
 import pydantic
 
 from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_fdn.fdn import PDU
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
+
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
@@ -46,7 +47,7 @@ class VirtualControllerInterface(FlyncBaseModel):
     model_config = {"extra": "forbid"}
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv4AddressEntry, Ipv6AddressEntry]] = pydantic.Field()
+    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
     multicast: Optional[List[Union[IPv4Address, IPv6Address, str]]] = pydantic.Field([])
 
     @field_validator("multicast", mode="after")
@@ -123,7 +124,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     htb: Optional[HTBInstance] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
-    vsm_master_config: Optional[bool] = pydantic.Field(default=False)
+    _vsm_master_config: Optional[List] = PrivateAttr()
 
     @field_validator("mac_address")
     @classmethod
