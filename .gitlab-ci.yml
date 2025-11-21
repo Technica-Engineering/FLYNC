@@ -1,6 +1,9 @@
 variables:
   TWINE_USERNAME: gitlab-ci-token
   TWINE_PASSWORD: ${CI_JOB_TOKEN}
+  NEXUS_FLYNC_PASSWD: ${NEXUS_FLYNC_PASSWD}
+  NEXUS_FLYNC_USER: ${NEXUS_FLYNC_USER}
+  NEXUS_PUBLISH_URL: ${NEXUS_PUBLISH_URL}
 
 .base:
   image: python:3.11
@@ -149,7 +152,15 @@ deploy_gitlab:
   rules:
     - if: '$CI_COMMIT_TAG'
   script:
-    - poetry install --with docs
+    - poetry install --no-root --only  deploy
     - poetry run twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
-# todo
-# deploy_nexus
+
+deploy_nexus:
+  extends: .base
+  stage: deploy
+  needs: [build]
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  script:
+    - poetry install --no-root --only  deploy
+    - poetry run twine upload -u ${NEXUS_FLYNC_USER} -p ${NEXUS_FLYNC_PASSWD} --repository-url ${NEXUS_PUBLISH_URL} dist/* --verbose
