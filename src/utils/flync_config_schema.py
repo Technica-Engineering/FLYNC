@@ -1,10 +1,12 @@
-""" 
-Folder Schema to map the yaml config to the model classes.
+"""
+Schema to map the yaml config to the model classes.
 Each class in the model can be decorated with @register_flync_model and thus be added to the FLYNC_CONFIG_SCHEMA.
 The registry can then be used as an import: 'from flync.base_model import FLYNC_CONFIG_SCHEMA'.
 """
+
 from pydantic import BaseModel
 from typing import Type, Any, Optional
+
 
 class BaseSchemaEntry(BaseModel):
     """Schema Entry
@@ -16,7 +18,8 @@ class BaseSchemaEntry(BaseModel):
         madatory (bool, optional): True if the folder or file is mandatory.
         yaml_key (_type_, optional): Specific key inside a yaml file.
     """
-    pattern: str 
+
+    pattern: str
     model: Type[BaseModel]
     multiple: Optional[bool] = False
     mandatory: Optional[bool] = False
@@ -34,11 +37,7 @@ class SchemaRegistry:
 FLYNC_CONFIG_SCHEMA = SchemaRegistry()
 
 
-def register_flync_model(
-        pattern: Any, 
-        multiple=False, 
-        yaml_key=None,
-        mandatory=False):
+def register_flync_model(pattern: Any, multiple=False, yaml_key=None, mandatory=False):
     """This method can be used as a decorator for Flync classes.
 
     Args:
@@ -47,16 +46,17 @@ def register_flync_model(
         yaml_key (_type_, optional): Specific key inside a yaml file.
         madatory (bool, optional): True if the folder or file is mandatory.
     """
+
     def decorator(cls: Type[BaseModel]):
         entry = BaseSchemaEntry(
             pattern=pattern,
             model=cls,
             multiple=multiple,
             yaml_key=yaml_key,
-            mandatory=mandatory
+            mandatory=mandatory,
         )
-        
+
         FLYNC_CONFIG_SCHEMA.register(entry)
         return cls
-    return decorator
 
+    return decorator

@@ -77,6 +77,7 @@ Contents
    installation
    quickstart
    language_reference
+   tooling
    cli_documentation
    examples
    api_reference

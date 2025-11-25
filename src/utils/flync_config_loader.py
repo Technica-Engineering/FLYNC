@@ -1,6 +1,6 @@
 """
-Loader to create FLYNC Python Objects from a yaml file (or from a path containing yaml files).
-The loader utilizes the FLYNC_CONFIG_SCHEMA to map yaml to Flync Model.
+The internal tooling of FLYNC provides a loader that collects a YAML-configuration directory or file as well as all available models of FLYNC and returns FLYNC objects.
+Based on the FLYNC_CONFIG_SCHEMA the directory structure of the YAML-configuration is mapped to the correct Pydantic classes.
 """
 
 import fnmatch
@@ -8,17 +8,25 @@ from pathlib import Path
 
 from rich import print as rprint
 
-from utils.base_utils import get_yaml_paths, read_yaml
+from utils.base_utils import get_yaml_paths, read_yaml, FlyncModel
 from utils.flync_config_schema import FLYNC_CONFIG_SCHEMA
 
 DEBUG = False
 
 
-def _get_matches(files: list, pattern: str):
+def _get_matches(files: list, pattern: str) -> dict[str, FlyncModel]:
     return [f for f in files if fnmatch.fnmatch(f, pattern)]
 
 
 def load_flync_config(base_path: str):
+    """Load the Flync Configuration YAML from a path.
+
+    Args:
+        base_path (str): path to a directory of FLYNC configurations or to one FLYNC file.
+
+    Returns:
+        dict[str, FlyncModel]: Dictionary of name + Flync Object.
+    """
     rprint(f"Loading flync config from {base_path} ...")
     base_path = Path(base_path)
     all_files = get_yaml_paths(base_path)
