@@ -223,6 +223,7 @@ class Ecu(FlyncBaseModel, UniqueName):
             )
         )
         logger.info(f"Finished Parsing ECU: {ecu_name}")
+        print(sockets)
         ecu.add_sockets_to_ip(sockets)
         return ecu
 

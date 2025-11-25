@@ -49,7 +49,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
 
     model_config = {"extra": "forbid"}
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
-
+    _type: Literal['switch_port'] = PrivateAttr()
     name: str
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
@@ -90,9 +90,46 @@ class SwitchPort(FlyncBaseModel, UniqueName):
 
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
+        self._type = 'switch_port'
         return super().model_post_init(__context)
+    
+    def get_connected_components(self,flync):
+        """
+        Return the component connected  to the controller interface.
+        """       
+        for ecu in flync.ecus:
+            for connection in ecu.topology.connections:
+                if connection.root.type == 'switch_port_to_controller_interface' and connection.root.ecu_switch_port_name == self.name:
+                    return connection.root._iface
+                elif connection.root.type == 'switch_to_switch_same_ecu' and connection.root.switch2_port_name == self.name:
+                    return connection.root._ecu_switch_port
+                elif connection.root.type == 'switch_to_switch_same_ecu' and connection.root.ecu_switch_port_name == self.name:
+                    return connection.root._switch2_port
+                
+                elif connection.root.type == 'ecu_port_to_switch_port' and connection.root.switch_port_name == self.name:
+                    return connection.root._ecu_port
+                else:
+                    continue
+        #### can an interface be there without being connected to anything???????
+        return None
 
+    def get_switch(self,flync):
+        for ecu in flync.ecus:
+            for switch in ecu.switches:
+                for port in switch.ports:
+                    if port.name == self.name:
+                        return switch
 
+    def get_multicast_connected_ports(self,address,switch):
+        
+        for vlan in switch.vlans:
+            for addr in vlan.multicast:
+                if addr.address == address:
+                    if self.name in addr.ports:
+                        return addr.ports
+        return [] 
+    
+    
 class MulticastGroup(FlyncBaseModel):
     """
     Represents a multicast group configuration.
@@ -285,7 +322,11 @@ class Switch(FlyncBaseModel, UniqueName):
                                     f" EBS should be greater than max frame size. Ingress stream {ing.name}"
                                 )
                             if ing.policer.ebs < ing.policer.cbs:
-                                raise ValueError(
-                                    f" EBS should be greater than CBS. Ingress stream {ing.name}"
-                                )
-        return self
+                                raise ValueError(f" EBS should be greater than CBS. Ingress stream {ing.name}")
+        return self    
+    
+    def get_port_by_name(self,name):
+        for port in self.ports:
+            if port.name == name:
+                return port          
+                          

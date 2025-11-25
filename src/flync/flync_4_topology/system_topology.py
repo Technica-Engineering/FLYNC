@@ -237,18 +237,12 @@ class SystemTopology(FlyncBaseModel):
 
         topology_conns = []
         # Parse Topology (Single File Expected)
-        if not topology_path.exists():
-            raise FileNotFoundError("'topology' folder not found")
-
-        yaml_files = list(topology_path.glob("*.yaml")) + list(
-            topology_path.glob("*.yml")
-        )
-        logger.info(f"Found System Topology file: {[f.name for f in yaml_files]}")
-
-        if yaml_files:
-            with open(yaml_files[0], "r", encoding="utf-8") as file:
-                data = yaml.load(file, yaml.SafeLoader)
-                topology_conns = data.get("connections", [])
+        if topology_path.exists():
+            yaml_file = topology_path / "system_topology.yaml"
+            if yaml_file:
+                with open(yaml_file, "r", encoding="utf-8") as file:
+                    data = yaml.load(file, yaml.SafeLoader)
+                    topology_conns = data.get("connections", [])
 
         logger.info(f"Parsed Topology Connections: {topology_conns}")
 

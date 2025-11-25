@@ -152,11 +152,19 @@ SystemTopology
 ==============
 
 .. autoclass:: flync.flync_4_topology.system_topology.SystemTopology
+    
 
 ExternalConnection
 ==================
 
 .. autoclass:: flync.flync_4_topology.system_topology.ExternalConnection
+
+MulticastPaths
+==============
+
+
+.. autoclass:: flync.flync_4_topology.multicast_paths.MulticastConfig
+.. autoclass:: flync.flync_4_topology.multicast_paths.MulticastPaths
 
 ***********
 flync_4_tsn

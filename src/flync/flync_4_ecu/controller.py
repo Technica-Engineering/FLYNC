@@ -107,8 +107,11 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on interface egress queues.
         - **vsm_master** (bool | None): Flag indicating whether the interface acts as a Vehicle State Manager master.
     """
-
-    model_config = {"extra": "forbid"}
+    
+    model_config = {
+        "extra": "forbid" 
+    }
+    _type: Literal['controller_interface'] = PrivateAttr()
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
@@ -126,7 +129,12 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     _vsm_master_config: Optional[List] = PrivateAttr()
 
-    @field_validator("mac_address")
+    def model_post_init(self, __context):
+        self.__class__._INSTANCES[self.name] = self
+        self._type = 'controller_interface'
+        return super().model_post_init(__context)
+    
+    @field_validator('mac_address')
     @classmethod
     def validate_mac_address(cls, value):
         """
@@ -183,10 +191,44 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
             htb = self.htb
             htb.validate(self.name, controller_name)
         return self
+    
+    def get_controller(self, flync):
+        """
+        Returns the controller that the interface is a part of
+        """
+        for ctrl in flync.get_all_controllers():
+            for interface in ctrl.interfaces:
+                if interface.name == self.name:
+                    return ctrl
+        raise ValueError("Fatal Error: The interface is not a part of any controller")
+    
+    def get_connected_components(self, flync):
+        """
+        Return the component connected  to the controller interface.
+        """       
+        for ecu in flync.ecus:
+            for connection in ecu.topology.connections:
+                if connection.root.type == 'ecu_port_to_controller_interface' and connection.root.iface_name == self.name:
+                    return connection.root._ecu_port
+                elif connection.root.type == 'switch_port_to_controller_interface'  and connection.root.iface_name == self.name:
+                    return connection.root._ecu_switch_port
+                elif connection.root.type == 'controller_interface_to_controller_interface'  and connection.root.ecu_iface1_name == self.name:
+                    return connection.root._ecu_iface2
+                elif connection.root.type == 'controller_interface_to_controller_interface'  and connection.root.ecu_iface2_name == self.name:
+                    return connection.root._ecu_iface1
+                else:
+                    continue
+        #### can an interface be there without being connected to anything???????
+        return None
+    
+    def get_other_interfaces(self,flync):
+        
+        for controller in flync.get_all_controllers():
+            for interface in controller.interfaces:
+                if interface.name == self.name:
+                    return controller.interfaces               
 
-
-@register_flync_model(pattern="*ecus/*/controllers/*", multiple=True)
-class Controller(FlyncBaseModel, UniqueName):
+class Controller(FlyncBaseModel,UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 

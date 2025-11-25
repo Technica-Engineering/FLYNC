@@ -12,11 +12,6 @@ from .base import FlyncDocument
 if typing.TYPE_CHECKING:
     from flync.flync_model import Ecu
 
-SERVICE_OBJ_OR_TUPLE = (
-    ServiceInterface
-    | typing.Annotated[str, pydantic.Field(pattern=r"__anchor__!!!service_0x\d+_\d+")]
-)
-
 
 # TODO: move this to a more generic flync-extension later
 class _Layer4Endpoint(pydantic.BaseModel, abc.ABC):

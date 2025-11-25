@@ -16,23 +16,27 @@ from flync.flync_4_metadata.info import Information
 from flync.flync_4_someip.service_interface import SomeIPConfig
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_vsm.vsm import VSMConfig
+from flync.flync_4_someip.service_interface import SomeIPConfig
+from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
+from flync.flync_4_vsm.vsm import VSMConfig
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
-
+from flync.flync_4_someip import ServiceInterface,SomeIPConfig
+from flync.flync_4_topology.multicast_paths import MulticastConfig,MulticastPaths
 
 # BASE CLASS FOR FLYNC MODEL
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
     system_topology: SystemTopology
     info: Information
-    someip_config: SomeIPConfig = pydantic.Field(
-        default=None, description="contains the SOME/IP config for the entire system."
-    )
-    general: Optional[FlyncGeneralConfig] = pydantic.Field(default=None)
-    _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
-        VirtualControllerInterface,
-        VlanEntry,
-    )
+    general: FlyncGeneralConfig
+    someip_config: SomeIPConfig \
+        = pydantic.Field(
+            default=None, 
+            description="contains the SOME/IP config for the entire system.")
+    multicast_paths: Optional[MulticastConfig] = pydantic.Field(default = None)
+    
+    _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (VirtualControllerInterface, VlanEntry)
 
     @pydantic.model_validator(mode="after")
     def post_validation(self, info):
@@ -40,6 +44,7 @@ class FlyncModel(FlyncBaseModel):
         allows the children attributes to access ._ecu
         """
         self.system_topology.validate(self)
+        MulticastConfig.validate(self)
         return self
 
     @pydantic.model_validator(mode="after")
@@ -66,6 +71,7 @@ class FlyncModel(FlyncBaseModel):
         info: "Information",
         someipconfig: "SomeIPConfig",
         general: "FlyncGeneralConfig",
+        multicast_paths: "MulticastPaths"
     ):
         return cls(
             ecus=ecus,
@@ -73,6 +79,7 @@ class FlyncModel(FlyncBaseModel):
             info=info,
             someip_config=someipconfig,
             general=general,
+            multicast_paths=multicast_paths
         )
 
     def get_all_ecus(self):
@@ -99,10 +106,24 @@ class FlyncModel(FlyncBaseModel):
         for ecu in self.ecus:
             ecu_ports.extend(ecu.get_all_ports())
         return ecu_ports
+    
+    def get_all_ecu_ports_by_name(self) -> typing.Dict[str, 'EcuPort']:
+        return { e.name: e for e in self.get_all_ecu_ports() }
+    
+    def get_interface_by_name(self, name):
+        return next((interface for interface in self.get_all_interfaces() if interface.name == name), None)
 
-    def get_all_ecu_ports_by_name(self) -> typing.Dict[str, "EcuPort"]:
-        return {e.name: e for e in self.get_all_ecu_ports()}
-
+    
+    def get_all_interfaces(self):
+        return [iface for controller in self.get_all_controllers() for iface in controller.interfaces]
+    
+    def get_all_interfaces_names(self):
+        """ Return all the controller interface names"""
+        all_interfaces = []
+        for ecu in self.get_all_ecus():
+            all_interfaces.extend(self.get_interfaces_for_ecu(ecu))
+        return all_interfaces
+    
     def get_interfaces_for_ecu(self, ecu_name: str):
         """Return a list of all interfaces for a given ECU."""
         ecu = self.get_ecu_by_name(ecu_name)

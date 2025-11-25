@@ -25,8 +25,8 @@ class EcuPort(FlyncBaseModel, UniqueName):
 
     model_config = {"extra": "forbid"}
     _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
-    _FOLDER_NAME: ClassVar[str] = "Ports"
-    type: Literal["Port"] = "Port"
+    _FOLDER_NAME: ClassVar[str] = 'Ports'
+    _type: Literal['ecu_port'] = PrivateAttr()
     name: str
     mdi_config: Union[BaseT1, BaseT1S, BaseT] = pydantic.Field(
         default_factory=BaseT1, discriminator="mode", description="how to use this"
@@ -45,8 +45,32 @@ class EcuPort(FlyncBaseModel, UniqueName):
 
     def model_post_init(self, __context):
         EcuPort._INSTANCES[self.name] = self
+        self._type = 'ecu_port'
         return super().model_post_init(__context)
 
     @classmethod
     def parse_folder(cls, root):
         os.path.join(root, cls._FOLDER_NAME)
+    
+    def get_connected_components(self,flync):
+        """
+        Return the component connected  to the controller interface.
+        """       
+        comp_list = []
+        for ecu in flync.ecus:
+            for connection in ecu.topology.connections:
+                if connection.root.type == 'ecu_port_to_controller_interface' and connection.root.ecu_port_name == self.name:
+                    comp_list.append(connection.root._iface)
+                elif connection.root.type == 'ecu_port_to_switch_port' and connection.root.ecu_port_name == self.name:
+                    comp_list.append(connection.root._switch_port)
+                else:
+                    continue
+        #### can an ECU port be there without being connected to anything???????
+        for connection in flync.system_topology.connections:
+            if connection.ecu1_port_name == self.name:
+                comp_list.append(connection._ecu2_port)
+            elif connection.ecu2_port_name == self.name:
+                comp_list.append(connection._ecu1_port)
+        return comp_list
+        
+

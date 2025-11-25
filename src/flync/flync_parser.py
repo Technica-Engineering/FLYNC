@@ -13,9 +13,11 @@ from flync.flync_4_someip.service_interface import (
     SomeIPConfig,
 )
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
+from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_metadata.info import Information
-import logging, yaml
-
+from flync.flync_4_vsm.vsm import States
+from flync. flync_4_topology.multicast_paths import MulticastConfig
+import logging,yaml
 
 def load_ecus(base_dir) -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
@@ -85,6 +87,16 @@ def load_flync_metadata(base_dir) -> Information:
     except Exception as e:
         print(f"Validation error in Metadata: {e}")
     return info
+def load_multicast_paths(base_dir):
+    if not isinstance(base_dir,Path):
+        base_dir = Path(base_dir)
+    general_config = None
+    try:
+        multicast_paths = MulticastConfig.load_from_folder(base_dir)
+        print(f"Successfully loaded Multicast Paths")
+    except ValidationError as e:
+        print(f"Validation error in multicast paths : {e}")
+    return multicast_paths
 
 
 def load_general_config(base_dir):
@@ -132,6 +144,7 @@ def get_vsm_config(ecus):
                                         + socket.name
                                     )
                                     value = deployment
+                                    value = deployment
                                     power_distributor_config.append({key: value})
 
             for interface in controller.interfaces:
@@ -153,10 +166,10 @@ def get_vsm_config(ecus):
                                         + "."
                                         + socket.name
                                     )
+                                    value = deployment
                                     vsm_master_config.append({key: value})
     power_distributor = {"power_distributor": power_distributor_config}
     vsm_master_config.append(power_distributor)
-    print(vsm_master_config)
     for ecu in ecus:
         for controller in ecu.controllers:
             for interface in controller.interfaces:
@@ -166,10 +179,22 @@ def get_vsm_config(ecus):
                             for deployment in socket.deployments:
                                 if deployment.deployment_type == "vsm_master":
                                     interface._vsm_master_config = vsm_master_config
+                            for deployment in socket.deployments:
+                                if deployment.deployment_type == "vsm_master":
+                                    interface._vsm_master_config = vsm_master_config
     return ecus
 
+def load_multicast_paths(base_dir):
+    if not isinstance(base_dir,Path):
+        base_dir = Path(base_dir)
+    try:
+        multicast_paths = MulticastConfig.load_from_folder(base_dir)
+        print(f"Successfully loaded Multicast Paths")
+    except ValidationError as e:
+        print(f"Validation error in multicast paths : {e}")
+    return multicast_paths
 
-def load_model(base_dir=None, args=None):
+def load_model(base_dir =None,args=None):
     """Main function to load all ECUs and system topology, and validate the input model"""
 
     if base_dir is not None:
@@ -197,12 +222,17 @@ def load_model(base_dir=None, args=None):
 
     # Sixth step. Parse the general configs
     general = load_general_config(base_dir=base_dir)
+    # Sixth step. Parse the general configs
+    general = load_general_config(base_dir=base_dir)
 
-    # Seventh step: Make the FLYNC model
-    conf_model = FlyncModel.build_model(
-        ecus, system_topology, info, someipconfig, general=general
-    )
+    #Seventh Parse the multicast paths.
+    
+    multicast_paths = load_multicast_paths(base_dir = base_dir)
+    
+    # Eighth step: Make the FLYNC model
+    conf_model = FlyncModel.build_model(ecus, system_topology,info,someipconfig,general,multicast_paths)
     return conf_model
+
 
 
 if __name__ == "__main__":
