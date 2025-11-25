@@ -102,22 +102,26 @@ class ExternalConnection(FlyncBaseModel):
                 and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.switch_port
+                comp1_sw_co = "Switch " + c.root.switch_port.get_switch(flync_model).name
             if (
                 c.root.type == "ecu_port_to_controller_interface"
                 and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.iface
+                comp1_sw_co = "Controller " + c.root.iface.get_controller(flync_model).name
         for c in self.ecu2_port.ecu.topology.connections:
             if (
                 c.root.type == "ecu_port_to_switch_port"
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.switch_port
+                comp2_sw_co = "Switch " + c.root.switch_port.get_switch(flync_model).name
             if (
                 c.root.type == "ecu_port_to_controller_interface"
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.iface
+                comp2_sw_co = "Controller " + c.root.iface.get_controller(flync_model).name
 
         ptp_config_1 = comp1.ptp_config
         ptp_config_2 = comp2.ptp_config
@@ -126,7 +130,7 @@ class ExternalConnection(FlyncBaseModel):
             ptp_config_2 and ptp_config_1 is None
         ):
             raise ValueError(
-                f"Incompatible PTP config. PTP config not present in {comp1.name} of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}"
+                f"Incompatible PTP config. PTP config not present in {comp1._type} - {comp1.name}  of {self._ecu1_port.ecu.name} or {comp2.name} of {self._ecu2_port.ecu.name}"
             )
 
         if ptp_config_1 and ptp_config_2:
@@ -138,11 +142,11 @@ class ExternalConnection(FlyncBaseModel):
                 port_2 = next((p for p in ptp_ports_2 if p.domain_id == domain), None)
                 if port_2 is None:
                     raise ValueError(
-                        f"Incompatible PTP Config: Domain {domain} not present in {comp2.name} of {self._ecu2_port.name}"
+                        f"Incompatible PTP Config: Domain {domain} not present in {comp1._type} - {comp2.name} of {self._ecu2_port.name}"
                     )
                 if port_1.sync_config.type == port_2.sync_config.type:
                     raise ValueError(
-                        f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}"
+                        f"Incompatible PTP Config: Domain ID {domain} in {comp1._type}  -  {comp1.name} of {comp1_sw_co} of {self._ecu1_port.ecu.name} and {comp2.name} of {self._ecu2_port.name}"
                     )
 
             for port_2 in ptp_ports_2:
@@ -150,11 +154,11 @@ class ExternalConnection(FlyncBaseModel):
                 port_1 = next((p for p in ptp_ports_1 if p.domain_id == domain), None)
                 if port_1 is None:
                     raise ValueError(
-                        f"Incompatible PTP Config: Domain {domain} not present in {comp1.name} of {self._ecu1_port.name}"
+                        f"Incompatible PTP Config: Domain {domain} not present in {comp1._type} - {comp1.name} of {self._ecu1_port.name}"
                     )
                 if port_2.sync_config.type == port_1.sync_config.type:
                     raise ValueError(
-                        f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}"
+                        f"Incompatible PTP Config: Domain ID {domain} in {comp1.name} {comp1._type} - of {self._ecu1_port.name} and {comp2.name} of {self._ecu2_port.name}"
                     )
 
             if (

@@ -8,12 +8,14 @@ ports:
       speed: 1000
       mode: mac
     ptp_config:
+      cmlds_linkport_enabled: false
+      ptp_ports:
         - domain_id: 0
-          src_port_identity: 0x001122FFFFFF334488,4
+          src_port_identity: 0x001122FFFFFF3344,1
           sync_config:
             type: time_receiver
             sync_timeout: 3
-            followup_timeout: 10
+            sync_followup_timeout: 10
     ingress_streams: null
     traffic_classes:
       - name: default
@@ -36,6 +38,8 @@ ports:
       speed: 100
       mode: mac
     ptp_config:
+      cmlds_linkport_enabled: false
+      ptp_ports:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334488,3
         sync_config:
@@ -52,8 +56,6 @@ ports:
         selection_mechanisms:
           type: cbs
           idleslope: 70000
-          hilimit: 800
-          lolimit: -400
       - name: default
         priority: 2
         frame_priority_values: [1, 2, 4, 5, 6, 7]
@@ -74,6 +76,8 @@ ports:
       speed: 100
       mode: mac
     ptp_config:
+      cmlds_linkport_enabled: false
+      ptp_ports:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334488,2
         sync_config:
@@ -90,8 +94,6 @@ ports:
         selection_mechanisms:
           type: cbs
           idleslope: 55000
-          hilimit: 800
-          lolimit: -400
       - name: default
         priority: 2
         frame_priority_values: [1, 2, 4, 5, 6, 7]

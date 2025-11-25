@@ -43,7 +43,7 @@ def ipv6_address_endpoint():
 @pytest.fixture(scope="session")
 def CBSShaper_entry():
     CBSShaper_entry = CbsShaper(
-        type="cbs", idleslope=200000, hilimit=400000, lolimit=-100000
+        type="cbs", idleslope=200000
     )
     yield CBSShaper_entry
 

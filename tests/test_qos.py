@@ -229,8 +229,6 @@ def test_negative_cbs_shaper_idleslop_greater_than_link_speed(vlan_entry, MII_en
     cbs_shaper_example = {
         "type": "cbs",
         "idleslope": 2000000,
-        "hilimit": 400000,
-        "lolimit": -100000,
     }
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
@@ -257,8 +255,6 @@ def test_positive_hilimit_lolimit_differenece_greater_than_max_frame_size(
     cbs_shaper_example = {
         "type": "cbs",
         "idleslope": 10000,
-        "hilimit": 152,
-        "lolimit": -152,
     }
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
@@ -282,8 +278,6 @@ def test_negative_hilimit_ceil(vlan_entry, MII_entry):
     cbs_shaper_example = {
         "type": "cbs",
         "idleslope": 100000,
-        "hilimit": 400000,
-        "lolimit": -100000,
     }
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
@@ -308,8 +302,6 @@ def test_negative_lolimit_ceil(vlan_entry, MII_entry):
     cbs_shaper_example = {
         "type": "cbs",
         "idleslope": 100000,
-        "hilimit": 1520,
-        "lolimit": -100000,
     }
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
@@ -336,8 +328,6 @@ def test_negative_traffic_class_containing_ipv_should_be_defined_on_atleast_one_
     cbs_shaper_example = {
         "type": "cbs",
         "idleslope": 100000,
-        "hilimit": 1520,
-        "lolimit": -1520,
     }
     traffic_class_example = {
         "name": "Low_Priority_Traffic",

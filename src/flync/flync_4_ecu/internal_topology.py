@@ -178,23 +178,6 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
                             f"Idleslope cannot be more than link speed. Switch Port {self.switch_port.name} of {ecu.name}"
                         )
 
-                    hilimit = tr.selection_mechanisms.hilimit
-                    lolimit = tr.selection_mechanisms.lolimit
-                    if (hilimit - lolimit) * 1000 < 1522:
-                        raise ValueError(
-                            f"Hilimit - lolimit should be greater than max frame size. Switch Port {self.switch_port.name} of {ecu.name}"
-                        )
-                    hilimit_ceil = idleslope / (speed * 1000) * 1522
-                    if hilimit > hilimit_ceil:
-                        raise ValueError(
-                            f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}"
-                        )
-                    lolimit_ceil = (idleslope - speed * 1000) / (speed * 1000) * 1522
-                    if lolimit < lolimit_ceil:
-                        raise ValueError(
-                            f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}"
-                        )
-
         # Once everything is validated, copy MDI config to Switch Port from ECU Port.
         self.switch_port.copy_mdi_config_to_switch(self.ecu_port.mdi_config)
 

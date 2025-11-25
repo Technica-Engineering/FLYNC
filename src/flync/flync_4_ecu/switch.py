@@ -114,7 +114,9 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         return None
 
     def get_switch(self,flync):
+
         for ecu in flync.ecus:
+            print(ecu)
             for switch in ecu.switches:
                 for port in switch.ports:
                     if port.name == self.name:
@@ -227,27 +229,6 @@ class Switch(FlyncBaseModel, UniqueName):
                         if idleslope > port.mii_config.speed * 1000:
                             raise ValueError(
                                 f"Idleslope cannot be more than link speed. Port {port.name}"
-                            )
-                        hilimit = tr.selection_mechanisms.hilimit
-                        lolimit = tr.selection_mechanisms.lolimit
-                        if (hilimit - lolimit) * 1000 < 1522:
-
-                            raise ValueError(
-                                f"Hilimit - lolimit should be greater than max frame size. Port {port.name} "
-                            )
-                        hilimit_ceil = idleslope / (port.mii_config.speed * 1000) * 1522
-                        if hilimit > hilimit_ceil:
-                            raise ValueError(
-                                f"Hilimit should be less than (IdleSlope / LinkRate) * MaxFrameSize {hilimit_ceil}"
-                            )
-                        lolimit_ceil = (
-                            (idleslope - port.mii_config.speed * 1000)
-                            / (port.mii_config.speed * 1000)
-                            * 1522
-                        )
-                        if lolimit < lolimit_ceil:
-                            raise ValueError(
-                                f"Lolimit should be greater  than (sendslope / LinkRate) * MaxFrameSize {lolimit_ceil}"
                             )
 
                     # Check if internal priority value of traffic classes is defined in ingress streams

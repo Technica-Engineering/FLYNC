@@ -1,5 +1,4 @@
 name: switch1_ecu_controller
-power_distributor_config: null
 interfaces:
   - name: switch1_ecu_controller_iface1
     mac_address: 00:11:22:33:44:77
@@ -13,7 +12,5 @@ interfaces:
         multicast: []
     ptp_config: null
     htb: null
-    vsm_consumer_config: null
     macsec_config: null
     firewall: null
-    vsm_master: True

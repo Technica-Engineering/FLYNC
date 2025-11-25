@@ -1,5 +1,4 @@
 name: talker1_controller
-power_distributor_config: null
 interfaces:
   - name: talker1_controller_iface1
     mac_address: 00:11:22:33:44:55
@@ -18,6 +17,8 @@ interfaces:
             ipv4netmask: 255.255.255.0
         multicast: []
     ptp_config:
+      cmlds_linkport_enabled: false
+      ptp_ports:
       - domain_id: 0
         src_port_identity: 0x001122FFFFFF334455,0
         sync_config:
@@ -25,8 +26,3 @@ interfaces:
           log_tx_period: -3
           two_step: true
           tlv: []
-    htb: null
-    vsm_consumer_config: null
-    macsec_config: null
-    firewall: null
-    vsm_master: True

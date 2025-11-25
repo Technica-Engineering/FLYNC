@@ -44,7 +44,8 @@ class FlyncModel(FlyncBaseModel):
         allows the children attributes to access ._ecu
         """
         self.system_topology.validate(self)
-        MulticastConfig.validate(self)
+        if self.multicast_paths is not None:
+            MulticastConfig.validate(self)
         return self
 
     @pydantic.model_validator(mode="after")

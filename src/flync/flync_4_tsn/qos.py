@@ -61,8 +61,6 @@ class CbsShaper(FlyncBaseModel):
     model_config = {"extra": "forbid"}
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
-    hilimit: int = pydantic.Field(..., ge=0, le=1000000000)
-    lolimit: int = pydantic.Field(..., ge=-1000000000, le=0)
 
 
 class FrameFilter(FlyncBaseModel):

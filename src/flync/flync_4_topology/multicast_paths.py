@@ -68,11 +68,13 @@ class MulticastConfig(FlyncBaseModel):
     paths: list [MulticastPaths]    
     def load_from_folder(base_dir):
         path_yaml=base_dir / "topology"  / "multicast_paths.yml"
-        if path_yaml:
+        if path_yaml.exists():
             with open(path_yaml, "r", encoding="utf-8") as file:
                 multicast_paths = yaml.load(file, yaml.SafeLoader)
                 
             return multicast_paths
+        else:
+            return None
     
     
         
@@ -157,7 +159,6 @@ class MulticastConfig(FlyncBaseModel):
             print(f"Multicast Path validated {address}")
             for component in connected_components:
                 print(component.name, "--->")
-            print(mcast_path.get_ecu_ports())
                 
             
             

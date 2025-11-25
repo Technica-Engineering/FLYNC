@@ -216,7 +216,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                 controllers=controllers,
                 ports=ecu_ports,
                 switches=(
-                    switches if switches else None
+                    switches
                 ),  # Avoid empty lists if no switches
                 topology=int_topology,
                 info=metadata,

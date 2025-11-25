@@ -27,19 +27,18 @@ interfaces:
     htb: 
       root_id: "1:"  
       default_class: 11
-      child: 
+      child_classes: 
         - classid: 11
           rate: 5
           ceil: 10
-          prio: 2
-          frame_filter:
+          filter:
             - src_ipv4: 19.2.2.2
-          child_class:
+              prio: 1
+          child_classes:
         - classid: 12
           rate: 5
           ceil: 10
-          prio: 2
-          frame_filter:
+          filter:
             - src_ipv4: 19.2.2.1
-          child_class: 
-
+              prio: 2
+          child_classes: 

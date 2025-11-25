@@ -53,8 +53,6 @@ ports:
       selection_mechanisms:
         type: cbs
         idleslope: 20000
-        hilimit: 300
-        lolimit: -1000
   macsec_config: 
       vlan_bypass:
         - 63
@@ -103,8 +101,6 @@ ports:
     selection_mechanisms:
       type: cbs
       idleslope: 10000
-      hilimit: 100
-      lolimit: -1000
   macsec_config: 
       vlan_bypass:
         - 63
