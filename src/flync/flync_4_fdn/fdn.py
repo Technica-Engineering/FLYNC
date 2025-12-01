@@ -12,6 +12,7 @@ from typing import List, Optional, Union
 import pydantic
 from flync.base_model import FlyncBaseModel
 from ipaddress import IPv4Address, IPv6Address
+from flync.flync_4_signal.can import CANBus
 
 
 class nPDU_Ethernet(FlyncBaseModel):

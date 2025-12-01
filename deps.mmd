@@ -1,14 +1,41 @@
 classDiagram
 
-    class Rmii {
-        type: Literal['RMII'] = 'RMII'
-        speed: Literal[100, 10] = 100
-        mode: Literal['MAC', 'PHY']
+    class BaseT {
+        mode: Literal['base_t'] = 'base_t'
+        speed: Literal[100, 1000]
+        duplex: Literal['full'] = 'full'
+        autonegotiation: bool = False
     }
 
-    class Ipv6AddressEntry {
-        address: IPv6Address
-        ipv6prefix: int
+    class EcuPortToControllerInterface {
+        type: Literal['ecu_port_to_controller_interface'] = 'ecu_port_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+        iface_name: str
+    }
+
+    class States {
+        global_states: list[str]
+        functional_states: list[str]
+    }
+
+    class Channel {
+        name: str = None
+        protocol: nPDU_Ethernet | CAN
+    }
+
+    class ValueRange {
+        from_value: int
+        to_value: int
+    }
+
+    class CbsShaper {
+        type: Literal['cbs'] = 'cbs'
+        idleslope: int
+        hilimit: int
+        lolimit: int
     }
 
     class ControllerInterface {
@@ -20,19 +47,97 @@ classDiagram
         macsec_config: MacsecConfig | None = None
         firewall: Firewall | None = None
         htb: HTBInstance | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+        vsm_master_config: bool | None = False
     }
 
-    class Rgmii {
-        type: Literal['RGMII'] = 'RGMII'
-        speed: Literal[1000] = 1000
-        mode: Literal['MAC', 'PHY']
+    class HTBInstance {
+        root_id: str
+        default_class: int | None = None
+        child_classes: list[ChildClass]
     }
 
-    class VirtualControllerInterface {
+    class ControllerInterfaceToControllerInterface {
+        type: Literal['controller_interface_to_controller_interface'] = 'controller_interface_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_iface1_name: str
+        ecu_iface2_name: str
+    }
+
+    class Ecu {
         name: str
-        vlanid: int
-        addresses: list[Ipv4AddressEntry | Ipv6AddressEntry]
-        multicast: list[IPv4Address | IPv6Address] | None = []
+        ports: list[EcuPort]
+        controllers: list[Controller]
+        switches: list[Switch] | None = []
+        topology: InternalTopology
+        info: Information
+    }
+
+    class PtpTimeReceiverConfig {
+        type: Literal['time_receiver'] = 'time_receiver'
+        sync_timeout: int
+        sync_followup_timeout: int
+    }
+
+    class EcuPort {
+        name: str
+        type: Literal['Port'] = 'Port'
+        mdi_config: BaseT1 | BaseT1S | BaseT = BaseT1
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+    }
+
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: Mii | Rmii | Sgmii | Rgmii | None = None
+        ptp_config: PtpConfig | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+        macsec_config: MacsecConfig | None = None
+    }
+
+    class PtpTimeTransmitterConfig {
+        type: Literal['time_transmitter'] = 'time_transmitter'
+        log_tx_period: int
+        two_step: bool = True
+        tlv: list[str] | None = []
+    }
+
+    class TrafficClass {
+        name: str
+        priority: int
+        frame_priority_values: list[int] | None = []
+        internal_priority_values: list[int] | None = []
+        selection_mechanisms: CbsShaper | AtsShaper | None
+    }
+
+    class InternalConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+    }
+
+    class VlanEntry {
+        name: str
+        id: int
+        default_priority: int
+        ports: list[str]
+        multicast: list[MulticastGroup] | None = []
+    }
+
+    class FlyncModel {
+        ecus: list[Ecu]
+        system_topology: SystemTopology
+        channels: list[Channel] = []
+        info: Information
+        someip_config: SomeIPConfig = None
+        states: States | None = None
+        message_catalogue: MessageCatalogue | None = None
     }
 
     class MacsecConfig {
@@ -53,47 +158,157 @@ classDiagram
         cipher_preference: list[IntegrityWithoutConfidentiality | IntegrityWithConfidentiality] = <lambda>
     }
 
-    class Mii {
-        type: Literal['MII'] = 'MII'
-        speed: Literal[100] = 100
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class HTBInstance {
-        root_id: str
-        default_class: int | None = None
-        child_classes: list[ChildClass]
-    }
-
-    class Firewall {
-        default_action: Literal['reject', 'accept', 'drop'] = None
-        rules: list[FirewallRule] = []
-    }
-
     class Ipv4AddressEntry {
         address: IPv4Address
         ipv4netmask: IPv4Address
+        sockets: list[SocketsTCP | SocketsUDP] | None = []
+    }
+
+    class Stream {
+        name: str
+        stream_identification: list[FrameFilter] = []
+        drop_at_ingress: bool = False
+        max_sdu_size: int = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
+        ipv: int | None = None
+        ats: AtsInstance | None = None
     }
 
     class Sgmii {
-        type: Literal['SGMII'] = 'SGMII'
-        speed: Literal[1000] = 1000
-        mode: Literal['MAC', 'PHY']
-    }
-
-    class Controller {
-        name: str
-        type: Literal['Controller'] = 'Controller'
-        interfaces: list[ControllerInterface]
+        type: Literal['sgmii'] = 'sgmii'
+        speed: Literal[10, 100, 1000, 2500] = 1000
+        mode: Literal['mac', 'phy']
     }
 
     class UniqueName {
         name: str
     }
 
-    class PtpConfig {
-        cmlds_linkport_enabled : bool
-        list[PtpPort]
+    class SwitchPortToControllerInterface {
+        type: Literal['switch_port_to_controller_interface'] = 'switch_port_to_controller_interface'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+        iface_name: str
+    }
+
+    class VirtualControllerInterface {
+        name: str
+        vlanid: int
+        addresses: list[Ipv4AddressEntry | Ipv6AddressEntry]
+        multicast: list[IPv4Address | IPv6Address | str] | None = []
+    }
+
+    class HTBFilter {
+        src_mac: str | None = None
+        dst_mac: str | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | None = None
+        pcp: int | None = None
+        src_ipv4: Ipv4AddressEntry | IPv4Address | None = None
+        dst_ipv4: Ipv4AddressEntry | IPv4Address | None = None
+        src_ipv6: Ipv6AddressEntry | IPv6Address | None = None
+        dst_ipv6: Ipv6AddressEntry | IPv6Address | None = None
+        protocol: Literal['tcp', 'udp'] | None = None
+        src_port: int | ValueRange | None = None
+        dst_port: int | ValueRange | None = None
+        prio: int
+    }
+
+    class SystemTopology {
+        connections: list[ExternalConnection] = []
+    }
+
+    class BaseT1S {
+        mode: Literal['base_t1s'] = 'base_t1s'
+        speed: Literal[10] = 10
+        duplex: Literal['half'] = 'half'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
+    }
+
+    class PowerDistributor {
+        deployment_type: Literal['power_distributor'] = 'power_distributor'
+        name: str
+        id: int
+        max_efuses_connected: int
+    }
+
+    class ServiceInterface {
+        name: str
+        description: str | None = ''
+        service_id: int
+        major_version: int = 0
+        fields: list[Field] = []
+        events: list[Event] = []
+        eventgroups: list[Eventgroup] = []
+        methods: list[FireAndForgetMethod | RequestResponseMethod] = []
+    }
+
+    class Information {
+        name: str
+        version: str
+        date: str
+    }
+
+    class EcuPortToSwitchPort {
+        type: Literal['ecu_port_to_switch_port'] = 'ecu_port_to_switch_port'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+        switch_port_name: str
+    }
+
+    class SomeIPConfig {
+        header: FlyncHeader | None = None
+        version: Literal['1.0'] = '1.0'
+        services: list[ServiceInterface]
+        sd_config: SDConfig
+    }
+
+    class PDU {
+        name: str = None
+        pdu_id: int
+        pdu_length: int
+        pdu_long_name: str = None
+        routes: list[Routes]
+    }
+
+    class AtsShaper {
+        type: Literal['ats'] = 'ats'
+    }
+
+    class EcuPortToXConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_port_name: str
+    }
+
+    class FlyncBaseModel {
+    }
+
+    class AtsInstance {
+        committed_information_rate: int
+        committed_burst_size: int
+        max_residence_time: int
+    }
+
+    class MessageCatalogue {
+        name: str
+        version: str
+        description: str
+        channels: list[Channel] = None
+    }
+
+    class Switch {
+        name: str
+        ports: list[SwitchPort]
+        vlans: list[VlanEntry]
+        host_controller: ControllerInterface | None = None
     }
 
     class PtpPort {
@@ -103,32 +318,254 @@ classDiagram
         pdelay_config: PtpPdelayConfig | None = None
     }
 
-    class FlyncBaseModel {
+    class BaseT1 {
+        mode: Literal['base_t1'] = 'base_t1'
+        speed: Literal[100, 1000]
+        duplex: Literal['full'] = 'full'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
     }
 
+    class Controller {
+        name: str
+        type: Literal['Controller'] = 'Controller'
+        interfaces: list[ControllerInterface]
+        gateway: list[PDU] = []
+    }
 
-    PtpConfig ..> PtpPort
+    class SingleRateTwoColorMarker {
+        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[False] = False
+    }
+
+    class FrameFilter {
+        src_mac: str | None = None
+        dst_mac: str | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | None = None
+        pcp: int | None = None
+        src_ipv4: Ipv4AddressEntry | IPv4Address | None = None
+        dst_ipv4: Ipv4AddressEntry | IPv4Address | None = None
+        src_ipv6: Ipv6AddressEntry | IPv6Address | None = None
+        dst_ipv6: Ipv6AddressEntry | IPv6Address | None = None
+        protocol: Literal['tcp', 'udp'] | None = None
+        src_port: int | ValueRange | None = None
+        dst_port: int | ValueRange | None = None
+    }
+
+    class DoubleRateThreeColorMarker {
+        type: Literal['double_rate_three_color'] = 'double_rate_three_color'
+        cir: int
+        cbs: int
+        eir: int
+        ebs: int
+        coupling: bool = True
+    }
+
+    class Ipv6AddressEntry {
+        address: IPv6Address
+        ipv6prefix: int
+        sockets: list[SocketsTCP | SocketsUDP] | None = []
+    }
+
+    class PtpConfig {
+        cmlds_linkport_enabled: bool = False
+        ptp_ports: list[PtpPort] = []
+    }
+
+    class Mii {
+        type: Literal['mii'] = 'mii'
+        speed: Literal[10, 100] = 100
+        mode: Literal['mac', 'phy']
+    }
+
+    class SwitchPortToSwitchPort {
+        type: Literal['switch_to_switch_same_ecu'] = 'switch_to_switch_same_ecu'
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+        switch2_port_name: str
+    }
+
+    class Rmii {
+        type: Literal['rmii'] = 'rmii'
+        speed: Literal[10, 100] = 100
+        mode: Literal['mac', 'phy']
+    }
+
+    class Rgmii {
+        type: Literal['rgmii'] = 'rgmii'
+        speed: Literal[10, 100, 1000] = 1000
+        mode: Literal['mac', 'phy']
+    }
+
+    class SwitchPortToXConnection {
+        type: str
+        id: str
+        component1_name: str | None = None
+        component2_name: str | None = None
+        ecu_switch_port_name: str
+    }
+
+    class MulticastGroup {
+        address: IPv4Address | IPv6Address | str
+        ports: list[str]
+    }
+
+    class InternalConnectionUnion {
+        root: EcuPortToSwitchPort | EcuPortToControllerInterface | SwitchPortToControllerInterface | SwitchPortToSwitchPort | ControllerInterfaceToControllerInterface
+    }
+
+    class ChildClass {
+        classid: int
+        rate: int
+        ceil: int
+        filter: list[HTBFilter] | None = []
+        child_classes: list[ChildClass] | None = []
+    }
+
+    class PtpPdelayConfig {
+        log_tx_period: int
+    }
+
+    class VSMConfig {
+        deployment_type: Literal['vsm_consumer'] = 'vsm_consumer'
+        efuse_id: int
+        control_bit_position: int
+        global_state_participant: list[str] = []
+        functional_state_participant: list[str] = []
+        functional_state_requester: bool
+        class_id: Literal['A', 'B', 'C']
+        shutdown_time: int | None = None
+        consumption_group: int | None = None
+        power_distributor_id: int | None = None
+    }
+
+    class InternalTopology {
+        connections: list[InternalConnectionUnion] = []
+    }
+
+    class SingleRateThreeColorMarker {
+        type: Literal['single_rate_three_color'] = 'single_rate_three_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[True] = True
+    }
+
+    class Firewall {
+        default_action: Literal['reject', 'accept', 'drop'] = 'reject'
+        input_rules: list[FirewallRule] = []
+        output_rules: list[FirewallRule] = []
+        forward_rules: list[FirewallRule] = []
+    }
+
     PtpPort ..> PtpPdelayConfig
     PtpPort ..> PtpTimeReceiverConfig
     PtpPort ..> PtpTimeTransmitterConfig
+    PtpConfig ..> PtpPort
+    Ipv4AddressEntry ..> SocketsUDP
+    Ipv4AddressEntry ..> IPv4Address
+    Ipv4AddressEntry ..> SocketsTCP
+    Ipv6AddressEntry ..> SocketsUDP
+    Ipv6AddressEntry ..> IPv6Address
+    Ipv6AddressEntry ..> SocketsTCP
+    FrameFilter ..> IPv4Address
+    FrameFilter ..> IPv6Address
+    FrameFilter ..> Ipv4AddressEntry
+    FrameFilter ..> ValueRange
+    FrameFilter ..> Ipv6AddressEntry
+    Stream ..> AtsInstance
+    Stream ..> SingleRateThreeColorMarker
+    Stream ..> SingleRateTwoColorMarker
+    Stream ..> FrameFilter
+    Stream ..> DoubleRateThreeColorMarker
+    TrafficClass ..> AtsShaper
+    TrafficClass ..> CbsShaper
+    HTBFilter ..> IPv4Address
+    HTBFilter ..> IPv6Address
+    HTBFilter ..> Ipv4AddressEntry
+    HTBFilter ..> ValueRange
+    HTBFilter ..> Ipv6AddressEntry
+    ChildClass ..> HTBFilter
+    ChildClass ..> ChildClass
     HTBInstance ..> ChildClass
+    EcuPort ..> BaseT
+    EcuPort ..> Rmii
+    EcuPort ..> Rgmii
+    EcuPort ..> Sgmii
+    EcuPort ..> Mii
+    EcuPort ..> BaseT1S
+    EcuPort ..> BaseT1
     MacsecConfig ..> IntegrityWithConfidentiality
     MacsecConfig ..> IntegrityWithoutConfidentiality
     Firewall ..> FirewallRule
-    Ipv4AddressEntry ..> IPv4Address
-    Ipv6AddressEntry ..> IPv6Address
-    VirtualControllerInterface ..> Ipv4AddressEntry
-    VirtualControllerInterface ..> Ipv6AddressEntry
-    VirtualControllerInterface ..> IPv6Address
+    PDU ..> Routes
     VirtualControllerInterface ..> IPv4Address
+    VirtualControllerInterface ..> Ipv6AddressEntry
+    VirtualControllerInterface ..> Ipv4AddressEntry
+    VirtualControllerInterface ..> IPv6Address
     ControllerInterface ..> Rmii
     ControllerInterface ..> Rgmii
-    ControllerInterface ..> VirtualControllerInterface
     ControllerInterface ..> MacsecConfig
-    ControllerInterface ..> Mii
-    ControllerInterface ..> HTBInstance
-    ControllerInterface ..> Firewall
     ControllerInterface ..> Sgmii
+    ControllerInterface ..> Stream
+    ControllerInterface ..> VirtualControllerInterface
+    ControllerInterface ..> HTBInstance
+    ControllerInterface ..> TrafficClass
+    ControllerInterface ..> Firewall
     ControllerInterface ..> PtpConfig
+    ControllerInterface ..> Mii
     Controller ..> ControllerInterface
+    Controller ..> PDU
+    SwitchPort ..> TrafficClass
+    SwitchPort ..> Rmii
+    SwitchPort ..> Rgmii
+    SwitchPort ..> MacsecConfig
+    SwitchPort ..> Sgmii
+    SwitchPort ..> Stream
+    SwitchPort ..> PtpConfig
+    SwitchPort ..> Mii
+    MulticastGroup ..> IPv4Address
+    MulticastGroup ..> IPv6Address
+    VlanEntry ..> MulticastGroup
+    Switch ..> ControllerInterface
+    Switch ..> VlanEntry
+    Switch ..> SwitchPort
+    InternalConnectionUnion ..> SwitchPortToSwitchPort
+    InternalConnectionUnion ..> EcuPortToSwitchPort
+    InternalConnectionUnion ..> SwitchPortToControllerInterface
+    InternalConnectionUnion ..> EcuPortToControllerInterface
+    InternalConnectionUnion ..> ControllerInterfaceToControllerInterface
+    InternalTopology ..> InternalConnectionUnion
+    Ecu ..> Information
+    Ecu ..> InternalTopology
+    Ecu ..> EcuPort
+    Ecu ..> Controller
+    Ecu ..> Switch
+    SystemTopology ..> ExternalConnection
+    ServiceInterface ..> Eventgroup
+    ServiceInterface ..> FireAndForgetMethod
+    ServiceInterface ..> RequestResponseMethod
+    ServiceInterface ..> Field
+    ServiceInterface ..> Event
+    SomeIPConfig ..> SDConfig
+    SomeIPConfig ..> FlyncHeader
+    SomeIPConfig ..> ServiceInterface
+    Channel ..> CAN
+    Channel ..> nPDU_Ethernet
+    MessageCatalogue ..> Channel
+    FlyncModel ..> Information
+    FlyncModel ..> States
+    FlyncModel ..> Channel
+    FlyncModel ..> MessageCatalogue
+    FlyncModel ..> SystemTopology
+    FlyncModel ..> Ecu
+    FlyncModel ..> SomeIPConfig
 

@@ -152,7 +152,6 @@ SystemTopology
 ==============
 
 .. autoclass:: flync.flync_4_topology.system_topology.SystemTopology
-    
 
 ExternalConnection
 ==================
@@ -161,8 +160,6 @@ ExternalConnection
 
 MulticastPaths
 ==============
-
-
 .. autoclass:: flync.flync_4_topology.multicast_paths.MulticastConfig
 .. autoclass:: flync.flync_4_topology.multicast_paths.MulticastPaths
 
@@ -308,12 +305,21 @@ MACsec Configuration
 
 .. autoclass:: flync.flync_4_security.macsec.IntegrityWithConfidentiality
 
+E2E Information
+###############
+
+.. autoclass:: flync.flync_4_security.e2e.E2EInformation
+
+SecOC Configuration
+###################
+
+.. autoclass:: flync.flync_4_security.secoc.SecOCConfiguration
+
 Firewall Configuration
 ######################
 
 .. autoclass:: flync.flync_4_security.firewall.FirewallRule
 
-.. autoclass:: flync.flync_4_security.firewall.Firewall
 
 *********
 datatypes
@@ -385,3 +391,88 @@ VSM Configuration
 .. autoclass:: flync.flync_4_vsm.vsm.States
 
 .. autoclass:: flync.flync_4_vsm.vsm.VSMConfig
+
+
+**************
+flync_4_signal
+**************
+
+Signal and Signal Group Configuration
+#####################################
+
+.. autoclass:: flync.flync_4_signal.signal.Signal
+
+.. autoclass:: flync.flync_4_signal.signal.SignalInstance
+
+.. autoclass:: flync.flync_4_signal.signal.SignalGroup
+
+.. autoclass:: flync.flync_4_signal.signal.SignalGroupInstance
+
+
+PDU Configuration
+#################
+
+PDU Types
+=========
+
+.. autoclass:: flync.flync_4_signal.pdu_types.StandardPdu
+
+.. autoclass:: flync.flync_4_signal.pdu_types.E2EPdu
+
+.. autoclass:: flync.flync_4_signal.pdu_types.SecuredPdu
+
+.. autoclass:: flync.flync_4_signal.pdu_types.SwitchedPduInstance
+
+.. autoclass:: flync.flync_4_signal.pdu_types.SegmentPosition
+
+.. autoclass:: flync.flync_4_signal.pdu_types.MultiplexedPart
+
+.. autoclass:: flync.flync_4_signal.pdu_types.MultiplexedPdu
+
+.. autoclass:: flync.flync_4_signal.pdu_types.ContainerPduEntry
+
+.. autoclass:: flync.flync_4_signal.pdu_types.ContainerPdu
+
+
+Base PDU Configuration
+======================
+
+.. autoclass:: flync.flync_4_signal.pdu.EventTiming
+
+.. autoclass:: flync.flync_4_signal.pdu.CyclicTiming
+
+.. autoclass:: flync.flync_4_signal.pdu.PduTiming
+
+.. autoclass:: flync.flync_4_signal.pdu.Pdu
+
+PDU Instance Configuration
+==========================
+
+.. autoclass:: flync.flync_4_signal.pdu_instance.PduInstance
+    
+
+CAN Bus Configuration
+##################################
+
+CAN Frame
+=========
+
+.. autoclass:: flync.flync_4_signal.can.CANFrame
+
+
+CAN(-FD) Bus
+============
+
+.. autoclass:: flync.flync_4_signal.can.CANBus
+
+
+
+Message Catalogue Configuration
+###############################
+
+.. autoclass:: flync.flync_4_signal.channels.Channel
+
+.. autoclass:: flync.flync_4_signal.channels.MessageCatalogue
+
+
+
