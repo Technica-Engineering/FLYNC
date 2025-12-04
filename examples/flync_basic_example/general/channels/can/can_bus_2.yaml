@@ -10,7 +10,7 @@ protocol:
   messages: 
     - name: can_frame_11
       id: 1
-      protocol: can # why protocol again, can we send a canfd message in a can bus, if not we can get rid of it
+      protocol: can 
       description: "speed current"
       length: 20
       sender: ecu1

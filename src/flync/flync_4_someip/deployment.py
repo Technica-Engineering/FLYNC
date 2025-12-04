@@ -118,6 +118,17 @@ class SomeIpServiceDeployment(FlyncDocument):
         ), f'did not find a service definition matching the provided key "{value}"'
         return service
 
+    @pydantic.field_validator("someip_timings_profile", mode="after")
+    @classmethod
+    def _lookup_some_ip_timing_profile_from_id(cls, value):
+
+        profile_id = value
+        time_domain = SomeIPTimings.INSTANCES.get((profile_id))
+        assert (
+            time_domain
+        ), f'did not find a Some/IP timings profile with the provided key "{value}"'
+        return value
+
     @pydantic.field_serializer("service")
     def _serialize_field_as_service(self, service: ServiceInterface):
         return service.service_id
@@ -132,7 +143,7 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
 
     type: typing.Literal["consumer"] = "consumer"
     deployment_type: typing.Literal["someip"] = "someip"
-
+    
     def model_post_init(self, __context):
         return super().model_post_init(__context)
 

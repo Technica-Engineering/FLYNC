@@ -13,7 +13,7 @@ from flync.flync_4_someip import (
 from flync.flync_4_someip.generators import FlyncToPyVSomeipGenerator
 
 
-def test_pyvsomeip_generator(tmp_path):
+def test_pyvsomeip_generator(tmp_path,someip_timings_profile_entry):
     s = ServiceInterface(
         name="test",
         service_id=1,

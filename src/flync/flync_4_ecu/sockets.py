@@ -11,6 +11,9 @@ from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
 from typing import List, Optional, Union, Any
 from ipaddress import IPv4Address, IPv6Address
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from pydantic import model_validator,StrictBool
+
+
 import yaml
 import typing
 
@@ -32,6 +35,13 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
         default=[], exclude=True
     )
+    @model_validator(mode="after")
+    def check_if_sockets_have_the_same_ip(self):
+        for socket in self.sockets:
+            if str(socket.endpoint_address) != str(self.address):
+                raise ValueError("Sockets can be tied to the same endpoint IpV4 address")        
+
+        return self
 
 
 class Ipv6AddressEndpoint(Ipv6AddressEntry):
@@ -45,6 +55,12 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
         default=[], exclude=True
     )
+    @model_validator(mode="after")
+    def check_if_sockets_have_the_same_ip(self):
+        for socket in self.sockets:
+            if str(socket.endpoint_address) != str(self.address):
+                raise ValueError("Sockets can be tied to the same endpoint Ipv6 address")        
+        return self
 
 
 class Socket(FlyncBaseModel):
@@ -179,10 +195,10 @@ class TCPOption(FlyncBaseModel):
         - tcp_syncnt (int): Set the number of SYN retransmits that TCP should send before aborting the attempt to connect.
 
     """
-
+    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "TCPOption"]] = {}
     tcp_profile_id: int = pydantic.Field()
-    no_delay: Optional[bool] = pydantic.Field(default=True)
-    keepalive_enabled: Optional[bool] = pydantic.Field(default=True)
+    no_delay: Optional[StrictBool] = pydantic.Field(default=True)
+    keepalive_enabled: Optional[StrictBool] = pydantic.Field(default=True)
     keepidle: Optional[int] = pydantic.Field(default=10)
     keepcount: Optional[int] = pydantic.Field(default=10)
     keepintvl: Optional[int] = pydantic.Field(default=2)
@@ -191,8 +207,12 @@ class TCPOption(FlyncBaseModel):
         pydantic.Field(default="reno")
     )
     tcp_maxseg: Optional[int] = pydantic.Field(default=1460)
-    tcp_quickack: Optional[bool] = pydantic.Field(default=False)
+    tcp_quickack: Optional[StrictBool] = pydantic.Field(default=False)
     tcp_syncnt: Optional[int] = pydantic.Field(default=6)
+    
+    def model_post_init(self, __context):
+        self.INSTANCES[(self.tcp_profile_id)] = self
+        return super().model_post_init(__context)
 
     @classmethod
     def load_from_folder(cls, path_tcp_options_profiles):
@@ -251,7 +271,15 @@ class SocketTCP(Socket):
                     f"TCP Socket cannot have a multicast endpoint. Socket {self.name} "
                 )
         return self
+    @pydantic.field_validator("tcp_profile", mode="after")
+    @classmethod
+    def _lookup_tcp_profile_from_id(cls, value):
 
+        tcp_profile_no = value
+
+        tcp = TCPOption.INSTANCES.get((tcp_profile_no))
+        assert tcp, f'did not find a TCP profile matching the provided key "{value}"'
+        return value
 
 class SocketUDP(Socket):
     """

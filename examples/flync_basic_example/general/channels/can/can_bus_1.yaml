@@ -1,16 +1,16 @@
-name: channel_1 # not added default value for optional varibable manchmal
+name: channel_1
 description: "Temperature CAN Bus"
 protocol:
   name: can_bus_1
   type: can
   description: "temperature bus of can"
   arbitration_rate: 1
-  data_rate: 1  # Why not pydantic.field in can
+  data_rate: 1  
   nodes: ["ecu1","ecu2", "ecu3"]
   messages: 
     - name: can_frame_1
       id: 1
-      protocol: can # why protocol again, can we send a canfd message in a can bus, if not we can get rid of it
+      protocol: can 
       description: "temperature from the front"
       length: 20
       sender: ecu1
@@ -22,7 +22,7 @@ protocol:
         update_bit_position: 5
     - name: can_frame_2
       id: 2
-      protocol: can # why protocol again, can we send a canfd message in a can bus, if not we can get rid of it
+      protocol: can
       description: "temperature from the back"
       length: 20
       sender: ecu2

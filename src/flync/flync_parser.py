@@ -192,15 +192,6 @@ def load_model(base_dir=None, args=None):
 
     # Fifth step: Make the FLYNC model
     conf_model = FlyncModel.build_model(general, ecus, topology, info)
-    f = FireAndForgetMethod(
-            name="r&r", method_id=0x123, input_parameters=[]
-        )
-    yaml_representation = pydantic_yaml.to_yaml_str(f)
-    print(yaml_representation)
-    from_yaml = pydantic_yaml.parse_yaml_raw_as(
-        FireAndForgetMethod, yaml_representation
-    )
-    assert from_yaml.model_dump() == f.model_dump()
     return conf_model
 
 

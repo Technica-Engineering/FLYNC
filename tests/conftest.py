@@ -5,10 +5,13 @@ from flync.flync_4_ecu.controller import (
     Controller,
     ControllerInterface,
 )
+
+from flync import *
+from flync.flync_4_someip.service_interface import SomeIPTimings,SDTimings
 from flync.flync_4_ecu.switch import MulticastGroup, SwitchPort, VlanEntry
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.phy import Mii, BaseT1
-from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
+from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint, SocketTCP, SocketUDP, TCPOption, UDPOption
 from flync.flync_4_tsn.qos import (
     CbsShaper,
     AtsShaper,
@@ -51,6 +54,12 @@ def ipv6_address_endpoint():
 def CBSShaper_entry():
     CBSShaper_entry = CbsShaper(type="cbs", idleslope=200000)
     yield CBSShaper_entry
+    
+@pytest.fixture(scope="session")
+def someip_timings_profile_entry():
+    
+    someip_timings_profile_entry = SomeIPTimings(time_domain=1, sd_timings=SDTimings())
+    yield someip_timings_profile_entry
 
 
 @pytest.fixture(scope="session")
@@ -199,3 +208,42 @@ def controller(virtual_controller_interface):
         ],
     )
     yield ctrl
+
+
+@pytest.fixture(scope="session")
+def tcp_socket_entry_ipv4():
+    tcp_options = TCPOption(tcp_profile_id=1)
+    tcp_socket_entry_ipv4 = SocketTCP(
+        endpoint_address = "10.0.1.1", name = "my_socket", port_no = 4400, tcp_profile = 1, protocol = "tcp"
+    )
+    yield tcp_socket_entry_ipv4
+
+
+@pytest.fixture(scope="session")
+def udp_socket_entry_ipv4():
+    udp_socket_entry_ipv4 = SocketUDP(
+        endpoint_address = "10.0.1.1", name = "my_socket", port_no = 4400, udp_options=UDPOption(), protocol = "udp"
+    )
+    yield udp_socket_entry_ipv4
+    
+@pytest.fixture(scope="session")
+def tcp_socket_entry_ipv6():
+    tcp_options = TCPOption(tcp_profile_id=1)
+    tcp_socket_entry_ipv6 = SocketTCP(
+        endpoint_address = "2001:db8:85a3::8a2e:370:7334", name = "my_socket", port_no = 4400, tcp_profile = 1, protocol = "tcp"
+    )
+    yield tcp_socket_entry_ipv6
+
+
+@pytest.fixture(scope="session")
+def udp_socket_entry_ipv6():
+    udp_socket_entry_ipv6 = SocketUDP(
+        endpoint_address = "2001:db8:85a3::8a2e:370:7334", name = "my_socket", port_no = 4400, udp_options=UDPOption(), protocol = "udp"
+    )
+    yield udp_socket_entry_ipv6
+
+@pytest.fixture(scope="session")
+def someip_timings_profile_entry():
+    someip_timings_profile_entry = SomeIPTimings(time_domain = 1, debounce_time = 0, max_occupancy_time = 0, sd_timings = SDTimings(initial_delay = 10, repetitions_base_delay = 30,
+      repetitions_max = 3,offer_cyclic_delay = 100, ttl = 3000, request_response_delay =  10))
+    yield someip_timings_profile_entry

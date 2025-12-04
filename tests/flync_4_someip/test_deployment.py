@@ -9,7 +9,7 @@ from flync.flync_4_someip import (
 )
 
 
-def test_someip_service_deployment():
+def test_someip_service_deployment(someip_timings_profile_entry):
     s = ServiceInterface(name="s", service_id=1)
     SomeIpServiceProviderDeployment(service=1, instance_id=1, someip_timings_profile=1)
 
@@ -22,10 +22,10 @@ def test_someip_service_deployment_lookup_service_from_id():
     assert lookup_by_name == s
 
 
-def test_someip_service_deployment_serialize_field_as_service():
+def test_someip_service_deployment_serialize_field_as_service(someip_timings_profile_entry):
     s = ServiceInterface(name="s", service_id=1)
     sd = SomeIpServiceProviderDeployment(
-        service=1, instance_id=1, someip_timings_profile=2
+        service=1, instance_id=1, someip_timings_profile=1
     )
     id = sd._serialize_field_as_service(s)
     assert id == 1

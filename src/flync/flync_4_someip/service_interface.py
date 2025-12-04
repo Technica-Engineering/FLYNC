@@ -306,6 +306,7 @@ class SomeIPTimings(FlyncDocument):
     SOME/IP timings configuration
     """
 
+    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "SomeIPTimings"]] = {}
     time_domain: int = pydantic.Field(
         ge=0,
         description="A unique ID for the SOMEIP/timings domain so that it can be imported in the services easily",
@@ -337,6 +338,10 @@ class SomeIPTimings(FlyncDocument):
             someip_times = yaml.load(file, yaml.SafeLoader)
             timings.extend(someip_times["someip_timings_profiles"])
         return timings
+
+    def model_post_init(self, __context):
+        self.INSTANCES[(self.time_domain)] = self
+        return super().model_post_init(__context)
 
 
 class SDConfig(FlyncDocument):
