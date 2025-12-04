@@ -12,7 +12,7 @@ from flync.flync_4_ecu.controller import *
 from flync.flync_4_ecu.switch import *
 from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_ecu.switch import Switch
-from flync.flync_4_metadata.info import Information
+from flync.flync_4_metadata.info import MetadataFlync
 from flync.flync_4_someip.service_interface import SomeIPConfig
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_vsm.vsm import VSMConfig
@@ -21,23 +21,21 @@ from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_vsm.vsm import VSMConfig
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_4_someip import ServiceInterface, SomeIPConfig
-from flync.flync_4_fdn.fdn import Channel
-from flync.flync_4_signal.channels import MessageCatalogue
-from flync.flync_4_topology.multicast_paths import MulticastConfig, MulticastPaths
+from flync.flync_4_someip import SomeIPConfig
+from flync.flync_4_topology.system_topology import FlyncTopology
+
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
 
 
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
-    system_topology: SystemTopology
-    info: Information
-    general: FlyncGeneralConfig
-    someip_config: SomeIPConfig = pydantic.Field(
-        default=None, description="contains the SOME/IP config for the entire system."
-    )
-    multicast_paths: Optional[MulticastConfig] = pydantic.Field(default=None)
-
-    message_catalogue: Optional[MessageCatalogue] = pydantic.Field(default=None)
+    topology: FlyncTopology
+    metadata: MetadataFlync
+    general: Optional[FlyncGeneralConfig] = pydantic.Field(default=None)
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,
@@ -49,9 +47,9 @@ class FlyncModel(FlyncBaseModel):
         """
         allows the children attributes to access ._ecu
         """
-        self.system_topology.validate(self)
-        if self.multicast_paths is not None:
-            MulticastConfig.validate(self)
+        self.topology.system_topology.validate(self)
+        if self.topology.multicast_paths is not None:
+            self.topology.multicast_paths.validate(self)
         return self
 
     @pydantic.model_validator(mode="after")
@@ -59,6 +57,11 @@ class FlyncModel(FlyncBaseModel):
         """
         validates the VSM config for the system
         """
+        if not self.general:
+            logging.warning(
+                f"{RED} General config not defined. Cannot validate the VSM Config {RESET}"
+            )
+            return self
         VSMConfig.validate(self.ecus, self.general.states)
         return self
 
@@ -73,21 +76,12 @@ class FlyncModel(FlyncBaseModel):
     @classmethod
     def build_model(
         cls,
-        ecus: List["Ecu"],
-        system_topology: "SystemTopology",
-        info: "Information",
-        someipconfig: "SomeIPConfig",
         general: "FlyncGeneralConfig",
-        multicast_paths: "MulticastPaths",
+        ecus: List["Ecu"],
+        flync_topology: "FlyncTopology",
+        info: "MetadataFlync",
     ):
-        return cls(
-            ecus=ecus,
-            system_topology=system_topology,
-            info=info,
-            someip_config=someipconfig,
-            general=general,
-            multicast_paths=multicast_paths,
-        )
+        return cls(general=general, ecus=ecus, topology=flync_topology, metadata=info)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""

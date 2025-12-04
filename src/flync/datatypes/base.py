@@ -3,9 +3,10 @@
 import abc
 import typing
 import pydantic
+from flync.base_model import FlyncBaseModel
 
 
-class Datatype(pydantic.BaseModel, abc.ABC):
+class Datatype(FlyncBaseModel):
     """base class of every datatype"""
 
     model_config = pydantic.ConfigDict(extra="forbid", frozen=True)

@@ -26,3 +26,13 @@ sockets:
         service: 257
         instance_id: 1
         someip_timings_profile: 2
+      - name: Container_1
+        deployment_type: npdu_ethernet               # deployed in sockets
+        send_method: multicast
+        pdu_rx: false
+        pdu_tx: true
+        vlan_id: 40
+        multicast_address: 239.5.0.1
+        multicast_port: 1220
+        src_port: 1221
+        container_cycle_time: 10

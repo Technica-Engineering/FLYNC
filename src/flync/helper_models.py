@@ -8,7 +8,7 @@ class UniqueName(pydantic.BaseModel):
 
     @pydantic.model_validator(mode="before")
     def ensure_unique_name(cls, val):
-        # print("val", val.get("name"))
+
         name = f'{cls.__name__}.{val.get("name")}'
         assert name not in cls.NAMES
         cls.NAMES.add(name)

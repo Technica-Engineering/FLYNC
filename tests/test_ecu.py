@@ -51,7 +51,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort, MII_entry):
                 mii_config=Mii(mode="phy"),
             )
         ],
-        info={"name": "ecu1", "date": "01.04.2025", "version": "1.1"},
+        info={"name": "ecu1", "date": "01.04.2025", "ecu_version": "1.1"},
     )
     # print(ecu_port_example)
     # assert isinstance(ecu_port_example,EcuPort)

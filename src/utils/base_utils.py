@@ -1,4 +1,4 @@
-""" Base Utils that can be useful throughout the whole Flync Library and toolchain. """
+"""Base Utils that can be useful throughout the whole Flync Library and toolchain."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from rich import print as rprint
 from flync.flync_model import FlyncModel
 
 
-def read_yaml(path:str ):
+def read_yaml(path: str):
     """Read a YAML file.
 
     Args:
@@ -21,14 +21,14 @@ def read_yaml(path:str ):
         Any: Retrieved data from YAML.
     """
     if not (path.endswith(".yaml") or path.endswith(".yml")):
-        raise ValueError ("Not a YAML file!")
-    try: 
+        raise ValueError("Not a YAML file!")
+    try:
         with open(path, "r") as yml:
             return yaml.safe_load(yml)
     except Exception as e:
         rprint(f"[red]{e}[/red]")
-        
-        
+
+
 def write_to_file(data, outfile: str = "exports/generated.yaml"):
     """Simply write some data to a file.
 
@@ -37,8 +37,8 @@ def write_to_file(data, outfile: str = "exports/generated.yaml"):
         outfile (str, optional): Path to the file. Defaults to "exports/generated.yaml".
     """
 
-    try: 
-        with open(outfile, 'w') as f:
+    try:
+        with open(outfile, "w") as f:
             f.write(data)
     except Exception as e:
         rprint(f"[red]{e}[/red]")
@@ -56,8 +56,8 @@ def get_yaml_paths(base_path: str):
     return path_list
 
 
-def yamlconfig_to_model(flync_config_path:str) -> FlyncModel:
-    """ Method to get a Flync Model as a python object from a config path containing the yaml files.
+def yamlconfig_to_model(flync_config_path: str) -> FlyncModel:
+    """Method to get a Flync Model as a python object from a config path containing the yaml files.
 
     Args:
         flync_config_path (str): _description_
@@ -66,6 +66,7 @@ def yamlconfig_to_model(flync_config_path:str) -> FlyncModel:
         FlyncModel: _description_
     """
     ...
+
 
 if __name__ == "__main__":
     rprint(len(get_yaml_paths("examples/flync_basic_example")))

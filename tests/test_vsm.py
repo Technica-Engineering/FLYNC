@@ -3,9 +3,7 @@ from pydantic import ValidationError
 from flync.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.flync_4_vsm.vsm import *
 from flync.flync_4_ecu.port import EcuPort
-from flync.flync_4_ecu.phy import BaseT1
 from flync.flync_4_ecu.internal_topology import *
-from flync.flync_4_metadata.info import Information
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_topology.system_topology import *
 from flync.flync_model import *

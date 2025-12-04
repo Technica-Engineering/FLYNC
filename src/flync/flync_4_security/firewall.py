@@ -16,7 +16,6 @@ class FirewallRule(FlyncBaseModel):
         - **pattern** (FrameFilter): The filter pattern used to match frames for this rule.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     action: Literal["reject", "accept", "drop"]
     pattern: FrameFilter
@@ -59,7 +58,6 @@ class Firewall(FlyncBaseModel):
         - **rules** (List[FirewallRule]): A list of `FirewallRule` objects that define matching conditions and actions.
     """
 
-    model_config = {"extra": "forbid"}
     default_action: Literal["reject", "accept", "drop"] = Field(default="reject")
     input_rules: List[FirewallRule] = Field([])
     output_rules: List[FirewallRule] = Field([])

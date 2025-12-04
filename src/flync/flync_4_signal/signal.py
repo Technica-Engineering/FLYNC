@@ -6,6 +6,7 @@ from pydantic import (
     PrivateAttr,
     model_validator,
 )
+import pydantic
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ class Signal(FlyncBaseModel, UniqueName):
     """
 
     name: str
-    description: Optional[str] = Field()
+    description: Optional[str] = Field(default=None)
     bit_length: int
     base_data_type: Literal[
         "uint8",
@@ -64,11 +65,11 @@ class Signal(FlyncBaseModel, UniqueName):
     endianness: Literal["little", "big"] = Field()
     scale: Optional[float] = Field(default=1.0)  # inside compu method
     offset: Optional[float] = Field(default=0.0)  # inside compu methods
-    lower_limit: Optional[float] = Field()
-    upper_limit: Optional[float] = Field()
+    lower_limit: Optional[float] = Field(default=None)
+    upper_limit: Optional[float] = Field(default=None)
     unit: Optional[str] = Field()  # inside compu method
     compu_methods: str
-    initial_value: Optional[Union[float, int, bytes, str]] = Field()
+    initial_value: Optional[Union[float, int, bytes, str]] = Field(default=None)
 
 
 class SignalInstance(FlyncBaseModel):
@@ -85,8 +86,8 @@ class SignalInstance(FlyncBaseModel):
     """
 
     signal: Signal
-    bit_position: Optional[int]
-    update_indication_bit_position: Optional[int]
+    bit_position: Optional[int] = pydantic.Field(default=None)
+    update_indication_bit_position: Optional[int] = pydantic.Field(default=None)
 
 
 class SignalGroup(FlyncBaseModel, UniqueName):
@@ -105,8 +106,8 @@ class SignalGroup(FlyncBaseModel, UniqueName):
     """
 
     name: str
-    description: Optional[str] = Field()
-    e2e_config: Optional[E2EInformation]
+    description: Optional[str] = Field(default=None)
+    e2e_config: Optional[E2EInformation] = pydantic.Field(default=None)
     signals: List[SignalInstance]
 
 
@@ -125,5 +126,5 @@ class SignalGroupInstance(FlyncBaseModel):
     """
 
     signal_group: SignalGroup
-    bit_position: Optional[int]
-    update_indication_bit_position: Optional[int]
+    bit_position: Optional[int] = pydantic.Field(default=None)
+    update_indication_bit_position: Optional[int] = pydantic.Field(default=None)

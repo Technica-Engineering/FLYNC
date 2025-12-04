@@ -19,7 +19,6 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["time_transmitter"] = pydantic.Field(
         default="time_transmitter"
     )
@@ -40,7 +39,6 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["time_receiver"] = pydantic.Field(default="time_receiver")
     sync_timeout: int
     sync_followup_timeout: int
@@ -58,7 +56,6 @@ class PtpPdelayConfig(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     log_tx_period: int = pydantic.Field(..., ge=-4, le=3)
 
 
@@ -77,7 +74,6 @@ class PtpPort(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     domain_id: int = pydantic.Field(..., ge=0)
     src_port_identity: str
     sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]
@@ -94,6 +90,5 @@ class PtpConfig(FlyncBaseModel):
         - **ptp_ports** (List[PtpPort]): List of PTP port configurations contained in this ECU.
     """
 
-    model_config = {"extra": "forbid"}
     cmlds_linkport_enabled: bool = pydantic.Field(default=False)
     ptp_ports: List[PtpPort] = pydantic.Field([])

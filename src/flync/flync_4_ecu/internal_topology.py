@@ -1,7 +1,7 @@
 import typing
 from typing import TYPE_CHECKING, List, Union
 
-import pydantic
+import pydantic, yaml, logging
 
 from flync.base_model import FlyncBaseModel, register_flync_model
 
@@ -100,7 +100,6 @@ class SwitchPortToXConnection(InternalConnection):
 
 class EcuPortToSwitchPort(EcuPortToXConnection):
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field(
         "ecu_port_to_switch_port"
     )
@@ -184,7 +183,6 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field(
         "ecu_port_to_controller_interface"
     )
@@ -256,7 +254,6 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["switch_port_to_controller_interface"] = pydantic.Field(
         "switch_port_to_controller_interface"
     )
@@ -400,7 +397,6 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field(
         "switch_to_switch_same_ecu"
     )
@@ -532,7 +528,6 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
 class ControllerInterfaceToControllerInterface(InternalConnection):
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["controller_interface_to_controller_interface"] = (
         pydantic.Field("controller_interface_to_controller_interface")
     )
@@ -736,8 +731,23 @@ class InternalConnectionUnion(pydantic.RootModel):
 @register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
 class InternalTopology(FlyncBaseModel):
 
-    model_config = {"extra": "forbid"}
     connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):
         return self.connections
+
+    @classmethod
+    def load_from_folder(cls, int_topology_file_path):
+
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(
+            f"Found Internal Topology files: {[f.name for f in int_topology_file_path]}"
+        )
+        if len(int_topology_file_path) > 1:
+            raise ValueError(f"Multiple internal topology files found.")
+        if int_topology_file_path:
+            with open(int_topology_file_path[0], "r", encoding="utf-8") as file:
+                int_topology = yaml.load(file, yaml.SafeLoader)
+                int_topology = cls.model_validate(int_topology)
+            logger.info(f"Parsed Internal Topology file: {int_topology_file_path[0]}")
+        return int_topology

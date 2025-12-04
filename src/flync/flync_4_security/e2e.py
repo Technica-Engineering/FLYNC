@@ -30,7 +30,7 @@ class E2EInformation(FlyncBaseModel):
         - **profile** ("1a" | "2" | "4a" | "7"]): E2E profile identifier defining the protection and validation rules applied.
     """
 
-    bit_offset: Optional[int] = pydantic.Field()
+    bit_offset: Optional[int] = pydantic.Field(default=None)
     bits_to_shift: int
     chl_signal: str
     counter_signal: str
@@ -41,7 +41,7 @@ class E2EInformation(FlyncBaseModel):
     data_length: int
     header_length: int
     length_signal: str
-    max_data_length: Optional[int] = pydantic.Field()
-    min_data_length: Optional[int] = pydantic.Field()
-    max_delta_counter: Optional[int] = pydantic.Field()
-    profile: Literal["1a", "2", "4a", "7"] = pydantic.Field()
+    max_data_length: Optional[int] = pydantic.Field(default=None)
+    min_data_length: Optional[int] = pydantic.Field(default=None)
+    max_delta_counter: Optional[int] = pydantic.Field(default=None)
+    profile: Literal["1a", "2", "4a", "7"] = pydantic.Field(default=None)

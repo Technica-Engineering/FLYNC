@@ -1,81 +1,105 @@
 import yaml, pydantic
+from pydantic import ValidationError
+import logging
 from flync.flync_4_ecu.sockets import TCPOption
-from flync.flync_4_fdn.fdn import Channel
 from flync.flync_4_vsm.vsm import States
-from flync.flync_4_someip.service_interface import SomeIPTimings
+from flync.flync_4_someip.service_interface import SomeIPConfig
 from flync.base_model import FlyncBaseModel
-from typing import List, Optional
+from flync.flync_4_signal.channels import Channel
+from flync.flync_4_signal.pdu_types import *
+from typing import List, Optional, Union
+
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
 
 
 class FlyncGeneralConfig(FlyncBaseModel):
     """
         The general FLYNC configs for te entire system
-
     Parameters:
         FlyncBaseModel (_type_): _description_
     """
 
     tcp_profiles: List[TCPOption] = pydantic.Field(default=[])
-    someip_timings_profiles: List[SomeIPTimings] = pydantic.Field(default=[])
+    someip_config: SomeIPConfig = pydantic.Field(
+        default=None, description="contains the SOME/IP config for the entire system."
+    )
     states: Optional[States] = pydantic.Field(default=None)
-    channels: List[Channel] = pydantic.Field(default=[])
+
+    pdus: List[
+        Union[
+            StandardPdu,
+            E2EPdu,
+            SecuredPdu,
+            MultiplexedPdu,
+            ContainerPdu,
+        ]
+    ] = pydantic.Field(default=[])
+    channels: Optional[List[Channel]] = pydantic.Field(default=None)
 
     @classmethod
-    def load_from_folder(cls, base_dir):
-        print("Loading general Config")
-        channels = []
-        path_channels = base_dir / "general" / "channels.yml"
-        if not path_channels.exists():
-            path_channels = base_dir / "general" / "channels.yaml"
-            if path_channels.exists():
-                print("Found channels")
-                with open(path_channels, "r", encoding="utf-8") as file:
-                    channels_yaml = yaml.load(file, yaml.SafeLoader)
-                    for channel in channels_yaml["channels"]:
-                        channel = Channel.model_validate(channel)
-                        channels.append(channel)
-                    print("Parsed Channels")
+    def load_from_folder(cls, flync_general_path) -> "FlyncGeneralConfig":
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info("Loading general Config")
 
-        someip_times = []
-        path_someip_timings = base_dir / "general" / "someip_timings.yml"
-        if not path_someip_timings.exists():
-            path_someip_timings = base_dir / "general" / "someip_timings.yaml"
-            if path_someip_timings.exists():
-                print("Found SOME/IP timings")
-                with open(path_someip_timings, "r", encoding="utf-8") as file:
-                    someip_timings_yaml = yaml.load(file, yaml.SafeLoader)
-                    for timings in someip_timings_yaml["someip_timings_profiles"]:
-                        validated_someip_times = SomeIPTimings.model_validate(timings)
-                        someip_times.append(validated_someip_times)
-                print("Parsed SOME/IP timings")
+        # Load TCP profiles
 
         tcp_profiles = []
-        path_tcp_profiles = base_dir / "general" / "tcp_profiles.yml"
+        path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.yml"
         if not path_tcp_profiles.exists():
-            path_tcp_profiles = base_dir / "general" / "tcp_profiles.yaml"
+            path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.yaml"
             if path_tcp_profiles.exists():
-                with open(path_tcp_profiles, "r", encoding="utf-8") as file:
-                    tcp_yaml = yaml.load(file, yaml.SafeLoader)
-                    for profile in tcp_yaml["tcp_profiles"]:
-                        profile = TCPOption.model_validate(profile)
-                        tcp_profiles.append(profile)
+                tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
 
-        path_states = base_dir / "general" / "vsm_states.yml"
+        # Load VSM states
+
+        path_states = flync_general_path / "general" / "vsm_states.yml"
         states = None
         if not path_states.exists():
-            path_states = base_dir / "general" / "vsm_states.yaml"
+            path_states = flync_general_path / "general" / "vsm_states.yaml"
             if path_states.exists():
-                with open(path_states, "r", encoding="utf-8") as file:
-                    states_yaml = yaml.load(file, yaml.SafeLoader)
-                    states = States.model_validate(states_yaml)
+                states = States.load_from_folder(path_states)
+
+        # Load PDUs. Multiple files possible
+        path_pdus = flync_general_path / "general" / "channels" / "pdus"
+
+        pdus = []
+
+        if path_pdus.exists():
+            yaml_files = list(path_pdus.glob("*.yaml")) + list(path_pdus.glob("*.yml"))
+
+            if yaml_files:
+                for f in yaml_files:
+                    pdus.append(Pdu.load_from_folder(f))
+
+        path_channels = flync_general_path / "general" / "channels" / "can"
+        channels = []
+
+        if path_channels.exists():
+            yaml_files = list(path_channels.glob("*.yaml")) + list(
+                path_channels.glob("*.yml")
+            )
+
+            if yaml_files:
+                for f in yaml_files:
+                    channels.append(Channel.load_from_folder(f))
+
+        someip_config = None
+        path_someip = flync_general_path / "general" / "someip"
+        if path_someip.exists():
+            someip_config = SomeIPConfig.load_from_folder(path_someip)
+
         general_config = None
         general_config = cls.model_validate(
             dict(
                 tcp_profiles=tcp_profiles,
-                someip_timings_profiles=someip_times,
+                someip_config=someip_config,
                 states=states,
+                pdus=pdus,
                 channels=channels,
             )
         )
-        print(general_config)
         return general_config

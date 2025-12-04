@@ -29,22 +29,27 @@ def ipv4_entry():
     ipv4_entry = Ipv4AddressEntry(address="10.0.0.1", ipv4netmask="255.255.255.0")
     yield ipv4_entry
 
+
 @pytest.fixture(scope="session")
 def ipv4_addressendpoint():
-    ipv4_address_endpoint = Ipv4AddressEndpoint(address="10.0.0.1", ipv4netmask="255.255.255.0")
+    ipv4_address_endpoint = Ipv4AddressEndpoint(
+        address="10.0.0.1", ipv4netmask="255.255.255.0"
+    )
     yield ipv4_address_endpoint
+
 
 @pytest.fixture(scope="session")
 def ipv6_address_endpoint():
-    
-    ipv6_address_endpoint = Ipv6AddressEndpoint(address="2001:0db8:85a3:0000:0000:8a2e:0370:7334", ipv6prefix=128)
+
+    ipv6_address_endpoint = Ipv6AddressEndpoint(
+        address="2001:0db8:85a3:0000:0000:8a2e:0370:7334", ipv6prefix=128
+    )
     yield ipv6_address_endpoint
+
 
 @pytest.fixture(scope="session")
 def CBSShaper_entry():
-    CBSShaper_entry = CbsShaper(
-        type="cbs", idleslope=200000
-    )
+    CBSShaper_entry = CbsShaper(type="cbs", idleslope=200000)
     yield CBSShaper_entry
 
 

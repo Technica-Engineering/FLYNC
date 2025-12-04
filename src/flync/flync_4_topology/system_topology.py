@@ -1,11 +1,12 @@
 from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
 import typing
 import logging
-from typing import List, TYPE_CHECKING
+from typing import List, TYPE_CHECKING, Optional
 import pydantic
 from pathlib import Path
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.port import EcuPort
+from flync.flync_4_topology.multicast_paths import MulticastConfig
 
 if TYPE_CHECKING:
     from flync.flync_model import FlyncModel
@@ -29,7 +30,6 @@ class ExternalConnection(FlyncBaseModel):
         - **_ecu2_port** (EcuPort): Runtime reference to the second EcuPort object.
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(
         default="ecu_port_to_ecu_port"
     )
@@ -102,26 +102,34 @@ class ExternalConnection(FlyncBaseModel):
                 and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.switch_port
-                comp1_sw_co = "Switch " + c.root.switch_port.get_switch(flync_model).name
+                comp1_sw_co = (
+                    "Switch " + c.root.switch_port.get_switch(flync_model).name
+                )
             if (
                 c.root.type == "ecu_port_to_controller_interface"
                 and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.iface
-                comp1_sw_co = "Controller " + c.root.iface.get_controller(flync_model).name
+                comp1_sw_co = (
+                    "Controller " + c.root.iface.get_controller(flync_model).name
+                )
         for c in self.ecu2_port.ecu.topology.connections:
             if (
                 c.root.type == "ecu_port_to_switch_port"
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.switch_port
-                comp2_sw_co = "Switch " + c.root.switch_port.get_switch(flync_model).name
+                comp2_sw_co = (
+                    "Switch " + c.root.switch_port.get_switch(flync_model).name
+                )
             if (
                 c.root.type == "ecu_port_to_controller_interface"
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.iface
-                comp2_sw_co = "Controller " + c.root.iface.get_controller(flync_model).name
+                comp2_sw_co = (
+                    "Controller " + c.root.iface.get_controller(flync_model).name
+                )
 
         ptp_config_1 = comp1.ptp_config
         ptp_config_2 = comp2.ptp_config
@@ -213,7 +221,6 @@ class SystemTopology(FlyncBaseModel):
         **connections** (List[:class:`ExternalConnection`]): A list of ExternalConnection instances that define the links between ECU ports.
     """
 
-    model_config = {"extra": "forbid"}
     connections: List[ExternalConnection] = pydantic.Field([])
     _flync_model: "FlyncModel" = pydantic.PrivateAttr(default=None)
 
@@ -226,10 +233,9 @@ class SystemTopology(FlyncBaseModel):
         [c.validate(flync_model, self) for c in self.connections]
 
     @classmethod
-    def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
+    def load_from_folder(cls, topology_path) -> "SystemTopology":
         """Load System Topology from its folder."""
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        topology_path = base_dir / "topology"
 
         logger.info(f"\nLoading System Topology")
         logger.info(f"Checking directory: {topology_path.resolve()}")
@@ -248,8 +254,6 @@ class SystemTopology(FlyncBaseModel):
                     data = yaml.load(file, yaml.SafeLoader)
                     topology_conns = data.get("connections", [])
 
-        logger.info(f"Parsed Topology Connections: {topology_conns}")
-
         system_topology = cls.model_validate(dict(connections=topology_conns))
 
         logger.info(f"Finished Parsing System Topology")
@@ -257,3 +261,21 @@ class SystemTopology(FlyncBaseModel):
 
     def get_all_connections(self):
         return self.connections
+
+
+class FlyncTopology(FlyncBaseModel):
+    system_topology: SystemTopology
+    multicast_paths: Optional[MulticastConfig] = pydantic.Field(default=None)
+
+    @classmethod
+    def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
+        """Load System Topology from its folder."""
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        topology_path = base_dir / "topology"
+
+        logger.info(f"Loading Flync Topology")
+        system_topology = SystemTopology.load_from_folder(topology_path)
+        multicast_paths = MulticastConfig.load_from_folder(topology_path)
+        return cls.model_validate(
+            dict(system_topology=system_topology, multicast_paths=multicast_paths)
+        )

@@ -18,8 +18,10 @@ from flync.flync_4_signal.can import CANBus
 class nPDU_Ethernet(FlyncBaseModel):
     """ """
 
-    model_config = {"extra": "forbid"}
-    type: typing.Literal["npdu_ethernet"] = pydantic.Field(default="npdu_ethernet")
+    name: str
+    deployment_type: typing.Literal["npdu_ethernet"] = pydantic.Field(
+        default="npdu_ethernet"
+    )
     pdu_rx: Optional[bool] = pydantic.Field(default=False)
     pdu_tx: Optional[bool] = pydantic.Field(default=False)
     vlan_id: Optional[int] = pydantic.Field(default=None)
@@ -35,40 +37,37 @@ class nPDU_Ethernet(FlyncBaseModel):
 class CAN(FlyncBaseModel):
     """ """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["can"] = pydantic.Field(default="can")
     bus_hw_id: int = pydantic.Field()
     arb_rate: int = pydantic.Field()
     data_rate: int = pydantic.Field()
 
 
-class Channel(FlyncBaseModel):
-    """ """
+# class Channel(FlyncBaseModel):
+#     """ """
 
-    model_config = {"extra": "forbid"}
-    name: str = pydantic.Field(default=None)
-    protocol: Union[nPDU_Ethernet, CAN] = pydantic.Field(discriminator="type")
+#     name: str = pydantic.Field(default=None)
+#     protocol: Union[nPDU_Ethernet, CAN] = pydantic.Field(discriminator="type")
 
-    @classmethod
-    def load_from_folder(cls, base_dir):
-        path_yaml = base_dir / "channels"
-        if not path_yaml.exists():
-            raise FileNotFoundError("'channels' folder not found")
-        channels = []
-        yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
-        if yaml_files:
-            with open(yaml_files[0], "r", encoding="utf-8") as file:
-                channels_yaml = yaml.load(file, yaml.SafeLoader)
-                for channel in channels_yaml["channels"]:
-                    channel = cls.model_validate(channel)
-                    channels.append(channel)
-            return channels
+#     @classmethod
+#     def load_from_folder(cls, base_dir):
+#         path_yaml = base_dir / "channels"
+#         if not path_yaml.exists():
+#             raise FileNotFoundError("'channels' folder not found")
+#         channels = []
+#         yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
+#         if yaml_files:
+#             with open(yaml_files[0], "r", encoding="utf-8") as file:
+#                 channels_yaml = yaml.load(file, yaml.SafeLoader)
+#                 for channel in channels_yaml["channels"]:
+#                     channel = cls.model_validate(channel)
+#                     channels.append(channel)
+#             return channels
 
 
 class InterfaceRouting(FlyncBaseModel):
     """ """
 
-    model_config = {"extra": "forbid"}
     channel: str
     slot_id: Optional[int] = pydantic.Field(default=None)
     base_cycle: Optional[int] = pydantic.Field(default=None)
@@ -83,7 +82,6 @@ class InterfaceRouting(FlyncBaseModel):
 class Routes(FlyncBaseModel):
     """ """
 
-    model_config = {"extra": "forbid"}
     in_interface: List[InterfaceRouting]
     out_interface: List[InterfaceRouting]
 
@@ -91,7 +89,6 @@ class Routes(FlyncBaseModel):
 class PDU(FlyncBaseModel):
     """ """
 
-    model_config = {"extra": "forbid"}
     name: str = pydantic.Field(default=None)
     pdu_id: int = pydantic.Field()
     pdu_length: int = pydantic.Field()

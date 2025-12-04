@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 import re
 from ipaddress import IPv4Address, IPv6Address, ip_address
 
-import pydantic
+import pydantic, yaml, logging, typing
 
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
@@ -44,7 +44,6 @@ class VirtualControllerInterface(FlyncBaseModel):
         - **multicast** (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
@@ -107,11 +106,8 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on interface egress queues.
         - **vsm_master** (bool | None): Flag indicating whether the interface acts as a Vehicle State Manager master.
     """
-    
-    model_config = {
-        "extra": "forbid" 
-    }
-    _type: Literal['controller_interface'] = PrivateAttr()
+
+    _type: Literal["controller_interface"] = PrivateAttr()
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
     mac_address: str
@@ -131,10 +127,10 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
 
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
-        self._type = 'controller_interface'
+        self._type = "controller_interface"
         return super().model_post_init(__context)
-    
-    @field_validator('mac_address')
+
+    @field_validator("mac_address")
     @classmethod
     def validate_mac_address(cls, value):
         """
@@ -191,7 +187,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
             htb = self.htb
             htb.validate(self.name, controller_name)
         return self
-    
+
     def get_controller(self, flync):
         """
         Returns the controller that the interface is a part of
@@ -201,34 +197,49 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
                 if interface.name == self.name:
                     return ctrl
         raise ValueError("Fatal Error: The interface is not a part of any controller")
-    
+
     def get_connected_components(self, flync):
         """
         Return the component connected  to the controller interface.
-        """       
+        """
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
-                if connection.root.type == 'ecu_port_to_controller_interface' and connection.root.iface_name == self.name:
+                if (
+                    connection.root.type == "ecu_port_to_controller_interface"
+                    and connection.root.iface_name == self.name
+                ):
                     return connection.root._ecu_port
-                elif connection.root.type == 'switch_port_to_controller_interface'  and connection.root.iface_name == self.name:
+                elif (
+                    connection.root.type == "switch_port_to_controller_interface"
+                    and connection.root.iface_name == self.name
+                ):
                     return connection.root._ecu_switch_port
-                elif connection.root.type == 'controller_interface_to_controller_interface'  and connection.root.ecu_iface1_name == self.name:
+                elif (
+                    connection.root.type
+                    == "controller_interface_to_controller_interface"
+                    and connection.root.ecu_iface1_name == self.name
+                ):
                     return connection.root._ecu_iface2
-                elif connection.root.type == 'controller_interface_to_controller_interface'  and connection.root.ecu_iface2_name == self.name:
+                elif (
+                    connection.root.type
+                    == "controller_interface_to_controller_interface"
+                    and connection.root.ecu_iface2_name == self.name
+                ):
                     return connection.root._ecu_iface1
                 else:
                     continue
         #### can an interface be there without being connected to anything???????
         return None
-    
-    def get_other_interfaces(self,flync):
-        
+
+    def get_other_interfaces(self, flync):
+
         for controller in flync.get_all_controllers():
             for interface in controller.interfaces:
                 if interface.name == self.name:
-                    return controller.interfaces               
+                    return controller.interfaces
 
-class Controller(FlyncBaseModel,UniqueName):
+
+class Controller(FlyncBaseModel, UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 
@@ -237,12 +248,16 @@ class Controller(FlyncBaseModel,UniqueName):
         - **interfaces** (List[:class:`ControllerInterface`]): List of physical interfaces of the controller.
     """
 
-    model_config = {"extra": "forbid"}
+    INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
     type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]
     gateway: List[PDU] = pydantic.Field(default=[])
     model_config = ConfigDict(extra="forbid")
+
+    def model_post_init(self, __context):
+        self.INSTANCES.append(self)
+        return super().model_post_init(__context)
 
     def get_all_ips(self):
         all_ips = []
@@ -293,3 +308,15 @@ class Controller(FlyncBaseModel,UniqueName):
                                     f"ingress stream {ingress_stream} at the controller interface {interface.name} should not have an ats value"
                                 )
         return self
+
+    @classmethod
+    def load_from_folder(cls, controller_file_path):
+
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found Controller files: {controller_file_path.name}")
+        controller = None
+        with open(controller_file_path, "r", encoding="utf-8") as f:
+            controller = yaml.load(f, yaml.SafeLoader)
+            controller = cls.model_validate(controller)
+            logger.info(f"Parsed Controller: {controller.name}")
+        return controller

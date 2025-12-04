@@ -22,12 +22,14 @@ class PduInstance(FlyncBaseModel):
         - **update_bit_position** (int | None): Optional bit position for an update bit.
     """
 
-    pdu: Union[
-        StandardPdu,
-        E2EPdu,
-        SecuredPdu,
-        MultiplexedPdu,
-        ContainerPdu,
-    ] = pydantic.Field(default=None, discriminator="type")
-    bit_position: Optional[int]
-    update_bit_position: Optional[int]
+    pdu: int = pydantic.Field()
+    bit_position: Optional[int] = pydantic.Field(default=None)
+    update_bit_position: Optional[int] = pydantic.Field(default=None)
+
+    @pydantic.field_validator("pdu", mode="after")
+    def search_for_pdu(cls, value):
+
+        pdu_id = value
+        pdu = Pdu.INSTANCES.get(pdu_id)
+        assert pdu, f'did not find a pdu definition matching the provided id "{pdu_id}"'
+        return pdu

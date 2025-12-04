@@ -72,6 +72,7 @@ class TestFireForgetMethod:
             name="r&r", method_id=0x123, input_parameters=input_params
         )
         yaml_representation = pydantic_yaml.to_yaml_str(f)
+        print(yaml_representation)
         from_yaml = pydantic_yaml.parse_yaml_raw_as(
             FireAndForgetMethod, yaml_representation
         )

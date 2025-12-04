@@ -10,7 +10,9 @@ def reset_unique_name_cache():
     ControllerInterface.NAMES = set()
 
 
-def test_positive_controller_viface_single_ipv4(ipv4_addressendpoint: Ipv4AddressEndpoint):
+def test_positive_controller_viface_single_ipv4(
+    ipv4_addressendpoint: Ipv4AddressEndpoint,
+):
     virtual_iface = {
         "name": "viface_test",
         "vlanid": 20,
@@ -29,7 +31,9 @@ def test_positive_controller_viface_single_ipv4(ipv4_addressendpoint: Ipv4Addres
     )
 
 
-def test_positive_controller_viface_single_ipv6(ipv6_address_endpoint: Ipv6AddressEndpoint):
+def test_positive_controller_viface_single_ipv6(
+    ipv6_address_endpoint: Ipv6AddressEndpoint,
+):
     virtual_iface = {
         "name": "viface_test",
         "vlanid": 20,
@@ -49,7 +53,8 @@ def test_positive_controller_viface_single_ipv6(ipv6_address_endpoint: Ipv6Addre
 
 
 def test_positive_controller_viface_mixed_ipv4_ipv6(
-    ipv4_addressendpoint: Ipv4AddressEndpoint, ipv6_address_endpoint: Ipv6AddressEndpoint
+    ipv4_addressendpoint: Ipv4AddressEndpoint,
+    ipv6_address_endpoint: Ipv6AddressEndpoint,
 ):
     virtual_iface = {
         "name": "viface_test",
@@ -114,7 +119,9 @@ def test_negative_controller_viface_missing_addresses():
         )
 
 
-def test_negative_controller_viface_unicast_as_multicast(ipv4_addressendpoint: Ipv4AddressEndpoint):
+def test_negative_controller_viface_unicast_as_multicast(
+    ipv4_addressendpoint: Ipv4AddressEndpoint,
+):
     virtual_iface = {
         "name": "viface_test",
         "addresses": [ipv4_addressendpoint],

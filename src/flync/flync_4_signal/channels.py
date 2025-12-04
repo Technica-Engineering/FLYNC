@@ -5,7 +5,9 @@ from pydantic import (
     ConfigDict,
     PrivateAttr,
     model_validator,
+    ValidationError,
 )
+import logging, yaml
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -13,6 +15,12 @@ if TYPE_CHECKING:
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
 from flync.flync_4_signal.can import CANBus
+
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
 
 
 class Channel(FlyncBaseModel, UniqueName):
@@ -28,25 +36,19 @@ class Channel(FlyncBaseModel, UniqueName):
     """
 
     name: str
-    description: Optional[str] = Field("")
+    description: Optional[str] = Field(default=None)
     protocol: CANBus
 
-
-class MessageCatalogue(FlyncBaseModel, UniqueName):
-    """
-    Represents a structured collection of communication channels and their
-    associated messages, frames, and PDUs. A message catalogue acts as the
-    top-level container for defining all bus configurations, versions, and
-    message layouts within a system.
-
-    **Parameters**:
-      - **name** (str): Human-readable unique name of the catalogue.
-      - **version** (str): Version string identifying the catalogue's revision, allowing traceability across releases or platforms.
-      - **description** (str): General description of the catalogue's content or purpose.
-      - **channels** (List[:class:`Channel`]): List of communication channel included in the catalogue. Each channel groups messages by protocol (e.g., CAN, and potentially LIN or nPDU Ethernet in the future). Defaults to an empty list if no channels are defined.
-    """
-
-    name: str
-    version: str
-    description: str
-    channels: List[Channel] = Field(default=None)
+    @classmethod
+    def load_from_folder(cls, channel_file):
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found Channels file: {channel_file} ")
+        channel = None
+        with open(channel_file, "r", encoding="utf-8") as file:
+            channel = yaml.load(file, yaml.SafeLoader)
+        # try:
+        #     channel = cls.model_validate(channel)
+        # except(ValueError,ValidationError) as e:
+        #     logging.warning(f"{ORANGE} Found validation error in channels. Cannot add to config {e} {RESET}")
+        logger.info("Successfully read Channel file")
+        return channel

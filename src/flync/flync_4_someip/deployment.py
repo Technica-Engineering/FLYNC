@@ -14,7 +14,7 @@ if typing.TYPE_CHECKING:
 
 
 # TODO: move this to a more generic flync-extension later
-class _Layer4Endpoint(pydantic.BaseModel, abc.ABC):
+class _Layer4Endpoint(FlyncDocument):
     """Layer4Endpoint Class method for Layer4 endpoint .
 
     [extended_summary]
@@ -23,7 +23,6 @@ class _Layer4Endpoint(pydantic.BaseModel, abc.ABC):
     :type pydantic: [type]
     """
 
-    model_config = {"extra": "forbid"}
     protocol: typing.Literal["UDP", "TCP"] = "UDP"
     port: typing.Annotated[int, pydantic.Field(gt=0, le=65535)] = pydantic.Field(
         description="the l4-port"
@@ -60,7 +59,6 @@ class MulticastEndpoint(BaseUDPDeployment):
     :type Layer4Endpoint: [type]
     """
 
-    model_config = {"extra": "forbid"}
     ip_address: pydantic.IPvAnyAddress = pydantic.Field(description="the ip_address")
 
     @pydantic.field_validator("ip_address", mode="after")
@@ -70,7 +68,7 @@ class MulticastEndpoint(BaseUDPDeployment):
         return value
 
 
-class SomeIpServiceDeployment(FlyncDocument, metaclass=abc.ABCMeta):
+class SomeIpServiceDeployment(FlyncDocument):
     """SomeIpServiceDeployment Create a service deployment that will be used for provided service.
 
     [extended_summary]
@@ -132,7 +130,6 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
         SomeIpServiceDeployment ([type]): [description]
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["consumer"] = "consumer"
     deployment_type: typing.Literal["someip"] = "someip"
 
@@ -150,7 +147,6 @@ class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
         SomeIpServiceDeployment ([type]): [description]
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["provider"] = "provider"
 
     deployment_type: typing.Literal["someip"] = "someip"

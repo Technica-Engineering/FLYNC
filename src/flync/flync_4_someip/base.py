@@ -2,6 +2,8 @@
 the base data structures to define flync documents
 """
 
+# Obsolete, needs to be removed
+
 import os
 import typing
 import logging
@@ -62,6 +64,4 @@ class FlyncHeader(pydantic.BaseModel):
 class FlyncDocument(pydantic.BaseModel):
     """represents a basic flync document. This is the main building block of flync."""
 
-    header: typing.Optional[FlyncHeader] = pydantic.Field(
-        default=None, alias="__header__", description="the header of the document"
-    )
+    

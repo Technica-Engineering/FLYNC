@@ -1,16 +1,24 @@
 import pydantic
-from pydantic import model_validator
+from pydantic import model_validator, ValidationError, parse_obj_as
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_someip.deployment import (
     SomeIpServiceProviderDeployment,
     SomeIpServiceConsumerDeployment,
 )
+from flync.flync_4_fdn.fdn import nPDU_Ethernet
+import logging
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
-from typing import List, Optional, Union, Dict
+from typing import List, Optional, Union, Any
 from ipaddress import IPv4Address, IPv6Address
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 import yaml
 import typing
+
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
 
 
 class Ipv4AddressEndpoint(Ipv4AddressEntry):
@@ -18,9 +26,10 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
     Represents an IPv4 address entry for a network interface.
 
     Parameters:
-        - sockets(SocketsTCP, socketsUDP): List of TCP and UDP sockets that are part of the IPV4 address
+        - sockets(SocketsTCP, SocketUDP): List of TCP and UDP sockets that are part of the IPV4 address
     """
-    sockets: Optional[List[Union["SocketsTCP", "SocketsUDP"]]] = pydantic.Field(
+
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
         default=[], exclude=True
     )
 
@@ -30,13 +39,15 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
     Represents an IPv6 address entry for a network interface.
 
     Parameters:
-        - sockets(SocketsTCP, socketsUDP): List of TCP and UDP sockets that are part of the IPV6 address
+        - sockets(SocketTCP, SocketUDP): List of TCP and UDP sockets that are part of the IPV6 address
     """
-    sockets: Optional[List[Union["SocketsTCP", "SocketsUDP"]]] = pydantic.Field(
+
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
         default=[], exclude=True
     )
 
-class Sockets(FlyncBaseModel):
+
+class Socket(FlyncBaseModel):
     """
     Defines a socket for a IP address in virtual interface.
 
@@ -47,7 +58,6 @@ class Sockets(FlyncBaseModel):
         - deployments (List[Dict[str,Union[SomeIpServiceConsumerDeployment,SomeIpServiceConsumerDeployment,VSMConfig,PowerDistributor]]]): The list of all the deployments for that particular socket.
     """
 
-    model_config = {"extra": "forbid"}
     endpoint_address: str = (
         pydantic.Field()
     )  # Find a way to deal with socket address as None : ExternalDiagnostic
@@ -60,8 +70,95 @@ class Sockets(FlyncBaseModel):
             VSMConfig,
             PowerDistributor,
             VSMMaster,
+            nPDU_Ethernet,
         ]
     ] = pydantic.Field(default=[])
+
+    # ------------------------------------------------------------------
+    # Validation that removes bad deployments
+    # ------------------------------------------------------------------
+    @pydantic.validator("deployments", pre=True, each_item=False)
+    def _filter_invalid_deployments(
+        cls, raw_list: Any, values: dict, **kwargs
+    ) -> List[Any]:
+        """
+        *raw_list* is the list that comes straight from the input data.
+        We try to coerce each element into the Union of allowed
+        deployment models.  Elements that raise a ValidationError are
+        dropped, and a debug‑level log entry is emitted.
+        """
+        socket_name: str = values.get("name", "<unknown>")
+        logger = logging.getLogger(cls.__name__).getChild("filter_invalid_deployments")
+        if raw_list is None:
+            return []
+
+        # The Union we want to try against – keep it in a variable for reuse.
+        AllowedUnion = Union[
+            SomeIpServiceConsumerDeployment,
+            SomeIpServiceProviderDeployment,
+            VSMConfig,
+            PowerDistributor,
+            VSMMaster,
+            nPDU_Ethernet,
+        ]
+
+        filtered: List[Any] = []
+        for idx, item in enumerate(raw_list):
+            try:
+                # ``parse_obj_as`` attempts the Union conversion.
+                parsed = parse_obj_as(AllowedUnion, item)
+                filtered.append(parsed)
+            except ValidationError as e:
+                logger.warning(
+                    f"{ORANGE} Warning :  Validation error in deployment {idx} of socket {socket_name}. Skipping to the next deployment - {e} {RESET}"
+                )
+        return filtered
+
+    @classmethod
+    def add_sockets_to_ip(cls, sockets):
+
+        from flync.flync_4_ecu.controller import Controller
+
+        controllers = Controller.INSTANCES
+        for vlans in sockets:
+            for socket in vlans["sockets"]:
+                exists_ok = False
+                if socket["protocol"] == "tcp":
+                    validated_socket = SocketTCP.model_validate(socket)
+                else:
+                    validated_socket = SocketUDP.model_validate(socket)
+                for controller in controllers:
+                    for interface in controller.interfaces:
+                        for v_int in interface.virtual_interfaces:
+                            for ip_addr in v_int.addresses:
+                                if str(ip_addr.address) == socket["endpoint_address"]:
+                                    if v_int.name != vlans["vlan_name"]:
+                                        raise ValueError(
+                                            f"The endpoint address for the socket is not a part of the virtual_interace {vlans['vlan_name']}"
+                                        )
+                                    ip_addr.sockets.append(validated_socket)
+                                    exists_ok = True
+                                    break
+                if not exists_ok:
+                    raise ValueError(
+                        f"The IP {socket['endpoint_address']} for socket {validated_socket['name']} does not exist in ecu"
+                    )
+
+    @classmethod
+    def load_from_folder(cls, socket_files_path) -> List["Sockets"]:
+
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        sockets = []
+        logger.info(f"Found Socket files: {[f.name for f in socket_files_path]}")
+        for file in socket_files_path:
+
+            with open(file, "r", encoding="utf-8") as f:
+                socket = yaml.load(f, yaml.SafeLoader)
+                logger.info(f"Parsed socket file: {file.name}")
+                sockets.append(socket)
+
+        cls.add_sockets_to_ip(sockets)
+        return sockets
 
 
 class TCPOption(FlyncBaseModel):
@@ -97,17 +194,25 @@ class TCPOption(FlyncBaseModel):
     tcp_quickack: Optional[bool] = pydantic.Field(default=False)
     tcp_syncnt: Optional[int] = pydantic.Field(default=6)
 
-    def load_from_folder(base_dir):
-        path_yaml = base_dir / "general" / "tcp_profiles.yml"
-        if not path_yaml.exists():
-            path_yaml = base_dir / "general" / "tcp_profiles.yaml"
-            if not path_yaml.exists():
-                return []
+    @classmethod
+    def load_from_folder(cls, path_tcp_options_profiles):
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found TCP Profiles: {path_tcp_options_profiles} ")
         tcp_profiles = []
-        with open(path_yaml, "r", encoding="utf-8") as file:
-            someip_times = yaml.load(file, yaml.SafeLoader)
-            tcp_profiles.extend(someip_times["tcp_profiles"])
-        return tcp_profiles
+        with open(path_tcp_options_profiles, "r", encoding="utf-8") as file:
+            tcp_options = yaml.load(file, yaml.SafeLoader)
+            tcp_profiles.extend(tcp_options["tcp_profiles"])
+        validated_tcp_profiles = []
+        for profile in tcp_profiles:
+            try:
+                profile = cls.model_validate(profile)
+                validated_tcp_profiles.append(profile)
+            except (ValueError, ValidationError) as e:
+                logger.warning(
+                    f"{ORANGE} Validation error in TCP Profile, not added to the config {e}. {RESET}"
+                )
+        logger.info("Successfully loaded TCP profiles")
+        return validated_tcp_profiles
 
 
 class UDPOption(FlyncBaseModel):
@@ -122,7 +227,7 @@ class UDPOption(FlyncBaseModel):
     udp_cork: bool = pydantic.Field(default=False)
 
 
-class SocketsTCP(Sockets):
+class SocketTCP(Socket):
     """
     Represent a TCP socket
 
@@ -148,7 +253,7 @@ class SocketsTCP(Sockets):
         return self
 
 
-class SocketsUDP(Sockets):
+class SocketUDP(Socket):
     """
     Represent a UDP socket
 

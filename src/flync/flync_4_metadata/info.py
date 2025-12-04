@@ -6,10 +6,9 @@ import pydantic, yaml
 from flync.base_model import FlyncBaseModel, register_flync_model
 
 
-@register_flync_model("*info.y*ml")
-class Information(FlyncBaseModel):
+class MetaData(FlyncBaseModel):
     """
-    Metadata about the ECUs or the model
+    General metadata for the FLYNC model, ecus, CAN channels, etc.
 
     **Parameters**:
         - **name** (str): name of the ECU/model
@@ -17,18 +16,62 @@ class Information(FlyncBaseModel):
         - **date** (str): date created/updated
     """
 
-    model_config = {"extra": "forbid"}
     name: str = pydantic.Field()
-    version: str = pydantic.Field()
     date: str = pydantic.Field()
 
-    def load_from_folder(Base_dir):
-        path_yaml = Base_dir / "info"
-        if not path_yaml.exists():
-            raise FileNotFoundError("'info' folder not found")
 
-        yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
-        if yaml_files:
-            with open(yaml_files[0], "r", encoding="utf-8") as file:
-                info = yaml.load(file, yaml.SafeLoader)
-            return info
+@register_flync_model("*metadata_flync.y*ml")
+class MetadataFlync(MetaData):
+    """
+    Metadata about the ECUs or the model
+
+    **Parameters**:
+        - **model_version** (str): The model version of the FLYNC for your system.
+        - **required_flync_version** (str): The required flync version to parse your model.
+    """
+
+    model_version: str = pydantic.Field()
+    required_flync_version: str = pydantic.Field()
+
+    @classmethod
+    def load_from_folder(cls, Base_dir):
+        path_yaml = Base_dir / "flync_metadata.yml"
+        if not path_yaml.exists():
+            raise FileNotFoundError("Flync Metadata file  not found")
+
+        with open(path_yaml, "r", encoding="utf-8") as file:
+            info = yaml.load(file, yaml.SafeLoader)
+            info = cls.model_validate(info)
+        return info
+
+
+@register_flync_model("*metadata_ecu.y*ml")
+class MetadataECU(MetaData):
+    """
+    Metadata about the ECUs or the model
+
+    **Parameters**:
+        - **ecu_version** (str): The current configuration version of the ECU.
+        - **number_of_controllers** (int): Number of host controllers defined in the ECU.
+        - **number_of_switches** (int): Number of switches defined in the ECU
+    """
+
+    ecu_version: str = pydantic.Field()
+    number_of_controllers: int = pydantic.Field(default=1)
+    number_of_switches: int = pydantic.Field(default=0)
+
+    @classmethod
+    def load_from_folder(cls, metadata_ecu_file_path):
+
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found Metadata file: {[f.name for f in metadata_ecu_file_path]}")
+
+        if metadata_ecu_file_path:
+            with open(metadata_ecu_file_path[0], "r", encoding="utf-8") as file:
+                metadata = yaml.load(file, yaml.SafeLoader)
+                metadata = cls.model_validate(metadata)
+            logger.info(f"Parsed metadata: {metadata}")
+        return metadata
+
+
+# ToDo: Define more metadata classes for channels, SOME/IP

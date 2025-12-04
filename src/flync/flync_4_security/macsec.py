@@ -18,7 +18,6 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["integrity_without_confidentiality"] = pydantic.Field(
         default="integrity_without_confidentiality"
     )
@@ -37,7 +36,6 @@ class IntegrityWithConfidentiality(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["integrity_with_confidentiality"] = pydantic.Field(
         default="integrity_with_confidentiality"
     )
@@ -75,7 +73,6 @@ class MacsecConfig(FlyncBaseModel):
         - **cipher_preference** (List[DiscriminatedCipher]): List of preferred ciphers to negotiate, ordered by priority. Defaults to using integrity-only without confidentiality.
     """
 
-    model_config = {"extra": "forbid"}
     # MKA global settings
     vlan_bypass: List[Annotated[int, Field(ge=1, le=4095)]] = pydantic.Field()
     mka_enabled: bool = pydantic.Field(default=True)

@@ -4,6 +4,7 @@ import abc
 import typing
 import warnings
 import pydantic
+from pydantic import ValidationError
 import ipaddress
 import logging
 import yaml
@@ -12,7 +13,14 @@ from flync.datatypes import AllTypes
 from .base import FlyncDocument
 
 
-class Field(pydantic.BaseModel):
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
+
+
+class Field(FlyncDocument):
     """
     base datastructure to design a SOME/IP Field
     """
@@ -37,7 +45,7 @@ class Field(pydantic.BaseModel):
         return self.field_notifier_id
 
 
-class Event(pydantic.BaseModel):
+class Event(FlyncDocument):
     """Class to create a SOME/IP event definition
 
     Usage
@@ -77,7 +85,7 @@ def events_unique(events: typing.List[typing.Union[Event, Field]]):
     return events
 
 
-class Eventgroup(pydantic.BaseModel):
+class Eventgroup(FlyncDocument):
     """
     main datastructure to model a SOME/IP Eventgroup
     """
@@ -102,7 +110,7 @@ class Eventgroup(pydantic.BaseModel):
             return value
         lookup_event: typing.Optional[Event] = Event.INSTANCES_BY_NAME.get(value)
         if not lookup_event:
-            print(f"!!!!did not find event by name {value}")
+            logging.info(f"!!!!did not find event by name {value}")
         return lookup_event
 
     @pydantic.field_validator("events", mode="before")
@@ -130,7 +138,7 @@ class Eventgroup(pydantic.BaseModel):
         return [e for e in self.events if isinstance(e, Field)]
 
 
-class Method(pydantic.BaseModel, abc.ABC):
+class Method(FlyncDocument):
     """
     datastructure to model SOME/IP methods
     """
@@ -182,7 +190,7 @@ class FireAndForgetMethod(Method):
         super().__init__(*args, **kwargs)
 
 
-class ServiceInterface(pydantic.BaseModel):
+class ServiceInterface(FlyncDocument):
     """Class to create a SOME/IP service interface definition
 
     Usage
@@ -253,7 +261,7 @@ def is_multicast(v):
     return v
 
 
-class SDTimings(pydantic.BaseModel):
+class SDTimings(FlyncDocument):
     """
     SOME/IP-SD timings configuration
     """
@@ -293,7 +301,7 @@ class SDTimings(pydantic.BaseModel):
     )
 
 
-class SomeIPTimings(pydantic.BaseModel):
+class SomeIPTimings(FlyncDocument):
     """
     SOME/IP timings configuration
     """
@@ -322,20 +330,16 @@ class SomeIPTimings(pydantic.BaseModel):
         description="SOME/IP-SD timings configuration"
     )
 
-    def load_from_folder(base_dir):
-        path_yaml = base_dir / "general" / "someip_timings.yml"
-        if not path_yaml.exists():
-            path_yaml = base_dir / "general" / "someip_timings.yaml"
-            if not path_yaml.exists():
-                return []
+    @classmethod
+    def load_from_folder(cls, someip_time_files):
         timings = []
-        with open(path_yaml, "r", encoding="utf-8") as file:
+        with open(someip_time_files, "r", encoding="utf-8") as file:
             someip_times = yaml.load(file, yaml.SafeLoader)
-            timings.extend(someip_times["timing_profiles"])
+            timings.extend(someip_times["someip_timings_profiles"])
         return timings
 
 
-class SDConfig(pydantic.BaseModel):
+class SDConfig(FlyncDocument):
     """allows to configure the SOME/IP Service-Discovery."""
 
     ip_address: typing.Annotated[
@@ -358,3 +362,53 @@ class SomeIPConfig(FlyncDocument):
     sd_config: SDConfig = pydantic.Field(
         description="configuration of the service discovery"
     )
+    someip_timings_profiles: typing.List[SomeIPTimings] = pydantic.Field(
+        default=[],
+        description=" List of SOME/IP timings that can be imported for deployment in ecu",
+    )
+
+    @classmethod
+    def load_from_folder(cls, path_someip_config) -> "SomeIPConfig":
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info("Loading general Config")
+        someip_config = None
+        someip_time_files = list(path_someip_config.glob("*.yaml")) + list(
+            path_someip_config.glob("*.yml")
+        )
+        someip_timings_profiles = []
+        if path_someip_config:
+            yaml_files = list(path_someip_config.glob("*.yaml")) + list(
+                path_someip_config.glob("*.yml")
+            )
+
+            if yaml_files:
+                for f in yaml_files:
+                    someip_timings_profiles.extend(SomeIPTimings.load_from_folder(f))
+
+        interface_dir = path_someip_config / "services"
+        service_interfaces = []
+
+        for service_interface_path in interface_dir.iterdir():
+
+            try:
+                service_interface = ServiceInterface.load_from_folder(
+                    service_interface_path
+                )
+                service_interfaces.append(service_interface)
+                logger.info(
+                    f"Successfully loaded service interface {service_interface.name}"
+                )
+
+            except (ValueError, ValidationError) as e:
+                logger.warning(
+                    f"{ORANGE} Validation error in service interface: {service_interface_path.name}. Not added to  {e} {RESET}"
+                )
+        someipdiscovery = SDConfig(ip_address="224.224.224.255")
+        someip_config = cls.model_validate(
+            dict(
+                someip_timings_profiles=someip_timings_profiles,
+                services=service_interfaces,
+                sd_config=someipdiscovery,
+            )
+        )
+        return someip_config

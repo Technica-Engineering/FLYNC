@@ -27,7 +27,6 @@ class AtsInstance(FlyncBaseModel):
         - **max_residence_time** (int): Maximum time a frame can reside within the switch in microseconds (us).
     """
 
-    model_config = {"extra": "forbid"}
     committed_information_rate: int = pydantic.Field(..., ge=0)
     committed_burst_size: int = pydantic.Field(..., ge=0)
     max_residence_time: int = pydantic.Field(..., ge=0)
@@ -39,7 +38,6 @@ class AtsShaper(FlyncBaseModel):
 
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["ats"] = pydantic.Field(default="ats")
 
 
@@ -58,7 +56,6 @@ class CbsShaper(FlyncBaseModel):
         - **lolimit** (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
     idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
 
@@ -82,7 +79,6 @@ class FrameFilter(FlyncBaseModel):
         - **dst_port** (int | ValueRange | None): Destination transport layer port. Accepted values: Integer >= 1 (e.g., TCP/UDP port number).
     """
 
-    model_config = {"extra": "forbid"}
     src_mac: Optional[str] = pydantic.Field(default=None)
     dst_mac: Optional[str] = pydantic.Field(default=None)
     vlan_tagged: Optional[bool] = pydantic.Field(default=None)
@@ -151,7 +147,6 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
         - **coupling** (Literal[False]): Coupling Flag. Disabled for two-color model.
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["single_rate_two_color"] = pydantic.Field(
         default="single_rate_two_color"
     )
@@ -178,7 +173,6 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
         - **coupling** (Literal[True]): Coupling Flag. Enabled for three-color behavior.
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["single_rate_three_color"] = pydantic.Field(
         default="single_rate_three_color"
     )
@@ -205,7 +199,6 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
         - **coupling** (bool): Coupling Flag. Determines whether excess bucket draws from committed bucket.
     """
 
-    model_config = {"extra": "forbid"}
     type: typing.Literal["double_rate_three_color"] = pydantic.Field(
         default="double_rate_three_color"
     )
@@ -231,7 +224,6 @@ class Stream(FlyncBaseModel):
         - **ats** (:class:`AtsInstance` | None): Optional ATS configuration for ingress streams.
     """
 
-    model_config = {"extra": "forbid"}
     name: str = pydantic.Field()
     stream_identification: List[FrameFilter] = pydantic.Field([])
     drop_at_ingress: bool = pydantic.Field(default=False)
@@ -260,7 +252,6 @@ class TrafficClass(FlyncBaseModel):
         - **selection_mechanisms** (:class:`CbsShaper` | :class:`AtsShaper` | None): Shaping mechanism (ATS or CBS), if applied.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     priority: int = pydantic.Field(..., ge=1, le=8)
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
@@ -305,7 +296,6 @@ class HTBFilter(FrameFilter):
         - **prio**: priority of the filter.
     """
 
-    model_config = {"extra": "forbid"}
     prio: int = pydantic.Field()
 
 
@@ -321,7 +311,6 @@ class ChildClass(FlyncBaseModel):
         - **child_classes** : (List[:class:`ChildClass`]): list of the child classes.
     """
 
-    model_config = {"extra": "forbid"}
     classid: int = pydantic.Field()
     rate: int = pydantic.Field()
     ceil: int = pydantic.Field()
@@ -340,7 +329,6 @@ class HTBInstance(FlyncBaseModel):
         - **child** (List[:class:`ChildClass`]): list of child classes of the htb root.
     """
 
-    model_config = {"extra": "forbid"}
     root_id: str = pydantic.Field(..., pattern=r"^\d+:$")
     default_class: Optional[int] = pydantic.Field(default=None)
     child_classes: list[ChildClass] = pydantic.Field()

@@ -8,7 +8,9 @@ from flync.flync_4_ecu.controller import (
 )
 
 
-def test_positive_controller_interface_config(virtual_controller_interface: VirtualControllerInterface):
+def test_positive_controller_interface_config(
+    virtual_controller_interface: VirtualControllerInterface,
+):
     ctrl_interface = {
         "name": "interface_test",
         "mac_address": "aa:bb:cc:dd:ee:ff",
@@ -24,7 +26,9 @@ def test_positive_controller_interface_config(virtual_controller_interface: Virt
     assert isinstance(ctrl.interfaces[0], ControllerInterface)
 
 
-def test_negative_controller_interface_wrong_mac(virtual_controller_interface: VirtualControllerInterface):
+def test_negative_controller_interface_wrong_mac(
+    virtual_controller_interface: VirtualControllerInterface,
+):
     ctrl_interface = {
         "name": "interface_test",
         "mac_address": "aaa-bb-cc-dd-ee-ff",

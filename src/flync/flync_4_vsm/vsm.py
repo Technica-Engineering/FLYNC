@@ -13,6 +13,12 @@ import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 from flync.base_model import FlyncBaseModel, register_flync_model
 
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
+
 
 class PowerDistributor(FlyncBaseModel):
     """
@@ -23,8 +29,6 @@ class PowerDistributor(FlyncBaseModel):
         - **id** (int): unique ID of the power distributor.
         - **max_efuses_connected** (int): max number of controllers powered by the power distributor.
     """
-
-    model_config = {"extra": "forbid"}
 
     deployment_type: typing.Literal["power_distributor"] = "power_distributor"
     name: str = pydantic.Field()
@@ -45,16 +49,22 @@ class States(FlyncBaseModel):
     global_states: list[str]
     functional_states: list[str]
 
-    def load_from_folder(base_dir):
-        path_yaml = base_dir / "states"
-        if not path_yaml.exists():
-            raise FileNotFoundError("'states' folder not found")
+    @classmethod
+    def load_from_folder(cls, path_states):
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found VSM States: {path_states} ")
+        vsm_states = None
+        with open(path_states, "r", encoding="utf-8") as file:
+            vsm_states = yaml.load(file, yaml.SafeLoader)
 
-        yaml_files = list(path_yaml.glob("*.yaml")) + list(path_yaml.glob("*.yml"))
-        if yaml_files:
-            with open(yaml_files[0], "r", encoding="utf-8") as file:
-                states = yaml.load(file, yaml.SafeLoader)
-            return states
+        try:
+            vsm_states = cls.model_validate(vsm_states)
+        except (ValueError, ValidationError) as e:
+            logger.warning(
+                f"{ORANGE} Validation error in VSM States, not added to the config {e}. {RESET}"
+            )
+        logger.info("Successfully loaded VSM States")
+        return vsm_states
 
 
 class VSMMaster(FlyncBaseModel):
@@ -85,8 +95,6 @@ class VSMConfig(FlyncBaseModel):
         - **consumption_group** (int): Represents the consumption group the controller is a part of.
         - **power_distributer_id** (int): Represents the ID of the power distributer supplying the power.
     """
-
-    model_config = {"extra": "forbid"}
 
     deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"
     efuse_id: int = pydantic.Field()

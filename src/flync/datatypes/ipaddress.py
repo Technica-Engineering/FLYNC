@@ -15,10 +15,8 @@ class Ipv4AddressEntry(FlyncBaseModel):
         - ipv4netmask (:class:`IPv4Address`): The subnet mask in IPv4 format.
     """
 
-    model_config = {"extra": "forbid"}
     address: IPv4Address = pydantic.Field()
     ipv4netmask: IPv4Address = pydantic.Field()
-    
 
 
 class Ipv6AddressEntry(FlyncBaseModel):
@@ -30,7 +28,5 @@ class Ipv6AddressEntry(FlyncBaseModel):
         - ipv6prefix (int): The prefix length (0-128).
     """
 
-    model_config = {"extra": "forbid"}
     address: IPv6Address = pydantic.Field()
     ipv6prefix: int = pydantic.Field(..., ge=0, le=128)
-    

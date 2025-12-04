@@ -6,7 +6,7 @@ from pydantic import (
     ConfigDict,
     PrivateAttr,
 )
-import typing
+import yaml
 import logging
 from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 
@@ -47,9 +47,8 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
     """
 
-    model_config = {"extra": "forbid"}
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
-    _type: Literal['switch_port'] = PrivateAttr()
+    _type: Literal["switch_port"] = PrivateAttr()
     name: str
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
@@ -90,48 +89,59 @@ class SwitchPort(FlyncBaseModel, UniqueName):
 
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
-        self._type = 'switch_port'
+        self._type = "switch_port"
         return super().model_post_init(__context)
-    
-    def get_connected_components(self,flync):
+
+    def get_connected_components(self, flync):
         """
         Return the component connected  to the controller interface.
-        """       
+        """
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
-                if connection.root.type == 'switch_port_to_controller_interface' and connection.root.ecu_switch_port_name == self.name:
+                if (
+                    connection.root.type == "switch_port_to_controller_interface"
+                    and connection.root.ecu_switch_port_name == self.name
+                ):
                     return connection.root._iface
-                elif connection.root.type == 'switch_to_switch_same_ecu' and connection.root.switch2_port_name == self.name:
+                elif (
+                    connection.root.type == "switch_to_switch_same_ecu"
+                    and connection.root.switch2_port_name == self.name
+                ):
                     return connection.root._ecu_switch_port
-                elif connection.root.type == 'switch_to_switch_same_ecu' and connection.root.ecu_switch_port_name == self.name:
+                elif (
+                    connection.root.type == "switch_to_switch_same_ecu"
+                    and connection.root.ecu_switch_port_name == self.name
+                ):
                     return connection.root._switch2_port
-                
-                elif connection.root.type == 'ecu_port_to_switch_port' and connection.root.switch_port_name == self.name:
+
+                elif (
+                    connection.root.type == "ecu_port_to_switch_port"
+                    and connection.root.switch_port_name == self.name
+                ):
                     return connection.root._ecu_port
                 else:
                     continue
         #### can an interface be there without being connected to anything???????
         return None
 
-    def get_switch(self,flync):
+    def get_switch(self, flync):
 
         for ecu in flync.ecus:
-            print(ecu)
             for switch in ecu.switches:
                 for port in switch.ports:
                     if port.name == self.name:
                         return switch
 
-    def get_multicast_connected_ports(self,address,switch):
-        
+    def get_multicast_connected_ports(self, address, switch):
+
         for vlan in switch.vlans:
             for addr in vlan.multicast:
                 if addr.address == address:
                     if self.name in addr.ports:
                         return addr.ports
-        return [] 
-    
-    
+        return []
+
+
 class MulticastGroup(FlyncBaseModel):
     """
     Represents a multicast group configuration.
@@ -141,7 +151,6 @@ class MulticastGroup(FlyncBaseModel):
         - **ports** (List[str]): A list of switch port names that are part of the multicast group.
     """
 
-    model_config = {"extra": "forbid"}
     address: Union[IPv4Address, IPv6Address, str]
     ports: List[str]
 
@@ -184,7 +193,6 @@ class VlanEntry(FlyncBaseModel):
         - **multicast** (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
@@ -204,7 +212,6 @@ class Switch(FlyncBaseModel, UniqueName):
         - **host_controller** (:class:`~flync.flync_4_ecu.controller.ControllerInterface`] | None): Switch Host Controller configuration.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
@@ -303,11 +310,24 @@ class Switch(FlyncBaseModel, UniqueName):
                                     f" EBS should be greater than max frame size. Ingress stream {ing.name}"
                                 )
                             if ing.policer.ebs < ing.policer.cbs:
-                                raise ValueError(f" EBS should be greater than CBS. Ingress stream {ing.name}")
-        return self    
-    
-    def get_port_by_name(self,name):
+                                raise ValueError(
+                                    f" EBS should be greater than CBS. Ingress stream {ing.name}"
+                                )
+        return self
+
+    def get_port_by_name(self, name):
         for port in self.ports:
             if port.name == name:
-                return port          
-                          
+                return port
+
+    @classmethod
+    def load_from_folder(cls, switch_file_path) -> List["Switch"]:
+
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info(f"Found Switch file: {switch_file_path.name}")
+        switch = None
+        with open(switch_file_path, "r", encoding="utf-8") as f:
+            switch = yaml.load(f, yaml.SafeLoader)
+            switch = cls.model_validate(switch)
+            logger.info(f"Parsed Switch: {switch.name}")
+        return switch

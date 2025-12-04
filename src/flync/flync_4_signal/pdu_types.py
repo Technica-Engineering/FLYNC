@@ -111,7 +111,7 @@ class MultiplexedPart(FlyncBaseModel):
         - **segment_positions** (List[:class:`SegmentPosition`]): Bit-level layout information for each segment.
     """
 
-    name: Optional[str]
+    name: Optional[str] = pydantic.Field(default=None)
     pdus: List[SwitchedPduInstance]
     segment_positions: List[SegmentPosition]
 

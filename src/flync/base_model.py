@@ -1,11 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr
 import logging
 import pydantic
+from typing import Dict
 from utils.flync_config_schema import register_flync_model
 
 
 class FlyncBaseModel(BaseModel):
     _logger: logging.Logger = pydantic.PrivateAttr(default=None)
+    model_config = {"extra": "forbid"}
 
     @property
     def logger(self):

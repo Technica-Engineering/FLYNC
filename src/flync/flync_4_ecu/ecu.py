@@ -1,38 +1,25 @@
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    ValidationError,
-)
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    ValidationError,
-)
-import typing
 import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
-from ipaddress import IPv4Address, IPv6Address
+from typing import List, Optional
 import pydantic
-import re
+from pydantic import ValidationError
 from pathlib import Path
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
 
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_ecu.switch import SwitchPort
-from flync.flync_4_metadata.info import Information
+from flync.flync_4_metadata.info import MetadataECU
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.controller import Controller
 from flync.flync_4_ecu.switch import Switch
 from flync.flync_4_ecu.internal_topology import InternalTopology
-from flync.flync_4_ecu.sockets import SocketsTCP, SocketsUDP
+from flync.flync_4_ecu.sockets import SocketTCP, SocketUDP, Socket
 
+RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
+YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
+GREEN = "\033[92m"  # bright green
+ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
+RESET = "\033[0m"  # reset to default terminal colour
 
 # BASE CLASS for ECU CONFIG
 
@@ -55,13 +42,12 @@ class Ecu(FlyncBaseModel, UniqueName):
         - **info** (:class:`~flync.flync_4_metadata.info.Information`): Metadata information of the ECU.
     """
 
-    model_config = {"extra": "forbid"}
     name: str
     ports: List["EcuPort"] = pydantic.Field(min_length=1)
     controllers: List["Controller"] = pydantic.Field()
     switches: Optional[List["Switch"]] = pydantic.Field(default=[])
     topology: "InternalTopology" = pydantic.Field()
-    info: "Information" = pydantic.Field()
+    info: "MetadataECU" = pydantic.Field()
 
     @staticmethod
     def validate(ecus):
@@ -101,7 +87,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         path_sockets = ecu_path / "sockets"
         metadata_path = ecu_path
 
-        logger.info(f"\nLoading ECU: {ecu_name}")
+        logger.info(f"Loading ECU: {ecu_name}")
         logger.info(f"Checking directory: {ecu_path.resolve()}")
         logger.info(
             f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})"
@@ -121,51 +107,30 @@ class Ecu(FlyncBaseModel, UniqueName):
         logger.info(
             f"Metadata: {metadata_path.resolve()} (Exists? {metadata_path.exists()})"
         )
-
-        import yaml
-
         # Parse ECU Ports (Single File Expected)
         ecu_ports = []
         if ecu_ports_path.exists():
-            yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(
-                ecu_ports_path.glob("*.yml")
-            )
-            logger.info(f"Found ECU Port files: {[f.name for f in yaml_files]}")
-            if len(yaml_files) > 1:
-                raise ValueError(f"Multiple ECU port files found for {ecu_name}")
-            if yaml_files:
-                with open(yaml_files[0], "r", encoding="utf-8") as file:
-                    data = yaml.load(file, yaml.SafeLoader)
-                    ecu_ports = data.get("ports", [])
+            try:
+                ecu_ports = EcuPort.load_from_folder(ecu_ports_path)
+            except (ValueError, ValidationError) as e:
+                raise ValueError(
+                    f"{YELLOW} Validation error in ECU Ports of {ecu_path.name}. Cannot Parse the ECU further: {e}  {RESET}"
+                )
 
-                logger.info(f"Parsed ECU Ports File: {yaml_files[0]}")
-
-        # Parse Switches (Multiple Files Possible)
         switches = []
         if switches_path.exists():
             yaml_files = list(switches_path.glob("*.yaml")) + list(
                 switches_path.glob("*.yml")
             )
-            logger.info(f"Found Switch files: {[f.name for f in yaml_files]}")
+
             if yaml_files:
-                for file in yaml_files:
-                    with open(file, "r", encoding="utf-8") as f:
-                        switch = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed Switch: {switch['name']}")
-                        switches.append(switch)
-        # Parse Sockets (Multiple Files Possible)
-        sockets = []
-        if path_sockets.exists():
-            yaml_files = list(path_sockets.glob("*.yaml")) + list(
-                path_sockets.glob("*.yml")
-            )
-            logger.info(f"Found Socket files: {[f.name for f in yaml_files]}")
-            if yaml_files:
-                for file in yaml_files:
-                    with open(file, "r", encoding="utf-8") as f:
-                        socket = yaml.load(f, yaml.SafeLoader)
-                        logger.info(f"Parsed socket: socket['name']")
-                        sockets.append(socket)
+                for f in yaml_files:
+                    try:
+                        switches.append(Switch.load_from_folder(f))
+                    except (ValueError, ValidationError) as e:
+                        raise ValueError(
+                            f"{YELLOW} Validation error in Switches of {f.name}. Cannot Parse the ECU further: {e}  {RESET}"
+                        )
 
         # Parse Internal Topology (Single File Expected)
         int_topology = None
@@ -173,17 +138,12 @@ class Ecu(FlyncBaseModel, UniqueName):
             yaml_files = list(int_topology_path.glob("*.yaml")) + list(
                 int_topology_path.glob("*.yml")
             )
-            logger.info(
-                f"Found Internal Topology files: {[f.name for f in yaml_files]}"
-            )
-            if len(yaml_files) > 1:
+            try:
+                int_topology = InternalTopology.load_from_folder(yaml_files)
+            except (ValueError, ValidationError) as e:
                 raise ValueError(
-                    f"Multiple internal topology files found for {ecu_name}"
+                    f"{YELLOW} Validation error in internal topology of {ecu_path.name}. Cannot Parse the ECU further: {e}  {RESET}"
                 )
-            if yaml_files:
-                with open(yaml_files[0], "r", encoding="utf-8") as file:
-                    int_topology = yaml.load(file, yaml.SafeLoader)
-                logger.info(f"Parsed Internal Topology file: {yaml_files[0]}")
 
         # Parse Controllers (Multiple Files Possible)
         controllers = []
@@ -191,12 +151,30 @@ class Ecu(FlyncBaseModel, UniqueName):
             yaml_files = list(controllers_path.glob("*.yaml")) + list(
                 controllers_path.glob("*.yml")
             )
-            logger.info(f"Found Controller files: {[f.name for f in yaml_files]}")
-            for file in yaml_files:
-                with open(file, "r", encoding="utf-8") as f:
-                    controller = yaml.load(f, yaml.SafeLoader)
-                    logger.info(f"Parsed Controller: {controller['name']}")
-                    controllers.append(controller)
+
+            if yaml_files:
+                for f in yaml_files:
+                    try:
+                        controllers.append(Controller.load_from_folder(f))
+                    except (ValueError, ValidationError) as e:
+                        raise ValueError(
+                            f"{YELLOW} Validation error in Controller {f.name} of {ecu_path.name}. Cannot Parse the ECU further: {e}  {RESET}"
+                        )
+        # Parse Sockets (Multiple Files Possible)
+        sockets = []
+        if path_sockets.exists():
+            yaml_files = list(path_sockets.glob("*.yaml")) + list(
+                path_sockets.glob("*.yml")
+            )
+
+            if yaml_files:
+                try:
+                    sockets = Socket.load_from_folder(yaml_files)
+                except (ValueError, ValidationError) as e:
+                    raise ValueError(
+                        f"{YELLOW} Validation error in the sockets of {ecu_path.name}. Cannot Parse the ECU further: {e}  {RESET}"
+                    )
+
 
         # Parse metadata
         metadata = None
@@ -204,55 +182,26 @@ class Ecu(FlyncBaseModel, UniqueName):
             yaml_files = list(metadata_path.glob("*.yaml")) + list(
                 metadata_path.glob("*.yml")
             )
-            logger.info(f"Found Metadata file: {[f.name for f in yaml_files]}")
-            if yaml_files:
-                with open(yaml_files[0], "r", encoding="utf-8") as file:
-                    metadata = yaml.load(file, yaml.SafeLoader)
-                logger.info(f"Parsed metadata: {metadata}")
+            try:
+                metadata = MetadataECU.load_from_folder(yaml_files)
+            except (ValueError, ValidationError) as e:
+                raise ValueError(
+                    f"{YELLOW} Validation error in Metadata of {ecu_path.name}. Cannot Parse the ECU further: {e}  {RESET}"
+                )
 
         ecu = cls.model_validate(
             dict(
                 name=ecu_name,
                 controllers=controllers,
                 ports=ecu_ports,
-                switches=(
-                    switches
-                ),  # Avoid empty lists if no switches
+                switches=(switches),  # Avoid empty lists if no switches
                 topology=int_topology,
                 info=metadata,
             )
         )
         logger.info(f"Finished Parsing ECU: {ecu_name}")
-        print(sockets)
-        ecu.add_sockets_to_ip(sockets)
+
         return ecu
-
-    def add_sockets_to_ip(self, sockets):
-
-        for vlans in sockets:
-            for socket in vlans["sockets"]:
-                exists_ok = False
-                if socket["protocol"] == "tcp":
-                    validated_socket = SocketsTCP.model_validate(socket)
-                else:
-                    validated_socket = SocketsUDP.model_validate(socket)
-                for controller in self.controllers:
-                    for interface in controller.interfaces:
-                        for v_int in interface.virtual_interfaces:
-                            for ip_addr in v_int.addresses:
-                                if str(ip_addr.address) == socket["endpoint_address"]:
-                                    if v_int.name != vlans["vlan_name"]:
-                                        raise ValueError(
-                                            f"The endpoint address for the socket is not a part of the virtual_interace {vlans['vlan_name']}"
-                                        )
-                                    ip_addr.sockets.append(validated_socket)
-                                    exists_ok = True
-                                    break
-                if not exists_ok:
-                    raise ValueError(
-                        f"The IP {socket['endpoint_address']} for socket {validated_socket['name']} does not exist in ECU {self.name}"
-                    )
-        return self
 
     def get_all_controllers(self):
         """Return a list of all controllers of the ECU."""

@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_4_ecu.sockets import SocketsTCP, SocketsUDP
+from flync.flync_4_ecu.sockets import SocketTCP, SocketUDP
 
 
 def test_positive_udp_socket():
@@ -11,8 +11,8 @@ def test_positive_udp_socket():
         "udp_options": {"udp_cork": True},
         "protocol": "udp",
     }
-    udp_example = SocketsUDP.model_validate(udp_socket_example)
-    assert isinstance(udp_example, SocketsUDP)
+    udp_example = SocketUDP.model_validate(udp_socket_example)
+    assert isinstance(udp_example, SocketUDP)
 
 
 def test_positive_tcp_socket():
@@ -25,7 +25,7 @@ def test_positive_tcp_socket():
     }
 
     with pytest.raises(ValidationError) as e:
-        tcp_example = SocketsTCP.model_validate(tcp_socket_exapmple)
+        tcp_example = SocketTCP.model_validate(tcp_socket_exapmple)
 
 
 def test_negative_tcp_socket():
@@ -38,7 +38,7 @@ def test_negative_tcp_socket():
     }
 
     with pytest.raises(ValidationError) as e:
-        tcp_example = SocketsTCP.model_validate(tcp_socket_exapmple)
+        tcp_example = SocketTCP.model_validate(tcp_socket_exapmple)
 
 
 def test_negative_udp_socket():
@@ -51,4 +51,4 @@ def test_negative_udp_socket():
     }
 
     with pytest.raises(ValidationError) as e:
-        udp_example = SocketsUDP.model_validate(udp_socket_example)
+        udp_example = SocketUDP.model_validate(udp_socket_example)

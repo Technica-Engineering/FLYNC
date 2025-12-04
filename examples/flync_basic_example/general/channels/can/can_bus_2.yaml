@@ -1,0 +1,22 @@
+name: channel_2
+description: "Speed CAN Bus"
+protocol:
+  name: can_bus_2
+  type: can
+  description: "speed bus of can"
+  arbitration_rate: 2
+  data_rate: 2
+  nodes: ["ecu1","ecu2"]
+  messages: 
+    - name: can_frame_11
+      id: 1
+      protocol: can # why protocol again, can we send a canfd message in a can bus, if not we can get rid of it
+      description: "speed current"
+      length: 20
+      sender: ecu1
+      receivers: ["ecu2"]
+      id_format: standard
+      pdu:
+        pdu: 1
+        bit_position: 3
+        update_bit_position: 5
