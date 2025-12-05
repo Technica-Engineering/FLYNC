@@ -600,76 +600,8 @@ Switch ECU, multiple (virtual) interfaces, integrated PHY
 .. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
 
 
-Multiple Sockets on one controller virtual interface IP
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-.. image:: ./_static/images/sockets/socket.png
-   :width: 900px
-
-*sockets.yml*
-
-.. note:: The sockets have to be defined in a separate folder for each ECUs for better readability.
-.. note:: We can define multiple sockets in a single file for different address endpoints but they must belong to the same VLAN.
-
-.. code-block:: yaml
-
-  vlan_name: vlan10
-  sockets:
-    - endpoint_address: 10.0.0.1
-      name: my_cool_socket
-      port_no: 1234
-      protocol: udp
-      udp_options:
-        udp_cork: False
-      deployments:
-        - deployment_type: someip
-          type: consumer
-          service: 257
-          instance_id: 1
-          find_service_multicast:
-            ip_address: 224.223.221.123
-            port: 7890
-          someip_timings_profile: 1
-    - endpoint_address: 10.0.0.1
-      name: my_cool_socket_2
-      port_no: 2344
-      protocol: tcp
-      tcp_profile: 1
-      deployments:
-        - deployment_type: someip
-          type: consumer
-          service: 257
-          instance_id: 1
-          someip_timings_profile: 2
-        - name: Container_1
-          deployment_type: npdu_ethernet               # deployed in sockets
-          send_method: multicast
-          pdu_rx: false
-          pdu_tx: true
-          vlan_id: 40
-          multicast_address: 239.5.0.1
-          multicast_port: 1220
-          src_port: 1221
-          container_cycle_time: 10
 
 
-*ecu1_internal_topology.yaml*
-
-.. code-block:: yaml
-
-   connections:
-      - type: ecu_port_to_switch_port
-        id: conn1
-        ecu_port: ecu1_port1
-        switch_port: switch1_port1
-      - type: ecu_port_to_switch_port
-        id: conn2
-        ecu_port: ecu1_port2
-        switch_port: switch1_port2
-      - type: switch_port_to_controller_interface
-        id: conn3
-        switch_port: switch1_port0
-        controller_interface: ecu1_controller1_iface1
 
 Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -904,12 +836,74 @@ The internal topology file of each configured ECU must contain the description o
         switch2_port: switch2_port3
 
 
+
 System Topology Configuration
 -----------------------------
 
 .. image:: ./_static/images/system_topology/system_topology.png
    :width: 700px
 
+Sockets Configuration
+---------------------
+
+
+
+Multiple Sockets on one controller virtual interface IP
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: ./_static/images/sockets/socket.png
+   :width: 900px
+
+
+.. note:: The sockets have to be defined in a separate folder for each ECUs for better readability.
+.. note:: We can define multiple sockets in a single file for different address endpoints but they must belong to the same VLAN.
+
+
+A socket in FLYNC represents a logical endpoint on a virtual network interface of an ECU. It defines how the controller will send and receive traffic over a specific IP address, port, and protocol (TCP/UDP). 
+
+
+*sockets.yml*
+
+.. code-block:: yaml
+
+  vlan_name: vlan10
+  sockets:
+    - endpoint_address: 10.0.0.1
+      name: my_cool_socket
+      port_no: 1234
+      protocol: udp
+      udp_options:
+        udp_cork: False
+      deployments:
+        - deployment_type: someip
+          type: consumer
+          service: 257
+          instance_id: 1
+          find_service_multicast:
+            ip_address: 224.223.221.123
+            port: 7890
+          someip_timings_profile: 1
+    - endpoint_address: 10.0.0.1
+      name: my_cool_socket_2
+      port_no: 2344
+      protocol: tcp
+      tcp_profile: 1
+      deployments:
+        - deployment_type: someip
+          type: consumer
+          service: 257
+          instance_id: 1
+          someip_timings_profile: 2
+        - name: Container_1
+          deployment_type: npdu_ethernet             
+          send_method: multicast
+          pdu_rx: false
+          pdu_tx: true
+          vlan_id: 40
+          multicast_address: 239.5.0.1
+          multicast_port: 1220
+          src_port: 1221
+          container_cycle_time: 10
 
 TSN Features Configuration
 --------------------------
