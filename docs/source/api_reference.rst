@@ -45,6 +45,43 @@ VirtualControllerInterface
 .. autoclass:: flync.flync_4_ecu.controller.VirtualControllerInterface
 
 
+Sockets Config
+#################
+
+
+.. autoclass:: flync.flync_4_ecu.sockets.Socket
+
+TCPOption
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.TCPOption
+
+
+UDPOption
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.UDPOption
+
+SocketUDP
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.SocketUDP
+
+SocketTCP
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.SocketTCP
+
+Ipv4AddressEndpoint
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.Ipv4AddressEndpoint
+
+Ipv6AddressEndpoint
+================
+
+.. autoclass:: flync.flync_4_ecu.sockets.Ipv6AddressEndpoint
+
 Switch Config
 #############
 
@@ -145,7 +182,7 @@ Types of Internal Connections
 flync_4_topology
 ****************
 
-System Topology Config
+Flync Topology Config
 ######################
 
 SystemTopology
@@ -161,7 +198,7 @@ ExternalConnection
 MulticastPaths
 ==============
 .. autoclass:: flync.flync_4_topology.multicast_paths.MulticastConfig
-.. autoclass:: flync.flync_4_topology.multicast_paths.MulticastPaths
+.. autoclass:: flync.flync_4_topology.multicast_paths.MulticastPath
 
 ***********
 flync_4_tsn
@@ -335,31 +372,6 @@ Ipv4AddressEntry
 
 .. autoclass:: flync.datatypes.ipaddress.Ipv4AddressEntry
 
-Sockets
-================
-
-.. autoclass:: flync.datatypes.ipaddress.Sockets
-
-TCPOption
-================
-
-.. autoclass:: flync.datatypes.ipaddress.TCPOption
-
-
-UDPOption
-================
-
-.. autoclass:: flync.datatypes.ipaddress.UDPOption
-
-SocketsUDP
-================
-
-.. autoclass:: flync.datatypes.ipaddress.SocketsUDP
-
-SocketsTCP
-================
-
-.. autoclass:: flync.datatypes.ipaddress.SocketsTCP
 
 
 ValueRange
@@ -370,10 +382,11 @@ ValueRange
 ****************
 flync_4_metadata
 ****************
-Information
-####################
 
-.. autoclass:: flync.flync_4_metadata.info.Information
+.. autoclass:: flync.flync_4_metadata.info.Metadata
+.. autoclass:: flync.flync_4_metadata.info.MetadataECU
+.. autoclass:: flync.flync_4_metadata.info.MetadataFlync
+    
 
 
 
@@ -476,3 +489,7 @@ Message Catalogue Configuration
 
 
 
+General FLYNC Config
+######################
+
+.. autoclass:: flync.flync_4_general_configuration.flync_general.FlyncGeneralConfig

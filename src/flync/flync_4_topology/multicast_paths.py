@@ -27,13 +27,16 @@ RESET = "\033[0m"  # reset to default terminal colour
 
 class MulticastPath(FlyncBaseModel):
     """
-    Describes each of the multicast path in detail
+    Describes a single multicast path in detail.
 
-    Parameters:
-        vlan(int): The VLAN ID over which the multicast address is sent.
-        address(Union[IPv6Address, IPv4Address, str]): The multicast address for the defined path.
-        src_interface (str): The source controller interface of the multicast.
-        dst_interface (str): The destination controller interface which is the sink point of the multicast.
+    **Parameters**
+        - **vlan** (int): The VLAN ID over which the multicast traffic is sent.
+        - **address** (Union[:class:`IPv6Address`, :class:`IPv4Address`, str]):  The multicast address for this path.  It can be an IPv6 address,
+        an IPv4 address, or a plain string representation.
+        - **src_interface** (str): The source controller interface that originates the
+        multicast.
+        - **dst_interface** (str): The destination controller interface that receives
+        (sinks) the multicast.
     """
 
     vlan: int = Field(..., ge=0, le=4095)  # Optional for untagged, or 0
@@ -69,10 +72,13 @@ class MulticastPath(FlyncBaseModel):
 
 class MulticastConfig(FlyncBaseModel):
     """
-    Represents the system-wide multicast paths consisting of source and destination hosts
+    Represents the system‑wide multicast paths, i.e. the collection of
+    source‑ and destination‑host pairs that define each multicast route.
 
-    Parameters:
-        paths (List[:class:`multicast_path`]): A list of multicast_path instances that define the multicast paths
+    **Parameters**
+        - **paths** (List[:class:`multicast_path`]):  
+        A list of :class:`multicast_path` instances that describe the
+        individual multicast paths in the system.
     """
 
     paths: list[MulticastPath]

@@ -81,19 +81,22 @@ class VSMMaster(FlyncBaseModel):
 
 class VSMConfig(FlyncBaseModel):
     """
-    Represents a consumer vsm config on a controller interface. The consumer can have only a Power distributor, a power distributor and other services, or a ECU without
-    a power distributor and with an efuse.
+    Represents a VSM consumer configuration on a controller interface.
 
-    **Parameters**:
-        - **efuse_id** (int): The unique ID of the efuse powering on the controller.
-        - **control_bit_position** (int) : The bit position in the ECU control message used for powering on the controller.
-        - **global_state_participant** (GlobalStates): Represents the Global States services that are part of the controller.
-        - **functional_state_participant** (FunctionalStates): Represents the Function States services that are part of the controller.
-        - **functional_state_requester** (bool): Allows an ECU to request functional states of other ECU
-        - **class_id** (Literal): represents the class of ECU. A,B or C.
-        - **shutdown_time** (int): The time ECU takes to shut down after the last control message is received
-        - **consumption_group** (int): Represents the consumption group the controller is a part of.
-        - **power_distributer_id** (int): Represents the ID of the power distributer supplying the power.
+    A consumer can be:
+    * an ECU **with** a power distributor (and possibly other services), or  
+    * an ECU **without** a power distributor but with an efuse.
+
+    **Parameters**
+        - **efuse_id** (int): Unique identifier of the efuse that powers the controller.
+        - **control_bit_position** (int): Bit position in the ECU control message used to turn the controller on/off.
+        - **global_state_participant** (:class:`GlobalStates`): The Global‑State services attached to the controller.
+        - **functional_state_participant** (:class:`FunctionalStates`): The Functional‑State services attached to the controller.
+        - **functional_state_requester** (bool): If ``True``, the ECU may request functional states from other ECUs.
+        - **class_id** (Literal[\"A\", \"B\", \"C\"]): Classification of the ECU (class A, B, or C).
+        - **shutdown_time** (int): Time (in seconds) the ECU needs to shut down after the last control message is received.
+        - **consumption_group** (int): Identifier of the consumption group to which the controller belongs.
+        - **power_distributor_id** (int, optional): Identifier of the power distributor that supplies this controller.
     """
 
     deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"

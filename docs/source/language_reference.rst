@@ -6,11 +6,12 @@ FLYNC Language
 Structure
 ---------
 
-The repository base structure is organized in different general directories:
+The repository base structure is organized into three general directories, plus a metadata file for the model:
 
 - **ecus**: configuration for all the network nodes.
 - **topology**: description of the interconnections between nodes.
-- **someip**: SOME/IP services definition manifest.
+- **general**: Configuration that can be reused across various ecus.
+- **flync-metadata.yml**: the global metadata for the entire **FLYNC** model.
 
 .. warning:: This directory structure must be fully respected for the model to work.
 
@@ -23,9 +24,8 @@ The `ecus` folder contains several subfolders describing all the ECUs in the sys
 - 📁 ``ports/``
 - 📁 ``switches/``
 - 📁 ``internal_topology/``
-- 📁 ``someip_deployment/``
-- 📁 ``someip/``
-- 📝 ``info.yaml``
+- 📁 ``sockets/``
+- 📝 ``ecu_metadata.yaml``
 
 
 📁 ``controllers/``
@@ -108,40 +108,110 @@ Different ``type`` of internal connections:
    |``controller_interface_to_controller_interface`` |``controller_interface1``      |``controller_interface2``    |
    +-------------------------------------------------+-------------------------------+-----------------------------+
 
-📁 ``someip_deployment/``
+📁 ``sockets/``
 """""""""""""""""""""""""
-This directory contains individual SOME/IP service deployment files for each service that is either consumed or provided by the ECUs of the system.
+This directory contains files that define a group of sockets per VLAN.
 
-.. note:: This is a **non-mandatory** directory for the ECU configuration.
+.. note::
+   It is advisable to keep sockets that provide similar functionality together
+   (e.g. all SOME/IP sockets in the same file).
 
-
-📝 ``someip_service_deployment.yml``
+📝 ``socket_someip.yml``
 ++++++++++++++++++++++++++++++++++++
 
-This file contains following configuration required to deploy a SOME/IP service that is either consumed/provided by a particular ECU of the system:
+This file defines the sockets (VLAN ID, address endpoint and port number) and
+lists the deployments that use each socket.  Deployments can include:
 
-- Consumed/Provided Service Instance configuration
-- Consumer/Provider ECU UDP Endpoint configuration
-- Consumer/Provider ECU TCP Endpoint configuration
-- Consumed/Provided Service SOME/IP and SD Timings configuration
+- **Consumer Service Instance** configuration.
+- **Provider Service Instance** configuration.
+- **VSM Master/Slave** power‑generator configuration.
+- **nPDU** deployments.
 
-.. note:: There will be multiple such SOME/IP Service Deployment files to deploy all the SOME/IP services on each individual ECUs.
 
 📁 ``topology/``
 ^^^^^^^^^^^^^^^^
 
-This directory contains a single file with all the external connections between ECUs of the system (if more than one ECU is specified). This file is used to resolve the system topology and run compatibility validation checks on such links.
+This directory contains two files system_topology and multicast_paths that describe the external connections between ECUs of the system (if more than one ECU is specified) and the multicast paths, including the source and sink controllers, respectively.
+
+📝 ``system_topology.yml``
+"""""""""""""""""""""""""
+This file is used to resolve the system topology and run compatibility validation checks on such links.
 
 All the connections listed in this file shall be of the ``type`` ``ecu_port_to_ecu_port``.
 
-📁 ``someip/``
-^^^^^^^^^^^^^^
-This directory contains individual manifest files for all the SOME/IP services that are used in the system.
+📝 ``multicast_paths.yml``
+"""""""""""""""""""""""
+This file is used to resolve the multicast paths and validate if all the end point controllers that are a part of a multicast group has a path to receive those messages.
 
-.. note:: This is a **non-mandatory** directory for the ECU configuration.
+.. note:: It is important that these files are named system_topology.yml and multicast_paths.yml respectively.
+.. note:: system_topology.yml is a mandatory file for a system containing more than 1 ecus.
+
+
+📁 ``general/``
+^^^^^^^^^^^^
+
+This directory contains several sub‑folders and files that describe reusable
+configuration for TCP profiles, message catalogues, SOME/IP services and VSM
+states.  All of these assets can be imported and used throughout the system.
+
+.. note::
+   This is a **non‑mandatory** directory for the ECU configuration.
+
+📁 ``channels/``
+"""""""""""""""""""""""""
+This directory contains a collection of sub‑folders used to configure the
+CAN, LIN, and PDU channels in the system.  Each sub‑folder holds the
+YAML files that describe the topology, timing, and signal mapping for a
+particular channel type.
+
+.. note::
+   The channel definitions are reusable – any ECU can import the
+   configuration files from this folder.
+
+
+
+📁 ``can/``
++++++++++++++++++++++
+This folder contains one file for each unique CAN bus in the system.  
+A bus may be a classic **CAN** bus or a **CAN‑FD** bus, and each file lists
+the CAN frames that belong to that bus.
+
+.. note::
+   The folder **must** be named ``can`` – the model parser expects this exact
+   directory name.
+
+📝 ``can_bus.yaml``
+~~~~~~~~~~~~~~~~~~~
+
+📁 ``lin/``
+++++++++++++++++
+
+.. note:: Not yet a feature.
+
+
+📁 ``pdu/``
+++++++++++++++++
+
+Represents a complete PDU, including its metadata, structure, timing
+configuration, mapped signals, and the underlying AUTOSAR communication
+properties.
+
+📝 ``pdu1.yaml``
+~~~~~~~~~~~~~~~~~~~
+
+📁 ``someip/``
+"""""""""""""""""""""""""
+This directory contains individual manifest files for all the SOME/IP services that are used in the system, and the list of SOME/IP timings profiles that can be used for a service deployment.
+The directory contains a subfolder services describing all the services in the system in individual files.
+
+
+
+📁 ``services/``
++++++++++++++++++++
+This directory lists the bunch of service interface
 
 📝 ``someip_service.yml``
-+++++++++++++++++++++++++
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 This file contains following configuration parameters required to create a manifest of a SOME/IP service used in the system:
 
 - Name of the SOME/IP Service
@@ -152,6 +222,21 @@ This file contains following configuration parameters required to create a manif
 - Optional configuration for the Methods used in the SOME/IP Service
 
 .. note:: There will be multiple such manifest files to configure/define all the SOME/IP services used in the system.
+
+📝 ``someip_timings.yml``
+++++++++++++++++++++++++++++
+This file contains the list of SOME/IP timing profiles that can be imported
+and used when deploying a service on an ECU socket.
+
+📝 ``tcp_profiles.yml/``
+"""""""""""""""""""""""""
+This file contains a list of TCP profiles that describes a bunch of TCP options that can be set in a socket. These profiles can be imported in a TCP socket.
+
+📝 ``vsm_states.yml/``
+"""""""""""""""""""""""""
+This file contains a list of global and functional VSM states.  
+VSM consumers may listen to one or more of these states.
+
 
 Schematics
 ---------------

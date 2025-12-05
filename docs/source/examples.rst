@@ -37,22 +37,26 @@ Inside 📁 ``internal_topology/`` directory, a single file is expected, that co
 
 **Mandatory files to add inside the new 📁 ecu1/:**
 
-- 📝 ``info.yaml``
+- 📝 ``metadata_ecu.yaml``
 
 This file will include the metadata for the newly configured ECU.
 
 **Optional dirs to add inside the new 📁 ecu1/:**
 
 - 📁 ``switches/``
-- 📁 ``someip_deployment/``
+- 📁 ``sockets/``
 
 Inside 📁 ``switches/`` directory, there will be as many files as switches available in the configured ECU.
 
-Inside 📁 ``someip_deployment/`` directory, there will be as many files as deployed SOME/IP service interfaces in the configured ECU.
+Inside 📁 ``sockets/`` directory there will be seceral files files that define a group of sockets per VLAN.
+
+.. note::
+   It is advisable to keep sockets that provide similar functionality together
+   (e.g. all SOME/IP sockets in the same file).
 
 .. note:: The name for any file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
 
-.. important:: The name for the directory must be respected (``switches/``, ``someip_deployment/``).
+.. important:: The name for the directory must be respected (``switches/``, ``sockets/``).
 
 ECU Variants (examples)
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -594,6 +598,60 @@ Switch ECU, multiple (virtual) interfaces, integrated PHY
    host_controller: null
 
 .. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
+
+
+Multiple Sockets on one controller virtual interface IP
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+.. image:: ./_static/images/sockets/socket.png
+   :width: 900px
+
+*sockets.yml*
+
+.. note:: The sockets have to be defined in a separate folder for each ECUs for better readability.
+.. note:: We can define multiple sockets in a single file for different address endpoints but they must belong to the same VLAN.
+
+.. code-block:: yaml
+
+  vlan_name: vlan10
+  sockets:
+    - endpoint_address: 10.0.0.1
+      name: my_cool_socket
+      port_no: 1234
+      protocol: udp
+      udp_options:
+        udp_cork: False
+      deployments:
+        - deployment_type: someip
+          type: consumer
+          service: 257
+          instance_id: 1
+          find_service_multicast:
+            ip_address: 224.223.221.123
+            port: 7890
+          someip_timings_profile: 1
+    - endpoint_address: 10.0.0.1
+      name: my_cool_socket_2
+      port_no: 2344
+      protocol: tcp
+      tcp_profile: 1
+      deployments:
+        - deployment_type: someip
+          type: consumer
+          service: 257
+          instance_id: 1
+          someip_timings_profile: 2
+        - name: Container_1
+          deployment_type: npdu_ethernet               # deployed in sockets
+          send_method: multicast
+          pdu_rx: false
+          pdu_tx: true
+          vlan_id: 40
+          multicast_address: 239.5.0.1
+          multicast_port: 1220
+          src_port: 1221
+          container_cycle_time: 10
+
 
 *ecu1_internal_topology.yaml*
 

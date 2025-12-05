@@ -40,8 +40,8 @@ class VirtualControllerInterface(FlyncBaseModel):
     **Parameters**:
         - **name** (str): Name of the virtual interface.
         - **vlanid** (int): VLAN ID (0-4095).
-        - **addresses** (List[:class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` | :class:`~flync.datatypes.ipaddress.Ipv6AddressEntry`]): List of assigned IPv4/IPv6 entries.
-        - **multicast** (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
+        - **addresses** (List[:class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` | :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`]): List of assigned IPv4/IPv6 entries.
+        - **multicast** (List[:class:`IPv4Address` | :class:`Ipv6Address`] | None): List of allowed multicast IPs.
     """
 
     name: str
@@ -253,7 +253,6 @@ class Controller(FlyncBaseModel, UniqueName):
     name: str
     interfaces: List[ControllerInterface]
     gateway: List[PDU] = pydantic.Field(default=[])
-    model_config = ConfigDict(extra="forbid")
 
     def model_post_init(self, __context):
         self.INSTANCES.append(self)

@@ -253,7 +253,7 @@ class TrafficClass(FlyncBaseModel):
     """
 
     name: str
-    priority: int = pydantic.Field(..., ge=1, le=8)
+    priority: int = pydantic.Field(..., ge=1, le=8) # 0-7, 7 highest, 
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
     internal_priority_values: Optional[List[int]] = pydantic.Field([])
     selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = pydantic.Field(

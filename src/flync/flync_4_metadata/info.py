@@ -6,7 +6,7 @@ import pydantic, yaml
 from flync.base_model import FlyncBaseModel, register_flync_model
 
 
-class MetaData(FlyncBaseModel):
+class Metadata(FlyncBaseModel):
     """
     General metadata for the FLYNC model, ecus, CAN channels, etc.
 
@@ -21,7 +21,7 @@ class MetaData(FlyncBaseModel):
 
 
 @register_flync_model("*metadata_flync.y*ml")
-class MetadataFlync(MetaData):
+class MetadataFlync(Metadata):
     """
     Metadata about the ECUs or the model
 
@@ -46,7 +46,7 @@ class MetadataFlync(MetaData):
 
 
 @register_flync_model("*metadata_ecu.y*ml")
-class MetadataECU(MetaData):
+class MetadataECU(Metadata):
     """
     Metadata about the ECUs or the model
 

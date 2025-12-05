@@ -18,9 +18,24 @@ RESET = "\033[0m"  # reset to default terminal colour
 
 class FlyncGeneralConfig(FlyncBaseModel):
     """
-        The general FLYNC configs for te entire system
-    Parameters:
-        FlyncBaseModel (_type_): _description_
+    The top‑level configuration object that aggregates all reusable
+    FLYNC settings for the whole system.
+
+    **Parameters**:
+        - **tcp_profiles** (List[:class:`TCPOption`]):  
+          List of TCP profiles that define the selectable TCP socket options.
+        - **someip_config** (:class:`SomeIPConfig`):  
+          Configuration block that holds the global SOME/IP service interface
+          definition and SOME/IP timings and SD timings profiles used 
+          by every ECU in the system.
+        - **states** (Optional[:class:`States`]):  
+          Optional collection of global and functional VSM states.
+        - **pdus** (List[Union[:class:`StandardPdu`, :class:`E2EPdu`, \
+          :class:`SecuredPdu`, :class:`MultiplexedPdu`, :class:`ContainerPdu`]]):  
+          List of all PDU definitions that can be referenced by ECUs.
+        - **channels** (Optional[List[:class:`Channel`]]):  
+          Optional list of channel definitions (CAN, LINetc.) that can be
+          imported by any ECU.
     """
 
     tcp_profiles: List[TCPOption] = pydantic.Field(default=[])
