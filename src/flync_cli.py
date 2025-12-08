@@ -13,7 +13,7 @@ from rich.panel import Panel
 
 from _templates.generate_template import *
 from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_metadata.info import MetaData
+from flync.flync_4_metadata.info import Metadata
 from flync.flync_4_someip.service_interface import (
     SDConfig,
     ServiceInterface,
@@ -109,10 +109,10 @@ def load_service_interfaces(config_dir: Path) -> List[ServiceInterface]:
     return service_interfaces
 
 
-def load_metadata(config_dir: Path) -> MetaData:
+def load_metadata(config_dir: Path) -> Metadata:
     """Load metadata from the configuration directory."""
     try:
-        info = MetaData.load_from_folder(config_dir)
+        info = Metadata.load_from_folder(config_dir)
         console.print(f"[green]Successfully loaded Metadata[/green]")
         return info
     except ValidationError as e:
