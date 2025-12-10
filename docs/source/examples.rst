@@ -1197,3 +1197,92 @@ Each of these rules contains a pattern the packets are matched agaisnt, and an a
       htb: null
       macsec_config: null
       vsm_master: false
+
+Switch TCAM Configuration
+-------------------------
+
+TCAM RUles Configuration
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: ./_static/images/tcam_rules/tcam_rules.png
+   :width: 1200px
+
+.. code-block:: yaml
+
+  name: ecu_switch1
+  ports:
+  - name: switch_port0
+    silicon_port_no: 1
+    default_vlan_id: 1
+    mii_config:
+      type: rmii
+      speed: 100
+      mode: mac
+
+  - name: switch_port1
+    silicon_port_no: 2
+    default_vlan_id: 1
+    mii_config:
+      type: rmii
+      speed: 100
+      mode: mac
+    
+  - name: switch_port2
+    silicon_port_no: 3
+    default_vlan_id: 1
+    mii_config:
+      type: rmii
+      speed: 100
+      mode: mac
+
+  tcam_rules:
+    - name: Rule_1
+      match_filter: 
+        src_mac:
+            address: "10:10:10:22:22:22"
+            macmask: "FF:FF:FF:FF:FF:FF"
+        vlanid: 20
+        pcp: 2
+        protocol: udp
+        dst_port: 
+          from_value: 32000
+          to_value: 33000
+      match_ports: [switch_port1]
+      action:
+        - type: drop
+          ports: [switch_port2]
+
+    - name: Rule_2
+      match_filter: 
+        src_mac:
+            address: "10:10:10:20:20:20"
+            macmask: "FF:FF:FF:FF:FF:EE"
+        vlanid: 20
+        pcp: 5
+        protocol: udp
+        dst_port: 
+          from_value: 32000
+          to_value: 33000
+      match_ports: [switch_port0, switch_port1]
+      action:
+        - type: vlan_overwrite
+          overwrite_vlan_id: 10
+          overwrite_vlan_pcp: 1
+          ports: [switch_port2]
+
+  vlans:
+  - name: VLAN10
+    id: 10
+    default_priority: 1
+    ports:
+      - switch_port0
+      - switch_port1
+      - switch_port2
+  
+  - name: VLAN20
+    id: 20
+    default_priority: 1
+    ports:
+      - switch_port0
+      - switch_port1
+      - switch_port2

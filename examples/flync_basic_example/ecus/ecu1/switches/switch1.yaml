@@ -147,7 +147,21 @@ ports:
       cipher_preference: 
         - type: integrity_without_confidentiality
           offset_preference: 0
-      
+
+tcam_rules:
+  - name: tcam_rule_1
+    match_filter: 
+      vlanid: 10
+      src_ipv4: "10.10.5.5"
+      src_port: 40
+      dst_port: 
+        from_value: 4
+        to_value: 10  
+    match_ports: [couplingPort_from_ecu1_to_ecu2]
+    action:
+      - type: drop
+        ports: [couplingPort_from_switch1_to_switch2]
+
 vlans:
 - name: VLAN10
   id: 10

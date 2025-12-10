@@ -105,6 +105,36 @@ MulticastGroup
 
 .. autoclass:: flync.flync_4_ecu.switch.MulticastGroup
 
+TCAMRule
+========
+
+.. autoclass:: flync.flync_4_ecu.switch.TCAMRule
+
+Drop
+====
+
+.. autoclass:: flync.flync_4_ecu.switch.Drop
+
+Mirror
+======
+
+.. autoclass:: flync.flync_4_ecu.switch.Mirror
+
+ForceEgress
+===========
+
+.. autoclass:: flync.flync_4_ecu.switch.ForceEgress
+
+VlanOverwrite
+=============
+
+.. autoclass:: flync.flync_4_ecu.switch.VlanOverwrite
+
+RemoveVlan
+==========
+
+.. autoclass:: flync.flync_4_ecu.switch.RemoveVlan
+
 
 
 PHY Config

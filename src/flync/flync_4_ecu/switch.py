@@ -20,7 +20,7 @@ from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_ecu.controller import ControllerInterface
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
-from flync.flync_4_tsn.qos import TrafficClass, Stream
+from flync.flync_4_tsn.qos import TrafficClass, Stream, FrameFilter
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_ecu.phy import *
 
@@ -200,6 +200,148 @@ class VlanEntry(FlyncBaseModel):
     multicast: Optional[List[MulticastGroup]] = pydantic.Field(default=[])
 
 
+class Drop(FlyncBaseModel):
+    """
+    Action that discards traffic on the selected egress ports.
+
+    **Parameters**
+        - **type** (Literal["drop"]): Discriminator used by Pydantic.
+        - **ports** (List[str]): Egress ports where the drop action
+          should be applied. 
+    """
+
+    model_config = {"extra": "forbid"}
+    type: Literal["drop"] = pydantic.Field(default="drop")
+    ports: List[str]
+
+
+class Mirror(FlyncBaseModel):
+    """
+    Action that mirrors incoming traffic to additional egress ports.
+
+    **Parameters**
+        - **type** (Literal["mirror"]): Discriminator used by Pydantic.
+        - **ports** (List[str]): Egress ports that will receive the
+          mirrored traffic. 
+    """
+
+    model_config = {"extra": "forbid"}
+    type: Literal["mirror"] = pydantic.Field(default="mirror")
+    ports: List[str]
+
+
+class ForceEgress(FlyncBaseModel):
+    """
+    Action that forces a packet to leave through a given set of ports,
+    bypassing the normal forwarding decision.
+
+    **Parameters**
+        - **type** (Literal["force_egress"]): Discriminator used by Pydantic.
+        - **ports** (List[str]): Egress ports to which the messages
+          are force-forwarded. 
+    """
+
+    model_config = {"extra": "forbid"}
+    type: Literal["force_egress"] = pydantic.Field(default="force_egress")
+    ports: List[str]
+
+
+class VlanOverwrite(FlyncBaseModel):
+    """
+    Action that overwrites VLAN ID and/or PCP values on selected ports.
+
+    **Parameters**
+        - **type** (Literal["vlan_overwrite"]): Discriminator used by Pydantic.  
+        - **overwrite_vlan_id** (Optional[int]): New VLAN identifier
+          (0-4095). ``None`` leaves the VLAN ID unchanged.
+        - **overwrite_vlan_pcp** (Optional[int]): New PCP value
+          (0-7). ``None`` leaves the PCP unchanged.
+        - **ports** (List[str]): Ports at which the overwriting should
+          take place.
+    """
+
+    model_config = {"extra": "forbid"}
+    type: Literal["vlan_overwrite"] = pydantic.Field(default="vlan_overwrite")
+    overwrite_vlan_id: Optional[int] = pydantic.Field(default=None)
+    overwrite_vlan_pcp: Optional[int] = pydantic.Field(default=None)
+    ports: List[str]
+
+
+class RemoveVlan(FlyncBaseModel):
+    """
+    Action that removes the VLAN tag from packets on the given ports.
+
+    **Parameters**
+        - **type** (Literal["remove_vlan"]): Discriminator used by Pydantic.  
+        - **ports** (List[str]): Ports where the VLAN tag will be
+          removed.
+    """
+
+    model_config = {"extra": "forbid"}
+    type: Literal["remove_vlan"] = pydantic.Field(default="remove_vlan")
+    ports: List[str] = pydantic.Field(default=None)
+
+
+class TCAMRule(FlyncBaseModel):
+    """
+    Definition of a TCAM (ternary content-addressable memory) rule for a
+    switch.
+
+    **Parameters.
+        - **match_filter** (:class:`FrameFilter`): Packet-matching filter used to
+          decide whether the rule applies.
+        - **match_ports** (List[str]): Ports to which the rule is bound.
+        - **action** (List[:class:`Drop` | :class:`Mirror` | :class:`ForceEgress` |
+          :class:`VlanOverwrite` | :class:`RemoveVlan`]): One or more actions
+          performed when the rule matches.  The ``type`` field of each action
+          class acts as the discriminating key for Pydantic.
+    """
+
+    model_config = {"extra": "forbid"}
+    name: str
+    match_filter: FrameFilter
+    match_ports: List[str]
+    action: List[Union[Drop, Mirror, VlanOverwrite, ForceEgress, RemoveVlan]] = (
+        pydantic.Field()
+    )
+
+    @model_validator(mode="after")
+    def validate(self):
+        # Check if the lists of ports having drop, force_egress or mirror are mutually exclusive.
+        drop_ports = []
+        force_egress_ports = []
+        mirror_ports = []
+        for action in self.action:
+            if action.type == "drop":
+                drop_ports = action.ports
+            if action.type == "force_egress":
+                force_egress_ports = action.ports
+            if action.type == "mirror":
+                mirror_ports = action.ports
+        all_ports = drop_ports + force_egress_ports + mirror_ports
+
+        if len(all_ports) != len(set(all_ports)):
+            raise ValueError(
+                f"list of ports having actions drop, force_egress and mirror are not mutually exclusive for tcam rule with name {self.name} and id {self.rule_id}"
+            )
+
+        # Check if the lists of ports where vlans are overwritten and removed are mutually exclusive
+        remove_vlan_ports = []
+        vlan_overwrite_ports = []
+        for action in self.action:
+            if action.type == "remove_vlan":
+                remove_vlan_ports = action.ports
+            if action.type == "vlan_overwrite":
+                vlan_overwrite_ports = action.ports
+        all_ports = remove_vlan_ports + vlan_overwrite_ports
+
+        if len(all_ports) != len(set(all_ports)):
+            raise ValueError(
+                f"list of ports where vlans are overwritten and vlans are removed are not mutually exclusive for tcam rule with name {self.name} and id {self.rule_id}"
+            )
+        return self
+
+
 @register_flync_model(pattern="*ecus/*/switches/*", multiple=True)
 class Switch(FlyncBaseModel, UniqueName):
     """
@@ -213,6 +355,7 @@ class Switch(FlyncBaseModel, UniqueName):
     """
 
     name: str
+    tcam_rules: Optional[List[TCAMRule]] = pydantic.Field(default=[])
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
     host_controller: Optional[ControllerInterface] = pydantic.Field(default=None)
@@ -313,6 +456,48 @@ class Switch(FlyncBaseModel, UniqueName):
                                 raise ValueError(
                                     f" EBS should be greater than CBS. Ingress stream {ing.name}"
                                 )
+
+        # TCAM validaton rules
+        # Check if each port in match_ports/action lists exist on the switch.
+        switch_ports = []
+        for port in self.ports:
+            switch_ports.append(port.name)
+        if self.tcam_rules is not None:
+            print(switch_ports)
+            for tcam_rule in self.tcam_rules:
+                if tcam_rule is not None:
+                    port_list = []
+                    port_list = tcam_rule.match_ports
+                    for port in port_list:
+                        if port not in switch_ports:
+                            raise ValueError(
+                                f"{port} in tcam rule with name {tcam_rule.name} does not exist on the switch {self.name}"
+                            )
+                    for action in tcam_rule.action:
+                        port_list = []
+                        port_list = action.ports
+                        for port in port_list:
+                            if port not in switch_ports:
+                                raise ValueError(
+                                    f"{port} in tcam rule action {action.type} with name {tcam_rule.name} does not exist on the switch {self.name}"
+                                )
+
+        # Check if the lists of ports having drop, force_egress or mirror are mutually exclusive and check if the lists of ports where vlans are overwritten and removed are mutually exclusive.
+        if self.tcam_rules is not None:
+            for tcam_rule in self.tcam_rules:
+                if tcam_rule is not None:
+                    tcam_rule.validate()
+
+        # Check if  name are unique across a switch.
+        names = []
+        if self.tcam_rules is not None:
+            for tcam_rule in self.tcam_rules:
+                if tcam_rule is not None:
+                    if tcam_rule.name in names:
+                        raise ValueError(
+                            f"{tcam_rule.name} is not a unique tcam rule name in the switch {self.name}"
+                        )
+                    names.append(tcam_rule.name)
         return self
 
     def get_port_by_name(self, name):
