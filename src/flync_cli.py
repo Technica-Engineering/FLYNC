@@ -1,269 +1,91 @@
 import logging
 import os
-import tomllib
+from enum import Enum
+from importlib import metadata
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 import typer
 import yaml
-from pydantic import ValidationError
 from rich import print as rprint
-from rich.console import Console
-from rich.panel import Panel
+from typing_extensions import Annotated
 
+import flync.flync_parser as flync_parser
+import utils.base_utils as utils
 from _templates.generate_template import *
-from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_metadata.info import Metadata
-from flync.flync_4_someip.service_interface import (
-    SDConfig,
-    ServiceInterface,
-    SomeIPConfig,
-)
-from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_model import FlyncModel
-from utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY
 from utils.flync_config_loader import load_flync_config
+from utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY
 
 app = typer.Typer(
     help="FLYNC CLI tool for generation of configuration templates and configuration validation.",
     context_settings={"allow_extra_args": True},
 )
-console = Console()
 logger = logging.getLogger(__name__)
-
-
-def load_yaml(file_path: Path):
-    """Load and parse a YAML file."""
-    try:
-        with file_path.open("r", encoding="utf-8") as f:
-            return yaml.safe_load(f)
-    except yaml.YAMLError as e:
-        console.print(f"[red]Error parsing YAML file {file_path}: {e}[/red]")
-        raise typer.Exit(code=1)
-
-
-def load_toml(file_path: Path) -> Optional[str]:
-    """Load and parse the version from a TOML file."""
-    try:
-        with file_path.open("rb") as f:
-            toml_data = tomllib.load(f)
-            version = toml_data.get("project", {}).get("version")
-            if not version:
-                console.print(f"[red]No [project][version] found in {file_path}[/red]")
-                raise typer.Exit(code=1)
-            return version
-    except tomllib.TOMLDecodeError as e:
-        console.print(f"[red]Error parsing TOML file {file_path}: {e}[/red]")
-        raise typer.Exit(code=1)
-    except FileNotFoundError:
-        console.print(f"[red]TOML file {file_path} does not exist.[/red]")
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Error reading TOML file {file_path}: {str(e)}[/red]")
-        raise typer.Exit(code=1)
-
-
-def load_ecus(config_dir: Path) -> List[Ecu]:
-    """Load all ECU configurations from their respective directories."""
-    ecus_dir = config_dir / "ecus"
-    ecus = []
-    if not ecus_dir.is_dir():
-        console.print(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
-        raise typer.Exit(code=1)
-
-    for ecu_path in ecus_dir.iterdir():
-        if ecu_path.is_dir():
-            try:
-                ecu = Ecu.load_from_folder(ecu_path.name, config_dir)
-                ecus.append(ecu)
-                console.print(f"[green]Successfully loaded ECU: {ecu.name}[/green]")
-            except ValidationError as e:
-                console.print(
-                    f"[red]Validation error in ECU {ecu_path.name}: {e}[/red]"
-                )
-                raise typer.Exit(code=1)
-            except Exception as e:
-                console.print(f"[red]Error loading ECU {ecu_path.name}: {str(e)}[/red]")
-                raise typer.Exit(code=1)
-    return ecus
-
-
-def load_service_interfaces(config_dir: Path) -> List[ServiceInterface]:
-    """Load SOME/IP service interfaces."""
-    someip_path = config_dir / "someip"
-    service_interfaces = []
-    if someip_path.exists():
-        yaml_files = list(someip_path.glob("*.yaml")) + list(someip_path.glob("*.yml"))
-        logger.info(f"Found SOME/IP files: {[f.name for f in yaml_files]}")
-        for file in yaml_files:
-            try:
-                data = load_yaml(file)
-                service_interface = ServiceInterface.model_validate(data)
-                service_interfaces.append(service_interface)
-                logger.info(f"Parsed Service Interface: {service_interface}")
-            except ValidationError as e:
-                console.print(
-                    f"[red]Validation error in SOME/IP file {file}: {e}[/red]"
-                )
-                raise typer.Exit(code=1)
-    return service_interfaces
-
-
-def load_metadata(config_dir: Path) -> Metadata:
-    """Load metadata from the configuration directory."""
-    try:
-        info = Metadata.load_from_folder(config_dir)
-        console.print(f"[green]Successfully loaded Metadata[/green]")
-        return info
-    except ValidationError as e:
-        console.print(f"[red]Validation error in Metadata: {e}[/red]")
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Error loading Metadata: {str(e)}[/red]")
-        raise typer.Exit(code=1)
 
 
 @app.callback(invoke_without_command=True)
 def main(
     ctx: typer.Context,
     version: bool = typer.Option(
-        False, "--version", help="Show the version from pyproject.toml"
-    ),
-    toml_path: str = typer.Option(
-        "pyproject.toml", "--toml-path", help="Path to pyproject.toml file"
+        False, "--version", help="Show the installed version of Flync."
     ),
 ):
     """Handle global options like --version."""
     if version and ctx.invoked_subcommand is None:
-        version_str = load_toml(Path(toml_path))
-        console.print(f"[green]Version: {version_str}[/green]")
+        version_str = metadata.version("flync")
+        rprint(f"[green]Version: {version_str}[/green]")
         raise typer.Exit(code=0)
 
 
-@app.command(help="Validate a single ECU configuration from its directory.")
-def validate_ecu(
-    ecu_name: str = typer.Argument(
-        ..., help="Name of the ECU to validate (directory name under ecus/)"
-    ),
-    config_dir: str = typer.Option(
+class ValidationLevel(Enum):  # TODO load this enum from the pydantic model directly
+    ALL = "All"
+    FILE = "File"
+    ECUS = "Ecus"
+    TOPOLOGY = "Topology"
+    METADATA = "Metadata"
+    GENERAL = "General"
+
+
+@app.command(help="Validate a Flync Model or parts of a Model.")
+def validate(
+    level: Annotated[
+        ValidationLevel,
+        typer.Argument(
+            case_sensitive=False,
+            help="Define level at which to run the validation. \n"
+            "FlyncModel - Validate whole model. Input Base Path.\n"
+            "File - Validate one specific file. Input File Path.\n"
+            "Or alternatively validate a specific part of the Flync Model.",
+        ),
+    ] = ValidationLevel.ALL.value,
+    path: str = typer.Option(
         "./configs",
-        "--config-dir",
-        help="Root directory containing ecus/ and topology.yaml",
-    ),
-    verbose: bool = typer.Option(
-        False,
-        "--verbose",
-        "-v",
-        help="Show detailed output including Pydantic model details",
-    ),
-    quiet: bool = typer.Option(
-        False, "--quiet", "-q", help="Suppress non-error output"
+        "--path",
+        "-p",
+        help="Path to flync config directory or to a flync config yaml file.",
     ),
 ):
-    """Validate a single ECU configuration."""
-    config_dir = Path(config_dir)
-    try:
-        ecu = Ecu.load_from_folder(ecu_name, config_dir)
-        if not quiet:
-            console.print(f"[green]ECU {ecu_name} validated successfully![/green]")
-        if verbose and not quiet:
-            console.print(Panel(str(ecu), title=f"ECU {ecu_name} Details"))
-        return ecu
-    except ValidationError as e:
-        console.print(f"[red]ECU validation failed for {ecu_name}:[/red]")
-        console.print(str(e))
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Error loading ECU {ecu_name}: {str(e)}[/red]")
-        raise typer.Exit(code=1)
-
-
-@app.command(help="Validate the system topology configuration.")
-def validate_topology(
-    config_dir: str = typer.Option(
-        "./configs", "--config-dir", help="Root directory containing topology.yaml"
-    ),
-    verbose: bool = typer.Option(
-        False,
-        "--verbose",
-        "-v",
-        help="Show detailed output including Pydantic model details",
-    ),
-    quiet: bool = typer.Option(
-        False, "--quiet", "-q", help="Suppress non-error output"
-    ),
-):
-    """Validate the system topology configuration."""
-    config_dir = Path(config_dir)
-    try:
-        topology = SystemTopology.load_from_folder(config_dir)
-        if not quiet:
-            console.print(f"[green]Topology validated successfully![/green]")
-        if verbose and not quiet:
-            console.print(Panel(str(topology), title="Topology Details"))
-        return topology
-    except ValidationError as e:
-        console.print(
-            f"[red]Topology validation failed for {config_dir / 'topology.yaml'}:[/red]"
-        )
-        console.print(str(e))
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Error loading topology: {str(e)}[/red]")
-        raise typer.Exit(code=1)
+    if level == ValidationLevel.ALL:
+        flync_parser.load_model(path)
+    elif level == ValidationLevel.ECUS:
+        flync_parser.load_ecus(path)
+    elif level == ValidationLevel.TOPOLOGY:
+        flync_parser.load_flync_topology(path)
+    elif level == ValidationLevel.METADATA:
+        flync_parser.load_flync_metadata(path)
+    elif level == ValidationLevel.GENERAL:
+        flync_parser.load_general_config(path)
+    else:
+        try:
+            load_flync_config(path)
+        except Exception as e:
+            rprint(f"[red]{e}[/red]")
+            raise typer.Exit(code=1)
 
 
 @app.command(
-    help="Validate all ECUs, topology, service interfaces, and metadata in the configuration directory."
-)
-def validate_all(
-    config_dir: str = typer.Option(
-        "./configs",
-        "--config-dir",
-        help="Root directory containing configuration files",
-    ),
-    verbose: bool = typer.Option(False, "--verbose", "-v", help="Show detailed output"),
-    quiet: bool = typer.Option(
-        False, "--quiet", "-q", help="Suppress non-error output"
-    ),
-):
-    """Validate all ECUs, topology, service interfaces, and metadata."""
-    config_dir = Path(config_dir)
-    try:
-        # Load ECUs
-        ecus = load_ecus(config_dir)
-
-        # Load topology
-        topology = SystemTopology.load_from_folder(config_dir)
-
-        # Load service interfaces
-        service_interfaces = load_service_interfaces(config_dir)
-        someip_config = SomeIPConfig(
-            services=service_interfaces,
-            sd_config=SDConfig(ip_address="224.224.224.255"),
-        )
-
-        # Load metadata
-        info = load_metadata(config_dir)
-
-        # Create and validate FlyncModel
-        conf_model = FlyncModel.build_model(ecus, topology, info, someip_config)
-
-        if not quiet:
-            console.print(f"[green]Full model validated successfully![/green]")
-            console.print(f"SOME/IP Services: {conf_model.someip_config}")
-            if verbose:
-                console.print(Panel(str(conf_model), title="Flync Model Details"))
-        return conf_model
-    except ValidationError as e:
-        console.print(f"[red]Model validation failed: {e}[/red]")
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Error validating model: {str(e)}[/red]")
-        raise typer.Exit(code=1)
-
-
-@app.command(help="List all ECUs in the configuration directory.")
+    help="List all ECUs in the configuration directory."
+)  # TODO load this from the pydantic model directly
 def list_ecus(
     config_dir: str = typer.Option(
         "./configs",
@@ -275,16 +97,16 @@ def list_ecus(
     config_dir = Path(config_dir)
     ecus_dir = config_dir / "ecus"
     if not ecus_dir.is_dir():
-        console.print(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
+        rprint(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
         raise typer.Exit(code=1)
 
     ecus = [d.name for d in ecus_dir.iterdir() if d.is_dir()]
     if not ecus:
-        console.print("[yellow]No ECUs found in the configuration directory.[/yellow]")
+        rprint("[yellow]No ECUs found in the configuration directory.[/yellow]")
     else:
-        console.print("[blue]Available ECUs:[/blue]")
+        rprint("[blue]Available ECUs:[/blue]")
         for ecu in ecus:
-            console.print(f"- {ecu}")
+            rprint(f"- {ecu}")
 
 
 @app.command(help="Generate a sample YAML template for an entity.")
@@ -344,7 +166,7 @@ def generate_template(
             comment + "# Add/Remove services deployed on each ECU in the System.\n"
         )
     else:
-        console.print(
+        rprint(
             f"[red]Unknown entity: {entity}. Use 'flync generate-template --help' to check your options.[/red]"
         )
         raise typer.Exit(code=1)
@@ -354,7 +176,7 @@ def generate_template(
 
     with output_path.open("w", encoding="utf-8") as f:
         f.write(final_content)
-    console.print(f"[green]Example {entity} template generated at {output}[/green]")
+    rprint(f"[green]Example {entity} template generated at {output}[/green]")
 
 
 @app.command(help="Generate a sample ECU configuration directory")
@@ -382,7 +204,7 @@ def generate_ecu(
     metadata_file = Path(output_dir) / "info.yaml"
 
     if output_dir.exists():
-        console.print(f"[red]ECU directory {output_dir} already exists.[/red]")
+        rprint(f"[red]ECU directory {output_dir} already exists.[/red]")
         raise typer.Exit(code=1)
 
     try:
@@ -431,9 +253,9 @@ def generate_ecu(
         with someip_deployment_path.open("w", encoding="utf-8") as f:
             yaml.dump(someip_deployment_file, f, sort_keys=False)
 
-        console.print(f"[green]ECU directory created at {output_dir}")
+        rprint(f"[green]ECU directory created at {output_dir}")
     except OSError as e:
-        console.print(f"[red]Error creating ECU directory {output_dir}: {str(e)}[/red]")
+        rprint(f"[red]Error creating ECU directory {output_dir}: {str(e)}[/red]")
         raise typer.Exit(code=1)
 
 
@@ -479,7 +301,7 @@ def generate_system_uml(
     system_topology_dir = config_dir / "topology"
 
     if not ecus_dir.is_dir():
-        console.print(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
+        rprint(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
         raise typer.Exit(code=1)
 
     uml_lines = [
@@ -516,14 +338,14 @@ def generate_system_uml(
         if ports_dir.is_dir():
             for ports_file in ports_dir.glob("*.yaml"):
                 try:
-                    data = load_yaml(ports_file)
+                    data = utils.load_yaml(ports_file)
                     ports = data.get("ports", [])
                     for port in ports:
                         port_name = port.get("name", f"{ecu_name}_unknown_port")
                         ecu_nodes["ports"].add(port_name)
                         node_types[port_name] = "ecu_port"
                 except Exception as e:
-                    console.print(
+                    rprint(
                         f"[red]Error processing ports file {ports_file}: {str(e)}[/red]"
                     )
                     raise typer.Exit(code=1)
@@ -534,7 +356,7 @@ def generate_system_uml(
             for controller_file in controllers_dir.glob("*.yaml"):
                 controller_name = controller_file.stem
                 try:
-                    data = load_yaml(controller_file)
+                    data = utils.load_yaml(controller_file)
                     interfaces = data.get("interfaces", [])
                     iface_dict = {}
                     include_controller = False
@@ -612,7 +434,7 @@ def generate_system_uml(
                                     ptp_nodes[iface_name] = ptp_port_list
 
                 except Exception as e:
-                    console.print(
+                    rprint(
                         f"[red]Error processing controller {controller_file}: {str(e)}[/red]"
                     )
                     raise typer.Exit(code=1)
@@ -623,7 +445,7 @@ def generate_system_uml(
             for switch_file in switches_dir.glob("*.yaml"):
                 switch_name = switch_file.stem
                 try:
-                    data = load_yaml(switch_file)
+                    data = utils.load_yaml(switch_file)
                     vlans = data.get("vlans", [])
                     ports = data.get("ports", [])
 
@@ -748,7 +570,7 @@ def generate_system_uml(
                                 qos_nodes[port_name] = port_shaper_list
 
                 except Exception as e:
-                    console.print(
+                    rprint(
                         f"[red]Error processing switch {switch_file}: {str(e)}[/red]"
                     )
                     raise typer.Exit(code=1)
@@ -886,7 +708,7 @@ def generate_system_uml(
 
         for topology_file in topology_dir.glob("*.yaml"):
             try:
-                data = load_yaml(topology_file)
+                data = utils.load_yaml(topology_file)
                 topology_connections = data.get("connections", [])
                 for conn in topology_connections:
                     conn_type = conn.get("type")
@@ -929,7 +751,7 @@ def generate_system_uml(
                                 if node_types.get(port) == "ecu_port":
                                     internally_connected_ports.add(port)
             except Exception as e:
-                console.print(
+                rprint(
                     f"[red]Error processing topology file {topology_file}: {str(e)}[/red]"
                 )
                 raise typer.Exit(code=1)
@@ -938,7 +760,7 @@ def generate_system_uml(
         uml_lines.append("' Inter-ECU Connections")
         for topology_file in system_topology_dir.glob("*.yaml"):
             try:
-                data = load_yaml(topology_file)
+                data = utils.load_yaml(topology_file)
                 topology_connections = data.get("connections", [])
                 for conn in topology_connections:
                     if conn.get("type") != "ecu_port_to_ecu_port":
@@ -966,7 +788,7 @@ def generate_system_uml(
                             f"[{ecu1_port}] O--O [{ecu2_port}] : {conn_id}"
                         )
             except Exception as e:
-                console.print(
+                rprint(
                     f"[red]Error processing inter-ECU topology file {topology_file}: {str(e)}[/red]"
                 )
                 raise typer.Exit(code=1)
@@ -976,9 +798,9 @@ def generate_system_uml(
     try:
         with output_path.open("w", encoding="utf-8") as f:
             f.write("\n".join(uml_lines))
-        console.print(f"[green]UML diagram generated at {output_path}[/green]")
+        rprint(f"[green]UML diagram generated at {output_path}[/green]")
     except OSError as e:
-        console.print(f"[red]Error writing UML file {output_path}: {str(e)}[/red]")
+        rprint(f"[red]Error writing UML file {output_path}: {str(e)}[/red]")
         raise typer.Exit(code=1)
 
 
@@ -988,21 +810,6 @@ def check_available_models():
     rprint(MODEL_REGISTRY)
     rprint("These models need unique names:")
     rprint(UNIQUE_REGISTRY)
-
-
-@app.command(help="Validate a Flync Model or parts of a Model.")
-def validate(
-    config_dir: str = typer.Option(
-        "./configs",
-        "--config-dir",
-        help="Path to flync config directory or to a flync config yaml file.",
-    )
-):
-    try:
-        load_flync_config(config_dir)
-    except Exception as e:
-        console.print(f"[red]{e}[/red]")
-        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

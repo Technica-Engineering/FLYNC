@@ -1,21 +1,15 @@
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    model_validator,
-)
-import typing
-import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict
-from flync.datatypes.value_range import ValueRange
-import pydantic
-from flync.base_model import FlyncBaseModel, register_flync_model
 import re
+import typing
+from ipaddress import IPv4Address, IPv6Address
+from typing import List, Literal, Optional, Union
+
+import pydantic
+from pydantic import field_validator
+
+from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from flync.datatypes.macaddress import MacAddressEntry
-from ipaddress import IPv4Address, IPv6Address
+from flync.datatypes.value_range import ValueRange
 
 
 class AtsInstance(FlyncBaseModel):
@@ -226,9 +220,6 @@ class FrameFilter(FlyncBaseModel):
                 elif isinstance(v, MacAddressEntry):
                     print("yaha")
                     cls.mac_validator(v.address)
-            
-        
-
 
         return value
 

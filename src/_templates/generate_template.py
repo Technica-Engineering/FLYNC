@@ -1,5 +1,7 @@
 """FLYNC template generators"""
 
+# TODO add to_dict serializers to all models and use those for templating
+
 ptp_transmitter_template = {
     "domain_id": "example_domainID_gptp_transmitter (int)",
     "src_port_identity": "example_src_port_id",

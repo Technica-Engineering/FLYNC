@@ -1,28 +1,19 @@
-from typing import TYPE_CHECKING, ClassVar, Dict, List, Literal, Optional, Union
-
-from pydantic import (
-    ConfigDict,
-    Field,
-    PrivateAttr,
-    field_validator,
-    model_validator,
-)
-
-if TYPE_CHECKING:
-    pass
-
+import logging
 import re
+import typing
 from ipaddress import IPv4Address, IPv6Address, ip_address
+from typing import ClassVar, Dict, List, Literal, Optional, Union
 
-import pydantic, yaml, logging, typing
+import pydantic
+from pydantic import Field, PrivateAttr, field_validator, model_validator
 
+import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
+from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from flync.flync_4_fdn.fdn import PDU
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
-
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
@@ -310,12 +301,8 @@ class Controller(FlyncBaseModel, UniqueName):
 
     @classmethod
     def load_from_folder(cls, controller_file_path):
-
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Found Controller files: {controller_file_path.name}")
-        controller = None
-        with open(controller_file_path, "r", encoding="utf-8") as f:
-            controller = yaml.load(f, yaml.SafeLoader)
-            controller = cls.model_validate(controller)
-            logger.info(f"Parsed Controller: {controller.name}")
+        controller = utils.read_yaml(controller_file_path)
+        controller = cls.model_validate(controller)
+        logger.info(f"Parsed Controller: {controller.name}")
         return controller

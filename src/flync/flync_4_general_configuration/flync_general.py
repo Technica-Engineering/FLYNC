@@ -1,19 +1,15 @@
-import yaml, pydantic
-from pydantic import ValidationError
 import logging
-from flync.flync_4_ecu.sockets import TCPOption
-from flync.flync_4_vsm.vsm import States
-from flync.flync_4_someip.service_interface import SomeIPConfig
-from flync.base_model import FlyncBaseModel
-from flync.flync_4_signal.channels import Channel
-from flync.flync_4_signal.pdu_types import *
 from typing import List, Optional, Union
 
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
+import pydantic
+
+import utils.base_utils as utils
+from flync.base_model import FlyncBaseModel
+from flync.flync_4_ecu.sockets import TCPOption
+from flync.flync_4_signal.channels import Channel
+from flync.flync_4_signal.pdu_types import *
+from flync.flync_4_someip.service_interface import SomeIPConfig
+from flync.flync_4_vsm.vsm import States
 
 
 class FlyncGeneralConfig(FlyncBaseModel):
@@ -75,16 +71,17 @@ class FlyncGeneralConfig(FlyncBaseModel):
         states = None
         if not path_states.exists():
             path_states = flync_general_path / "general" / "vsm_states.yaml"
-            if path_states.exists():
+            if path_states.exists():  # FIXME if vsm_states in yml: model will break.
                 states = States.load_from_folder(path_states)
+                logger.info("States loaded.")
 
-        # Load PDUs. Multiple files possible
+        # Load PDUs. Multiple files possible # FIXME why is this a comment and not a validation rule???
         path_pdus = flync_general_path / "general" / "channels" / "pdus"
 
         pdus = []
 
         if path_pdus.exists():
-            yaml_files = list(path_pdus.glob("*.yaml")) + list(path_pdus.glob("*.yml"))
+            yaml_files = utils.get_yaml_paths(path_pdus)
 
             if yaml_files:
                 for f in yaml_files:
@@ -94,9 +91,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
         channels = []
 
         if path_channels.exists():
-            yaml_files = list(path_channels.glob("*.yaml")) + list(
-                path_channels.glob("*.yml")
-            )
+            yaml_files = utils.get_yaml_paths(path_channels)
 
             if yaml_files:
                 for f in yaml_files:

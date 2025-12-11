@@ -9,19 +9,12 @@ from flync.flync_4_fdn.fdn import nPDU_Ethernet
 import logging
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
 from typing import List, Optional, Union, Any
-from ipaddress import IPv4Address, IPv6Address
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
 from pydantic import model_validator, StrictBool
+import utils.base_utils as utils
+from utils.constants import Colors as color
 
-
-import yaml
 import typing
-
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
 
 
 class Ipv4AddressEndpoint(Ipv4AddressEntry):
@@ -139,7 +132,7 @@ class Socket(FlyncBaseModel):
                 filtered.append(parsed)
             except ValidationError as e:
                 logger.warning(
-                    f"{ORANGE} Warning :  Validation error in deployment {idx} of socket {socket_name}. Skipping to the next deployment - {e} {RESET}"
+                    f"{color.ORANGE.value} Warning :  Validation error in deployment {idx} of socket {socket_name}. Skipping to the next deployment - {e} {color.RESET.value}"
                 )
         return filtered
 
@@ -178,14 +171,9 @@ class Socket(FlyncBaseModel):
 
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         sockets = []
-        logger.info(f"Found Socket files: {[f.name for f in socket_files_path]}")
         for file in socket_files_path:
-
-            with open(file, "r", encoding="utf-8") as f:
-                socket = yaml.load(f, yaml.SafeLoader)
-                logger.info(f"Parsed socket file: {file.name}")
-                sockets.append(socket)
-
+            socket = utils.read_yaml(file)
+            sockets.append(socket)
         cls.add_sockets_to_ip(sockets)
         return sockets
 
@@ -232,9 +220,8 @@ class TCPOption(FlyncBaseModel):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info(f"Found TCP Profiles: {path_tcp_options_profiles} ")
         tcp_profiles = []
-        with open(path_tcp_options_profiles, "r", encoding="utf-8") as file:
-            tcp_options = yaml.load(file, yaml.SafeLoader)
-            tcp_profiles.extend(tcp_options["tcp_profiles"])
+        tcp_options = utils.read_yaml(path_tcp_options_profiles)
+        tcp_profiles.extend(tcp_options["tcp_profiles"])
         validated_tcp_profiles = []
         for profile in tcp_profiles:
             try:
@@ -242,7 +229,7 @@ class TCPOption(FlyncBaseModel):
                 validated_tcp_profiles.append(profile)
             except (ValueError, ValidationError) as e:
                 logger.warning(
-                    f"{ORANGE} Validation error in TCP Profile, not added to the config {e}. {RESET}"
+                    f"{color.ORANGE.value} Validation error in TCP Profile, not added to the config {e}. {color.RESET.value}"
                 )
         logger.info("Successfully loaded TCP profiles")
         return validated_tcp_profiles

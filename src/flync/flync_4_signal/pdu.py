@@ -1,20 +1,13 @@
-import pydantic, yaml, logging
-from pydantic import ValidationError
+import logging
 import typing
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
+from typing import List, Optional
 
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
+import pydantic
+
+import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel
-from flync.helper_models import UniqueName
 from flync.flync_4_signal.pdu_types import *
-from flync.flync_4_signal.signal import SignalInstance, SignalGroupInstance
-
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
+from flync.helper_models import UniqueName
 
 
 class EventTiming(FlyncBaseModel):
@@ -102,10 +95,4 @@ class Pdu(FlyncBaseModel, UniqueName):
     @classmethod
     def load_from_folder(cls, pdu_file):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Found PDU file: {pdu_file} ")
-        pdu = None
-        with open(pdu_file, "r", encoding="utf-8") as file:
-            pdu = yaml.load(file, yaml.SafeLoader)
-
-        logger.info("Successfully read PDU file")
-        return pdu
+        return utils.read_yaml(pdu_file)

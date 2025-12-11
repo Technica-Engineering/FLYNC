@@ -3,12 +3,12 @@
 from pathlib import Path
 
 import yaml
+from typing import Union
+import os
 from rich import print as rprint
 
-from flync.flync_model import FlyncModel
 
-
-def read_yaml(path: str):
+def read_yaml(path: Union[str, os.PathLike, Path]):
     """Read a YAML file.
 
     Args:
@@ -20,11 +20,18 @@ def read_yaml(path: str):
     Returns:
         Any: Retrieved data from YAML.
     """
-    if not (path.endswith(".yaml") or path.endswith(".yml")):
+    if not isinstance(path, Path):
+        path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not existent!")
+
+    if not path.suffix in [".yaml", ".yml"]:
         raise ValueError("Not a YAML file!")
     try:
-        with open(path, "r") as yml:
-            return yaml.safe_load(yml)
+        with open(path, "r", encoding="utf-8") as yml:
+            file = yaml.safe_load(yml)
+            rprint(f"[green]File Loaded: {path}[/green]")
+            return file
     except Exception as e:
         rprint(f"[red]{e}[/red]")
 
@@ -44,7 +51,15 @@ def write_to_file(data, outfile: str = "exports/generated.yaml"):
         rprint(f"[red]{e}[/red]")
 
 
-def get_yaml_paths(base_path: str):
+def get_yaml_paths(base_path: Union[str, os.PathLike]) -> list:
+    """Collect absolute paths to yaml files from a base_path.
+
+    Args:
+        base_path (Union[str, os.PathLike]): Base Path to Flync Config.
+
+    Returns:
+        list: List of absolute file paths to yaml files.
+    """
     base_path = Path(base_path)
     path_list = []
     if base_path.is_dir():
@@ -54,18 +69,6 @@ def get_yaml_paths(base_path: str):
         path_list.append(base_path.absolute().as_posix())
 
     return path_list
-
-
-def yamlconfig_to_model(flync_config_path: str) -> FlyncModel:
-    """Method to get a Flync Model as a python object from a config path containing the yaml files.
-
-    Args:
-        flync_config_path (str): _description_
-
-    Returns:
-        FlyncModel: _description_
-    """
-    ...
 
 
 if __name__ == "__main__":

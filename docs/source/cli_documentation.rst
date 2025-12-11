@@ -105,7 +105,14 @@ validate_ecu
 
 **Arguments**:
 
+<<<<<<< Updated upstream
 - ``ecu_name``: The name of the ECU directory under ``ecus/`` (required).
+=======
+- ``level``: Define level at which to run the validation.(required, case-insensitive) Define one of the listed Validation Levels, defaults to All:
+   - All - Validate whole model. Input Base Path to flync config.   
+   - File - Validate one specific file. Input File Path to a specific yaml file of the flync config. 
+   - Or alternatively validate a specific part of the Flync Model (Ecus / Topology / Metadata / General). Input Base Path to flync config.
+>>>>>>> Stashed changes
 
 **Options**:
 

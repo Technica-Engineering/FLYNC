@@ -1,15 +1,19 @@
-from pydantic import PrivateAttr
-from typing import Optional, List, Union, Literal, ClassVar, Dict, TYPE_CHECKING
 import logging
+from typing import TYPE_CHECKING, ClassVar, Dict, List, Literal, Optional, Union
+
+from pydantic import PrivateAttr
 
 if TYPE_CHECKING:
     from flync.flync_4_ecu.ecu import Ecu
-import pydantic
-from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, BaseT1S, BaseT
+
 import os
+
+import pydantic
+
+import utils.base_utils as utils
+from flync.base_model import FlyncBaseModel, register_flync_model
+from flync.flync_4_ecu.phy import BaseT, BaseT1, BaseT1S, Mii, Rgmii, Rmii, Sgmii
 from flync.helper_models import UniqueName
-import yaml
 
 
 @register_flync_model(pattern="*ecus/*/ports", mandatory=True)
@@ -84,19 +88,12 @@ class EcuPort(FlyncBaseModel, UniqueName):
     def load_from_folder(cls, ecu_ports_path) -> List["EcuPort"]:
 
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        yaml_files = list(ecu_ports_path.glob("*.yaml")) + list(
-            ecu_ports_path.glob("*.yml")
-        )
-        logger.info(f"Found ECU Port files: {[f.name for f in yaml_files]}")
-        if len(yaml_files) > 1:
-            raise ValueError(f"Multiple ECU port files found ")
-        if yaml_files:
-            with open(yaml_files[0], "r", encoding="utf-8") as file:
-                data = yaml.load(file, yaml.SafeLoader)
-                ecu_ports = data.get("ports", [])
 
-            logger.info(f"Parsed ECUPorts File: {yaml_files[0]}")
-        validated_ecu_ports = []
-        for port in ecu_ports:
-            validated_ecu_ports.append(cls.model_validate(port))
+        yaml_files = utils.get_yaml_paths(ecu_ports_path)
+        if len(yaml_files) > 1:  # FIXME this should be a validation rule
+            raise ValueError(f"Multiple ECU port files found ")
+
+        data = utils.read_yaml(yaml_files[0])
+        ecu_ports = data.get("ports", [])
+        validated_ecu_ports = [cls.model_validate(port) for port in ecu_ports]
         return validated_ecu_ports

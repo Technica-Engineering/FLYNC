@@ -1,8 +1,10 @@
+import logging
 import typing
 from typing import TYPE_CHECKING, List, Union
 
-import pydantic, yaml, logging
+import pydantic
 
+import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
 
 if TYPE_CHECKING:
@@ -738,16 +740,12 @@ class InternalTopology(FlyncBaseModel):
 
     @classmethod
     def load_from_folder(cls, int_topology_file_path):
-
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(
-            f"Found Internal Topology files: {[f.name for f in int_topology_file_path]}"
-        )
         if len(int_topology_file_path) > 1:
-            raise ValueError(f"Multiple internal topology files found.")
-        if int_topology_file_path:
-            with open(int_topology_file_path[0], "r", encoding="utf-8") as file:
-                int_topology = yaml.load(file, yaml.SafeLoader)
-                int_topology = cls.model_validate(int_topology)
-            logger.info(f"Parsed Internal Topology file: {int_topology_file_path[0]}")
+            raise ValueError(
+                f"Multiple internal topology files found."
+            )  # FIXME this should be a validation rule
+        int_topology = utils.read_yaml(int_topology_file_path[0])
+        int_topology = cls.model_validate(int_topology)
+        logger.info(f"Parsed Internal Topology file: {int_topology_file_path[0]}")
         return int_topology

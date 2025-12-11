@@ -1,23 +1,21 @@
 """Main module."""
 
 import abc
-import typing
-import warnings
-import pydantic
-from pydantic import ValidationError
 import ipaddress
 import logging
-import yaml
+import typing
+import warnings
 from pathlib import Path
+
+import pydantic
+import yaml
+from pydantic import ValidationError
+
 from flync.datatypes import AllTypes
+from utils.constants import Colors as color
+import utils.base_utils as utils
+
 from .base import FlyncDocument
-
-
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
 
 
 class Field(FlyncDocument):
@@ -247,10 +245,10 @@ class ServiceInterface(FlyncDocument):
     def load_from_folder(cls, service_interface_path: Path) -> "ServiceInterface":
         """Load ECU data from its folder."""
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        if service_interface_path.exists():
-            with open(service_interface_path, "r", encoding="utf-8") as file:
-                data = yaml.load(file, yaml.SafeLoader)
-                service_interface = cls.model_validate(data)
+        # if service_interface_path.exists():
+        #     with open(service_interface_path, "r", encoding="utf-8") as file:
+        data = utils.read_yaml(service_interface_path)
+        service_interface = cls.model_validate(data)
         return service_interface
 
 
@@ -377,15 +375,11 @@ class SomeIPConfig(FlyncDocument):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info("Loading general Config")
         someip_config = None
-        someip_time_files = list(path_someip_config.glob("*.yaml")) + list(
-            path_someip_config.glob("*.yml")
-        )
         someip_timings_profiles = []
         if path_someip_config:
             yaml_files = list(path_someip_config.glob("*.yaml")) + list(
                 path_someip_config.glob("*.yml")
             )
-
             if yaml_files:
                 for f in yaml_files:
                     someip_timings_profiles.extend(SomeIPTimings.load_from_folder(f))
@@ -406,7 +400,7 @@ class SomeIPConfig(FlyncDocument):
 
             except (ValueError, ValidationError) as e:
                 logger.warning(
-                    f"{ORANGE} Validation error in service interface: {service_interface_path.name}. Not added to  {e} {RESET}"
+                    f"{color.ORANGE.value} Validation error in service interface: {service_interface_path.name}. Not added to  {e} {color.RESET.value}"
                 )
         someipdiscovery = SDConfig(ip_address="224.224.224.255")
         someip_config = cls.model_validate(

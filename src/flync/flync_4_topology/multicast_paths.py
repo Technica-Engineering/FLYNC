@@ -1,28 +1,13 @@
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    model_validator,
-    ValidationError,
-)
-import typing
 import logging
-from typing import List, TYPE_CHECKING, Union
-import pydantic
-import yaml
-from pathlib import Path
 from ipaddress import IPv4Address, IPv6Address
+from typing import List, Union
+
+import pydantic
+from pydantic import Field, PrivateAttr, ValidationError
+
+import utils.base_utils as utils
+from utils.constants import Colors as color
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_ecu.port import EcuPort
-
-
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
 
 
 class MulticastPath(FlyncBaseModel):
@@ -76,7 +61,7 @@ class MulticastConfig(FlyncBaseModel):
     source‑ and destination‑host pairs that define each multicast route.
 
     **Parameters**
-        - **paths** (List[:class:`multicast_path`]):  
+        - **paths** (List[:class:`multicast_path`]):
         A list of :class:`multicast_path` instances that describe the
         individual multicast paths in the system.
     """
@@ -86,21 +71,17 @@ class MulticastConfig(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, path_topology):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-
         logger.info(f"Loading Multicast Paths")
-
         path_yaml = path_topology / "multicast_paths.yml"
-        if path_yaml.exists():
-            with open(path_yaml, "r", encoding="utf-8") as file:
-                multicast_paths = yaml.load(file, yaml.SafeLoader)
-                try:
-                    multicast_paths = cls.model_validate(multicast_paths)
-                    logger.info(f"\Successfully loaded Multicast Paths")
-                    return multicast_paths
-                except (ValueError, ValidationError) as e:
-                    logging.warning(
-                        f"{ORANGE} Validation error in Multicast COnfig. Not adding to topology. {e} {RESET}"
-                    )
+        multicast_paths = utils.read_yaml(path_yaml)
+        try:
+            multicast_paths = cls.model_validate(multicast_paths)
+            logger.info(f"\Successfully loaded Multicast Paths")
+            return multicast_paths
+        except (ValueError, ValidationError) as e:
+            logging.warning(
+                f"{color.ORANGE.value} Validation error in Multicast COnfig. Not adding to topology. {e} {color.RESET.value}"
+            )
         else:
             return None
 

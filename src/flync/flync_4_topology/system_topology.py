@@ -1,9 +1,11 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
-import typing
 import logging
-from typing import List, TYPE_CHECKING, Optional
-import pydantic
+import typing
 from pathlib import Path
+from typing import TYPE_CHECKING, List, Optional
+
+import pydantic
+
+import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_topology.multicast_paths import MulticastConfig
@@ -243,16 +245,13 @@ class SystemTopology(FlyncBaseModel):
             f"System Topology: {topology_path.resolve()} (Exists? {topology_path.exists()})"
         )
 
-        import yaml
-
         topology_conns = []
-        # Parse Topology (Single File Expected)
+        # Parse Topology (Single File Expected) #FIXME this should be a validation rule
         if topology_path.exists():
             yaml_file = topology_path / "system_topology.yaml"
-            if yaml_file:
-                with open(yaml_file, "r", encoding="utf-8") as file:
-                    data = yaml.load(file, yaml.SafeLoader)
-                    topology_conns = data.get("connections", [])
+
+        data = utils.read_yaml(yaml_file)
+        topology_conns = data.get("connections", [])
 
         system_topology = cls.model_validate(dict(connections=topology_conns))
 

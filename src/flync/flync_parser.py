@@ -1,51 +1,43 @@
-import os
-import logging
 import argparse
+import logging
 from pathlib import Path
-import pydantic_yaml
+
 from pydantic import ValidationError
+
 from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_model import FlyncModel
-from flync.flync_4_someip.service_interface import FireAndForgetMethod
-from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_metadata.info import MetadataFlync
-from flync.flync_4_vsm.vsm import States
-from flync.flync_4_topology.system_topology import FlyncTopology
-import logging, yaml
+from flync.flync_4_topology.system_topology import FlyncTopology, SystemTopology
+from flync.flync_model import FlyncModel
+from utils.constants import Colors as color
 
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
+
 logging.basicConfig(level=logging.INFO)
+
+# TODO work on console outputs for validation.
 
 
 def load_ecus(base_dir) -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
-    if not isinstance(base_dir, Path):
+    if not isinstance(base_dir, Path):  # FIXME duplicated in all load functions
         base_dir = Path(base_dir)
     ecu_dir = base_dir / "ecus"
     ecus = []
     if not ecu_dir.exists():
         raise ValidationError(
-            f"{RED}Validation error in ECUs: 'ecus' folder not found{RESET}"
+            f"{color.RED.value}Validation error in ECUs: 'ecus' folder not found{color.RESET.value}"
         )
     ecu_validation_fails = []
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():
             try:
-                ecu = Ecu.load_from_folder(
-                    ecu_path.name, base_dir
-                )  # Pass BASE_DIR dynamically
+                ecu = Ecu.load_from_folder(ecu_path.name, base_dir)
                 ecus.append(ecu)
                 logging.info(f"Successfully loaded ECU: {ecu.name}")
             except (ValueError, ValidationError) as e:
                 ecu_validation_fails.append(ecu_path.name)
                 logging.warning(
-                    f"{YELLOW} Validation error in ECU {ecu_path.name}: {e} {RESET}"
+                    f"{color.YELLOW.value} Validation error in ECU {ecu_path.name}: {e} {color.RESET.value}"
                 )
 
     return ecus, ecu_validation_fails
@@ -61,7 +53,7 @@ def load_flync_topology(base_dir) -> SystemTopology:
         logging.info(f"Successfully loaded Flync Topology")
     except Exception as e:
         raise ValueError(
-            f"{RED}Validation error in System Topology. Cannot continue parsing: {e}. {RESET}"
+            f"{color.RED.value}Validation error in System Topology. Cannot continue parsing: {e}. {color.RESET.value}"
         )
     return flync_topology
 
@@ -75,7 +67,9 @@ def load_flync_metadata(base_dir) -> MetadataFlync:
         info = MetadataFlync.load_from_folder(base_dir)
         logging.info(f"Successfully loaded Metadata")
     except Exception as e:
-        logging.warning(f"{RED} Validation error in Metadata: {e} {RESET}")
+        logging.warning(
+            f"{color.RED.value} Validation error in Metadata: {e} {color.RESET.value}"
+        )
     return info
 
 
@@ -87,7 +81,9 @@ def load_general_config(base_dir):
         general_config = FlyncGeneralConfig.load_from_folder(base_dir)
         logging.info(f"Successfully loaded General config")
     except (ValueError, ValidationError) as e:
-        logging.warning(f"{RED}Validation error in General Config: {e} {RESET}")
+        logging.warning(
+            f"{color.RED.value}Validation error in General Config: {e} {color.RESET.value}"
+        )
     return general_config
 
 
@@ -101,7 +97,7 @@ def parse_arguments():
 def get_vsm_config(ecus):
     vsm_master_config = []
     power_distributor_config = []
-    for ecu in ecus:
+    for ecu in ecus:  # FIXME too much nesting: bad coding style
         for controller in ecu.controllers:
             for interface in controller.interfaces:
                 for v_int in interface.virtual_interfaces:
@@ -170,16 +166,18 @@ def load_model(base_dir=None, args=None):
     if base_dir is not None:
         base_dir = Path(base_dir)
     else:
-        base_dir = Path(args.example)
+        base_dir = Path(args.example)  # FIXME non-existent path is not handled
 
     # First Step: Parse all the general config
     general = load_general_config(base_dir=base_dir)
 
     # Second Step: Parse all the ECUs.
     ecus, ecu_validation_fails = load_ecus(base_dir=base_dir)
-    if len(ecu_validation_fails) != 0:
+    if (
+        len(ecu_validation_fails) != 0
+    ):  # FIXME wrong place. this should already be raised in ECU validation
         raise ValueError(
-            f"{RED} Validation errors in the following ECUs {ecu_validation_fails} cannot continue parsing. {RESET}"
+            f"{color.RED.value} Validation errors in the following ECUs {ecu_validation_fails} cannot continue parsing. {color.RESET.value}"
         )
 
     ecus = get_vsm_config(ecus)

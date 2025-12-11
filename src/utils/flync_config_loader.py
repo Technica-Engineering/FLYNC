@@ -8,7 +8,8 @@ from pathlib import Path
 
 from rich import print as rprint
 
-from utils.base_utils import get_yaml_paths, read_yaml, FlyncModel
+from flync.flync_model import FlyncModel
+from utils.base_utils import get_yaml_paths, read_yaml
 from utils.flync_config_schema import FLYNC_CONFIG_SCHEMA
 
 DEBUG = False

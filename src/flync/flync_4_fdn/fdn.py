@@ -1,18 +1,10 @@
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    model_validator,
-)
-import typing, yaml
-import logging
-from typing import List, Optional, Union
+import typing
+from ipaddress import IPv4Address
+from typing import List, Optional
+
 import pydantic
+
 from flync.base_model import FlyncBaseModel
-from ipaddress import IPv4Address, IPv6Address
-from flync.flync_4_signal.can import CANBus
 
 
 class nPDU_Ethernet(FlyncBaseModel):

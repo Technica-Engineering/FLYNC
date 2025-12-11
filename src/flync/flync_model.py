@@ -1,34 +1,22 @@
 import typing
-from typing import Tuple, List, Set, Any, TYPE_CHECKING
-from enum import Enum
+from typing import List, Tuple
+
 import pydantic
-import yaml
+
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_tsn.timesync import *
-from flync.flync_4_tsn.qos import *
+from flync.flync_4_ecu.controller import *
+from flync.flync_4_ecu.ecu import Ecu
+from flync.flync_4_ecu.internal_topology import *
 from flync.flync_4_ecu.phy import *
 from flync.flync_4_ecu.port import *
-from flync.flync_4_ecu.controller import *
 from flync.flync_4_ecu.switch import *
-from flync.flync_4_ecu.internal_topology import *
-from flync.flync_4_ecu.switch import Switch
+from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
 from flync.flync_4_metadata.info import MetadataFlync
-from flync.flync_4_someip.service_interface import SomeIPConfig
-from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
-from flync.flync_4_vsm.vsm import VSMConfig
-from flync.flync_4_someip.service_interface import SomeIPConfig
-from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
-from flync.flync_4_vsm.vsm import VSMConfig
-from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_topology.system_topology import SystemTopology
-from flync.flync_4_someip import SomeIPConfig
 from flync.flync_4_topology.system_topology import FlyncTopology
-
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
+from flync.flync_4_tsn.qos import *
+from flync.flync_4_tsn.timesync import *
+from flync.flync_4_vsm.vsm import VSMConfig
+from utils.constants import Colors as color
 
 
 class FlyncModel(FlyncBaseModel):
@@ -59,7 +47,7 @@ class FlyncModel(FlyncBaseModel):
         """
         if not self.general:
             logging.warning(
-                f"{RED} General config not defined. Cannot validate the VSM Config {RESET}"
+                f"{color.RED.value} General config not defined. Cannot validate the VSM Config {color.RESET.value}"
             )
             return self
         VSMConfig.validate(self.ecus, self.general.states)

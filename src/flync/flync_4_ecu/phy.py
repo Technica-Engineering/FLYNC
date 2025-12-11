@@ -1,5 +1,7 @@
 import typing
+
 import pydantic
+
 from flync.base_model import FlyncBaseModel
 
 

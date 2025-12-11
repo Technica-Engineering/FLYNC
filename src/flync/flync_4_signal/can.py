@@ -1,16 +1,5 @@
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    model_validator,
-)
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
-import pydantic, logging, yaml
-
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
+from pydantic import Field
+from typing import List, Optional, Literal
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
 from flync.flync_4_signal.pdu_instance import PduInstance
@@ -45,7 +34,7 @@ class CANFrame(FlyncBaseModel, UniqueName):
     protocol: Literal["can", "can_fd"] = Field()
     description: str
     length: Literal[0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64] = Field()
-    sender: Optional[str] = pydantic.Field(default=None)
+    sender: Optional[str] = Field(default=None)
     receivers: List[str] = Field([])
     id_format: Literal["standard", "extended"] = Field()
     pdu: PduInstance = Field()
@@ -71,7 +60,7 @@ class CANBus(FlyncBaseModel, UniqueName):
 
     name: str
     type: Literal["can", "can_fd"] = Field()
-    description: Optional[str] = pydantic.Field(default=None)
+    description: Optional[str] = Field(default=None)
     arbitration_rate: int
     data_rate: int
     nodes: List[str] = Field([])

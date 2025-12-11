@@ -1,17 +1,12 @@
 from pydantic import (
-    BaseModel,
     field_validator,
     model_validator,
     Field,
-    ConfigDict,
     PrivateAttr,
 )
-import yaml
 import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
+from typing import List, Optional, Union, Literal, ClassVar, Dict
 
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
 from ipaddress import IPv4Address, IPv6Address, ip_address
 import pydantic
 import re
@@ -23,6 +18,7 @@ from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream, FrameFilter
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_ecu.phy import *
+import utils.base_utils as utils
 
 
 @register_flync_model(pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports")
@@ -507,12 +503,10 @@ class Switch(FlyncBaseModel, UniqueName):
 
     @classmethod
     def load_from_folder(cls, switch_file_path) -> List["Switch"]:
-
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Found Switch file: {switch_file_path.name}")
-        switch = None
-        with open(switch_file_path, "r", encoding="utf-8") as f:
-            switch = yaml.load(f, yaml.SafeLoader)
-            switch = cls.model_validate(switch)
-            logger.info(f"Parsed Switch: {switch.name}")
+
+        switch = utils.read_yaml(switch_file_path)
+        switch = cls.model_validate(switch)
+
+        logger.info(f"Parsed Switch: {switch.name}")
         return switch

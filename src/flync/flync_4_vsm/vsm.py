@@ -1,23 +1,13 @@
-from flync.helper_models import UniqueName
-import pydantic, yaml
-from pydantic import (
-    BaseModel,
-    field_validator,
-    Field,
-    ConfigDict,
-    PrivateAttr,
-    ValidationError,
-)
-import typing
 import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
-from flync.base_model import FlyncBaseModel, register_flync_model
+import typing
+from typing import Literal, Optional
 
-RED = "\033[91m"  # bright red ( validation error in one of the system level directory while loading the model)
-YELLOW = "\033[93m"  # bright yellow( Details about the validation error in any of the component. For e.g. ecu or controloller)
-GREEN = "\033[92m"  # bright green
-ORANGE = "\033[38;5;208m"  # orange (256‑color mode) (Validation error that are warnings and skip the parsing of that component and skips to the next without actually breaking the model)
-RESET = "\033[0m"  # reset to default terminal colour
+import pydantic
+from pydantic import ValidationError
+
+import utils.base_utils as utils
+from utils.constants import Colors as color
+from flync.base_model import FlyncBaseModel, register_flync_model
 
 
 class PowerDistributor(FlyncBaseModel):
@@ -39,7 +29,7 @@ class PowerDistributor(FlyncBaseModel):
 @register_flync_model(pattern="*vsm_states.y*ml")
 class States(FlyncBaseModel):
     """
-    List of global and fuunctional states supported in the system.
+    List of global and fuunctional states supported in the system. #FIXME WHAT
 
     **Parameters**:
         - **global_states**: list of the global states.
@@ -54,14 +44,14 @@ class States(FlyncBaseModel):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info(f"Found VSM States: {path_states} ")
         vsm_states = None
-        with open(path_states, "r", encoding="utf-8") as file:
-            vsm_states = yaml.load(file, yaml.SafeLoader)
+        vsm_states = utils.read_yaml(path_states)
 
         try:
             vsm_states = cls.model_validate(vsm_states)
         except (ValueError, ValidationError) as e:
+            # FIXME this should be done in the model validation
             logger.warning(
-                f"{ORANGE} Validation error in VSM States, not added to the config {e}. {RESET}"
+                f"{color.ORANGE.value} Validation error in VSM States, not added to the config {e}. {color.RESET.value}"
             )
         logger.info("Successfully loaded VSM States")
         return vsm_states
@@ -84,7 +74,7 @@ class VSMConfig(FlyncBaseModel):
     Represents a VSM consumer configuration on a controller interface.
 
     A consumer can be:
-    * an ECU **with** a power distributor (and possibly other services), or  
+    * an ECU **with** a power distributor (and possibly other services), or
     * an ECU **without** a power distributor but with an efuse.
 
     **Parameters**

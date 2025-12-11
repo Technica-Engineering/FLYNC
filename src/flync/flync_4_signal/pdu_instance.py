@@ -1,10 +1,6 @@
 import pydantic
-from typing import List, Optional, Union, Literal, ClassVar, Dict, TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from flync.flync_4_ecu.ecu import Ecu
+from typing import Optional
 from flync.base_model import FlyncBaseModel
-from flync.helper_models import UniqueName
 from flync.flync_4_signal.pdu_types import *
 
 

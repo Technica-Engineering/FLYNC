@@ -1,8 +1,8 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, PrivateAttr
-import typing
 import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict, Annotated
-import pydantic, yaml
+
+import pydantic
+
+import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
 
 
@@ -35,13 +35,9 @@ class MetadataFlync(Metadata):
 
     @classmethod
     def load_from_folder(cls, Base_dir):
-        path_yaml = Base_dir / "flync_metadata.yml"
-        if not path_yaml.exists():
-            raise FileNotFoundError("Flync Metadata file  not found")
-
-        with open(path_yaml, "r", encoding="utf-8") as file:
-            info = yaml.load(file, yaml.SafeLoader)
-            info = cls.model_validate(info)
+        path_yaml = Base_dir / "flync_metadata.yml"  # FIXME hardcoded yml ???
+        info = utils.read_yaml(path_yaml)
+        info = cls.model_validate(info)
         return info
 
 
@@ -62,14 +58,11 @@ class MetadataECU(Metadata):
 
     @classmethod
     def load_from_folder(cls, metadata_ecu_file_path):
-
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Found Metadata file: {[f.name for f in metadata_ecu_file_path]}")
 
         if metadata_ecu_file_path:
-            with open(metadata_ecu_file_path[0], "r", encoding="utf-8") as file:
-                metadata = yaml.load(file, yaml.SafeLoader)
-                metadata = cls.model_validate(metadata)
+            metadata = utils.read_yaml(metadata_ecu_file_path[0])
+            metadata = cls.model_validate(metadata)
             logger.info(f"Parsed metadata: {metadata}")
         return metadata
 

@@ -1,5 +1,7 @@
+from typing import List, Literal, Optional
+
 import pydantic
-from typing import Literal, Optional, List
+
 from flync.base_model import FlyncBaseModel
 
 
