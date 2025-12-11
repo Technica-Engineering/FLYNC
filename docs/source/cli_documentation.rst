@@ -4,8 +4,9 @@
 CLI Documentation
 =================
 
+************
 Introduction
-------------
+************
 
 The **FLYNC CLI** is a command-line interface tool built using the `typer <https://typer.tiangolo.com/>`_ library, designed to facilitate the generation, validation, and visualization of configuration templates for automotive Electronic Control Units (ECUs), system topologies, and SOME/IP service interfaces. It supports configuration management for complex automotive systems, ensuring robust validation and template generation for consistent system design.
 
@@ -36,33 +37,6 @@ To use the FLYNC CLI, ensure the following dependencies are installed:
    pip install typer yaml pydantic rich
 
 
-
-Directory Structure
--------------------
-
-As for every FLYNC application, the FLYNC CLI expects a specific directory structure for configuration files:
-
-.. code-block:: text
-
-   configs/
-   ├── ecus/
-   │   ├── ecu_name/
-   │   │   ├── controllers/
-   │   │   ├── ports/
-   │   │   ├── switches/
-   │   │   ├── internal_topology/
-   │   │   ├── someip_deployment/
-   │   │   └── info.yaml
-   ├── someip/
-   │   ├── service1.yaml
-   │   └── service2.yaml
-   └── topology/
-       └── system_topology.yaml
-
-.. hint::
-   Ensure that each ECU directory contains the necessary subdirectories and files. Missing directories or malformed files will result in validation errors.
-
-
 Installation
 ------------
 
@@ -74,14 +48,75 @@ To use the FLYNC CLI, install the ``flync`` package and ensure all dependencies 
 
 This command displays the available commands and options.
 
+
+Error Handling
+--------------
+
+The FLYNC CLI uses the ``rich`` library to provide colored console output for errors, warnings, and success messages. Common errors include:
+
+- **File Not Found**: Missing configuration files or directories.
+- **Validation Errors**: Malformed YAML files or invalid data according to Pydantic models.
+- **Parsing Errors**: Invalid YAML or TOML syntax.
+
+Each command exits with code 1 on error, displaying a red error message with details.
+
+.. attention::
+   Always check the console output for error details. Use the ``--verbose`` option to debug validation issues.
+
+
+
+Contributing
+--------------
+
+To contribute to the FLYNC CLI, refer to the section :ref:`contributing`.
+
+To extend the FLYNC CLI, you can add new commands by defining additional ``@app.command`` functions in the script. Ensure new commands follow the same error handling and console output conventions.
+
+**Example Extension**:
+
+.. code-block:: python
+
+   @app.command(help="Custom command example")
+   def custom_command(
+       param: str = typer.Argument(..., help="A required parameter"),
+       verbose: bool = typer.Option(False, "--verbose", "-v", help="Show detailed output")
+   ):
+       console.print(f"[green]Running custom command with param: {param}[/green]")
+       if verbose:
+           console.print(Panel(f"Details: {param}", title="Custom Command"))
+
+.. hint::
+   Ensure all new commands include comprehensive help text and consistent error handling to maintain the CLI's usability.
+
+
+******
+Usage
+******
+
+Global Options
+-------------
+
+The FLYNC CLI supports global options handled by the main callback:
+
+- ``--version``: Displays the version from ``pyproject.toml`` and exits.
+
+**Example**:
+
+.. code-block:: bash
+
+   flync --version
+
+**Output**:
+
+- A green message displaying the version (e.g., ``Version: 1.0.0``).
+
+
 Commands Overview
 ----------------
 
 The FLYNC CLI provides the following commands:
 
-- ``validate_ecu``: Validates a given (single) ECU configuration.
-- ``validate_topology``: Validates a given system topology configuration.
-- ``validate_all``: Validates all ECUs, topology, service interfaces, and metadata of a given FLYNC configuration.
+- ``validate``: Validate a Flync Model or parts of a Model.
 - ``list_ecus``: Lists all ECUs in the configuration directory.
 - ``generate_template``: Generates a sample YAML template for a specified entity.
 - ``generate_ecu``: Generates a sample ECU configuration directory.
@@ -89,112 +124,47 @@ The FLYNC CLI provides the following commands:
 
 Each command is described in detail below, including usage, options, and examples.
 
+
 Command Details
 ---------------
 
-validate_ecu
+validate
 ~~~~~~~~~~~~
 
-**Purpose**: Validates a single ECU configuration by loading and checking its configuration files.
+**Purpose**: Run a validation on a whole model, one specific file or a part of the model.
 
 **Usage**:
 
 .. code-block:: bash
 
-   flync validate-ecu <ecu_name> [--config-dir <path>] [--verbose] [--quiet]
+   flync validate <level> [--path <path>] [--verbose] [--quiet]
 
 **Arguments**:
 
-<<<<<<< Updated upstream
-- ``ecu_name``: The name of the ECU directory under ``ecus/`` (required).
-=======
 - ``level``: Define level at which to run the validation.(required, case-insensitive) Define one of the listed Validation Levels, defaults to All:
-   - All - Validate whole model. Input Base Path to flync config.   
-   - File - Validate one specific file. Input File Path to a specific yaml file of the flync config. 
-   - Or alternatively validate a specific part of the Flync Model (Ecus / Topology / Metadata / General). Input Base Path to flync config.
->>>>>>> Stashed changes
+   - **All** - Validate whole model. Input Base Path to flync config.   
+   - **File** - Validate one specific file. Input File Path to a specific flync yaml file. 
+   - Or alternatively validate a **specific part** of the Flync Model (Ecus / Topology / Metadata / General). Input Base Path to flync config.
 
 **Options**:
 
-- ``--config-dir``: Root directory containing the ``ecus/`` folder (default: ``./configs``).
-- ``--verbose/-v``: Display detailed output, including Pydantic model details.
-- ``--quiet/-q``: Suppress non-error output.
+- ``--path/-p``: Path to flync config directory or to a flync config yaml file.
+- ``--verbose/-v``: Display detailed output, including Pydantic model details. (coming soon ...)
+- ``--quiet/-q``: Suppress non-error output. (coming soon ...)
 
 **Example**:
 
 .. code-block:: bash
 
-   flync validate-ecu engine_ecu --config-dir ./configs --verbose
+   flync validate all --path ./configs
 
 **Output**:
 
-- On success: A :raw-html:`<span style="color: green;">green</span>` message indicating successful validation, with optional detailed model output if ``--verbose`` is used.
+- On success: A detailed validation output of the defined level.
 - On failure: A red error message detailing the validation or loading error, followed by program exit with code 1.
 
 .. warning::
-   Ensure the ECU directory exists and contains valid configuration files. Missing or malformed files will cause the command to fail.
-
-validate_topology
-~~~~~~~~~~~~~~~~~
-
-**Purpose**: Validates the system topology configuration from ``topology.yaml`` in the configuration directory.
-
-**Usage**:
-
-.. code-block:: bash
-
-   flync validate-topology [--config-dir <path>] [--verbose] [--quiet]
-
-**Options**:
-
-- ``--config-dir``: Root directory containing ``topology.yaml`` (default: ``./configs``).
-- ``--verbose/-v``: Display detailed output, including Pydantic model details.
-- ``--quiet/-q``: Suppress non-error output.
-
-**Example**:
-
-.. code-block:: bash
-
-   flync validate-topology --config-dir ./configs --verbose
-
-**Output**:
-
-- On success: A green message indicating successful validation, with optional detailed model output.
-- On failure: A red error message detailing the validation or loading error.
-
-.. note::
-   The ``topology.yaml`` file must exist in the specified ``--config-dir``. Ensure it adheres to the expected schema defined by the ``SystemTopology`` model.
-
-validate_all
-~~~~~~~~~~~~
-
-**Purpose**: Validates all ECUs, topology, SOME/IP service interfaces, and metadata in the configuration directory, building a comprehensive ``FlyncModel``.
-
-**Usage**:
-
-.. code-block:: bash
-
-   flync validate-all [--config-dir <path>] [--verbose] [--quiet]
-
-**Options**:
-
-- ``--config-dir``: Root directory containing configuration files (default: ``./configs``).
-- ``--verbose/-v``: Display detailed output, including Pydantic model details.
-- ``--quiet/-q``: Suppress non-error output.
-
-**Example**:
-
-.. code-block:: bash
-
-   flync validate-all --config-dir ./configs --verbose
-
-**Output**:
-
-- On success: A green message indicating successful validation, with details about SOME/IP services and optional model details.
-- On failure: A red error message detailing the validation or loading error.
-
-.. attention::
-   This command validates the entire system configuration. Ensure all required directories (``ecus/``, ``someip/``, ``topology/``) and files are present and correctly formatted.
+   Ensure the Flync directory exists and contains valid configuration files. Missing or malformed files will cause the command to fail.
 
 list_ecus
 ~~~~~~~~~
@@ -472,63 +442,6 @@ generate_system_uml
    *Click on image to view*
 
 
-
 .. warning::
    The ``generate-system-uml`` command requires a valid configuration directory with ECUs and topology files. Ensure all YAML files are correctly formatted to avoid parsing errors.
 
-Global Options
--------------
-
-The FLYNC CLI supports global options handled by the main callback:
-
-- ``--version``: Displays the version from ``pyproject.toml`` and exits.
-- ``--toml-path``: Specifies the path to the ``pyproject.toml`` file (default: ``pyproject.toml``).
-
-**Example**:
-
-.. code-block:: bash
-
-   flync --version
-
-**Output**:
-
-- A green message displaying the version (e.g., ``Version: 1.0.0``).
-
-Error Handling
---------------
-
-The FLYNC CLI uses the ``rich`` library to provide colored console output for errors, warnings, and success messages. Common errors include:
-
-- **File Not Found**: Missing configuration files or directories.
-- **Validation Errors**: Malformed YAML files or invalid data according to Pydantic models.
-- **Parsing Errors**: Invalid YAML or TOML syntax.
-
-Each command exits with code 1 on error, displaying a red error message with details.
-
-.. attention::
-   Always check the console output for error details. Use the ``--verbose`` option to debug validation issues.
-
-
-
-Contributing
-------------
-
-To contribute to the FLYNC CLI, refer to the section :ref:`contributing`.
-
-To extend the FLYNC CLI, you can add new commands by defining additional ``@app.command`` functions in the script. Ensure new commands follow the same error handling and console output conventions.
-
-**Example Extension**:
-
-.. code-block:: python
-
-   @app.command(help="Custom command example")
-   def custom_command(
-       param: str = typer.Argument(..., help="A required parameter"),
-       verbose: bool = typer.Option(False, "--verbose", "-v", help="Show detailed output")
-   ):
-       console.print(f"[green]Running custom command with param: {param}[/green]")
-       if verbose:
-           console.print(Panel(f"Details: {param}", title="Custom Command"))
-
-.. hint::
-   Ensure all new commands include comprehensive help text and consistent error handling to maintain the CLI's usability.
