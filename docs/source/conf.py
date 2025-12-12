@@ -23,6 +23,7 @@ extensions = [
     "sphinx.ext.autosummary",
     "sphinxcontrib.autodoc_pydantic",
     "sphinx_copybutton",
+    "myst_parser",
 ]
 
 templates_path = ["_templates"]
