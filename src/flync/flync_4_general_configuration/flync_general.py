@@ -35,7 +35,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
     """
 
     tcp_profiles: List[TCPOption] = pydantic.Field(default=[])
-    someip_config: SomeIPConfig = pydantic.Field(
+    someip_config: Optional[SomeIPConfig] = pydantic.Field(
         default=None, description="contains the SOME/IP config for the entire system."
     )
     states: Optional[States] = pydantic.Field(default=None)
