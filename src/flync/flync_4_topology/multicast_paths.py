@@ -73,17 +73,19 @@ class MulticastConfig(FlyncBaseModel):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info(f"Loading Multicast Paths")
         path_yaml = path_topology / "multicast_paths.yml"
-        multicast_paths = utils.read_yaml(path_yaml)
         try:
+            multicast_paths = utils.read_yaml(path_yaml)
             multicast_paths = cls.model_validate(multicast_paths)
             logger.info(f"\Successfully loaded Multicast Paths")
             return multicast_paths
         except (ValueError, ValidationError) as e:
             logging.warning(
-                f"{color.ORANGE.value} Validation error in Multicast COnfig. Not adding to topology. {e} {color.RESET.value}"
+                f"{color.ORANGE.value} Validation error in Multicast Config. Not adding to topology. {e} {color.RESET.value}"
             )
-        else:
-            return None
+        except FileNotFoundError as e:
+            logging.warning(
+                f"{color.ORANGE.value}{e}{color.RESET.value}"
+            )
 
     @staticmethod
     def validate(flync):
