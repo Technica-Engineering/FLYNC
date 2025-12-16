@@ -55,7 +55,7 @@ class CANBus(FlyncBaseModel, UniqueName):
         - **arbitration_rate** (int): Bit rate used during the arbitration phase (in kilobits per second).
         - **data_rate** (int): Bit rate used during the data phase (in bits per second). In Classical CAN, this is is equal to `arbitration_rate`; in CAN FD, it may be higher.
         - **nodes** (List[str]): List of node names connected to the bus (ECUs).
-        - **messages** (List[:class:`~flync.flync_4_signal.can.CANFrame`] | List[:class:`~flync.flync_4_signal.can.CANFDFrame`]): List of messages defined on the bus, which may be CAN or CAN FD messages, depending on the selected protocol.
+        - **messages** (List[:class:`~flync.flync_4_signal.can.CANFrame`]): List of messages defined on the bus, which may be CAN or CAN FD messages, depending on the selected protocol.
     """
 
     name: str

@@ -5,7 +5,7 @@ from flync.flync_4_someip.deployment import (
     SomeIpServiceProviderDeployment,
     SomeIpServiceConsumerDeployment,
 )
-from flync.flync_4_fdn.fdn import nPDU_Ethernet
+from flync.flync_4_signal.ethernet_npdu import NPduContainer
 import logging
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
 from typing import List, Optional, Union, Any
@@ -92,7 +92,7 @@ class Socket(FlyncBaseModel):
             VSMConfig,
             PowerDistributor,
             VSMMaster,
-            nPDU_Ethernet,
+            NPduContainer,
         ]
     ] = pydantic.Field(default=[])
 
@@ -121,7 +121,7 @@ class Socket(FlyncBaseModel):
             VSMConfig,
             PowerDistributor,
             VSMMaster,
-            nPDU_Ethernet,
+            NPduContainer,
         ]
 
         filtered: List[Any] = []
@@ -167,7 +167,7 @@ class Socket(FlyncBaseModel):
                     )
 
     @classmethod
-    def load_from_folder(cls, socket_files_path) -> List["Sockets"]:
+    def load_from_folder(cls, socket_files_path) -> List["Socket"]:
 
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         sockets = []

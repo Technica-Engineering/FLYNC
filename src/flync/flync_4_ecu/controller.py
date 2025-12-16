@@ -2,7 +2,7 @@ import logging
 import re
 import typing
 from ipaddress import IPv4Address, IPv6Address, ip_address
-from typing import ClassVar, Dict, List, Literal, Optional, Union
+from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
 import pydantic
 from pydantic import Field, PrivateAttr, field_validator, model_validator
@@ -11,7 +11,8 @@ import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
-from flync.flync_4_fdn.fdn import PDU
+from flync.flync_4_fdn.comm_gateway import CAN2EthGatewayEntry, Eth2CANGatewayEntry
+from flync.flync_4_signal.ethernet_npdu import NPduContainer
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
@@ -243,7 +244,14 @@ class Controller(FlyncBaseModel, UniqueName):
     type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]
-    gateway: List[PDU] = pydantic.Field(default=[])
+    gateway: Optional[
+        List[
+            Annotated[
+                Union[CAN2EthGatewayEntry, Eth2CANGatewayEntry],
+                Field(discriminator="type"),
+            ]
+        ]
+    ] = pydantic.Field(default=None)
 
     def model_post_init(self, __context):
         self.INSTANCES.append(self)
