@@ -70,6 +70,7 @@ black = "^25.11.0"
 mypy = "^1.18.2"
 flake8 = "^7.3.0"
 flake8-html = "^0.4.3"
+types-pyyaml = "^6.0.12.20250915"
 
 [tool.poetry.group.deploy.dependencies]
 twine = "^6.2.0"

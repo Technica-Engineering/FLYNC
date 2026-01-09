@@ -61,9 +61,9 @@ type_check:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
-    - poetry install --no-root --only static-analysis
+    - poetry install --with static-analysis
     - mkdir type-check-reports
-    - poetry run mypy src --show-error-codes --pretty | tee type-check-reports/mypy-report.txt
+    - poetry run mypy src --show-error-codes --pretty --install-types | tee type-check-reports/mypy-report.txt
   artifacts:
     expire_in: 2 days
     paths:
