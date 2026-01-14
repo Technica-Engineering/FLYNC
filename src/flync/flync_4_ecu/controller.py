@@ -12,7 +12,6 @@ from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from flync.flync_4_fdn.comm_gateway import CAN2EthGatewayEntry, Eth2CANGatewayEntry
-from flync.flync_4_signal.ethernet_npdu import NPduContainer
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass

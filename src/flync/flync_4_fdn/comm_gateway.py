@@ -17,13 +17,13 @@ class CAN2EthGatewayEntry(FlyncBaseModel):
         - **type** (Literal["can_to_eth"]): Literal identifier specifying a CAN-to-Ethernet gateway entry.
         - **source_bus** (str): Identifier of the source CAN bus on which the frame is received.
         - **source_frame_id** (int): CAN identifier of the source frame to be forwarded.
-        - **target_channel_id** (int): Identifier of the target nPDU Ethernet container to which the frame is routed.
+        - **target_container_id** (int): Identifier of the target nPDU Ethernet container to which the frame is routed.
     """
 
     type: Literal["can_to_eth"] = "can_to_eth"
     source_bus: str
     source_frame_id: int
-    target_channel_id: int
+    target_container_id: int
 
 
 class Eth2CANGatewayEntry(FlyncBaseModel):
@@ -35,12 +35,12 @@ class Eth2CANGatewayEntry(FlyncBaseModel):
 
     **Parameters**:
         - **type** (Literal["eth_to_can"]): Literal identifier specifying an Ethernet-to-CAN gateway entry.
-        - **source_channel_id** (int): Identifier of the source nPDU Ethernet container from which data is received.
+        - **source_container_id** (int): Identifier of the source nPDU Ethernet container from which data is received.
         - **target_frame_id** (int): CAN identifier of the target frame to be transmitted.
         - **target_bus** (str): Identifier of the target CAN bus on which the frame is sent.
     """
 
     type: Literal["eth_to_can"] = "eth_to_can"
-    source_channel_id: int
+    source_container_id: int
     target_frame_id: int
     target_bus: str

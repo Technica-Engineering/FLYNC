@@ -1,29 +1,57 @@
-import pydantic
+from pydantic import Field
 from flync.flync_model import FlyncBaseModel
-from typing import Optional, Literal
+from typing import Literal, Union
+from flync.datatypes.ipaddress import IPv4Address, IPv6Address
 
 
-class NPduContainer(FlyncBaseModel):
+class NPduContainerTransmitterDeployment(FlyncBaseModel):
     """
-    Represents an Ethernet N-PDU container configuration.
+    Represents an Ethernet N-PDU container transmitter deployment for an ECU socket.
 
-    This model defines the metadata for an N-PDU container used in Ethernet-based
-    communication for PDU transport. It specifies identification,
-    transmission direction, VLAN configuration, and optional timing behavior.
+    This model defines how an ECU transmits an Ethernet N-PDU container over a
+    network socket, including the destination address and port configuration.
+    It is used to bind an N-PDU container to a specific Ethernet communication
+    endpoint for transmission.
 
     **Parameters**:
-        - **name** (str | None): Optional name of the N-PDU container. If not provided, the container may be referenced solely by its identifier.
-        - **id** (int): Unique identifier of the N-PDU container.
-        - **pdu_rx** (bool | None): Indicates whether the N-PDU container is configured for reception.
-        - **pdu_tx** (bool | None): Indicates whether the N-PDU container is configured for transmission.
-        - **vlan_id** (int): VLAN identifier used for Ethernet communication. A value of `0` indicates that VLAN tagging is not applied.
-        - **cycle_time** (int | None): Optional cyclic transmission period, typically expressed in milliseconds. If `None`, the container is transmitted event-driven.
+        - **deployment_type** (Literal["npdu_ethernet"]): Literal identifier specifying an Ethernet N-PDU deployment.
+        - **type** (Literal["transmitter"]): Specifies that this deployment instance is used for transmission.
+        - **rx_address** (:class:`~flync.datatypes.IPv4Address` | :class:`~flync.datatypes.IPv6Address`): Destination IP address to which the N-PDU container is transmitted. It maybe be Unicast or Multicast.
+        - **rx_port** (int): Destination UDP port used for transmitting the N-PDU container.
+        - **container_id** (int): Reference identifier of the configured container PDU being transmitted.
     """
 
-    name: Optional[str] = pydantic.Field(default=None)
-    id: int
-    pdu_rx: Optional[bool] = pydantic.Field(default=False)
-    pdu_tx: Optional[bool] = pydantic.Field(default=False)
-    vlan_id: int = pydantic.Field(default=0)
-    cycle_time: Optional[int] = pydantic.Field(default=None)
-    deployment_type: Literal["npdu_ethernet"] = pydantic.Field(default="npdu_ethernet")
+    deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
+    type: Literal["transmitter"] = "transmitter"
+    rx_address: IPv4Address | IPv6Address
+    rx_port: int
+    container_id: int  # Reference to the configured container PDU
+
+
+class NPduContainerReceiverDeployment(FlyncBaseModel):
+    """
+    Represents an Ethernet N-PDU container receiver deployment for an ECU socket.
+
+    This model defines how an ECU receives an Ethernet N-PDU container over a
+    network socket, including the source address and port configuration.
+    It is used to bind an N-PDU container to a specific Ethernet communication
+    endpoint for reception.
+
+    **Parameters**:
+        - **deployment_type** (Literal["npdu_ethernet"]): Literal identifier specifying an Ethernet N-PDU deployment.
+        - **type** (Literal["receiver"]): Specifies that this deployment instance is used for reception.
+        - **tx_address** (:class:`~flync.datatypes.IPv4Address` | :class:`~flync.datatypes.IPv6Address`): Source IP address from which the N-PDU container is received.
+        - **tx_port** (int): Source UDP port from which the N-PDU container is received.
+        - **container_id** (int): Reference identifier of the configured N-PDU container being received.
+        - **deployment_type** (Literal["npdu_ethernet"]): Literal identifier specifying an Ethernet N-PDU deployment.
+        - **type** (Literal["receiver"]): Specifies that this deployment instance is used for reception.
+        - **tx_address** (:class:`~flync.datatypes.IPv4Address` | :class:`~flync.datatypes.IPv6Address`): Source IP address from which the N-PDU container is received.
+        - **tx_port** (int): Source UDP port from which the N-PDU container is received.
+        - **container_id** (int): Reference identifier of the configured N-PDU container being received.
+    """
+
+    deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
+    type: Literal["receiver"] = "receiver"
+    tx_address: IPv4Address | IPv6Address
+    tx_port: int
+    container_id: int  # Reference to the configured container PDU

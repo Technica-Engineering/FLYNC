@@ -5,7 +5,10 @@ from flync.flync_4_someip.deployment import (
     SomeIpServiceProviderDeployment,
     SomeIpServiceConsumerDeployment,
 )
-from flync.flync_4_signal.ethernet_npdu import NPduContainer
+from flync.flync_4_signal.ethernet_npdu import (
+    NPduContainerReceiverDeployment,
+    NPduContainerTransmitterDeployment,
+)
 import logging
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
 from typing import List, Optional, Union, Any
@@ -71,12 +74,13 @@ class Socket(FlyncBaseModel):
         - **name** (str): A readable identifier for the socket.
         - **port_no** (int): The port number the socket uses for communication.
         - **deployments** (List[Dict[str, Union[
-            :class:`SomeIpServiceConsumerDeployment`,
-            :class:`SomeIpServiceProviderDeployment`,
-            :class:`VSMConfig`,
-            :class:`PowerDistributor`,
-            :class:`VSMMaster`,
-            :class:`nPDU_Ethernet`
+            :class:`~flync.flync_4_someip.deployment.SomeIpServiceConsumerDeployment`,
+            :class:`~flync.flync_4_someip.deployment.SomeIpServiceProviderDeployment`,
+            :class:`~flync.flync_4_vsm.vsm.VSMConfig`,
+            :class:`~flync.flync_4_vsm.vsm.PowerDistributor`,
+            :class:`~flync.flync_4_vsm.vsm.VSMMaster`,
+            :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment`,
+            :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment`
         ]]]): A list of deployment specifications that belong to this socket.
     """
 
@@ -92,7 +96,8 @@ class Socket(FlyncBaseModel):
             VSMConfig,
             PowerDistributor,
             VSMMaster,
-            NPduContainer,
+            NPduContainerReceiverDeployment,
+            NPduContainerTransmitterDeployment,
         ]
     ] = pydantic.Field(default=[])
 
@@ -121,7 +126,8 @@ class Socket(FlyncBaseModel):
             VSMConfig,
             PowerDistributor,
             VSMMaster,
-            NPduContainer,
+            NPduContainerReceiverDeployment,
+            NPduContainerTransmitterDeployment,
         ]
 
         filtered: List[Any] = []

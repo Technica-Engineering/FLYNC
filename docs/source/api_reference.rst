@@ -105,7 +105,7 @@ MulticastGroup
 
 .. autoclass:: flync.flync_4_ecu.switch.MulticastGroup
 
-TCAMRule
+TcamRule
 ========
 
 .. autoclass:: flync.flync_4_ecu.switch.TCAMRule
@@ -512,10 +512,13 @@ CAN(-FD) Bus
 Ethernet N-PDU Configuration
 ############################
 
-N-PDU Container
-===============
+N-PDU Container Deployment
+==========================
 
-.. autoclass:: flync.flync_4_signal.ethernet_npdu.NPduContainer
+.. autoclass:: flync.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment
+
+.. autoclass:: flync.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment
+    
 
 Message Catalogue Configuration
 ###############################

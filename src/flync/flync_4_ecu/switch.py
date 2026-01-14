@@ -203,7 +203,7 @@ class Drop(FlyncBaseModel):
     **Parameters**
         - **type** (Literal["drop"]): Discriminator used by Pydantic.
         - **ports** (List[str]): Egress ports where the drop action
-          should be applied. 
+          should be applied.
     """
 
     model_config = {"extra": "forbid"}
@@ -218,7 +218,7 @@ class Mirror(FlyncBaseModel):
     **Parameters**
         - **type** (Literal["mirror"]): Discriminator used by Pydantic.
         - **ports** (List[str]): Egress ports that will receive the
-          mirrored traffic. 
+          mirrored traffic.
     """
 
     model_config = {"extra": "forbid"}
@@ -234,7 +234,7 @@ class ForceEgress(FlyncBaseModel):
     **Parameters**
         - **type** (Literal["force_egress"]): Discriminator used by Pydantic.
         - **ports** (List[str]): Egress ports to which the messages
-          are force-forwarded. 
+          are force-forwarded.
     """
 
     model_config = {"extra": "forbid"}
@@ -247,7 +247,7 @@ class VlanOverwrite(FlyncBaseModel):
     Action that overwrites VLAN ID and/or PCP values on selected ports.
 
     **Parameters**
-        - **type** (Literal["vlan_overwrite"]): Discriminator used by Pydantic.  
+        - **type** (Literal["vlan_overwrite"]): Discriminator used by Pydantic.
         - **overwrite_vlan_id** (Optional[int]): New VLAN identifier
           (0-4095). ``None`` leaves the VLAN ID unchanged.
         - **overwrite_vlan_pcp** (Optional[int]): New PCP value
@@ -268,7 +268,7 @@ class RemoveVlan(FlyncBaseModel):
     Action that removes the VLAN tag from packets on the given ports.
 
     **Parameters**
-        - **type** (Literal["remove_vlan"]): Discriminator used by Pydantic.  
+        - **type** (Literal["remove_vlan"]): Discriminator used by Pydantic.
         - **ports** (List[str]): Ports where the VLAN tag will be
           removed.
     """
@@ -283,8 +283,8 @@ class TCAMRule(FlyncBaseModel):
     Definition of a TCAM (ternary content-addressable memory) rule for a
     switch.
 
-    **Parameters.
-        - **match_filter** (:class:`FrameFilter`): Packet-matching filter used to
+    **Parameters**:
+        - **match_filter** (:class:`~flync.flync_4_tsn.qos.FrameFilter`): Packet-matching filter used to
           decide whether the rule applies.
         - **match_ports** (List[str]): Ports to which the rule is bound.
         - **action** (List[:class:`Drop` | :class:`Mirror` | :class:`ForceEgress` |
