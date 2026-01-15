@@ -477,8 +477,8 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         ),
     ],
 )
-def test_sockets_deployments(deployments, someip_timings_profile_entry):
-    s = ServiceInterface(name="s", service_id=1)
+def test_sockets_deployments(metadata_entry, deployments, someip_timings_profile_entry):
+    s = ServiceInterface(meta=metadata_entry, name="s", service_id=1)
     deploy = deployments()
     udp_socket = {
         "endpoint_address": "10.0.0.1",

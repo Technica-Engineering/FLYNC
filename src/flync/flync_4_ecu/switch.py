@@ -18,6 +18,7 @@ from flync.helper_models import UniqueName
 from flync.flync_4_tsn.qos import TrafficClass, Stream, FrameFilter
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_ecu.phy import *
+from flync.flync_4_metadata.metadata import SwitchMetadata
 import utils.base_utils as utils
 
 
@@ -355,7 +356,7 @@ class Switch(FlyncBaseModel, UniqueName):
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
     host_controller: Optional[ControllerInterface] = pydantic.Field(default=None)
-
+    meta: SwitchMetadata = Field()
     @model_validator(mode="after")
     def validate(self):
         """

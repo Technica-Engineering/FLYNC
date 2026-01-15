@@ -1,3 +1,7 @@
+meta:
+  version: "1.0"
+  author: "Yav Tomar"
+  compatible_flync_version: "1.0"
 name: ecu3_controller1
 interfaces:
   - name: ecu3_controller1_iface1

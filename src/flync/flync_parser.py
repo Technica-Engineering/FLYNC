@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from flync.flync_4_ecu.ecu import Ecu
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
-from flync.flync_4_metadata.info import MetadataFlync
+from flync.flync_4_metadata.metadata import SystemMetadata
 from flync.flync_4_topology.system_topology import FlyncTopology, SystemTopology
 from flync.flync_model import FlyncModel
 from utils.constants import Colors as color
@@ -58,13 +58,13 @@ def load_flync_topology(base_dir) -> SystemTopology:
     return flync_topology
 
 
-def load_flync_metadata(base_dir) -> MetadataFlync:
+def load_flync_metadata(base_dir) -> SystemMetadata:
 
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
     info = None
     try:
-        info = MetadataFlync.load_from_folder(base_dir)
+        info = SystemMetadata.load_from_folder(base_dir)
         logging.info(f"Successfully loaded Metadata")
     except Exception as e:
         logging.warning(

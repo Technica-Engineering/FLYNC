@@ -3,12 +3,12 @@ import typing
 from typing import List, Optional
 
 import pydantic
-
+from pydantic import Field
 import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_signal.pdu_types import *
 from flync.helper_models import UniqueName
-
+from flync.flync_4_metadata.metadata import PduMetadata
 
 class EventTiming(FlyncBaseModel):
     """
@@ -87,7 +87,8 @@ class Pdu(FlyncBaseModel, UniqueName):
     length: int
     description: Optional[str] = pydantic.Field(default=None)
     timing: Optional[PduTiming] = pydantic.Field(default=None)
-
+    meta: PduMetadata = Field()
+    
     def model_post_init(self, __context):
         self.INSTANCES[(self.id)] = self
         return super().model_post_init(__context)

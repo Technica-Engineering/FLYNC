@@ -1,0 +1,5 @@
+version: "1.0"
+author: "Yav Tomar"
+compatible_flync_version: "1.0"
+oem: Yav_Corporations_GMBH
+platform: Linux

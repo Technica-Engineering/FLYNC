@@ -9,7 +9,7 @@ from flync.flync_4_ecu.controller import (
 
 
 def test_positive_controller_interface_config(
-    virtual_controller_interface: VirtualControllerInterface,
+    virtual_controller_interface: VirtualControllerInterface,metadata_entry,
 ):
     ctrl_interface = {
         "name": "interface_test",
@@ -19,6 +19,7 @@ def test_positive_controller_interface_config(
     }
     ctrl = Controller.model_validate(
         {
+            "meta": metadata_entry,
             "name": "controller_test",
             "interfaces": [ctrl_interface],
         }

@@ -47,8 +47,7 @@ class CbsShaper(FlyncBaseModel):
 
     **Parameters**:
         - **idleslope** (int): The rate at which credits accumulate when the stream is not transmitting. Determines bandwidth allocation. Value specified in kilobits per second (kbps). Must be between 0 and 1000000.
-        - **hilimit** (int): Maximum credit value before transmission is paused. Value specified in kilobytes (kB). Must be positive.
-        - **lolimit** (int): Minimum credit threshold to resume transmission. Value specified in kilobytes (kB). Must be negative.
+
     """
 
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")

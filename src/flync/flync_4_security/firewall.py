@@ -13,7 +13,7 @@ class FirewallRule(FlyncBaseModel):
     **Parameters**:
         - **name** (str): A unique name identifying the rule.
         - **action** (Literal['reject', 'accept', 'drop']): The action to take when the pattern matches. Can be one of: `'reject'`, `'accept'`, or `'drop'`.
-        - **pattern** (FrameFilter): The filter pattern used to match frames for this rule.
+        - **pattern** (:class:`~flync.flync_4_tsn.qos.FrameFilter`): The filter pattern used to match frames for this rule.
     """
 
     name: str

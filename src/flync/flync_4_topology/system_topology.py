@@ -248,7 +248,7 @@ class SystemTopology(FlyncBaseModel):
         topology_conns = []
         # Parse Topology (Single File Expected) #FIXME this should be a validation rule
         if topology_path.exists():
-            yaml_file = topology_path / "system_topology.yaml"
+            yaml_file = topology_path / "system_topology.flync.yaml"
 
         data = utils.read_yaml(yaml_file)
         topology_conns = data.get("connections", [])

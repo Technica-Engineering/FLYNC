@@ -71,8 +71,8 @@ class MulticastConfig(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, path_topology):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading Multicast Paths")
-        path_yaml = path_topology / "multicast_paths.yml"
+        logger.info(f"Loading Multicast Paths")
+        path_yaml = path_topology / "multicast_paths.flync.yml"
         try:
             multicast_paths = utils.read_yaml(path_yaml)
             multicast_paths = cls.model_validate(multicast_paths)

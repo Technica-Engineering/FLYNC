@@ -1,6 +1,10 @@
 name: channel_2
 description: "Speed CAN Bus"
 protocol:
+  meta:
+    version: "1.0"
+    author: "Yav Tomar"
+    compatible_flync_version: "1.0"
   name: can_bus_2
   type: can
   description: "speed bus of can"

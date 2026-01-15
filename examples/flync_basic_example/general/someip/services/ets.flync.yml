@@ -1,3 +1,7 @@
+meta:
+  version: "1.0"
+  author: "Yav Tomar"
+  compatible_flync_version: "1.0"
 name: Enhanced Testability Services (High)
 service_id: 0x101
 fields:

@@ -1,4 +1,8 @@
 vlan_name: vlan60
+meta:
+  version: "1.0"
+  author: "Yav Tomar"
+  compatible_flync_version: "1.0"
 sockets:
   - endpoint_address: 10.0.0.6
     name: my_cool_socket

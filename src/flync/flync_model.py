@@ -11,7 +11,7 @@ from flync.flync_4_ecu.phy import *
 from flync.flync_4_ecu.port import *
 from flync.flync_4_ecu.switch import *
 from flync.flync_4_general_configuration.flync_general import FlyncGeneralConfig
-from flync.flync_4_metadata.info import MetadataFlync
+from flync.flync_4_metadata.metadata import SystemMetadata
 from flync.flync_4_topology.system_topology import FlyncTopology
 from flync.flync_4_tsn.qos import *
 from flync.flync_4_tsn.timesync import *
@@ -22,7 +22,7 @@ from utils.constants import Colors as color
 class FlyncModel(FlyncBaseModel):
     ecus: List[Ecu]
     topology: FlyncTopology
-    metadata: MetadataFlync
+    metadata: SystemMetadata
     general: Optional[FlyncGeneralConfig] = pydantic.Field(default=None)
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
@@ -67,7 +67,7 @@ class FlyncModel(FlyncBaseModel):
         general: "FlyncGeneralConfig",
         ecus: List["Ecu"],
         flync_topology: "FlyncTopology",
-        info: "MetadataFlync",
+        info: "SystemMetadata",
     ):
         return cls(general=general, ecus=ecus, topology=flync_topology, metadata=info)
 

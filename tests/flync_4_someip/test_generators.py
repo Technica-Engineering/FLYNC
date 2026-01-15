@@ -13,8 +13,9 @@ from flync.flync_4_someip import (
 from flync.flync_4_someip.generators import FlyncToPyVSomeipGenerator
 
 
-def test_pyvsomeip_generator(tmp_path,someip_timings_profile_entry):
+def test_pyvsomeip_generator(metadata_entry,tmp_path,someip_timings_profile_entry):
     s = ServiceInterface(
+        meta = metadata_entry,
         name="test",
         service_id=1,
         events=[Event(name="a", event_id=0x1, parameters=[UInt8()])],

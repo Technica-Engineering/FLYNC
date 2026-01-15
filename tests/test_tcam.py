@@ -7,7 +7,7 @@ def reset_unique_name_cache():
     SwitchPort.NAMES = set()
     Switch.NAMES = set()
 
-def test_positive_switch_tcam(vlan_entry, switch_port):
+def test_positive_switch_tcam(metadata_entry, vlan_entry, switch_port):
 
     tcam_rule_example = [
         {
@@ -25,6 +25,7 @@ def test_positive_switch_tcam(vlan_entry, switch_port):
 
     switch_example = Switch.model_validate(
         {
+            "meta": metadata_entry,
             "name": "switch_example",
             "vlans": [vlan_entry],
             "ports": [switch_port],

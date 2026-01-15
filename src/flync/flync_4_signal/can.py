@@ -3,7 +3,7 @@ from typing import List, Optional, Literal
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
 from flync.flync_4_signal.pdu_instance import PduInstance
-
+from flync.flync_4_metadata.metadata import CanBusMetadata
 
 class CANFrame(FlyncBaseModel, UniqueName):
     """
@@ -65,3 +65,4 @@ class CANBus(FlyncBaseModel, UniqueName):
     data_rate: int
     nodes: List[str] = Field([])
     messages: List[CANFrame] = Field([])
+    meta: CanBusMetadata = Field()

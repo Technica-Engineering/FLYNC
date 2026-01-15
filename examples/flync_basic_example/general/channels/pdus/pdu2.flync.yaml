@@ -1,3 +1,7 @@
+meta:
+  version: "1.0"
+  author: "Yav Tomar"
+  compatible_flync_version: "1.0"
 name: pdu_2
 length: 18
 type: standard

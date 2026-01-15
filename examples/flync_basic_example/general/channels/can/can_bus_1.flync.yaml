@@ -1,6 +1,11 @@
+
 name: channel_1
 description: "Temperature CAN Bus"
 protocol:
+  meta:
+    version: "1.0"
+    author: "Yav Tomar"
+    compatible_flync_version: "1.0"
   name: can_bus_1
   type: can
   description: "temperature bus of can"

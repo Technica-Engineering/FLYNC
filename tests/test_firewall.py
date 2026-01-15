@@ -36,7 +36,7 @@ def test_firewall_config_positive_(virtual_controller_interface):
     assert isinstance(controller_iface.firewall, Firewall)
 
 
-def test_firewall_config_positive_multiple_rules(virtual_controller_interface):
+def test_firewall_config_positive_multiple_rules(metadata_entry,virtual_controller_interface):
 
     firewall_example = {
         "default_action": "drop",
@@ -65,7 +65,7 @@ def test_firewall_config_positive_multiple_rules(virtual_controller_interface):
     )
 
     controller = Controller.model_validate(
-        {"name": "controller_example", "interfaces": [controller_iface]}
+        {"meta": metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 
@@ -109,7 +109,7 @@ def test_negative_firewall_config_multiple_rules_same_filter(
         )
 
 
-def test_positive_only_dst_ipv4_in_frame_filter(virtual_controller_interface):
+def test_positive_only_dst_ipv4_in_frame_filter(metadata_entry,virtual_controller_interface):
 
     firewall_example = {
         "default_action": "drop",
@@ -138,12 +138,12 @@ def test_positive_only_dst_ipv4_in_frame_filter(virtual_controller_interface):
     )
 
     controller = Controller.model_validate(
-        {"name": "controller_example", "interfaces": [controller_iface]}
+        {"meta": metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 
 
-def test_positive_only_dst_ipv6_in_frame_filter(virtual_controller_interface):
+def test_positive_only_dst_ipv6_in_frame_filter(metadata_entry,virtual_controller_interface):
 
     firewall_example = {
         "default_action": "drop",
@@ -172,7 +172,7 @@ def test_positive_only_dst_ipv6_in_frame_filter(virtual_controller_interface):
     )
 
     controller = Controller.model_validate(
-        {"name": "controller_example", "interfaces": [controller_iface]}
+        {"meta": metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 

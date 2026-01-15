@@ -14,8 +14,8 @@ from flync.flync_model import (
 from flync.flync_4_someip import ServiceInterface, SomeIpServiceDeployment
 
 
-def test_ecu_parsing_from_dicts(ecu_port: EcuPort, MII_entry):
-    ServiceInterface(name="s", service_id=1)
+def test_ecu_parsing_from_dicts(metadata_entry,ecu_port: EcuPort, MII_entry):
+    ServiceInterface(meta = metadata_entry,name="s", service_id=1)
     kwargs = dict(
         name="test",
         topology={
@@ -30,6 +30,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort, MII_entry):
         },
         switches=[
             dict(
+                meta = metadata_entry,
                 name="a",
                 ports=[
                     dict(
@@ -51,7 +52,7 @@ def test_ecu_parsing_from_dicts(ecu_port: EcuPort, MII_entry):
                 mii_config=Mii(mode="phy"),
             )
         ],
-        info={"name": "ecu1", "date": "01.04.2025", "ecu_version": "1.1"},
+        ecu_metadata = metadata_entry,
     )
     # print(ecu_port_example)
     # assert isinstance(ecu_port_example,EcuPort)

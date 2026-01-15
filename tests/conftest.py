@@ -25,6 +25,12 @@ from flync.flync_4_security.macsec import (
     IntegrityWithConfidentiality,
     IntegrityWithoutConfidentiality,
 )
+from flync.flync_4_metadata.metadata import BaseMetadata
+
+@pytest.fixture(scope="session")
+def metadata_entry():
+    metadata_entry = dict({"author" : "Yav", "version" : "1.0", "compatible_flync_version" : "1.0"})
+    yield metadata_entry
 
 
 @pytest.fixture(scope="session")

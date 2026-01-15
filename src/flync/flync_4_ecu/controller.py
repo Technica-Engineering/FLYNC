@@ -17,7 +17,7 @@ from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
-
+from flync.flync_4_metadata.metadata import ControllerMetadata
 # BASE CLASSES FOR CONTROLLER CONFIG
 
 
@@ -240,6 +240,7 @@ class Controller(FlyncBaseModel, UniqueName):
     """
 
     INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
+    meta: ControllerMetadata =Field()
     type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]

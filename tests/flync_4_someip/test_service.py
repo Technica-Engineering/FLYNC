@@ -12,10 +12,11 @@ from flync.flync_4_someip import (
 )
 
 
-def test_service_check_for_fields_without_eg():
+def test_service_check_for_fields_without_eg(metadata_entry):
     f = Field(name="a", parameters=[UInt8()])
     e = Event(name="e", parameters=[UInt8()], event_id=1)
     s = ServiceInterface(
+        meta = metadata_entry,
         name="a",
         service_id=0x1,
         fields=[f],

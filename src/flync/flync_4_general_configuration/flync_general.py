@@ -59,18 +59,18 @@ class FlyncGeneralConfig(FlyncBaseModel):
         # Load TCP profiles
 
         tcp_profiles = []
-        path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.yml"
+        path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.flync..yml"
         if not path_tcp_profiles.exists():
-            path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.yaml"
+            path_tcp_profiles = flync_general_path / "general" / "tcp_profiles.flync.yaml"
             if path_tcp_profiles.exists():
                 tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
 
         # Load VSM states
 
-        path_states = flync_general_path / "general" / "vsm_states.yml"
+        path_states = flync_general_path / "general" / "vsm_states.flync.yml"
         states = None
         if not path_states.exists():
-            path_states = flync_general_path / "general" / "vsm_states.yaml"
+            path_states = flync_general_path / "general" / "vsm_states.flync.yaml"
             if path_states.exists():  # FIXME if vsm_states in yml: model will break.
                 states = States.load_from_folder(path_states)
                 logger.info("States loaded.")

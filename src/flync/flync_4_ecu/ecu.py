@@ -12,7 +12,7 @@ from flync.flync_4_ecu.internal_topology import InternalTopology
 from flync.flync_4_ecu.port import EcuPort
 from flync.flync_4_ecu.sockets import Socket
 from flync.flync_4_ecu.switch import Switch, SwitchPort
-from flync.flync_4_metadata.info import MetadataECU
+from flync.flync_4_metadata.metadata import EcuMetadata
 from flync.helper_models import UniqueName
 from utils.constants import Colors as color
 
@@ -39,7 +39,7 @@ class Ecu(FlyncBaseModel, UniqueName):
     controllers: List["Controller"] = pydantic.Field()
     switches: Optional[List["Switch"]] = pydantic.Field(default=[])
     topology: "InternalTopology" = pydantic.Field()
-    info: "MetadataECU" = pydantic.Field()
+    ecu_metadata: "EcuMetadata" = pydantic.Field()
 
     @staticmethod
     def validate(ecus):
@@ -119,7 +119,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                         switches.append(Switch.load_from_folder(f))
                     except (ValueError, ValidationError) as e:
                         raise ValueError(  # FIXME should be raised in component validation
-                            f"{color.YELLOW.value} Validation error in Switches of {f.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                            f"{color.YELLOW.value} Validation error in Switches of {Path(f).name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
                         )
 
         # Parse Internal Topology (Single File Expected)  #FIXME Why is this a comment and not a validation rule??
@@ -144,7 +144,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                         controllers.append(Controller.load_from_folder(f))
                     except (ValueError, ValidationError) as e:
                         raise ValueError(  # FIXME should be raised in component validation
-                            f"{color.YELLOW.value} Validation error in Controller {f.name} of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                            f"{color.YELLOW.value} Validation error in Controller {Path(f).name} of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
                         )
         # Parse Sockets (Multiple Files Possible)
         sockets = []
@@ -166,7 +166,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                 metadata_path.glob("*.yml")
             )
             try:
-                metadata = MetadataECU.load_from_folder(yaml_files)
+                metadata = EcuMetadata.load_from_folder(yaml_files)
             except (ValueError, ValidationError) as e:
                 raise ValueError(
                     f"{color.YELLOW.value} Validation error in Metadata of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
@@ -179,7 +179,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                 ports=ecu_ports,
                 switches=(switches),  # Avoid empty lists if no switches
                 topology=int_topology,
-                info=metadata,
+                ecu_metadata=metadata,
             )
         )
         logger.info(f"Finished Parsing ECU: {ecu_name}")

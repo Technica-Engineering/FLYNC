@@ -414,9 +414,18 @@ ValueRange
 flync_4_metadata
 ****************
 
-.. autoclass:: flync.flync_4_metadata.info.Metadata
-.. autoclass:: flync.flync_4_metadata.info.MetadataECU
-.. autoclass:: flync.flync_4_metadata.info.MetadataFlync
+.. autoclass:: flync.flync_4_metadata.info.BaseMetadata
+.. autoclass:: flync.flync_4_metadata.info.SystemMetadata
+.. autoclass:: flync.flync_4_metadata.info.HardwareMetadata
+.. autoclass:: flync.flync_4_metadata.info.SoftwareMetadata
+.. autoclass:: flync.flync_4_metadata.info.EcuMetadata
+.. autoclass:: flync.flync_4_metadata.info.ControllerMetadata
+.. autoclass:: flync.flync_4_metadata.info.SwitchMetadata
+.. autoclass:: flync.flync_4_metadata.info.PduMetadata
+.. autoclass:: flync.flync_4_metadata.info.SocketsPerVlanMetadata
+.. autoclass:: flync.flync_4_metadata.info.SomeIpServiceMetadata
+.. autoclass:: flync.flync_4_metadata.info.CanBusMetadata
+
     
 
 

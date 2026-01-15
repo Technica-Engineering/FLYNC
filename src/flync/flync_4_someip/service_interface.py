@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from flync.datatypes import AllTypes
 from utils.constants import Colors as color
+from flync.flync_4_metadata.metadata import SomeIpServiceMetadata
 import utils.base_utils as utils
 
 from .base import FlyncDocument
@@ -226,7 +227,8 @@ class ServiceInterface(FlyncDocument):
     methods: typing.List[typing.Union[FireAndForgetMethod, RequestResponseMethod]] = (
         pydantic.Field(default=[], description="methods of the service")
     )
-
+    meta: SomeIpServiceMetadata = pydantic.Field()
+    
     def model_post_init(self, __context):
         self.INSTANCES[(self.service_id)] = self
         return super().model_post_init(__context)
@@ -331,11 +333,15 @@ class SomeIPTimings(FlyncDocument):
 
     @classmethod
     def load_from_folder(cls, someip_time_files):
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info("Loading SOME/IP timings profile")
         timings = []
         with open(someip_time_files, "r", encoding="utf-8") as file:
             someip_times = yaml.load(file, yaml.SafeLoader)
             timings.extend(someip_times["someip_timings_profiles"])
+        logger.info("Successfully loaded SOME/IP timings")
         return timings
+    
 
     def model_post_init(self, __context):
         self.INSTANCES[(self.time_domain)] = self
@@ -373,7 +379,7 @@ class SomeIPConfig(FlyncDocument):
     @classmethod
     def load_from_folder(cls, path_someip_config) -> "SomeIPConfig":
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading general Config")
+        logger.info("Loading SOME/IP Config")
         someip_config = None
         someip_timings_profiles = []
         if path_someip_config:
