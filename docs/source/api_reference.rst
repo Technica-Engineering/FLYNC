@@ -414,17 +414,17 @@ ValueRange
 flync_4_metadata
 ****************
 
-.. autoclass:: flync.flync_4_metadata.info.BaseMetadata
-.. autoclass:: flync.flync_4_metadata.info.SystemMetadata
-.. autoclass:: flync.flync_4_metadata.info.HardwareMetadata
-.. autoclass:: flync.flync_4_metadata.info.SoftwareMetadata
-.. autoclass:: flync.flync_4_metadata.info.EcuMetadata
-.. autoclass:: flync.flync_4_metadata.info.ControllerMetadata
-.. autoclass:: flync.flync_4_metadata.info.SwitchMetadata
-.. autoclass:: flync.flync_4_metadata.info.PduMetadata
-.. autoclass:: flync.flync_4_metadata.info.SocketsPerVlanMetadata
-.. autoclass:: flync.flync_4_metadata.info.SomeIpServiceMetadata
-.. autoclass:: flync.flync_4_metadata.info.CanBusMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.BaseMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.SystemMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.HardwareMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.SoftwareMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.EcuMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.ControllerMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.SwitchMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.PduMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.SocketsPerVlanMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.SomeIpServiceMetadata
+.. autoclass:: flync.flync_4_metadata.metadata.CanBusMetadata
 
     
 
