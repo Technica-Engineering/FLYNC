@@ -21,7 +21,6 @@ def RESET_unique_name_cache():
     ControllerInterface.NAMES = set()
     SwitchPort.NAMES = set()
 
-
 class Ecu(FlyncBaseModel, UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.

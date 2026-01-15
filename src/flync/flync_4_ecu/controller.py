@@ -89,7 +89,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         - **mac_address** (str): MAC address in standard format.
         - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
         - **virtual_interfaces** (List[:class:`VirtualControllerInterface`]): Virtual interfaces configured on top of the physical controller interface.
-        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig`| None): Precision Time Protocol configuration.
+        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol configuration.
         - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec configuration.
         - **firewall** (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
         - **htb** (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration.

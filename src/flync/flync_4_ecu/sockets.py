@@ -24,8 +24,8 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
     """
     Represents an IPv4 address entry for a network interface.
 
-    Parameters:
-        - sockets(:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV4 address
+    **Parameters**:
+        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV4 address
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -47,8 +47,8 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
     """
     Represents an IPv6 address entry for a network interface.
 
-    Parameters:
-        - sockets(:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV6 address
+    **Parameters**:
+        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV6 address
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -258,8 +258,6 @@ class SocketTCP(Socket):
     Represents a TCP socket.
 
     **Parameters**
-        - **tcp_options** (List[:class:`TCPOption`]):
-        The TCP options that can be enabled for this socket.
         - **tcp_profile** (int):
         The unique identifier of the TCP profile whose options are applied to the socket.
     """

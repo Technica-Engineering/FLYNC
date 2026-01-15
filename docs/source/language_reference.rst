@@ -60,11 +60,11 @@ In case of a port with an external PHY, we need to include ``mdi_config`` (see :
 """"""""""""""""
 The Switches directory contains the individual configuration files for every switch device that is present in that ECU. These configuration files list key details regarding the following parameters:
 
-- Switch (logical) ports.
+- Switch (logical) ports
 - VLAN configuration
 - Multicast configuration
-- TimeSync configuration.
-- QoS Configuration.
+- TimeSync configuration
+- QoS configuration
 
 .. note:: This is a **non-mandatory** dir for the ECU configuration, since not all ECUs have switches.
 
@@ -86,7 +86,7 @@ The Topology directory contains all the different internal connections between e
 
 In this file all the connections will be listed. Each connection will contain a ``type``, and the two interconnected entities' names.
 
-.. note:: The fields of the connection will be different, depending on the kind of connection (see ).
+.. note:: The fields of the connection will be different, depending on the kind of connection (see :ref:`internal_topology` ).
 
 
 Different ``type`` of internal connections:
@@ -103,9 +103,9 @@ Different ``type`` of internal connections:
    +-------------------------------------------------+-------------------------------+-----------------------------+
    |``switch_port_to_controller_interface``          |``switch_port``                |``controller_interface``     |
    +-------------------------------------------------+-------------------------------+-----------------------------+
-   |``switch_port_to_switch_port``                   |``switch_port``                |``switch2_port``             |
+   |``switch_port_to_switch_port``                   |``switch_port_1``              |``switch_port_2``             |
    +-------------------------------------------------+-------------------------------+-----------------------------+
-   |``controller_interface_to_controller_interface`` |``controller_interface1``      |``controller_interface2``    |
+   |``controller_interface_to_controller_interface`` |``controller_interface_1``     |``controller_interface_2``    |
    +-------------------------------------------------+-------------------------------+-----------------------------+
 
 📁 ``sockets/``
@@ -144,7 +144,7 @@ All the connections listed in this file shall be of the ``type`` ``ecu_port_to_e
 This file is used to resolve the multicast paths and validate if all the end point controllers that are a part of a multicast group has a path to receive those messages.
 
 .. note:: It is important that these files are named system_topology.yml and multicast_paths.yml respectively.
-.. note:: system_topology.yml is a mandatory file for a system containing more than 1 ecus.
+.. note:: system_topology.yml is a mandatory file for a system containing more than one ecu.
 
 
 📁 ``general/``
@@ -208,7 +208,7 @@ The directory contains a subfolder services describing all the services in the s
 
 📁 ``services/``
 +++++++++++++++++++
-This directory lists the bunch of service interface
+This directory lists the bunch of service interfaces.
 
 📝 ``someip_service.yml``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -228,11 +228,11 @@ This file contains following configuration parameters required to create a manif
 This file contains the list of SOME/IP timing profiles that can be imported
 and used when deploying a service on an ECU socket.
 
-📝 ``tcp_profiles.yml/``
+📝 ``tcp_profiles.yml``
 """""""""""""""""""""""""
 This file contains a list of TCP profiles that describes a bunch of TCP options that can be set in a socket. These profiles can be imported in a TCP socket.
 
-📝 ``vsm_states.yml/``
+📝 ``vsm_states.yml``
 """""""""""""""""""""""""
 This file contains a list of global and functional VSM states.  
 VSM consumers may listen to one or more of these states.

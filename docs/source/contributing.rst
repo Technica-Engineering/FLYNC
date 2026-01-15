@@ -313,6 +313,7 @@ If you encounter bugs or have feature requests:
 
 - Check the issue tracker to avoid duplicates.
 - Open a new issue with:
+
   - A clear title (e.g., ``Bug: YAML parsing fails with invalid syntax``).
   - A detailed description, including steps to reproduce, expected behavior, and actual behavior.
   - Relevant logs or screenshots.

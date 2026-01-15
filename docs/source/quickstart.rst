@@ -10,7 +10,7 @@ Welcome to ``flync``, a Python package for modeling automotive network configura
 
 This quickstart guide helps you get you started in the library, explore the basic structure, and run your first commands.
 
-.. warning:: If you haven't set up your environment yet, head over to the :doc:`installation` guide first.
+.. warning:: If you haven't set up your environment yet, head over to the :doc:`installation`  first.
 
 
 Verify Installation
@@ -52,7 +52,7 @@ You should see:
 
       flync --version
 
-You are now ready to start playing aroung with the tool!
+You are now ready to start playing around with the tool!
 
     
 Understand the Project Layout 
@@ -60,8 +60,8 @@ Understand the Project Layout
 Flync is structured into modular, layered models under ``src/flync/``, using **`pydantic`** for data validation and structure. Inside the source code ``src/flync``, you will find several modules for the different parts of the model:
 
 - **flync_4_ecu**: contains the different classes to model an ECU object, such as controllers, switches, ports, PHYs, etc.
-- **flyc_4_metadata**: metadata information for the different entities of the model.
-- **flync_4_security**: contains the Security protocols for the model (e.g., MACsec).
+- **flync_4_metadata**: metadata information for the different entities of the model.
+- **flync_4_security**: contains the security protocols for the model (e.g., MACsec).
 - **flync_4_someip**: contains the SOME/IP interface and deployment model, as well as the configuration for Service Discovery.
 - **flync_4_topology**: contains the classes to resolve the topology of a system consisting on several ECUs.
 - **flync_4_tsn**: contains the classes for the TSN features.

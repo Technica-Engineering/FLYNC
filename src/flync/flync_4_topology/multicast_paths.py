@@ -71,12 +71,12 @@ class MulticastConfig(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, path_topology):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Loading Multicast Paths")
+        logger.info("Loading Multicast Paths")
         path_yaml = path_topology / "multicast_paths.yml"
         try:
             multicast_paths = utils.read_yaml(path_yaml)
             multicast_paths = cls.model_validate(multicast_paths)
-            logger.info(f"\Successfully loaded Multicast Paths")
+            logger.info("Successfully loaded Multicast Paths")
             return multicast_paths
         except (ValueError, ValidationError) as e:
             logging.warning(

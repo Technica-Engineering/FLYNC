@@ -24,7 +24,7 @@ class Signal(FlyncBaseModel, UniqueName):
         - **name** (str): Unique name of the signal.
         - **description** (str | None): Optional textual description of the signal.
         - **bit_length** (int): Length of the signal in bits.
-        - **base_data_type** : List of base data types (e.g., ["UINT8"]).
+        - **base_data_type** (list) : List of base data types (e.g., ["UINT8"]).
         - **endianness** ("little" | "big"): Byte order used for this signal ("little" or "big").
         - **scale** (float | None): Optional scaling factor applied to the raw signal value.
         - **offset** (float | None): Optional offset applied to the scaled value.

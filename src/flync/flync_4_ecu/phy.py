@@ -67,7 +67,7 @@ class Mii(FlyncBaseModel):
     **Description**:
         - **type** ("mii"): Interface type, fixed to "mii".
         - **speed** (10 | 100): Supported speeds (10 or 100 Mbps).
-        - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
+        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["mii"] = pydantic.Field(default="mii")
@@ -112,7 +112,7 @@ class Rgmii(FlyncBaseModel):
     **Description**:
         - **type** ("rgmii"): Interface type, fixed to "rgmii".
         - **speed** (10 | 100 | 1000): Supported speed, default to 1000 (Mbps).
-        - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
+        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["rgmii"] = pydantic.Field(default="rgmii")

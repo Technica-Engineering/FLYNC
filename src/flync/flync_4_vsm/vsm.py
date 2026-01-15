@@ -29,7 +29,7 @@ class PowerDistributor(FlyncBaseModel):
 @register_flync_model(pattern="*vsm_states.y*ml")
 class States(FlyncBaseModel):
     """
-    List of global and fuunctional states supported in the system. #FIXME WHAT
+    List of global and functional states supported in the system. 
 
     **Parameters**:
         - **global_states**: list of the global states.
@@ -73,9 +73,7 @@ class VSMConfig(FlyncBaseModel):
     """
     Represents a VSM consumer configuration on a controller interface.
 
-    A consumer can be:
-    * an ECU **with** a power distributor (and possibly other services), or
-    * an ECU **without** a power distributor but with an efuse.
+    A consumer can be an ECU **with** a power distributor (and possibly other services), or an ECU **without** a power distributor but with an efuse.
 
     **Parameters**
         - **efuse_id** (int): Unique identifier of the efuse that powers the controller.

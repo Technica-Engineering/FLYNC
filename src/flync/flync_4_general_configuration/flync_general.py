@@ -30,7 +30,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
           :class:`SecuredPdu`, :class:`MultiplexedPdu`, :class:`ContainerPdu`]]):  
           List of all PDU definitions that can be referenced by ECUs.
         - **channels** (Optional[List[:class:`Channel`]]):  
-          Optional list of channel definitions (CAN, LINetc.) that can be
+          Optional list of channel definitions (CAN, LIN, etc.) that can be
           imported by any ECU.
     """
 

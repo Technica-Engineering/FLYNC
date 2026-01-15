@@ -48,7 +48,7 @@ This file will include the metadata for the newly configured ECU.
 
 Inside 📁 ``switches/`` directory, there will be as many files as switches available in the configured ECU.
 
-Inside 📁 ``sockets/`` directory there will be seceral files files that define a group of sockets per VLAN.
+Inside 📁 ``sockets/`` directory there will be several files that define a group of sockets per VLAN.
 
 .. note::
    It is advisable to keep sockets that provide similar functionality together
@@ -85,7 +85,7 @@ Single controller, single (virtual) interface, external PHY
             speed: 100
             mode: phy
 
-.. note:: The MDI configuration must be compliant with that of the other ECU to which the port is connected to. In this case, ``mode``, ``speed`` and ``duplex`` must match; while ``role`` must oppose the other ECU config (i.e., if slave in the connected ECU, master shall be configured).
+.. note:: The MDI configuration must be compliant with that of the other ECU to which the port is connected to. In this case, ``mode``, ``speed`` and ``duplex`` must match; while ``role`` must be opposite to that of the other ECU config (i.e., if slave in the connected ECU, master shall be configured).
 
 .. note:: The MII configuration must be compliant with that of the ECU controller configuration. In this case, ``type`` and ``speed`` must match; while ``mode`` must oppose the controller interface config (i.e., if mac in the controller interface, phy shall be configured).
 
@@ -1195,7 +1195,7 @@ Each of these rules contains a pattern the packets are matched agaisnt, and an a
 Switch TCAM Configuration
 -------------------------
 
-TCAM RUles Configuration
+TCAM Rules Configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. image:: ./_static/images/tcam_rules/tcam_rules.png
