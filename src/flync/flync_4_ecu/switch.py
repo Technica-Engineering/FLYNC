@@ -1,25 +1,22 @@
-from pydantic import (
-    field_validator,
-    model_validator,
-    Field,
-    PrivateAttr,
-)
 import logging
-from typing import List, Optional, Union, Literal, ClassVar, Dict
+from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
-from ipaddress import IPv4Address, IPv6Address, ip_address
 import pydantic
-import re
+from pydantic import Field, PrivateAttr, model_validator
+from pydantic.networks import IPvAnyAddress
+from pydantic_extra_types.mac_address import MacAddress
+
+import utils.base_utils as utils
+import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii
 from flync.flync_4_ecu.controller import ControllerInterface
+from flync.flync_4_ecu.phy import *
+from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
+from flync.flync_4_metadata.metadata import SwitchMetadata
+from flync.flync_4_security.macsec import MacsecConfig
+from flync.flync_4_tsn.qos import FrameFilter, Stream, TrafficClass
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
-from flync.flync_4_tsn.qos import TrafficClass, Stream, FrameFilter
-from flync.flync_4_security.macsec import MacsecConfig
-from flync.flync_4_ecu.phy import *
-from flync.flync_4_metadata.metadata import SwitchMetadata
-import utils.base_utils as utils
 
 
 @register_flync_model(pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports")
@@ -49,14 +46,14 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     name: str
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
+    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii] = pydantic.Field(
         default=None, discriminator="type"
     )
     ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-    _mdi_config: Union[BaseT1, BaseT1S, BaseT] = PrivateAttr()
+    _mdi_config: BaseT1 | BaseT1S | BaseT = PrivateAttr()
 
     def get_mdi_config(self):
         return self._mdi_config
@@ -144,38 +141,15 @@ class MulticastGroup(FlyncBaseModel):
     Represents a multicast group configuration.
 
     **Parameters**:
-        - **address** (:class:`IPv4Address` | :class:`IPv6Address`): The multicast IP address. Must be a valid multicast address.
+        - **address** (:class:`IPv4Address` | :class:`IPv6Address`): The multicast address. Must be a valid MAC or IP multicast address.
         - **ports** (List[str]): A list of switch port names that are part of the multicast group.
     """
 
-    address: Union[IPv4Address, IPv6Address, str]
+    address: Annotated[
+        IPvAnyAddress | MacAddress,
+        pydantic.AfterValidator(common_validators.validate_any_multicast_address),
+    ]
     ports: List[str]
-
-    @field_validator("address", mode="after")
-    @classmethod
-    def validate_multicast_ip(cls, value):
-        try:
-            address = ip_address(value)
-        except:
-            # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-            mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
-            if not mac_pattern.match(value):
-                raise ValueError(
-                    "Invalid multicast MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
-                )
-            # Check if the MAC address is unicast (first byte's least significant bit should be 0)
-            mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
-            first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
-
-            if first_byte & 1 == 0:  # If the least significant bit is 1, it's multicast
-                raise ValueError(
-                    "MAC address must be multicast. The first byte's least significant bit should  be 1."
-                )
-            return value
-        if not address.is_multicast:
-
-            raise ValueError("Address is not a multicast address")
-        return value
 
 
 class VlanEntry(FlyncBaseModel):
@@ -298,7 +272,7 @@ class TCAMRule(FlyncBaseModel):
     name: str
     match_filter: FrameFilter
     match_ports: List[str]
-    action: List[Union[Drop, Mirror, VlanOverwrite, ForceEgress, RemoveVlan]] = (
+    action: List[(Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)] = (
         pydantic.Field()
     )
 
@@ -357,6 +331,7 @@ class Switch(FlyncBaseModel, UniqueName):
     vlans: List[VlanEntry]
     host_controller: Optional[ControllerInterface] = pydantic.Field(default=None)
     meta: SwitchMetadata = Field()
+
     @model_validator(mode="after")
     def validate(self):
         """

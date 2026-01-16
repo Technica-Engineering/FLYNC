@@ -1,18 +1,20 @@
 """Base Utils that can be useful throughout the whole Flync Library and toolchain."""
 
+import os
+from ipaddress import IPv4Address, IPv6Address, ip_address
 from pathlib import Path
+from typing import Tuple
 
 import yaml
-from typing import Union
-import os
+from pydantic_extra_types.mac_address import MacAddress
 from rich import print as rprint
 
 
-def read_yaml(path: Union[str, os.PathLike, Path]):
+def read_yaml(path: str | os.PathLike | Path):
     """Read a YAML file.
 
     Args:
-        path (str): Path to the YAML file
+        path (str | os.PathLike | Path): Path to the YAML file
 
     Raises:
         ValueError: If path is not for YAML file.
@@ -51,11 +53,11 @@ def write_to_file(data, outfile: str = "exports/generated.yaml"):
         rprint(f"[red]{e}[/red]")
 
 
-def get_yaml_paths(base_path: Union[str, os.PathLike]) -> list:
+def get_yaml_paths(base_path: str | os.PathLike) -> list:
     """Collect absolute paths to yaml files from a base_path.
 
     Args:
-        base_path (Union[str, os.PathLike]): Base Path to Flync Config.
+        base_path (str | os.PathLike): Base Path to Flync Config.
 
     Returns:
         list: List of absolute file paths to yaml files.
@@ -71,5 +73,117 @@ def get_yaml_paths(base_path: Union[str, os.PathLike]) -> list:
     return path_list
 
 
-if __name__ == "__main__":
-    rprint(len(get_yaml_paths("examples/flync_basic_example")))
+def is_mac_address(input: str) -> Tuple[bool, str]:
+    """Helper to check if an input is a valid MAC address based on pydantics validator.
+
+    Args:
+        input (str): input string that should be checked.
+
+    Returns:
+        bool: Returns the result of check as a boolean as well as a message
+        that could be used in logging or exception handling.
+        If the result boolean is true, the provided input is a MAC address.
+        If the boolean is false, it is not.
+    """
+
+    try:
+        MacAddress.validate_mac_address(input.encode())
+        is_mac = True
+        msg = f"{input} is a MAC address."
+    except Exception:
+        is_mac = False
+        msg = f"{input} is not a MAC address."
+    return is_mac, msg
+
+
+def is_mac_unicast(input: str) -> Tuple[bool, str]:
+    """Helper to check if a MAC address is unicast.
+    Unicast if first byte's least significant bit is 0.
+
+    Args:
+        input (str): input string that should be checked.
+
+    Returns:
+        Union[bool, str]: Returns the result of check as a boolean as well as a message that could be used in logging or exception handling.
+        If the result boolean is true, the provided input is a unicast MAC address. If the boolean is false, it is not.
+    """
+    is_unicast = False
+    msg = msg = f"{input} is not a Unicast MAC address."
+
+    mac_bytes = input.replace(":", "").replace("-", "")  # Remove separators
+    first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
+
+    if first_byte & 1 == 0:
+        msg = f"{input} is a Unicast MAC address."
+        is_unicast = True
+
+    return is_unicast, msg
+
+
+def is_mac_multicast(input: str) -> Tuple[bool, str]:
+    """Method to check if a MAC address is multicast.
+    Multicast if first byte's least significant bit is 1.
+
+    Args:
+        input (str): input string that should be checked.
+
+    Returns:
+        Union[bool, str]: Returns the result of check as a boolean as well as a message that could be used in logging or exception handling.
+        If the result boolean is true, the provided input is a MAC multicast address. If the boolean is false, it is not.
+
+    """
+    is_multicast = False
+    msg = f"{input} is not a MAC Multicast. The first byte's least significant bit should be 1."
+
+    mac_bytes = input.replace(":", "").replace("-", "")  # Remove separators
+    first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
+
+    if first_byte & 1 == 1:
+        is_multicast = True
+        msg = f"{input} is a MAC Multicast."
+
+    return is_multicast, msg
+
+
+def is_ip_address(input: IPv4Address | IPv6Address | str) -> Tuple[bool, str]:
+    """Helper to check if an input is a valid IP address.
+
+    Args:
+        input (IPv4Address | IPv6Address | str): input string that should be checked.
+
+    Returns:
+        bool: Returns the result of check as a boolean as well as a message
+        that could be used in logging or exception handling.
+        If the result boolean is true, the provided input is an IP address.
+        If the boolean is false, it is not.
+    """
+    try:
+        ip_address(input)
+        is_ip = True
+        msg = f"{input} is an IP Address."
+    except ValueError:
+        is_ip = False
+        msg = f"{input} is not an IP Address."
+    return is_ip, msg
+
+
+def is_ip_multicast(input: IPv4Address | IPv6Address) -> Tuple[bool, str]:
+    """Method to check if a string is an IP multicast address.
+
+    Args:
+        input (IPv4Address | IPv6Address): input string that should be checked.
+
+    Returns:
+        Union[bool, str]: Returns the result of check as a boolean as well as a message that could be used in logging or exception handling.
+        If the result boolean is true, the provided input is an IP multicast address. If the boolean is false, it is not.
+
+    """
+    is_multicast = False
+    address = ip_address(input)
+    if address.is_multicast:
+        is_multicast = True
+        msg = f"{input} is an IP Multicast."
+    else:
+        is_multicast = False
+        msg = f"{input} is not an IP Multicast. See RFC 3171 for details."
+    return is_multicast, msg

@@ -1,13 +1,19 @@
+"""
+Base classes for configuration of any controller inside an ECU.
+"""
+
 import logging
 import re
 import typing
-from ipaddress import IPv4Address, IPv6Address, ip_address
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
 import pydantic
-from pydantic import Field, PrivateAttr, field_validator, model_validator
+from pydantic import Field, PrivateAttr, model_validator
+from pydantic.networks import IPvAnyAddress
+from pydantic_extra_types.mac_address import MacAddress
 
 import utils.base_utils as utils
+import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
@@ -18,7 +24,6 @@ from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
 from flync.flync_4_metadata.metadata import ControllerMetadata
-# BASE CLASSES FOR CONTROLLER CONFIG
 
 
 @register_flync_model(
@@ -32,49 +37,16 @@ class VirtualControllerInterface(FlyncBaseModel):
         - **name** (str): Name of the virtual interface.
         - **vlanid** (int): VLAN ID (0-4095).
         - **addresses** (List[:class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` | :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`]): List of assigned IPv4/IPv6 entries.
-        - **multicast** (List[:class:`IPv4Address` | :class:`Ipv6Address`] | None): List of allowed multicast IPs.
+        - **multicast** (List[:class:`IPv4Address` | :class:`Ipv6Address` | str] | None): List of allowed multicast addresses.
     """
 
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
     addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
-    multicast: Optional[List[Union[IPv4Address, IPv6Address, str]]] = pydantic.Field([])
-
-    @field_validator("multicast", mode="after")
-    @classmethod
-    def validate_multicast_ip(cls, val_list):
-        """
-        Validates that all provided IP addresses are multicast.
-
-        Raises:
-            ValueError: If any address is not a multicast address.
-        """
-        for value in val_list:
-            try:
-                address = ip_address(value)
-            except:
-                # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-                mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
-                if not mac_pattern.match(value):
-                    raise ValueError(
-                        "Invalid multicast MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
-                    )
-                # Check if the MAC address is unicast (first byte's least significant bit should be 0)
-                mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
-                first_byte = int(
-                    mac_bytes[:2], 16
-                )  # Convert the first byte to an integer
-
-                if (
-                    first_byte & 1 == 0
-                ):  # If the least significant bit is 1, it's multicast
-                    raise ValueError(
-                        "MAC address must be multicast. The first byte's least significant bit should  be 1."
-                    )
-
-            if not address.is_multicast:
-                raise ValueError("Address is not a multicast address")
-        return val_list
+    multicast: Annotated[
+        Optional[List[Union[IPvAnyAddress, MacAddress]]],
+        pydantic.AfterValidator(common_validators.validate_multicast_list),
+    ] = pydantic.Field([])
 
 
 @register_flync_model(
@@ -101,7 +73,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     _type: Literal["controller_interface"] = PrivateAttr()
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
     name: str
-    mac_address: str
+    mac_address: MacAddress
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
         default=None, discriminator="type"
     )
@@ -120,31 +92,6 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         self.__class__._INSTANCES[self.name] = self
         self._type = "controller_interface"
         return super().model_post_init(__context)
-
-    @field_validator("mac_address")
-    @classmethod
-    def validate_mac_address(cls, value):
-        """
-        Validates the format and type of the MAC address.
-
-        Raises:
-            ValueError: If the MAC address is invalid or multicast.
-        """
-        # Check if MAC address matches the format (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-        mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
-        if not mac_pattern.match(value):
-            raise ValueError(
-                "Invalid MAC address format. It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
-            )
-        # Check if the MAC address is unicast (first byte's least significant bit should be 0)
-        mac_bytes = value.replace(":", "").replace("-", "")  # Remove separators
-        first_byte = int(mac_bytes[:2], 16)  # Convert the first byte to an integer
-
-        if first_byte & 1 != 0:  # If the least significant bit is 1, it's multicast
-            raise ValueError(
-                "MAC address must be unicast. The first byte's least significant bit should be 0."
-            )
-        return value
 
     @model_validator(mode="before")
     @classmethod
@@ -240,7 +187,7 @@ class Controller(FlyncBaseModel, UniqueName):
     """
 
     INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
-    meta: ControllerMetadata =Field()
+    meta: ControllerMetadata = Field()
     type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]

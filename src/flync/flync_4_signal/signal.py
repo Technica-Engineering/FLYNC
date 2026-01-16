@@ -4,7 +4,7 @@ from typing import List, Optional, Union, Literal
 
 from flync.base_model import FlyncBaseModel
 from flync.helper_models import UniqueName
-from flync.flync_4_security.e2e import E2EInformation
+from flync.flync_4_safety.e2e import E2EInformation
 
 
 class Signal(FlyncBaseModel, UniqueName):
@@ -91,7 +91,7 @@ class SignalGroup(FlyncBaseModel, UniqueName):
     **Parameters**:
         - **name** (str): Unique name of the signal group.
         - **description** (str | None): Optional textual description of the group.
-        - **e2e_config** (:class:`~flync.flync_4_security.e2e.E2EInformation` | None): Optional reference to the E2E configuration profile applied.
+        - **e2e_config** (:class:`~flync.flync_4_safety.e2e.E2EInformation` | None): Optional reference to the E2E configuration profile applied.
         - **signals** (List[:class:`Signal`]): List of Signal objects contained in the group.
     """
 

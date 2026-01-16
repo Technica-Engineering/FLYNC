@@ -1,13 +1,14 @@
 import logging
-from ipaddress import IPv4Address, IPv6Address
-from typing import List, Union
+from typing import List
 
 import pydantic
 from pydantic import Field, PrivateAttr, ValidationError
+from pydantic.networks import IPvAnyAddress
+from pydantic_extra_types.mac_address import MacAddress
 
 import utils.base_utils as utils
-from utils.constants import Colors as color
 from flync.base_model import FlyncBaseModel
+from utils.constants import Colors as color
 
 
 class MulticastPath(FlyncBaseModel):
@@ -16,7 +17,7 @@ class MulticastPath(FlyncBaseModel):
 
     **Parameters**
         - **vlan** (int): The VLAN ID over which the multicast traffic is sent.
-        - **address** (Union[:class:`IPv6Address`, :class:`IPv4Address`, str]):  The multicast address for this path.  It can be an IPv6 address,
+        - **address** (IPvAnyAddress | MacAddress):  The multicast address for this path.  It can be an IPv6 address,
         an IPv4 address, or a plain string representation.
         - **src_interface** (str): The source controller interface that originates the
         multicast.
@@ -25,7 +26,7 @@ class MulticastPath(FlyncBaseModel):
     """
 
     vlan: int = Field(..., ge=0, le=4095)  # Optional for untagged, or 0
-    address: Union[IPv6Address, IPv4Address, str] = pydantic.Field()
+    address: IPvAnyAddress | MacAddress = pydantic.Field()
     src_interface: str = pydantic.Field()
     dst_interface: List[str] = pydantic.Field()
     _connected_component = PrivateAttr()
@@ -83,9 +84,7 @@ class MulticastConfig(FlyncBaseModel):
                 f"{color.ORANGE.value} Validation error in Multicast Config. Not adding to topology. {e} {color.RESET.value}"
             )
         except FileNotFoundError as e:
-            logging.warning(
-                f"{color.ORANGE.value}{e}{color.RESET.value}"
-            )
+            logging.warning(f"{color.ORANGE.value}{e}{color.RESET.value}")
 
     @staticmethod
     def validate(flync):

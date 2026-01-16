@@ -2,6 +2,61 @@ import pytest
 
 from pydantic import ValidationError
 from flync.flync_4_ecu.switch import MulticastGroup
+import utils.base_utils as utils
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_test_result", [("01:00:5E:00:00:00", True), ("abcde", False)]
+)
+def test_mac_address_helper(input_value, expected_test_result):
+    is_mac, _ = utils.is_mac_address(input_value)
+    assert is_mac == expected_test_result
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_test_result",
+    [("00:11:22:33:44:55", True), ("01:00:5E:00:00:00", False)],
+)
+def test_mac_unicast_helper(input_value, expected_test_result):
+    is_unicast, _ = utils.is_mac_unicast(input_value)
+    assert is_unicast == expected_test_result
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_test_result",
+    [("01:00:5E:00:00:00", True), ("00:11:22:33:44:55", False)],
+)
+def test_mac_multicast_helper(input_value, expected_test_result):
+    is_mcast, _ = utils.is_mac_multicast(input_value)
+    assert is_mcast == expected_test_result
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_test_result",
+    [
+        ("10.10.10.10", True),
+        ("2001:db8:85a3:0:0:8a2e:370:7334", True),
+        ("asdfasdf", False),
+        ("00:11:22:33:44:55", False),
+    ],
+)
+def test_ip_address_helper(input_value, expected_test_result):
+    is_ip, _ = utils.is_ip_address(input_value)
+    assert is_ip == expected_test_result
+
+
+@pytest.mark.parametrize(
+    "input_value,expected_test_result",
+    [
+        ("239.1.1.39", True),
+        ("FF02::1", True),
+        ("10.10.10.10", False),
+        ("2001:db8:85a3:0:0:8a2e:370:7334", False),
+    ],
+)
+def test_ip_multicast_helper(input_value, expected_test_result):
+    is_mcast, _ = utils.is_ip_multicast(input_value)
+    assert is_mcast == expected_test_result
 
 
 def test_positive_multicast_group_ipv4():

@@ -3,7 +3,7 @@ from typing import Literal, Optional, List
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_signal.pdu import Pdu
 from flync.flync_4_signal.signal import SignalInstance, SignalGroupInstance
-from flync.flync_4_security.e2e import E2EInformation
+from flync.flync_4_safety.e2e import E2EInformation
 from flync.flync_4_security.secoc import SecOCConfiguration
 
 
@@ -37,7 +37,7 @@ class E2EPdu(StandardPdu):
 
     Parameters:
         - **type** (Literal["signal_e2e"]): Literal identifier specifying that this PDU uses E2E protection.
-        - **e2e_config** (:class:`~flync.flync_4_security.e2e.E2EInformation`): Configuration object describing the E2E profile, bit positions, and associated E2E-related metadata applied to the PDU.
+        - **e2e_config** (:class:`~flync.flync_4_safety.e2e.E2EInformation`): Configuration object describing the E2E profile, bit positions, and associated E2E-related metadata applied to the PDU.
     """
 
     type: Literal["signal_e2e"] = pydantic.Field(default="signal_e2e")
