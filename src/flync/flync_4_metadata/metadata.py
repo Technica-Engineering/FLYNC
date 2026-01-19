@@ -81,6 +81,27 @@ class HardwareMetadata(FlyncBaseModel):
     hw_version: str = Field()
 
 
+class VersionBaseClass(FlyncBaseModel):
+    """
+    Represents the different components of a SW version:
+    major, minor, patch.
+
+    Parameters
+    ----------
+    major: int, optional
+        SW Major version.
+    
+    minor: int, optional
+        SW minor version.
+    
+    patch: int, optional
+        SW patch version.
+    """
+
+    major: Optional[int] = Field()
+    minor: Optional[int] = Field()
+    patch: Optional[int] = Field()
+
 class ComponentSoftwareMetadata(FlyncBaseModel):
     """
     Represents software-related metadata.
@@ -93,8 +114,8 @@ class ComponentSoftwareMetadata(FlyncBaseModel):
         - **sw_version** (str): Software version identifier.
     """
 
-    app_version: Optional[str] = Field(default=None)
-    bootloader_version: Optional[str] = Field(default=None)
+    app_version: Optional[VersionBaseClass] = Field(default=None)
+    bootloader_version: Optional[VersionBaseClass] = Field(default=None)
 
 
 @register_flync_model("*ecu_metadata.y*ml")
@@ -118,7 +139,7 @@ class EcuMetadata(BaseMetadata):
 
     type: Literal["ecu"] = Field("ecu")
     hardware: Optional[HardwareMetadata] = Field(default=None)
-    software: Optional[str] = Field(default=None)
+    software: Optional[VersionBaseClass] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, metadata_ecu_file_path):
