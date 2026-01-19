@@ -1,1 +1,0 @@
-flync --log-level debug generate pyvsomeip -d __flync_generated__ /home/qqtechasc-l3/flync-library/examples/flync_basic_example/ECUs/ecu1/someip/ets*deployment.flync.yml
