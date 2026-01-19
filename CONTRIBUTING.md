@@ -100,3 +100,7 @@ To ensure a consistent code style and eliminate common bugs across the repositor
 #### Formatter
 
 To guarantee consistent code formatting that follows PEP 8 conventions, a format CI job uses the [Black](https://black.readthedocs.io/en/stable/) formatter in diff mode. The job streams any formatting issues to the pipeline console and stores the diffs in a separate file included in the job’s artifacts.
+
+#### Integration tests
+
+There are examples of Flync workspaces in the repository. To keep the examples consistent with the latest Flync model, an **examples_validation** job runs in the pipeline. This job instantiates the entire Flync model for each example and validates it. The job is allowed to fail so developers are not blocked by it; however, a failure indicates that the project is not ready for release.

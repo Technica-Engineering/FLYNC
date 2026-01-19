@@ -16,6 +16,7 @@ variables:
 stages:
   - static-analysis
   - test
+  - integration_tests
   - sonar
   - code_review
   - deploy
@@ -69,6 +70,17 @@ type_check:
     paths:
       - type-check-reports/
     when: on_failure
+
+examples_validation:
+  extends: .base
+  stage: integration_tests
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
+  script:
+    - poetry install
+    - poetry run python scripts/validate_examples.py
 
 pytest:
   extends: .base
