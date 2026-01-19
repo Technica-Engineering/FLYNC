@@ -25,7 +25,8 @@ class Enum(Datatype):
     """
 
     type: typing.Literal["enum"] = "enum"
-    base_type: typing.Union["Ints"] = pydantic.Field(default_factory=lambda: UInt8())
+    base_type: typing.Union["Ints"] = pydantic.Field(
+        default_factory=lambda: UInt8())
     entries: list[EnumEntry] = pydantic.Field(default_factory=list)
     BASE_TYPE_RANGES: typing.ClassVar[dict[str, tuple[int, int]]] = {
         "UInt8": (0, 2**8 - 1),
@@ -55,7 +56,8 @@ class Enum(Datatype):
             seen.add(entry.value)
             if not (min_value <= entry.value <= max_value):
                 raise ValueError(
-                    f"Enum value {entry.value} exceeds valid range for {base_type_name} "
+                    f"Enum value {entry.value} "
+                    f"exceeds valid range for {base_type_name} "
                     f"({min_value} to {max_value})"
                 )
         return entries

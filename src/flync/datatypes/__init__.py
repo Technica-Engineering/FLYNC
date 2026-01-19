@@ -1,4 +1,4 @@
-"""this module contains classes needed to model datatypes for SOME/IP services"""
+"""this module contains classes to model datatypes for SOME/IP services"""
 
 import typing
 import pydantic

@@ -10,12 +10,18 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time transmitter.
 
-    This class defines the settings required for a device acting as a time transmitter in a PTP domain.
+    This class defines the settings required for a device acting as a time
+    transmitter in a PTP domain.
 
     **Parameters**:
-        - **log_tx_period** (int): Logarithmic mean message interval for Sync messages (2^x seconds). Range: -7 (128 messages/s) to 1 (1 message every 2 seconds).
-        - **two_step** (bool): Whether two_step synchronization is used. Default is True.
-        - **tlv** (Optional[List[str]]): Optional list of TLV (Type-Length-Value) extensions for Sync messages.
+        - **log_tx_period** (int):
+            Logarithmic mean message interval for Sync messages (2^x seconds).
+            Range: -7 (128 messages/s) to 1 (1 message every 2 seconds).
+        - **two_step** (bool):
+            Whether two_step synchronization is used. Default is True.
+        - **tlv** (Optional[List[str]]):
+            Optional list of TLV (Type-Length-Value) extensions for
+            Sync messages.
 
     """
 
@@ -31,15 +37,20 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time receiver.
 
-    This class defines the settings required for a device acting as a time receiver in a PTP domain.
+    This class defines the settings required for a device acting as a
+    time receiver in a PTP domain.
 
     **Parameters**:
-        - **sync_timeout** (int): Timeout (in milliseconds or implementation-specific units) for receiving Sync messages.
-        - **sync_followup_timeout** (int): Timeout for receiving Follow_Up messages after Sync.
+        - **sync_timeout** (int):
+            Timeout (in milliseconds or implementation-specific units)
+            for receiving Sync messages.
+        - **sync_followup_timeout** (int):
+            Timeout for receiving Follow_Up messages after Sync.
 
     """
 
-    type: typing.Literal["time_receiver"] = pydantic.Field(default="time_receiver")
+    type: typing.Literal["time_receiver"] = pydantic.Field(
+        default="time_receiver")
     sync_timeout: int
     sync_followup_timeout: int
 
@@ -48,11 +59,13 @@ class PtpPdelayConfig(FlyncBaseModel):
     """
     Configuration for PTP peer delay (PDelay) messages.
 
-    This class defines the interval for transmitting peer delay measurement messages used
-    to estimate path delay between devices.
+    This class defines the interval for transmitting peer delay measurement
+    messages used to estimate path delay between devices.
 
     **Parameters**:
-        - **log_tx_period** (int): Logarithmic mean message interval for PDelay messages (2^x seconds). Range: -4 to 3.
+        - **log_tx_period** (int):
+            Logarithmic mean message interval for PDelay messages
+            (2^x seconds). Range: -4 to 3.
 
     """
 
@@ -63,14 +76,21 @@ class PtpPort(FlyncBaseModel):
     """
     PTP port configuration for an ECU (Electronic Control Unit).
 
-    This class defines the configuration of a PTP port that may act as a transmitter or receiver,
-    and optionally support peer delay measurements.
+    This class defines the configuration of a PTP port that may act as a
+    transmitter or receiver, and optionally support peer delay measurements.
 
     **Parameters**:
-        - **domain_id** (int): PTP domain identifier (used to separate multiple time sync domains). Must be >= 0.
-        - **src_port_identity** (str): Unique identity string for the source port.
-        - **sync_config** (Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]): Sync behavior configuration.
-        - **pdelay_config** (Optional[PtpPdelayConfig]): Optional configuration for peer delay measurements.
+        - **domain_id** (int):
+            PTP domain identifier
+            (used to separate multiple time sync domains).
+            Must be >= 0.
+        - **src_port_identity** (str):
+            Unique identity string for the source port.
+        - **sync_config** (Union[PtpTimeTransmitterConfig,
+            PtpTimeReceiverConfig]):
+            Sync behavior configuration.
+        - **pdelay_config** (Optional[PtpPdelayConfig]):
+            Optional configuration for peer delay measurements.
 
     """
 
@@ -86,8 +106,14 @@ class PtpConfig(FlyncBaseModel):
     Top-level PTP configuration for an ECU.
 
     **Parameters**:
-        - **cmlds_linkport_enabled** (bool): Enable the Common Mean Link Delay Service (CMLDS) on the physical Link Port that these PTP ports share. True -> share meanLinkDelay/neighborRateRatio across all domains using delayMechanism=COMMON_P2P. False -> instance-specific peer delay.
-        - **ptp_ports** (List[PtpPort]): List of PTP port configurations contained in this ECU.
+        - **cmlds_linkport_enabled** (bool):
+            Enable the Common Mean Link Delay Service (CMLDS) on the physical
+            Link Port that these PTP ports share.
+            True -> share meanLinkDelay/neighborRateRatio across all
+            domains using delayMechanism=COMMON_P2P.
+            False -> instance-specific peer delay.
+        - **ptp_ports** (List[PtpPort]):
+            List of PTP port configurations contained in this ECU.
     """
 
     cmlds_linkport_enabled: bool = pydantic.Field(default=False)

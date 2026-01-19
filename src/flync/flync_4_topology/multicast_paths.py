@@ -17,12 +17,14 @@ class MulticastPath(FlyncBaseModel):
 
     **Parameters**
         - **vlan** (int): The VLAN ID over which the multicast traffic is sent.
-        - **address** (IPvAnyAddress | MacAddress):  The multicast address for this path.  It can be an IPv6 address,
-        an IPv4 address, or a plain string representation.
-        - **src_interface** (str): The source controller interface that originates the
-        multicast.
-        - **dst_interface** (str): The destination controller interface that receives
-        (sinks) the multicast.
+        - **address** (IPvAnyAddress | MacAddress):
+            The multicast address for this path.
+            It can be an IPv6 address, an IPv4 address,
+            or a plain string representation.
+        - **src_interface** (str):
+            The source controller interface that originates the multicast.
+        - **dst_interface** (str): The destination controller interface that
+            receives (sinks) the multicast.
     """
 
     vlan: int = Field(..., ge=0, le=4095)  # Optional for untagged, or 0
@@ -72,7 +74,7 @@ class MulticastConfig(FlyncBaseModel):
     @classmethod
     def load_from_folder(cls, path_topology):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Loading Multicast Paths")
+        logger.info("Loading Multicast Paths")
         path_yaml = path_topology / "multicast_paths.flync.yml"
         try:
             multicast_paths = utils.read_yaml(path_yaml)
@@ -81,7 +83,8 @@ class MulticastConfig(FlyncBaseModel):
             return multicast_paths
         except (ValueError, ValidationError) as e:
             logging.warning(
-                f"{color.ORANGE.value} Validation error in Multicast Config. Not adding to topology. {e} {color.RESET.value}"
+                f"{color.ORANGE.value} Validation error in Multicast Config. "
+                f"Not adding to topology. {e} {color.RESET.value}"
             )
         except FileNotFoundError as e:
             logging.warning(f"{color.ORANGE.value}{e}{color.RESET.value}")
@@ -98,12 +101,16 @@ class MulticastConfig(FlyncBaseModel):
             address = mcast_path.address
             if src_interface not in all_interface:
                 raise ValueError(
-                    f"Error validating multicast path, Address {address}. Source Interface {src_interface} should exist in the system. "
+                    f"Error validating multicast path, Address {address}. "
+                    f"Source Interface {src_interface} "
+                    f"should exist in the system. "
                 )
             for interface in dst_interfaces:
                 if interface not in all_interface:
                     raise ValueError(
-                        f"Error validating multicast path, Address {address}. Destination Interface {interface} should exist in the system. "
+                        f"Error validating multicast path, Address {address}. "
+                        f"Destination Interface {interface} "
+                        f"should exist in the system. "
                     )
             src_interface = flync.get_interface_by_name(src_interface)
             all_src_vlans = []
@@ -111,7 +118,8 @@ class MulticastConfig(FlyncBaseModel):
                 all_src_vlans.append(vint.vlanid)
             if vlan not in all_src_vlans:
                 raise ValueError(
-                    f"Error validating multicast path, VLAN {vlan} not present in {src_interface.name}"
+                    f"Error validating multicast path, VLAN {vlan} "
+                    f"not present in {src_interface.name}"
                 )
             for interface in dst_interfaces:
                 dst_interface = flync.get_interface_by_name(interface)
@@ -121,11 +129,15 @@ class MulticastConfig(FlyncBaseModel):
                     if vint.vlanid == vlan:
                         if address not in vint.multicast:
                             raise ValueError(
-                                f"Error validating multicast path, Address {address}. Address not configured in destination interface {dst_interface.name}. "
+                                f"Error validating multicast path, "
+                                f"Address {address}. "
+                                f"Address not configured in destination "
+                                f"interface {dst_interface.name}. "
                             )
                 if vlan not in all_dst_vlans:
                     raise ValueError(
-                        f"Error validating multicast path, VLAN {vlan} not present in {dst_interface.name}"
+                        f"Error validating multicast path, VLAN {vlan} "
+                        f"not present in {dst_interface.name}"
                     )
 
             # Try to find a path from source to destination interface
@@ -143,8 +155,8 @@ class MulticastConfig(FlyncBaseModel):
 
                         conn = comp.get_connected_components(flync)
                         if (
-                            conn not in connected_components
-                            and conn not in new_connected_components
+                                conn not in connected_components
+                                and conn not in new_connected_components
                         ):
                             new_list.append(conn)
                         switch = comp.get_switch(flync)
@@ -154,33 +166,34 @@ class MulticastConfig(FlyncBaseModel):
                         for sport in mcast_ports:
                             sport_obj = switch.get_port_by_name(sport)
                             if (
-                                sport_obj not in connected_components
-                                and sport_obj not in new_connected_components
-                                and sport_obj.name != comp.name
+                                    sport_obj not in connected_components
+                                    and sport_obj not in
+                                    new_connected_components
+                                    and sport_obj.name != comp.name
                             ):
                                 new_list.append(sport_obj)
 
                     if comp._type == "controller_interface":
                         conn = comp.get_connected_components(flync)
                         if (
-                            conn not in connected_components
-                            and conn not in new_connected_components
+                                conn not in connected_components
+                                and conn not in new_connected_components
                         ):
                             new_list.append(conn)
                         all_interfaces = comp.get_other_interfaces(flync)
                         for iface in all_interfaces:
                             if (
-                                iface not in connected_components
-                                and iface.name != comp.name
-                                and conn not in new_connected_components
+                                    iface not in connected_components
+                                    and iface.name != comp.name
+                                    and conn not in new_connected_components
                             ):
                                 new_list.append(iface)
                     if comp._type == "ecu_port":
                         conn = comp.get_connected_components(flync)
                         for conn1 in conn:
                             if (
-                                conn1 not in connected_components
-                                and conn not in new_connected_components
+                                    conn1 not in connected_components
+                                    and conn not in new_connected_components
                             ):
                                 new_list.append(conn1)
                 connected_components.extend(new_connected_components)
@@ -189,12 +202,18 @@ class MulticastConfig(FlyncBaseModel):
                 dst_interface = flync.get_interface_by_name(interface)
                 if dst_interface not in connected_components:
                     raise ValueError(
-                        f"Error validating multicast path. No path exists from {src_interface.name} to {dst_interface.name}. Configure the multicast in switches and controllers correctly."
+                        f"Error validating multicast path. "
+                        f"No path exists from {src_interface.name} to "
+                        f"{dst_interface.name}. "
+                        f"Configure the multicast in switches and "
+                        f"controllers correctly."
                     )
             connected_components.pop(0)
             mcast_path._connected_component = connected_components
             # Build the part that lists all components
-            components_str = " ---> ".join(comp.name for comp in connected_components)
+            components_str = " ---> ".join(
+                comp.name for comp in connected_components)
 
             # One‑line log message
-            logging.info(f"Multicast Path validated {address}  {components_str}")
+            logging.info(
+                f"Multicast Path validated {address}  {components_str}")

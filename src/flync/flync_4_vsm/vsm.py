@@ -12,12 +12,16 @@ from flync.base_model import FlyncBaseModel, register_flync_model
 
 class PowerDistributor(FlyncBaseModel):
     """
-    Represent the attributes of the power distributor if present in the VSM consumer config.
+    Represent the attributes of the power distributor if present in the
+    VSM consumer config.
 
     **Parameters**:
-        - **name** (str): name of the power distributor.
-        - **id** (int): unique ID of the power distributor.
-        - **max_efuses_connected** (int): max number of controllers powered by the power distributor.
+        - **name** (str):
+            name of the power distributor.
+        - **id** (int):
+            unique ID of the power distributor.
+        - **max_efuses_connected** (int):
+            max number of controllers powered by the power distributor.
     """
 
     deployment_type: typing.Literal["power_distributor"] = "power_distributor"
@@ -29,7 +33,7 @@ class PowerDistributor(FlyncBaseModel):
 @register_flync_model(pattern="*vsm_states.y*ml")
 class States(FlyncBaseModel):
     """
-    List of global and functional states supported in the system. 
+    List of global and functional states supported in the system.
 
     **Parameters**:
         - **global_states**: list of the global states.
@@ -51,7 +55,9 @@ class States(FlyncBaseModel):
         except (ValueError, ValidationError) as e:
             # FIXME this should be done in the model validation
             logger.warning(
-                f"{color.ORANGE.value} Validation error in VSM States, not added to the config {e}. {color.RESET.value}"
+                f"{color.ORANGE.value}"
+                f"Validation error in VSM States, not added to the config {e}."
+                f"{color.RESET.value}"
             )
         logger.info("Successfully loaded VSM States")
         return vsm_states
@@ -73,18 +79,33 @@ class VSMConfig(FlyncBaseModel):
     """
     Represents a VSM consumer configuration on a controller interface.
 
-    A consumer can be an ECU **with** a power distributor (and possibly other services), or an ECU **without** a power distributor but with an efuse.
+    A consumer can be an ECU **with** a power distributor
+    (and possibly other services),
+    or an ECU **without** a power distributor but with an efuse.
 
     **Parameters**
-        - **efuse_id** (int): Unique identifier of the efuse that powers the controller.
-        - **control_bit_position** (int): Bit position in the ECU control message used to turn the controller on/off.
-        - **global_state_participant** (:class:`GlobalStates`): The Global‑State services attached to the controller.
-        - **functional_state_participant** (:class:`FunctionalStates`): The Functional‑State services attached to the controller.
-        - **functional_state_requester** (bool): If ``True``, the ECU may request functional states from other ECUs.
-        - **class_id** (Literal[\"A\", \"B\", \"C\"]): Classification of the ECU (class A, B, or C).
-        - **shutdown_time** (int): Time (in seconds) the ECU needs to shut down after the last control message is received.
-        - **consumption_group** (int): Identifier of the consumption group to which the controller belongs.
-        - **power_distributor_id** (int, optional): Identifier of the power distributor that supplies this controller.
+        - **efuse_id** (int):
+            Unique identifier of the efuse that powers the controller.
+        - **control_bit_position** (int):
+            Bit position in the ECU control message used to turn the
+            controller on/off.
+        - **global_state_participant** (:class:`GlobalStates`):
+            The Global‑State services attached to the controller.
+        - **functional_state_participant** (:class:`FunctionalStates`):
+            The Functional‑State services attached to the controller.
+        - **functional_state_requester** (bool): If ``True``,
+            the ECU may request functional states from other ECUs.
+        - **class_id** (Literal[\"A\", \"B\", \"C\"]):
+            Classification of the ECU (class A, B, or C).
+        - **shutdown_time** (int):
+            Time (in seconds) the ECU needs to shut down after the last
+            control message is received.
+        - **consumption_group** (int):
+            Identifier of the consumption group to which the controller
+            belongs.
+        - **power_distributor_id** (int, optional):
+            Identifier of the power distributor that supplies this
+            controller.
     """
 
     deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"
@@ -112,7 +133,8 @@ class VSMConfig(FlyncBaseModel):
                                     if deployment.deployment_type == "vsm_master":
                                         vsm_masters = vsm_masters + 1
         if vsm_masters > 1:
-            raise ValueError("We cannot have more than one vsm masters in the system")
+            raise ValueError(
+                "We cannot have more than one vsm masters in the system")
 
         # Check if the Power distributer is a class_id B or C ECU
         for ecu in ecus:
@@ -174,7 +196,8 @@ class VSMConfig(FlyncBaseModel):
                                                 f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}"
                                             )
                                         if efuse_id not in efuseids:
-                                            efuseids.update({efuse_id: control_bit})
+                                            efuseids.update(
+                                                {efuse_id: control_bit})
 
             # Check if EFuse IDs are unique across ECUs
             for key in efuseids:
@@ -309,7 +332,8 @@ class VSMConfig(FlyncBaseModel):
                                             and range_efuse_id is not None
                                         ):
                                             if (
-                                                abs(efuse_id - power_distributor_id)
+                                                abs(efuse_id -
+                                                    power_distributor_id)
                                                 > range_efuse_id
                                             ):
                                                 raise ValueError(

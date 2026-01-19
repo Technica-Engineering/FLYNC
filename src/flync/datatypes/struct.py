@@ -17,9 +17,13 @@ class Struct(ComplexDatatype):
     )  # type: ignore
     bit_alignment: typing.Literal[8, 16, 32, 64, 128, 256] = pydantic.Field(
         default=8,
-        description="defines the optional alignment padding that can be added after the variable length data element like struct to fix the alignment of the next parameter to 8, 16, 32, 64, 128, or 256 bits.",
+        description="defines the optional alignment padding that can be added "
+                    "after the variable length data element like struct to "
+                    "fix the alignment of the next parameter to 8, 16, 32, "
+                    "64, 128, or 256 bits.",
     )
     length_of_length_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
         default=0,
-        description="defines the length of the length-field in bits for the struct",
+        description="defines the length of the length-field in bits for "
+                    "the struct",
     )

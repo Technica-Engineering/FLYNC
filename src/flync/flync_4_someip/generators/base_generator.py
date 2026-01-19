@@ -26,7 +26,9 @@ class BaseGenerator(pydantic.BaseModel, metaclass=abc.ABCMeta):
 
     @classmethod
     def register_cli_command(cls, cli: click.Group) -> None:
-        """allows the generator to register itself as a subcommand to the command line"""
+        """allows the generator to register itself as a subcommand to the
+        command line
+        """
 
         @cli.command(cls.type)
         @click.pass_context

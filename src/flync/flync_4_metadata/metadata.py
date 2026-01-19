@@ -16,11 +16,17 @@ class BaseMetadata(FlyncBaseModel):
     and documentation.
 
     **Parameters**:
-        - **type** (str): Type identifier of the metadata object.
-        - **version** (str): Version identifier of the entity.
-        - **author** (str): Author or organization responsible for the entity definition.
-        - **compatible_flync_version** (str): FLYNC version with which this model is compatible.
-        - **extensions** (Dict[str, str] | None): Optional map of extension keys and values for custom or tool-specific metadata.
+        - **type** (str):
+            Type identifier of the metadata object.
+        - **version** (str):
+            Version identifier of the entity.
+        - **author** (str):
+            Author or organization responsible for the entity definition.
+        - **compatible_flync_version** (str):
+            FLYNC version with which this model is compatible.
+        - **extensions** (Dict[str, str] | None):
+            Optional map of extension keys and values for custom or
+            tool-specific metadata.
     """
 
     type: str = Field()
@@ -39,13 +45,16 @@ class SystemMetadata(BaseMetadata):
     platform information.
 
     **Parameters**:
-        - **oem** (str): Original Equipment Manufacturer responsible for the system.
-        - **platform** (str | None): Target platform or system family identifier.
+        - **oem** (str):
+            Original Equipment Manufacturer responsible for the system.
+        - **platform** (str | None):
+            Target platform or system family identifier.
     """
 
     type: Literal["system"] = Field("system")
     oem: str = Field()
     platform: Optional[str] = Field(default=None)
+
     @classmethod
     def load_from_folder(cls, Base_dir):
         path_yaml = Base_dir / "system_metadata.yml"  # FIXME hardcoded yml ???
@@ -58,7 +67,8 @@ class HardwareMetadata(FlyncBaseModel):
     """
     Represents hardware-related metadata.
 
-    This model describes supplier and versioning information for hardware components.
+    This model describes supplier and versioning information for hardware
+    components.
 
     **Parameters**:
         - **supplier** (str | None): Name of the hardware supplier.
@@ -96,9 +106,14 @@ class EcuMetadata(BaseMetadata):
     and software descriptions.
 
     **Parameters**:
-        - **type** (Literal["ecu"]): Literal identifier specifying ECU metadata.
-        - **hardware** (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None): Optional hardware metadata associated with the ECU.
-        - **software** (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None): Optional software metadata associated with the ECU.
+        - **type** (Literal["ecu"]):
+            Literal identifier specifying ECU metadata.
+        - **hardware**
+            (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None):
+            Optional hardware metadata associated with the ECU.
+        - **software** +
+            (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None):
+            Optional software metadata associated with the ECU.
     """
 
     type: Literal["ecu"] = Field("ecu")
@@ -121,9 +136,14 @@ class ControllerMetadata(BaseMetadata):
     Represents metadata for an Ethernet controller.
 
     **Parameters**:
-        - **type** (Literal["controller"]): Literal identifier specifying controller metadata.
-        - **hardware** (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None): Optional hardware metadata.
-        - **software** (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None): Optional software metadata.
+        - **type** (Literal["controller"]):
+            Literal identifier specifying controller metadata.
+        - **hardware**
+            (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None):
+            Optional hardware metadata.
+        - **software**
+            (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None):
+            Optional software metadata.
     """
 
     type: Literal["controller"] = Field("controller")
@@ -136,9 +156,14 @@ class SwitchMetadata(BaseMetadata):
     Represents metadata for an Ethernet network switch.
 
     **Parameters**:
-        - **type** (Literal["switch"]): Literal identifier specifying switch metadata.
-        - **hardware** (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None): Optional hardware metadata.
-        - **software** (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None): Optional software metadata.
+        - **type** (Literal["switch"]):
+            Literal identifier specifying switch metadata.
+        - **hardware**
+            (:class:`~flync.flync_4_metadata.info.HardwareMetadata` | None):
+            Optional hardware metadata.
+        - **software**
+            (:class:`~flync.flync_4_metadata.info.SoftwareMetadata` | None):
+            Optional software metadata.
     """
 
     type: Literal["switch"] = Field("switch")
@@ -151,7 +176,8 @@ class PduMetadata(BaseMetadata):
     Represents metadata for a PDU definition.
 
     **Parameters**:
-        - **type** (Literal["pdu"]): Literal identifier specifying PDU metadata.
+        - **type** (Literal["pdu"]):
+            Literal identifier specifying PDU metadata.
     """
 
     type: Literal["pdu"] = Field("pdu")
@@ -162,7 +188,8 @@ class SocketsPerVlanMetadata(BaseMetadata):
     Represents metadata for sockets-per-VLAN configuration.
 
     **Parameters**:
-        - **type** (Literal["sockets_per_vlan"]): Literal identifier specifying sockets-per-VLAN metadata.
+        - **type** (Literal["sockets_per_vlan"]):
+            Literal identifier specifying sockets-per-VLAN metadata.
     """
 
     type: Literal["sockets_per_vlan"] = Field("sockets_per_vlan")
@@ -173,7 +200,8 @@ class SomeIpServiceMetadata(BaseMetadata):
     Represents metadata for a SOME/IP service interface.
 
     **Parameters**:
-        - **type** (Literal["someip_service"]): Literal identifier specifying SOME/IP service metadata.
+        - **type** (Literal["someip_service"]):
+            Literal identifier specifying SOME/IP service metadata.
     """
 
     type: Literal["someip_service"] = Field("someip_service")
@@ -184,7 +212,8 @@ class CanBusMetadata(BaseMetadata):
     Represents metadata for a CAN bus definition.
 
     **Parameters**:
-        - **type** (Literal["can_bus"]): Literal identifier specifying CAN bus metadata.
+        - **type** (Literal["can_bus"]):
+            Literal identifier specifying CAN bus metadata.
     """
 
     type: Literal["can_bus"] = Field("can_bus")

@@ -1,6 +1,9 @@
 """
-The internal tooling of FLYNC provides a loader that collects a YAML-configuration directory or file as well as all available models of FLYNC and returns FLYNC objects.
-Based on the FLYNC_CONFIG_SCHEMA the directory structure of the YAML-configuration is mapped to the correct Pydantic classes.
+The internal tooling of FLYNC provides a loader that collects a
+YAML-configuration directory or file as well as all available models of FLYNC
+and returns FLYNC objects.
+Based on the FLYNC_CONFIG_SCHEMA the directory structure of the
+AML-configuration is mapped to the correct Pydantic classes.
 """
 
 import fnmatch
@@ -23,7 +26,8 @@ def load_flync_config(base_path: str):
     """Load the Flync Configuration YAML from a path.
 
     Args:
-        base_path (str): path to a directory of FLYNC configurations or to one FLYNC file.
+        base_path (str):
+            path to a directory of FLYNC configurations or to one FLYNC file.
 
     Returns:
         dict[str, FlyncModel]: Dictionary of name + Flync Object.
@@ -35,7 +39,8 @@ def load_flync_config(base_path: str):
         rprint(all_files)
     config = {}
 
-    for entry in FLYNC_CONFIG_SCHEMA.entries:  # TODO loop over files instead of schema
+    # TODO loop over files instead of schema
+    for entry in FLYNC_CONFIG_SCHEMA.entries:
         pattern = entry.pattern
         model = entry.model
         multiple = entry.multiple
@@ -75,7 +80,8 @@ def load_flync_config(base_path: str):
             data = read_yaml(str(file_path))
             config[model.__name__] = entry.model(**data)
             rprint(
-                f">> Validated [green]{Path(matched_files[0]).stem}[/green] successfully!"
+                f">> Validated [green]{Path(matched_files[0]).stem}"
+                f"[/green] successfully!"
             )
 
     return config
@@ -85,11 +91,28 @@ if __name__ == "__main__":
     config = load_flync_config(
         Path("examples/flync_basic_example")
     )  # Validate the whole Model
-    # config = load_flync_config(Path("examples/mac_sec_config_example")) # Validate the whole Model
-    # config = load_flync_config(Path("examples/flync_basic_example/ecus")) # Validate all ECUs
-    # config = load_flync_config(Path("examples/flync_basic_example/ecus/ecu1")) # Validate just one ECU
-    # config = load_flync_config(Path("examples/flync_basic_example/ecus/ecu1/controllers")) # Validate all controllers of ECU1
-    # config = load_flync_config(Path("examples/flync_basic_example/someip")) # Validate SOMEIP config
-    # config = load_flync_config(Path("examples/flync_basic_example/ecus/ecu1/switches/switch1.yaml")) # Validate one file
-    # config = load_flync_config(Path("examples/flync_basic_example/ecus/ecu1/info.yml")) # Validate another file
-    # config = load_flync_config(Path("examples/mac_sec_config_example/ecus/ecu1/controllers/ecu1_controller1.yaml")) # Validate one file
+    # config = load_flync_config(
+    #     Path("examples/mac_sec_config_example")
+    # )  # Validate the whole Model
+    # config = load_flync_config(
+    #     Path("examples/flync_basic_example/ecus")
+    # )  # Validate all ECUs
+    # config = load_flync_config(Path(
+    #     "examples/flync_basic_example/ecus/ecu1")
+    # )  # Validate just one ECU
+    # config = load_flync_config(Path(
+    #     "examples/flync_basic_example/ecus/ecu1/controllers")
+    # )  # Validate all controllers of ECU1
+    # config = load_flync_config(
+    #     Path("examples/flync_basic_example/someip")
+    # )  # Validate SOMEIP config
+    # config = load_flync_config(Path(
+    #     "examples/flync_basic_example/ecus/ecu1/switches/switch1.yaml")
+    # )  # Validate one file
+    # config = load_flync_config(Path(
+    #     "examples/flync_basic_example/ecus/ecu1/info.yml")
+    # )  # Validate another file
+    # config = load_flync_config(Path(
+    #     "examples/mac_sec_config_example/ecus/ecu1/controllers/"
+    #     "ecu1_controller1.yaml")
+    # )  # Validate one file

@@ -54,7 +54,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
 
     @classmethod
     def register_cli_command(cls, cli: click.Group) -> None:
-        """allows the generator to register itself as a subcommand to the command line"""
+        """allows the generator to register itself as a subcommand to the
+            command line"""
 
         @cli.command(cls.type)
         @click.argument(
@@ -76,14 +77,14 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             """
             click.echo("flync-4-someip pyvsomeip-generator")
             logger = (
-                logging.getLogger("flync").getChild("flync-4-someip").getChild("cli")
+                logging.getLogger("flync").getChild("flync-4-someip").getChild(
+                    "cli")
             )
             logger.info(f"flync files {flync_files}")
             deployments: typing.Dict[
                 typing.Type[SomeIpServiceConsumerDeployment]
-                | typing.Type[SomeIpServiceProviderDeployment] : typing.List[
-                    SomeIpServiceConsumerDeployment
-                ]
+                | typing.Type[SomeIpServiceProviderDeployment]:
+                typing.List[SomeIpServiceConsumerDeployment]
                 | typing.List[SomeIpServiceProviderDeployment]
             ] = {
                 SomeIpServiceConsumerDeployment: [],
@@ -91,7 +92,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             }
             for flync_file in flync_files:
                 try:
-                    logger.info(f"converting flync-file {flync_file} into {dest_path}")
+                    logger.info(
+                        f"converting flync-file {flync_file} into {dest_path}")
                     instance: FlyncToPyVSomeipGenerator = cls()
                     deployment: SomeIpServiceDeployment = (
                         pydantic_yaml.parse_yaml_file_as(
@@ -103,9 +105,11 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
                             flync_file,
                         )
                     )
-                    deployments.setdefault(type(deployment), []).append(deployment)
+                    deployments.setdefault(type(deployment), []).append(
+                        deployment)
                     logger.debug(
-                        f"parsed deployment {deployment} ({type(deployment)}) from file {flync_file}"
+                        f"parsed deployment {deployment} ({type(deployment)}) "
+                        f"from file {flync_file}"
                     )
                 except Exception as e:
                     logger.exception(e)
@@ -118,7 +122,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             click.echo(f"generated results were stored into {dest_path}")
 
     def generate(
-        self, deployments: typing.List[SomeIpServiceDeployment], dest_path: str
+            self, deployments: typing.List[SomeIpServiceDeployment],
+            dest_path: str
     ):
         """
         converts a list of flync configuration objects
@@ -136,17 +141,21 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             "camel_case_to_snake_case": camel_case_to_snake_case,
         }
         for depl in [
-            d for d in deployments if type(d) is SomeIpServiceConsumerDeployment
+            d for d in deployments if
+            type(d) is SomeIpServiceConsumerDeployment
         ]:
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
-                f"creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]"
+                f"creating service-interface-definition for "
+                f"{depl.service.name}[0x{depl.service.service_id:02x}:"
+                f"{depl.service.major_version}]"
             )
             service = depl.service
             snake_case_name = camel_case_to_snake_case(service.name)
             eventgroups = []
             service_class_name = (
-                service.name.replace(" ", "").replace("(", "_").replace(")", "")
+                service.name.replace(" ", "").replace("(", "_").replace(")",
+                                                                        "")
             )
             rendered = consumer_template.render(
                 deployment=depl,
@@ -164,7 +173,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             )
             try:
                 os.unlink(
-                    os.path.join(base_path, f"{snake_case_name.replace(' ', '_')}.py")
+                    os.path.join(base_path,
+                                 f"{snake_case_name.replace(' ', '_')}.py")
                 )
             except Exception:
                 pass  # we don't care since the folder might not have existed
@@ -172,13 +182,15 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             py_filename = re.sub(
                 r"_+",
                 "_",
-                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}_consumer.py",
+                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}"
+                f"_consumer.py",
             )
             with open(os.path.join(dest_path, py_filename), "w") as f:
                 f.write("# TODO\n")
                 f.write(rendered)
             self.logger.debug(
-                f"template successfully rendered into {os.path.join(dest_path, py_filename)}"
+                f"template successfully rendered into "
+                f"{os.path.join(dest_path, py_filename)}"
             )
 
             consumer_main_py_kwargs["service_classes"].append(
@@ -194,11 +206,14 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             )
 
         for depl in [
-            d for d in deployments if type(d) is SomeIpServiceProviderDeployment
+            d for d in deployments if
+            type(d) is SomeIpServiceProviderDeployment
         ]:
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
-                f"creating service-interface-definition for {depl.service.name}[0x{depl.service.service_id:02x}:{depl.service.major_version}]"
+                f"creating service-interface-definition for "
+                f"{depl.service.name}[0x{depl.service.service_id:02x}:"
+                f"{depl.service.major_version}]"
             )
             service = depl.service
             snake_case_name = camel_case_to_snake_case(service.name)
@@ -221,7 +236,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             )
             try:
                 os.unlink(
-                    os.path.join(base_path, f"{snake_case_name.replace(' ', '_')}.py")
+                    os.path.join(base_path,
+                                 f"{snake_case_name.replace(' ', '_')}.py")
                 )
             except Exception:
                 pass  # we don't care since the folder might not have existed
@@ -234,7 +250,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
                 f.write("# TODO\n")
                 f.write(rendered)
             self.logger.debug(
-                f"template successfully rendered into {os.path.join(dest_path, py_filename)}"
+                f"template successfully rendered into "
+                f"{os.path.join(dest_path, py_filename)}"
             )
             vsomeip_json = vsomeip_json_template.render(
                 deployments=deployments,
@@ -252,7 +269,8 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
                 type=type,
                 camel_case_to_snake_case=camel_case_to_snake_case,
             )
-            with open(os.path.join(dest_path, "vsomeip.server-config.json"), "w") as f:
+            with open(os.path.join(dest_path, "vsomeip.server-config.json"),
+                      "w") as f:
                 f.write(vsomeip_json)
 
             docker_entrypoint = docker_entrypoint_template.render(
@@ -283,8 +301,6 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
 
 
 if __name__ == "__main__":
-    import pydantic_yaml
-
     ets_yaml = "./flync-4-someip/examples/enhanced_testability/ets.flync.yml"
     s = pydantic_yaml.parse_yaml_file_as(ServiceInterface, ets_yaml)
 

@@ -1,5 +1,5 @@
 import pydantic
-from pydantic import model_validator, ValidationError, parse_obj_as
+from pydantic import model_validator, ValidationError, parse_obj_as, StrictBool
 from flync.base_model import FlyncBaseModel
 from flync.flync_4_someip.deployment import (
     SomeIpServiceProviderDeployment,
@@ -13,7 +13,6 @@ import logging
 from flync.flync_4_vsm.vsm import VSMConfig, PowerDistributor, VSMMaster
 from typing import List, Optional, Union, Any
 from flync.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from pydantic import model_validator, StrictBool
 import utils.base_utils as utils
 from utils.constants import Colors as color
 
@@ -25,7 +24,9 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
     Represents an IPv4 address entry for a network interface.
 
     **Parameters**:
-        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV4 address
+        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`,
+            :class:`~flync.flync_4_ecu.sockets.SocketUDP`):
+            List of TCP and UDP sockets that are part of the IPV4 address
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -48,7 +49,9 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
     Represents an IPv6 address entry for a network interface.
 
     **Parameters**:
-        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`, :class:`~flync.flync_4_ecu.sockets.SocketUDP`): List of TCP and UDP sockets that are part of the IPV6 address
+        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`,
+            :class:`~flync.flync_4_ecu.sockets.SocketUDP`):
+            List of TCP and UDP sockets that are part of the IPV6 address
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -74,13 +77,17 @@ class Socket(FlyncBaseModel):
         - **name** (str): A readable identifier for the socket.
         - **port_no** (int): The port number the socket uses for communication.
         - **deployments** (List[Dict[str, Union[
-            :class:`~flync.flync_4_someip.deployment.SomeIpServiceConsumerDeployment`,
-            :class:`~flync.flync_4_someip.deployment.SomeIpServiceProviderDeployment`,
+            :class:`~flync.flync_4_someip.deployment.
+                SomeIpServiceConsumerDeployment`,
+            :class:`~flync.flync_4_someip.deployment.
+                SomeIpServiceProviderDeployment`,
             :class:`~flync.flync_4_vsm.vsm.VSMConfig`,
             :class:`~flync.flync_4_vsm.vsm.PowerDistributor`,
             :class:`~flync.flync_4_vsm.vsm.VSMMaster`,
-            :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment`,
-            :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment`
+            :class:`~flync.flync_4_signal.ethernet_npdu.
+                NPduContainerReceiverDeployment`,
+            :class:`~flync.flync_4_signal.ethernet_npdu.
+                NPduContainerTransmitterDeployment`
         ]]]): A list of deployment specifications that belong to this socket.
     """
 
@@ -106,7 +113,7 @@ class Socket(FlyncBaseModel):
     # ------------------------------------------------------------------
     @pydantic.validator("deployments", pre=True, each_item=False)
     def _filter_invalid_deployments(
-        cls, raw_list: Any, values: dict, **kwargs
+            cls, raw_list: Any, values: dict, **kwargs
     ) -> List[Any]:
         """
         *raw_list* is the list that comes straight from the input data.
@@ -115,7 +122,8 @@ class Socket(FlyncBaseModel):
         dropped, and a debug‑level log entry is emitted.
         """
         socket_name: str = values.get("name", "<unknown>")
-        logger = logging.getLogger(cls.__name__).getChild("filter_invalid_deployments")
+        logger = logging.getLogger(cls.__name__).getChild(
+            "filter_invalid_deployments")
         if raw_list is None:
             return []
 
@@ -138,7 +146,11 @@ class Socket(FlyncBaseModel):
                 filtered.append(parsed)
             except ValidationError as e:
                 logger.warning(
-                    f"{color.ORANGE.value} Warning :  Validation error in deployment {idx} of socket {socket_name}. Skipping to the next deployment - {e} {color.RESET.value}"
+                    f"{color.ORANGE.value} Warning: "
+                    f"Validation error in deployment {idx} of socket "
+                    f"{socket_name}. "
+                    f"Skipping to the next deployment - {e}"
+                    f"{color.RESET.value}"
                 )
         return filtered
 
@@ -159,23 +171,28 @@ class Socket(FlyncBaseModel):
                     for interface in controller.interfaces:
                         for v_int in interface.virtual_interfaces:
                             for ip_addr in v_int.addresses:
-                                if str(ip_addr.address) == socket["endpoint_address"]:
+                                if str(ip_addr.address) == socket[
+                                        "endpoint_address"]:
                                     if v_int.name != vlans["vlan_name"]:
                                         raise ValueError(
-                                            f"The endpoint address for the socket is not a part of the virtual_interace {vlans['vlan_name']}"
+                                            f"The endpoint address for the "
+                                            f"socket is not a part of the "
+                                            f"virtual_interace "
+                                            f"{vlans['vlan_name']}"
                                         )
                                     ip_addr.sockets.append(validated_socket)
                                     exists_ok = True
                                     break
                 if not exists_ok:
                     raise ValueError(
-                        f"The IP {socket['endpoint_address']} for socket {validated_socket['name']} does not exist in ecu"
+                        f"The IP {socket['endpoint_address']} for socket "
+                        f"{validated_socket['name']} does not exist in ecu"
                     )
 
     @classmethod
     def load_from_folder(cls, socket_files_path) -> List["Socket"]:
 
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         sockets = []
         for file in socket_files_path:
             socket = utils.read_yaml(file)
@@ -191,15 +208,21 @@ class TCPOption(FlyncBaseModel):
     **Parameters**
         - **tcp_profile_id** (int): Unique identifier of the TCP profile.
         - **no_delay** (strict_bool): Enable or disable Nagle’s algorithm.
-        - **keepalive_enabled** (bool): Enable or disable the TCP keep‑alive option.
-        - **keepidle** (int): Seconds the connection must stay idle before the first keep‑alive probe is sent.
-        - **keepcount** (int): Maximum number of keep‑alive probes that may be sent before the connection is dropped.
+        - **keepalive_enabled** (bool): Enable or disable the TCP keep‑alive
+            option.
+        - **keepidle** (int): Seconds the connection must stay idle before the
+            first keep‑alive probe is sent.
+        - **keepcount** (int): Maximum number of keep‑alive probes that may be
+            sent before the connection is dropped.
         - **keepintvl** (int): Seconds between successive keep‑alive probes.
-        - **user_timeout** (int): Maximum time (seconds) that un‑acknowledged data may remain before the connection is closed.
-        - **congestion_avoidance** (str): Congestion‑avoidance algorithm to use (e.g., ``Reno``, ``cubic`` or ``bbr``).
+        - **user_timeout** (int): Maximum time (seconds) that un‑acknowledged
+            data may remain before the connection is closed.
+        - **congestion_avoidance** (str): Congestion‑avoidance algorithm to use
+            (e.g., ``Reno``, ``cubic`` or ``bbr``).
         - **tcp_maxseg** (int): Maximum segment size for outgoing TCP packets.
         - **tcp_quickack** (bool): Enable or disable the “quick‑ack” feature.
-        - **tcp_syncnt** (int): Number of SYN retransmissions TCP may perform before aborting the connection attempt.
+        - **tcp_syncnt** (int): Number of SYN retransmissions TCP may perform
+            before aborting the connection attempt.
     """
 
     INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "TCPOption"]] = {}
@@ -235,7 +258,10 @@ class TCPOption(FlyncBaseModel):
                 validated_tcp_profiles.append(profile)
             except (ValueError, ValidationError) as e:
                 logger.warning(
-                    f"{color.ORANGE.value} Validation error in TCP Profile, not added to the config {e}. {color.RESET.value}"
+                    f"{color.ORANGE.value} "
+                    f"Validation error in TCP Profile, "
+                    f"not added to the config {e}. "
+                    f"{color.RESET.value}"
                 )
         logger.info("Successfully loaded TCP profiles")
         return validated_tcp_profiles
@@ -246,7 +272,8 @@ class UDPOption(FlyncBaseModel):
     UDP options that can be enabled for a connection.
 
     **Parameters**
-        - **udp_cork** (bool): Enables buffering of UDP messages before they are sent.
+        - **udp_cork** (bool): Enables buffering of UDP messages before
+            they are sent.
     """
 
     # To add more parameters in the future.
@@ -259,7 +286,8 @@ class SocketTCP(Socket):
 
     **Parameters**
         - **tcp_profile** (int):
-        The unique identifier of the TCP profile whose options are applied to the socket.
+            The unique identifier of the TCP profile whose options are applied
+            to the socket.
     """
 
     protocol: typing.Literal["tcp"] = pydantic.Field(default="tcp")
@@ -270,11 +298,12 @@ class SocketTCP(Socket):
         for deployment in self.deployments:
 
             if (
-                deployment.deployment_type == "someip"
-                and deployment.find_service_multicast is not None
+                    deployment.deployment_type == "someip"
+                    and deployment.find_service_multicast is not None
             ):
                 raise ValueError(
-                    f"TCP Socket cannot have a multicast endpoint. Socket {self.name} "
+                    f"TCP Socket cannot have a multicast endpoint. "
+                    f"Socket {self.name} "
                 )
         return self
 
@@ -285,7 +314,8 @@ class SocketTCP(Socket):
         tcp_profile_no = value
 
         tcp = TCPOption.INSTANCES.get((tcp_profile_no))
-        assert tcp, f'did not find a TCP profile matching the provided key "{value}"'
+        assert tcp, (f'did not find a TCP profile matching the provided '
+                     f'key "{value}"')
         return value
 
 

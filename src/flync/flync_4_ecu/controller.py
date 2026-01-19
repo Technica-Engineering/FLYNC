@@ -3,7 +3,6 @@ Base classes for configuration of any controller inside an ECU.
 """
 
 import logging
-import re
 import typing
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
@@ -17,7 +16,8 @@ import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
-from flync.flync_4_fdn.comm_gateway import CAN2EthGatewayEntry, Eth2CANGatewayEntry
+from flync.flync_4_fdn.comm_gateway import CAN2EthGatewayEntry, \
+    Eth2CANGatewayEntry
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
@@ -27,7 +27,8 @@ from flync.flync_4_metadata.metadata import ControllerMetadata
 
 
 @register_flync_model(
-    pattern="*ecus/*/controllers/*", multiple=True, yaml_key="virtual_interfaces"
+    pattern="*ecus/*/controllers/*", multiple=True,
+    yaml_key="virtual_interfaces"
 )
 class VirtualControllerInterface(FlyncBaseModel):
     """
@@ -36,13 +37,19 @@ class VirtualControllerInterface(FlyncBaseModel):
     **Parameters**:
         - **name** (str): Name of the virtual interface.
         - **vlanid** (int): VLAN ID (0-4095).
-        - **addresses** (List[:class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` | :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`]): List of assigned IPv4/IPv6 entries.
-        - **multicast** (List[:class:`IPv4Address` | :class:`Ipv6Address` | str] | None): List of allowed multicast addresses.
+        - **addresses** (List[
+            :class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` |
+            :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`]):
+            List of assigned IPv4/IPv6 entries.
+        - **multicast** (List[:class:`IPv4Address` | :
+            class:`Ipv6Address` | str] | None):
+            List of allowed multicast addresses.
     """
 
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
+    addresses: List[
+        Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
     multicast: Annotated[
         Optional[List[Union[IPvAnyAddress, MacAddress]]],
         pydantic.AfterValidator(common_validators.validate_multicast_list),
@@ -54,24 +61,47 @@ class VirtualControllerInterface(FlyncBaseModel):
 )
 class ControllerInterface(FlyncBaseModel, UniqueName):
     """
-    Represents a physical controller interface including virtual interfaces and optional PTP configuration.
+    Represents a physical controller interface including virtual interfaces
+    and optional PTP configuration.
 
     **Parameters**:
         - **name** (str): Interface name.
         - **mac_address** (str): MAC address in standard format.
-        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): MII configuration.
-        - **virtual_interfaces** (List[:class:`VirtualControllerInterface`]): Virtual interfaces configured on top of the physical controller interface.
-        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol configuration.
-        - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec configuration.
-        - **firewall** (:class:`~flync.flync_4_security.firewall.Firewall` | None): Firewall configuration for the interface.
-        - **htb** (:class:`~flync.flync_4_qos.HTBInstance` | None): HTB configuration.
-        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): stream-based IEEE802.1Qci configuration
-        - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on interface egress queues.
-        - **vsm_master** (bool | None): Flag indicating whether the interface acts as a Vehicle State Manager master.
+        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
+            :class:`~flync.flync_4_ecu.phy.Rmii` |
+            :class:`~flync.flync_4_ecu.phy.Sgmii` |
+            :class:`~flync.flync_4_ecu.phy.Rgmii` | None):
+            MII configuration.
+        - **virtual_interfaces** (List[
+            :class:`VirtualControllerInterface`]):
+            Virtual interfaces configured on top of the physical
+            controller interface.
+        - **ptp_config** (
+            :class:`~flync.flync_4_tsn.timesync.PtpConfig` |
+            None): Precision Time Protocol configuration.
+        - **macsec_config** (
+            :class:`~flync.flync_4_security.macsec.MacsecConfig` |
+            None): MACsec configuration.
+        - **firewall** (
+            :class:`~flync.flync_4_security.firewall.Firewall` |
+            None): Firewall configuration for the interface.
+        - **htb** (:class:`~flync.flync_4_qos.HTBInstance` |
+            None): HTB configuration.
+        - **ingress_streams** (List[
+            :class:`~flync.flync_4_tsn.qos.Stream`] | None):
+            stream-based IEEE802.1Qci configuration
+        - **traffic_classes** (List[
+            :class:`~flync.flync_4_tsn.qos.TrafficClass`] |
+            None): traffic class definition and traffic shaping configuration
+            on interface egress queues.
+        - **vsm_master** (bool | None):
+            Flag indicating whether the interface acts as a
+            Vehicle State Manager master.
     """
 
     _type: Literal["controller_interface"] = PrivateAttr()
-    _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(default={})
+    _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(
+        default={})
     name: str
     mac_address: MacAddress
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
@@ -99,18 +129,20 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         if "macsec_config" in value and value["macsec_config"] is not None:
 
             if (
-                value["macsec_config"]["mka_enabled"] == False
-                and value["macsec_config"]["macsec_mode"] != "disabled"
+                    not value["macsec_config"]["mka_enabled"]
+                    and value["macsec_config"]["macsec_mode"] != "disabled"
             ):
                 raise ValueError(
-                    f" If MKA enabled is false, macsec mode should be disabled.{value['name']}"
+                    f"If MKA enabled is false, "
+                    f"macsec mode should be disabled.{value['name']}"
                 )
             if (
-                value["macsec_config"]["life_time"]
-                < value["macsec_config"]["hello_time"]
+                    value["macsec_config"]["life_time"]
+                    < value["macsec_config"]["hello_time"]
             ):
                 raise ValueError(
-                    f" Life time should be greater than hello time. {value['name']}"
+                    f"Life time should be greater than hello time. "
+                    f"{value['name']}"
                 )
         return value
 
@@ -134,7 +166,8 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
             for interface in ctrl.interfaces:
                 if interface.name == self.name:
                     return ctrl
-        raise ValueError("Fatal Error: The interface is not a part of any controller")
+        raise ValueError("Fatal Error: "
+                         "The interface is not a part of any controller")
 
     def get_connected_components(self, flync):
         """
@@ -143,30 +176,32 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
-                    connection.root.type == "ecu_port_to_controller_interface"
-                    and connection.root.iface_name == self.name
+                        connection.root.type
+                        == "ecu_port_to_controller_interface"
+                        and connection.root.iface_name == self.name
                 ):
                     return connection.root._ecu_port
                 elif (
-                    connection.root.type == "switch_port_to_controller_interface"
-                    and connection.root.iface_name == self.name
+                        connection.root.type
+                        == "switch_port_to_controller_interface"
+                        and connection.root.iface_name == self.name
                 ):
                     return connection.root._ecu_switch_port
                 elif (
-                    connection.root.type
-                    == "controller_interface_to_controller_interface"
-                    and connection.root.ecu_iface1_name == self.name
+                        connection.root.type
+                        == "controller_interface_to_controller_interface"
+                        and connection.root.ecu_iface1_name == self.name
                 ):
                     return connection.root._ecu_iface2
                 elif (
-                    connection.root.type
-                    == "controller_interface_to_controller_interface"
-                    and connection.root.ecu_iface2_name == self.name
+                        connection.root.type
+                        == "controller_interface_to_controller_interface"
+                        and connection.root.ecu_iface2_name == self.name
                 ):
                     return connection.root._ecu_iface1
                 else:
                     continue
-        #### can an interface be there without being connected to anything???????
+        # TODO can an interface be there without being connected to anything?
         return None
 
     def get_other_interfaces(self, flync):
@@ -183,7 +218,8 @@ class Controller(FlyncBaseModel, UniqueName):
 
     **Parameters**:
         - **name** (str): Name of the controller.
-        - **interfaces** (List[:class:`ControllerInterface`]): List of physical interfaces of the controller.
+        - **interfaces** (List[:class:`ControllerInterface`]):
+            List of physical interfaces of the controller.
     """
 
     INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
@@ -220,7 +256,8 @@ class Controller(FlyncBaseModel, UniqueName):
                 for virtual_interface in interface.virtual_interfaces:
                     if virtual_interface.vlanid in all_vlans:
                         raise ValueError(
-                            f"VLAN with ID {virtual_interface.vlanid} already exists"
+                            f"VLAN with ID {virtual_interface.vlanid} "
+                            f"already exists"
                         )
                     all_vlans.append(virtual_interface.vlanid)
         return self
@@ -244,13 +281,18 @@ class Controller(FlyncBaseModel, UniqueName):
                             value = getattr(ingress_stream, "ipv")
                             if value is not None:
                                 raise ValueError(
-                                    f"ingress stream {ingress_stream.name} at the controller interface {interface.name} should not have an ipv value."
+                                    f"ingress stream {ingress_stream.name} "
+                                    f"at the controller interface "
+                                    f"{interface.name} should not have "
+                                    f"an ipv value."
                                 )
                         if hasattr(ingress_stream, "ats"):
                             value = getattr(ingress_stream, "ipv")
                             if value is not None:
                                 raise ValueError(
-                                    f"ingress stream {ingress_stream} at the controller interface {interface.name} should not have an ats value"
+                                    f"ingress stream {ingress_stream} at the "
+                                    f"controller interface {interface.name} "
+                                    f"should not have an ats value"
                                 )
         return self
 

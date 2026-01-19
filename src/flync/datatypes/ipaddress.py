@@ -1,9 +1,6 @@
 import pydantic
-from pydantic import model_validator
 from flync.base_model import FlyncBaseModel
 from ipaddress import IPv4Address, IPv6Address
-from typing import List, Optional, Union, Dict
-import typing
 
 
 class Ipv4AddressEntry(FlyncBaseModel):

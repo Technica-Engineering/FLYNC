@@ -1,7 +1,7 @@
 import pydantic
 from typing import Optional
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_signal.pdu_types import *
+from flync.flync_4_signal.pdu_types import Pdu
 
 
 class PduInstance(FlyncBaseModel):
@@ -13,9 +13,16 @@ class PduInstance(FlyncBaseModel):
     container PDUs, and signal/PDU placement modeling.
 
     **Parameters**:
-        - **pdu** (:class:`~flync.flync_4_signal.pdu_types.StandardPdu` | :class:`~flync.flync_4_signal.pdu_types.E2EPdu` | :class:`~flync.flync_4_signal.pdu_types.SecuredPdu` | :class:`~flync.flync_4_signal.pdu_types.MultiplexedPdu` | :class:`~flync.flync_4_signal.pdu_types.ContainerPdu`): The PDU being instantiated.
-        - **bit_position** (int | None): Optional bit offset where this PDU begins.
-        - **update_bit_position** (int | None): Optional bit position for an update bit.
+        - **pdu** (:class:`~flync.flync_4_signal.pdu_types.StandardPdu` |
+            :class:`~flync.flync_4_signal.pdu_types.E2EPdu` |
+            :class:`~flync.flync_4_signal.pdu_types.SecuredPdu` |
+            :class:`~flync.flync_4_signal.pdu_types.MultiplexedPdu` |
+            :class:`~flync.flync_4_signal.pdu_types.ContainerPdu`):
+            The PDU being instantiated.
+        - **bit_position** (int | None):
+            Optional bit offset where this PDU begins.
+        - **update_bit_position** (int | None):
+            Optional bit position for an update bit.
     """
 
     pdu: int = pydantic.Field()
@@ -27,5 +34,6 @@ class PduInstance(FlyncBaseModel):
 
         pdu_id = value
         pdu = Pdu.INSTANCES.get(pdu_id)
-        assert pdu, f'did not find a pdu definition matching the provided id "{pdu_id}"'
+        assert pdu, (f'did not find a pdu definition matching the '
+                     f'provided id "{pdu_id}"')
         return pdu

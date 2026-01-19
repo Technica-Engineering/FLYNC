@@ -92,11 +92,13 @@ class Rmii(FlyncBaseModel):
 
 class Sgmii(FlyncBaseModel):
     """
-    Represents a Serial Gigabit Media Independent Interface (SGMII or SGMII+) configuration.
+    Represents a Serial Gigabit Media Independent Interface (SGMII or SGMII+)
+    configuration.
 
     **Description**:
         - **type** ("sgmii"): Interface type, fixed to "sgmii".
-        - **speed** (10 | 100 | 1000 | 2500): Supported speed, default to 1000 (Mbps).
+        - **speed** (10 | 100 | 1000 | 2500): Supported speed,
+            default to 1000 (Mbps).
         - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
     """
 
@@ -107,7 +109,8 @@ class Sgmii(FlyncBaseModel):
 
 class Rgmii(FlyncBaseModel):
     """
-    Represents a Reduced Gigabit Media Independent Interface (RGMII) configuration.
+    Represents a Reduced Gigabit Media Independent Interface (RGMII)
+    configuration.
 
     **Description**:
         - **type** ("rgmii"): Interface type, fixed to "rgmii".

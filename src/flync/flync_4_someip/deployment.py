@@ -1,8 +1,8 @@
 """
-this module contains the neccessary datastructures to model a SOME/IP deployment.
+this module contains the neccessary datastructures to model a
+SOME/IP deployment.
 """
 
-import re
 import abc
 import typing
 import pydantic
@@ -24,7 +24,8 @@ class _Layer4Endpoint(FlyncDocument):
     """
 
     protocol: typing.Literal["UDP", "TCP"] = "UDP"
-    port: typing.Annotated[int, pydantic.Field(gt=0, le=65535)] = pydantic.Field(
+    port: typing.Annotated[
+        int, pydantic.Field(gt=0, le=65535)] = pydantic.Field(
         description="the l4-port"
     )
 
@@ -36,7 +37,8 @@ class BaseUDPDeployment(_Layer4Endpoint):
 
 
 class UDPDeployment(BaseUDPDeployment):
-    """Allows deploying a SOME/IP service onto a UDP-endpoint (including multicast)"""
+    """Allows deploying a SOME/IP service onto a UDP-endpoint
+        (including multicast)"""
 
     multicast: typing.Optional["MulticastEndpoint"] = pydantic.Field(
         description="multicast configuration for this endpoint", default=None
@@ -59,7 +61,8 @@ class MulticastEndpoint(BaseUDPDeployment):
     :type Layer4Endpoint: [type]
     """
 
-    ip_address: pydantic.IPvAnyAddress = pydantic.Field(description="the ip_address")
+    ip_address: pydantic.IPvAnyAddress = pydantic.Field(
+        description="the ip_address")
 
     @pydantic.field_validator("ip_address", mode="after")
     @classmethod
@@ -69,7 +72,8 @@ class MulticastEndpoint(BaseUDPDeployment):
 
 
 class SomeIpServiceDeployment(FlyncDocument):
-    """SomeIpServiceDeployment Create a service deployment that will be used for provided service.
+    """SomeIpServiceDeployment Create a service deployment that will be used
+        for provided service.
 
     [extended_summary]
 
@@ -82,14 +86,16 @@ class SomeIpServiceDeployment(FlyncDocument):
 
     service: typing.Annotated[
         int,
-        pydantic.BeforeValidator(lambda v: int(v, 16) if isinstance(v, str) else v),
+        pydantic.BeforeValidator(
+            lambda v: int(v, 16) if isinstance(v, str) else v),
         pydantic.Field(gt=0, strict=True),
         pydantic.PlainSerializer(hex, return_type=int),
     ] = pydantic.Field(description="identifies the service")
     instance_id: typing.Annotated[int, pydantic.Field(gt=0, lt=0xFFFF)] = (
         pydantic.Field(description="The id of the service instance")
     )
-    find_service_multicast: typing.Optional[MulticastEndpoint] = pydantic.Field(
+    find_service_multicast: typing.Optional[
+        MulticastEndpoint] = pydantic.Field(
         description="a multicast endpoint", default=None
     )
     someip_timings_profile: int = pydantic.Field(
@@ -103,30 +109,31 @@ class SomeIpServiceDeployment(FlyncDocument):
     # @pydantic.model_validator(mode="before")
     # @staticmethod
     # def either_udp_or_tcp_endpoint(val: typing.Dict[str, typing.Any]):
-    #     assert val.get("udp_endpoint") or val.get("tcp_endpoint"), 'must at least define one endpoint type'
+    #     assert val.get("udp_endpoint") or val.get("tcp_endpoint"),
+    #     'must at least define one endpoint type'
     #     return val
 
     @pydantic.field_validator("service", mode="after")
     @classmethod
     def _lookup_service_from_id(cls, value):
-
         service_id = value
 
         service = ServiceInterface.INSTANCES.get((service_id))
         assert (
             service
-        ), f'did not find a service definition matching the provided key "{value}"'
+        ), ('did not find a service definition matching the provided '
+            f'key "{value}"')
         return service
 
     @pydantic.field_validator("someip_timings_profile", mode="after")
     @classmethod
     def _lookup_some_ip_timing_profile_from_id(cls, value):
-
         profile_id = value
         time_domain = SomeIPTimings.INSTANCES.get((profile_id))
         assert (
             time_domain
-        ), f'did not find a Some/IP timings profile with the provided key "{value}"'
+        ), ('did not find a Some/IP timings profile with the provided '
+            f'key "{value}"')
         return value
 
     @pydantic.field_serializer("service")
@@ -135,7 +142,8 @@ class SomeIpServiceDeployment(FlyncDocument):
 
 
 class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
-    """Defines the consumer of a SOME/IP service instance (like subscribing & calling methods).
+    """Defines the consumer of a SOME/IP service instance
+        (like subscribing & calling methods).
 
     Args:
         SomeIpServiceDeployment ([type]): [description]
@@ -143,7 +151,7 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
 
     type: typing.Literal["consumer"] = "consumer"
     deployment_type: typing.Literal["someip"] = "someip"
-    
+
     def model_post_init(self, __context):
         return super().model_post_init(__context)
 
@@ -152,7 +160,8 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
 
 
 class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
-    """Defines the provider of a SOME/IP service instance (like offering & sending responses, events).
+    """Defines the provider of a SOME/IP service instance
+        (like offering & sending responses, events).
 
     Args:
         SomeIpServiceDeployment ([type]): [description]

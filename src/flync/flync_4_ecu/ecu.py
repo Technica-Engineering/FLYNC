@@ -21,17 +21,27 @@ def RESET_unique_name_cache():
     ControllerInterface.NAMES = set()
     SwitchPort.NAMES = set()
 
+
 class Ecu(FlyncBaseModel, UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 
     **Parameters**:
         - **name** (str): Name of the ECU.
-        - **ports** (List[:class:`~flync.flync_4_ecu.port.EcuPort`]): List of physical ECU ports. Must include at least one.
-        - **controllers** (List[:class:`~flync.flync_4_ecu.controller.Controller`]): List of controllers associated with this ECU.
-        - **switches** (List[:class:`~flync.flync_4_ecu.switch.Switch`] | None): List of switches integrated within the ECU.
-        - **topology** (:class:`~flync.flync_4_ecu.internal_topology.InternalTopology`): Internal topology definition connecting the components of the ECU.
-        - **info** (:class:`~flync.flync_4_metadata.info.Information`): Metadata information of the ECU.
+        - **ports** (List[:class:`~flync.flync_4_ecu.port.EcuPort`]):
+            List of physical ECU ports. Must include at least one.
+        - **controllers** (List[
+            :class:`~flync.flync_4_ecu.controller.Controller`]):
+            List of controllers associated with this ECU.
+        - **switches** (List[
+            :class:`~flync.flync_4_ecu.switch.Switch`] |
+            None): List of switches integrated within the ECU.
+        - **topology** (
+            :class:`~flync.flync_4_ecu.internal_topology.InternalTopology`):
+            Internal topology definition connecting the components of the ECU.
+        - **info** (
+            :class:`~flync.flync_4_metadata.info.Information`):
+            Metadata information of the ECU.
     """
 
     name: str
@@ -51,7 +61,9 @@ class Ecu(FlyncBaseModel, UniqueName):
                         for address in virtual_interface.addresses:
                             if address.address in ip_list:
                                 raise ValueError(
-                                    f"The ip address {address.address} has already been defined and is being repeated"
+                                    f"The ip address {address.address} "
+                                    f"has already been defined and "
+                                    f"is being repeated"
                                 )
                             ip_list.append(address.address)
 
@@ -82,31 +94,41 @@ class Ecu(FlyncBaseModel, UniqueName):
         logger.info(f"Loading ECU: {ecu_name}")
         logger.info(f"Checking directory: {ecu_path.resolve()}")
         logger.info(
-            f"Controllers: {controllers_path.resolve()} (Exists? {controllers_path.exists()})"
+            f"Controllers: {controllers_path.resolve()} "
+            f"(Exists? {controllers_path.exists()})"
         )
         logger.info(
-            f"Ports: {ecu_ports_path.resolve()} (Exists? {ecu_ports_path.exists()})"
+            f"Ports: {ecu_ports_path.resolve()} "
+            f"(Exists? {ecu_ports_path.exists()})"
         )
         logger.info(
-            f"Switches: {switches_path.resolve()} (Exists? {switches_path.exists()})"
+            f"Switches: {switches_path.resolve()} "
+            f"(Exists? {switches_path.exists()})"
         )
         logger.info(
-            f"Internal Topology: {int_topology_path.resolve()} (Exists? {int_topology_path.exists()})"
+            f"Internal Topology: {int_topology_path.resolve()} "
+            f"(Exists? {int_topology_path.exists()})"
         )
         logger.info(
-            f"Sockets: {path_sockets.resolve()} (Exists? {path_sockets.exists()})"
+            f"Sockets: {path_sockets.resolve()} "
+            f"(Exists? {path_sockets.exists()})"
         )
         logger.info(
-            f"Metadata: {metadata_path.resolve()} (Exists? {metadata_path.exists()})"
+            f"Metadata: {metadata_path.resolve()} "
+            f"(Exists? {metadata_path.exists()})"
         )
-        # Parse ECU Ports (Single File Expected) #FIXME Why is this a comment and not a validation rule??
+        # FIXME Why is this a comment and not a validation rule??
+        # Parse ECU Ports (Single File Expected)
         ecu_ports = []
         if ecu_ports_path.exists():
             try:
                 ecu_ports = EcuPort.load_from_folder(ecu_ports_path)
             except (ValueError, ValidationError) as e:
-                raise ValueError(  # FIXME should be raised in component validation
-                    f"{color.YELLOW.value} Validation error in ECU Ports of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                # FIXME should be raised in component validation
+                raise ValueError(
+                    f"{color.YELLOW.value} Validation error in ECU Ports of "
+                    f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
+                    f"{color.RESET.value}"
                 )
 
         switches = []
@@ -118,11 +140,16 @@ class Ecu(FlyncBaseModel, UniqueName):
                     try:
                         switches.append(Switch.load_from_folder(f))
                     except (ValueError, ValidationError) as e:
-                        raise ValueError(  # FIXME should be raised in component validation
-                            f"{color.YELLOW.value} Validation error in Switches of {Path(f).name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                        # FIXME should be raised in component validation
+                        raise ValueError(
+                            f"{color.YELLOW.value} "
+                            f"Validation error in Switches of {Path(f).name}. "
+                            f"Cannot Parse the ECU further: {e} "
+                            f"{color.RESET.value}"
                         )
 
-        # Parse Internal Topology (Single File Expected)  #FIXME Why is this a comment and not a validation rule??
+        # FIXME Why is this a comment and not a validation rule??
+        # Parse Internal Topology (Single File Expected)
         int_topology = None
         if int_topology_path.exists():
             yaml_files = utils.get_yaml_paths(int_topology_path)
@@ -130,7 +157,11 @@ class Ecu(FlyncBaseModel, UniqueName):
                 int_topology = InternalTopology.load_from_folder(yaml_files)
             except (ValueError, ValidationError) as e:
                 raise ValueError(
-                    f"{color.YELLOW.value} Validation error in internal topology of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                    f"{color.YELLOW.value} "
+                    f"Validation error in internal topology of "
+                    f"{ecu_path.name}."
+                    f"Cannot Parse the ECU further: {e} "
+                    f"{color.RESET.value}"
                 )
 
         # Parse Controllers (Multiple Files Possible)
@@ -143,8 +174,13 @@ class Ecu(FlyncBaseModel, UniqueName):
                     try:
                         controllers.append(Controller.load_from_folder(f))
                     except (ValueError, ValidationError) as e:
-                        raise ValueError(  # FIXME should be raised in component validation
-                            f"{color.YELLOW.value} Validation error in Controller {Path(f).name} of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                        # FIXME should be raised in component validation
+                        raise ValueError(
+                            f"{color.YELLOW.value} "
+                            f"Validation error in Controller {Path(f).name} "
+                            f"of {ecu_path.name}. "
+                            f"Cannot Parse the ECU further: {e} "
+                            f"{color.RESET.value}"
                         )
         # Parse Sockets (Multiple Files Possible)
         sockets = []
@@ -155,8 +191,12 @@ class Ecu(FlyncBaseModel, UniqueName):
                 try:
                     sockets = Socket.load_from_folder(yaml_files)
                 except (ValueError, ValidationError) as e:
-                    raise ValueError(  # FIXME should be raised in component validation
-                        f"{color.YELLOW.value} Validation error in the sockets of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                    # FIXME should be raised in component validation
+                    raise ValueError(
+                        f"{color.YELLOW.value} "
+                        f"Validation error in the sockets of {ecu_path.name}. "
+                        f"Cannot Parse the ECU further: {e} "
+                        f"{color.RESET.value}"
                     )
 
         # Parse metadata
@@ -169,7 +209,9 @@ class Ecu(FlyncBaseModel, UniqueName):
                 metadata = EcuMetadata.load_from_folder(yaml_files)
             except (ValueError, ValidationError) as e:
                 raise ValueError(
-                    f"{color.YELLOW.value} Validation error in Metadata of {ecu_path.name}. Cannot Parse the ECU further: {e}  {color.RESET.value}"
+                    f"{color.YELLOW.value} Validation error in Metadata of "
+                    f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
+                    f"{color.RESET.value}"
                 )
 
         ecu = cls.model_validate(

@@ -1,4 +1,4 @@
-import logging
+# import logging
 import typing
 from typing import List, Optional
 
@@ -6,9 +6,9 @@ import pydantic
 from pydantic import Field
 import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_signal.pdu_types import *
 from flync.helper_models import UniqueName
 from flync.flync_4_metadata.metadata import PduMetadata
+
 
 class EventTiming(FlyncBaseModel):
     """
@@ -19,8 +19,10 @@ class EventTiming(FlyncBaseModel):
     corresponds to AUTOSAR event-based triggering conditions.
 
     **Parameters**:
-        - **final_repetitions** (int): Number of repetitions after an event is triggered.
-        - **repeating_time_range** (float): Time interval (in seconds) between repetitions.
+        - **final_repetitions** (int):
+            Number of repetitions after an event is triggered.
+        - **repeating_time_range** (float):
+            Time interval (in seconds) between repetitions.
     """
 
     final_repetitions: int = pydantic.Field(default=0)
@@ -36,9 +38,12 @@ class CyclicTiming(FlyncBaseModel):
     behavior.
 
     **Parameters**:
-        - **cycle** (float): Base cycle time in seconds for the cyclic transmission.
-        - **max_value** (float | None): Optional maximum allowed cycle time.
-        - **min_value** (float | None): Optional minimum allowed cycle time.
+        - **cycle** (float):
+            Base cycle time in seconds for the cyclic transmission.
+        - **max_value** (float | None):
+            Optional maximum allowed cycle time.
+        - **min_value** (float | None):
+            Optional minimum allowed cycle time.
     """
 
     cycle: float
@@ -52,12 +57,16 @@ class PduTiming(FlyncBaseModel):
 
     Contains the complete timing configuration for a PDU, including debounce
     timing, cyclic transmission schedules, and event-based timing behaviors.
-    This unifies the PDU's timing specification across triggered and cyclic modes.
+    This unifies the PDU's timing specification across triggered and cyclic
+    modes.
 
     **Parameters**:
-        - **debounce_time** (float | None): Optional debounce delay before transmission occurs.
-        - **cyclic_timings** (List[:class:`CyclicTiming`]): List of cyclic timing configurations.
-        - **event_timings** (List[:class:`EventTiming`]): List of event-driven timing configurations.
+        - **debounce_time** (float | None):
+            Optional debounce delay before transmission occurs.
+        - **cyclic_timings** (List[:class:`CyclicTiming`]):
+            List of cyclic timing configurations.
+        - **event_timings** (List[:class:`EventTiming`]):
+            List of event-driven timing configurations.
     """
 
     debounce_time: Optional[float] = pydantic.Field(default=None)
@@ -75,10 +84,14 @@ class Pdu(FlyncBaseModel, UniqueName):
     Standard, E2E, Secured, Multiplexed, or Container PDU types.
 
     **Parameters**:
-        - **name** (str): Name of the PDU (unique).
-        - **length** (int): Length of the PDU in bytes.
-        - **description** (str | None): Optional description of the PDU.
-        - **timing** (:class:`PduTiming`): Timing configuration (cyclic/event/debounce).
+        - **name** (str):
+            Name of the PDU (unique).
+        - **length** (int):
+            Length of the PDU in bytes.
+        - **description** (str | None):
+            Optional description of the PDU.
+        - **timing** (:class:`PduTiming`):
+            Timing configuration (cyclic/event/debounce).
     """
 
     INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "Pdu"]] = {}
@@ -88,12 +101,12 @@ class Pdu(FlyncBaseModel, UniqueName):
     description: Optional[str] = pydantic.Field(default=None)
     timing: Optional[PduTiming] = pydantic.Field(default=None)
     meta: PduMetadata = Field()
-    
+
     def model_post_init(self, __context):
         self.INSTANCES[(self.id)] = self
         return super().model_post_init(__context)
 
     @classmethod
     def load_from_folder(cls, pdu_file):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         return utils.read_yaml(pdu_file)

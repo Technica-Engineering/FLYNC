@@ -9,7 +9,8 @@ from flync.flync_4_safety.e2e import E2EInformation
 
 class Signal(FlyncBaseModel, UniqueName):
     """
-    Logical or physical data element transmitted within a communication message.
+    Logical or physical data element transmitted within a communication
+    message.
 
     Represents a single signal within a PDU, including its bit-level placement,
     data type, scaling, offset, and physical limits. Used as the fundamental
@@ -21,18 +22,30 @@ class Signal(FlyncBaseModel, UniqueName):
     omitted depending on the protocol.
 
     **Parameters**:
-        - **name** (str): Unique name of the signal.
-        - **description** (str | None): Optional textual description of the signal.
-        - **bit_length** (int): Length of the signal in bits.
-        - **base_data_type** (list) : List of base data types (e.g., ["UINT8"]).
-        - **endianness** ("little" | "big"): Byte order used for this signal ("little" or "big").
-        - **scale** (float | None): Optional scaling factor applied to the raw signal value.
-        - **offset** (float | None): Optional offset applied to the scaled value.
-        - **lower_limit** (float | None): Optional minimum physical value of the signal.
-        - **upper_limit** (float | None): Optional maximum physical value of the signal.
-        - **unit** (str | None): Optional unit string (e.g., "km/h", "°C").
-        - **compu_methods** (str): Reference to the computation method (conversion method).
-        - **initial_value** (float | int | bytes | str | None): Optional initial value at startup.
+        - **name** (str):
+            Unique name of the signal.
+        - **description** (str | None):
+            Optional textual description of the signal.
+        - **bit_length** (int):
+            Length of the signal in bits.
+        - **base_data_type** (list) :
+            List of base data types (e.g., ["UINT8"]).
+        - **endianness** ("little" | "big"):
+            Byte order used for this signal ("little" or "big").
+        - **scale** (float | None):
+            Optional scaling factor applied to the raw signal value.
+        - **offset** (float | None):
+            Optional offset applied to the scaled value.
+        - **lower_limit** (float | None):
+            Optional minimum physical value of the signal.
+        - **upper_limit** (float | None):
+            Optional maximum physical value of the signal.
+        - **unit** (str | None):
+            Optional unit string (e.g., "km/h", "°C").
+        - **compu_methods** (str):
+            Reference to the computation method (conversion method).
+        - **initial_value** (float | int | bytes | str | None):
+            Optional initial value at startup.
     """
 
     name: str
@@ -59,7 +72,8 @@ class Signal(FlyncBaseModel, UniqueName):
     upper_limit: Optional[float] = Field(default=None)
     unit: Optional[str] = Field()  # inside compu method
     compu_methods: str
-    initial_value: Optional[Union[float, int, bytes, str]] = Field(default=None)
+    initial_value: Optional[Union[float, int,
+                                  bytes, str]] = Field(default=None)
 
 
 class SignalInstance(FlyncBaseModel):
@@ -70,14 +84,18 @@ class SignalInstance(FlyncBaseModel):
     its bit offset and optional update indication bit.
 
     **Parameters**:
-        - **signal** (:class:`Signal`): Reference to the Signal definition.
-        - **bit_position** (int | None): Optional bit offset in the PDU for this signal instance.
-        - **update_indication_bit_position** (int | None): Optional bit position used to indicate updates.
+        - **signal** (:class:`Signal`):
+            Reference to the Signal definition.
+        - **bit_position** (int | None):
+            Optional bit offset in the PDU for this signal instance.
+        - **update_indication_bit_position** (int | None):
+            Optional bit position used to indicate updates.
     """
 
     signal: Signal
     bit_position: Optional[int] = pydantic.Field(default=None)
-    update_indication_bit_position: Optional[int] = pydantic.Field(default=None)
+    update_indication_bit_position: Optional[int] = pydantic.Field(
+        default=None)
 
 
 class SignalGroup(FlyncBaseModel, UniqueName):
@@ -89,10 +107,15 @@ class SignalGroup(FlyncBaseModel, UniqueName):
     or E2E protection.
 
     **Parameters**:
-        - **name** (str): Unique name of the signal group.
-        - **description** (str | None): Optional textual description of the group.
-        - **e2e_config** (:class:`~flync.flync_4_safety.e2e.E2EInformation` | None): Optional reference to the E2E configuration profile applied.
-        - **signals** (List[:class:`Signal`]): List of Signal objects contained in the group.
+        - **name** (str):
+            Unique name of the signal group.
+        - **description** (str | None):
+            Optional textual description of the group.
+        - **e2e_config** (:class:`~flync.flync_4_safety.e2e.E2EInformation` |
+            None):
+            Optional reference to the E2E configuration profile applied.
+        - **signals** (List[:class:`Signal`]):
+            List of Signal objects contained in the group.
     """
 
     name: str
@@ -110,11 +133,15 @@ class SignalGroupInstance(FlyncBaseModel):
     multiplexed PDUs.
 
     **Parameters**:
-        - **signal_group** (:class:`SignalGroup`): Reference to the SignalGroup definition.
-        - **bit_position** (int | None): Optional bit offset in the PDU for this group instance.
-        - **update_indication_bit_position** (int | None): Optional bit position used to indicate updates.
+        - **signal_group** (:class:`SignalGroup`):
+            Reference to the SignalGroup definition.
+        - **bit_position** (int | None):
+            Optional bit offset in the PDU for this group instance.
+        - **update_indication_bit_position** (int | None):
+            Optional bit position used to indicate updates.
     """
 
     signal_group: SignalGroup
     bit_position: Optional[int] = pydantic.Field(default=None)
-    update_indication_bit_position: Optional[int] = pydantic.Field(default=None)
+    update_indication_bit_position: Optional[int] = pydantic.Field(
+        default=None)

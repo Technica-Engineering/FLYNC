@@ -1,6 +1,5 @@
 """defines the base class each datatype shares"""
 
-import abc
 import typing
 import pydantic
 from flync.base_model import FlyncBaseModel

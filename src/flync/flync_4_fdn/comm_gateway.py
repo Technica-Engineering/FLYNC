@@ -1,7 +1,5 @@
-import pydantic
 from typing import Literal
 from flync.base_model import FlyncBaseModel
-from flync.flync_4_signal.can import CANBus, CANFrame
 
 
 class CAN2EthGatewayEntry(FlyncBaseModel):
@@ -14,10 +12,14 @@ class CAN2EthGatewayEntry(FlyncBaseModel):
     to an Ethernet network.
 
     **Parameters**:
-        - **type** (Literal["can_to_eth"]): Literal identifier specifying a CAN-to-Ethernet gateway entry.
-        - **source_bus** (str): Identifier of the source CAN bus on which the frame is received.
-        - **source_frame_id** (int): CAN identifier of the source frame to be forwarded.
-        - **target_container_id** (int): Identifier of the target nPDU Ethernet container to which the frame is routed.
+        - **type** (Literal["can_to_eth"]): Literal identifier specifying a
+            CAN-to-Ethernet gateway entry.
+        - **source_bus** (str): Identifier of the source CAN bus on which the
+            frame is received.
+        - **source_frame_id** (int): CAN identifier of the source frame to be
+            forwarded.
+        - **target_container_id** (int): Identifier of the target nPDU
+            Ethernet container to which the frame is routed.
     """
 
     type: Literal["can_to_eth"] = "can_to_eth"
@@ -34,10 +36,14 @@ class Eth2CANGatewayEntry(FlyncBaseModel):
     container channel to a CAN frame transmitted on a specific CAN bus.
 
     **Parameters**:
-        - **type** (Literal["eth_to_can"]): Literal identifier specifying an Ethernet-to-CAN gateway entry.
-        - **source_container_id** (int): Identifier of the source nPDU Ethernet container from which data is received.
-        - **target_frame_id** (int): CAN identifier of the target frame to be transmitted.
-        - **target_bus** (str): Identifier of the target CAN bus on which the frame is sent.
+        - **type** (Literal["eth_to_can"]): Literal identifier specifying an
+            Ethernet-to-CAN gateway entry.
+        - **source_container_id** (int): Identifier of the source nPDU
+            Ethernet container from which data is received.
+        - **target_frame_id** (int): CAN identifier of the target frame to be
+            transmitted.
+        - **target_bus** (str): Identifier of the target CAN bus on which the
+            frame is sent.
     """
 
     type: Literal["eth_to_can"] = "eth_to_can"

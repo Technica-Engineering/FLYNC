@@ -10,8 +10,8 @@ import utils.base_utils as utils
 import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.controller import ControllerInterface
-from flync.flync_4_ecu.phy import *
-from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
+from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii, BaseT1, BaseT1S, \
+    BaseT
 from flync.flync_4_metadata.metadata import SwitchMetadata
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import FrameFilter, Stream, TrafficClass
@@ -19,26 +19,43 @@ from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
 
 
-@register_flync_model(pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports")
+@register_flync_model(pattern="*ecus/*/switches/*",
+                      multiple=True,
+                      yaml_key="ports")
 class SwitchPort(FlyncBaseModel, UniqueName):
     """
     Represents an Switch Port and its configuration.
 
     .. note::
 
-        In case of a switch port with an integrated PHY: :class:`~flync.flync_4_ecu.phy.Mii` shall be empty.
+        In case of a switch port with an integrated PHY:
+        :class:`~flync.flync_4_ecu.phy.Mii` shall be empty.
 
-        In case of a switch port without integrated PHY: :class:`~flync.flync_4_ecu.phy.Mii` shall be provided with a correct configuration.
+        In case of a switch port without integrated PHY:
+        :class:`~flync.flync_4_ecu.phy.Mii` shall be provided with a
+        correct configuration.
 
     **Parameters**:
         - **name** (str): Name of the Switch Port.
         - **silicon_port_no** (int): Silicon HW port number (vendor-specific).
-        - **default_vlan_id** (int): VLAN ID to be added to an untagged frame ingressing on the port.
-        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` | :class:`~flync.flync_4_ecu.phy.Rmii` | :class:`~flync.flync_4_ecu.phy.Sgmii` | :class:`~flync.flync_4_ecu.phy.Rgmii` | None): Media-Independent Interface configuration (e.g., MII or RMII).
-        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` | None): Precision Time Protocol configuration.
-        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] | None): stream-based IEEE802.1Qci configuration.
-        - **traffic_classes** (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None): traffic class definition and traffic shaping configuration on egress port queues.
-        - **macsec_config** (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None): MACsec port configuration.
+        - **default_vlan_id** (int): VLAN ID to be added to an untagged frame
+            ingressing on the port.
+        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
+            :class:`~flync.flync_4_ecu.phy.Rmii` |
+            :class:`~flync.flync_4_ecu.phy.Sgmii` |
+            :class:`~flync.flync_4_ecu.phy.Rgmii` | None):
+            Media-Independent Interface configuration (e.g., MII or RMII).
+        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` |
+        None): Precision Time Protocol configuration.
+        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] |
+        None): stream-based IEEE802.1Qci configuration.
+        - **traffic_classes**
+            (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None):
+            traffic class definition and traffic shaping configuration on
+            egress port queues.
+        - **macsec_config**
+            (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None):
+            MACsec port configuration.
     """
 
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
@@ -66,18 +83,20 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     def validate_macsec_config(cls, value):
         if "macsec_config" in value and value["macsec_config"] is not None:
             if (
-                value["macsec_config"]["mka_enabled"] == False
-                and value["macsec_config"]["macsec_mode"] != "disabled"
+                    not value["macsec_config"]["mka_enabled"]
+                    and value["macsec_config"]["macsec_mode"] != "disabled"
             ):
                 raise ValueError(
-                    f" If MKA enabled is false, macsec mode should be disabled.{value['name']}"
+                    f" If MKA enabled is false, macsec mode should be "
+                    f"disabled.{value['name']}"
                 )
             if (
-                value["macsec_config"]["life_time"]
-                < value["macsec_config"]["hello_time"]
+                    value["macsec_config"]["life_time"]
+                    < value["macsec_config"]["hello_time"]
             ):
                 raise ValueError(
-                    f" Life time should be greater than hello time. {value['name']}"
+                    f" Life time should be greater than hello time. "
+                    f"{value['name']}"
                 )
         return value
 
@@ -93,29 +112,30 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
-                    connection.root.type == "switch_port_to_controller_interface"
-                    and connection.root.ecu_switch_port_name == self.name
+                        connection.root.type ==
+                        "switch_port_to_controller_interface"
+                        and connection.root.ecu_switch_port_name == self.name
                 ):
                     return connection.root._iface
                 elif (
-                    connection.root.type == "switch_to_switch_same_ecu"
-                    and connection.root.switch2_port_name == self.name
+                        connection.root.type == "switch_to_switch_same_ecu"
+                        and connection.root.switch2_port_name == self.name
                 ):
                     return connection.root._ecu_switch_port
                 elif (
-                    connection.root.type == "switch_to_switch_same_ecu"
-                    and connection.root.ecu_switch_port_name == self.name
+                        connection.root.type == "switch_to_switch_same_ecu"
+                        and connection.root.ecu_switch_port_name == self.name
                 ):
                     return connection.root._switch2_port
 
                 elif (
-                    connection.root.type == "ecu_port_to_switch_port"
-                    and connection.root.switch_port_name == self.name
+                        connection.root.type == "ecu_port_to_switch_port"
+                        and connection.root.switch_port_name == self.name
                 ):
                     return connection.root._ecu_port
                 else:
                     continue
-        #### can an interface be there without being connected to anything???????
+        # TODO can an interface be there without being connected to anything?
         return None
 
     def get_switch(self, flync):
@@ -125,6 +145,9 @@ class SwitchPort(FlyncBaseModel, UniqueName):
                 for port in switch.ports:
                     if port.name == self.name:
                         return switch
+
+        # TODO check if this is correct
+        return None
 
     def get_multicast_connected_ports(self, address, switch):
 
@@ -141,13 +164,16 @@ class MulticastGroup(FlyncBaseModel):
     Represents a multicast group configuration.
 
     **Parameters**:
-        - **address** (:class:`IPv4Address` | :class:`IPv6Address`): The multicast address. Must be a valid MAC or IP multicast address.
-        - **ports** (List[str]): A list of switch port names that are part of the multicast group.
+        - **address** (:class:`IPv4Address` | :class:`IPv6Address`):
+            The multicast address. Must be a valid MAC or IP multicast address.
+        - **ports** (List[str]): A list of switch port names that are part of
+            the multicast group.
     """
 
     address: Annotated[
         IPvAnyAddress | MacAddress,
-        pydantic.AfterValidator(common_validators.validate_any_multicast_address),
+        pydantic.AfterValidator(
+            common_validators.validate_any_multicast_address),
     ]
     ports: List[str]
 
@@ -159,9 +185,12 @@ class VlanEntry(FlyncBaseModel):
     **Parameters**:
         - **name** (str): Human-readable name for the VLAN.
         - **id** (int): VLAN ID (0-4095).
-        - **default_priority** (int): Default frame priority for the VLAN (0-7).
-        - **ports** (List[str]): List of switch port names members of this VLAN.
-        - **multicast** (List[:class:`MulticastGroup`] | None): List of multicast group configurations associated with this VLAN.
+        - **default_priority** (int):
+            Default frame priority for the VLAN (0-7).
+        - **ports** (List[str]):
+            List of switch port names members of this VLAN.
+        - **multicast** (List[:class:`MulticastGroup`] | None):
+            List of multicast group configurations associated with this VLAN.
     """
 
     name: str
@@ -259,11 +288,12 @@ class TCAMRule(FlyncBaseModel):
     switch.
 
     **Parameters**:
-        - **match_filter** (:class:`~flync.flync_4_tsn.qos.FrameFilter`): Packet-matching filter used to
-          decide whether the rule applies.
+        - **match_filter** (:class:`~flync.flync_4_tsn.qos.FrameFilter`):
+          Packet-matching filter used to decide whether the rule applies.
         - **match_ports** (List[str]): Ports to which the rule is bound.
-        - **action** (List[:class:`Drop` | :class:`Mirror` | :class:`ForceEgress` |
-          :class:`VlanOverwrite` | :class:`RemoveVlan`]): One or more actions
+        - **action** (List[:class:`Drop` | :class:`Mirror` |
+          :class:`ForceEgress` | :class:`VlanOverwrite` |
+          :class:`RemoveVlan`]): One or more actions
           performed when the rule matches.  The ``type`` field of each action
           class acts as the discriminating key for Pydantic.
     """
@@ -272,13 +302,15 @@ class TCAMRule(FlyncBaseModel):
     name: str
     match_filter: FrameFilter
     match_ports: List[str]
-    action: List[(Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)] = (
+    action: List[
+        (Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)] = (
         pydantic.Field()
     )
 
     @model_validator(mode="after")
     def validate(self):
-        # Check if the lists of ports having drop, force_egress or mirror are mutually exclusive.
+        # Check if the lists of ports having drop,
+        # force_egress or mirror are mutually exclusive.
         drop_ports = []
         force_egress_ports = []
         mirror_ports = []
@@ -293,10 +325,13 @@ class TCAMRule(FlyncBaseModel):
 
         if len(all_ports) != len(set(all_ports)):
             raise ValueError(
-                f"list of ports having actions drop, force_egress and mirror are not mutually exclusive for tcam rule with name {self.name} and id {self.rule_id}"
+                f"list of ports having actions drop, force_egress and mirror "
+                f"are not mutually exclusive for tcam rule "
+                f"with name {self.name} and id {self.rule_id}"
             )
 
-        # Check if the lists of ports where vlans are overwritten and removed are mutually exclusive
+        # Check if the lists of ports where vlans are overwritten and
+        # removed are mutually exclusive
         remove_vlan_ports = []
         vlan_overwrite_ports = []
         for action in self.action:
@@ -308,7 +343,9 @@ class TCAMRule(FlyncBaseModel):
 
         if len(all_ports) != len(set(all_ports)):
             raise ValueError(
-                f"list of ports where vlans are overwritten and vlans are removed are not mutually exclusive for tcam rule with name {self.name} and id {self.rule_id}"
+                f"list of ports where vlans are overwritten and vlans are "
+                f"removed are not mutually exclusive for tcam rule "
+                f"with name {self.name} and id {self.rule_id}"
             )
         return self
 
@@ -320,16 +357,22 @@ class Switch(FlyncBaseModel, UniqueName):
 
     **Parameters**:
         - **name** (str): Name of the switch.
-        - **ports** (List[:class:`SwitchPort`]): List of external (connected to ECU Ports) or internal (connected to internal ECU interfaces) switch ports.
-        - **vlans** (List[:class:`VlanEntry`]): List of VLAN entries configured on the switch.
-        - **host_controller** (:class:`~flync.flync_4_ecu.controller.ControllerInterface`] | None): Switch Host Controller configuration.
+        - **ports** (List[:class:`SwitchPort`]):
+            List of external (connected to ECU Ports) or
+            internal (connected to internal ECU interfaces) switch ports.
+        - **vlans** (List[:class:`VlanEntry`]):
+            List of VLAN entries configured on the switch.
+        - **host_controller**
+            (:class:`~flync.flync_4_ecu.controller.ControllerInterface`] |
+            None): Switch Host Controller configuration.
     """
 
     name: str
     tcam_rules: Optional[List[TCAMRule]] = pydantic.Field(default=[])
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
-    host_controller: Optional[ControllerInterface] = pydantic.Field(default=None)
+    host_controller: Optional[ControllerInterface] = pydantic.Field(
+        default=None)
     meta: SwitchMetadata = Field()
 
     @model_validator(mode="after")
@@ -343,17 +386,19 @@ class Switch(FlyncBaseModel, UniqueName):
 
                     # Verify CBS shaper parameters
                     if (
-                        tr.selection_mechanisms
-                        and tr.selection_mechanisms.type == "cbs"
-                        and port.mii_config
+                            tr.selection_mechanisms
+                            and tr.selection_mechanisms.type == "cbs"
+                            and port.mii_config
                     ):
                         idleslope = tr.selection_mechanisms.idleslope
                         if idleslope > port.mii_config.speed * 1000:
                             raise ValueError(
-                                f"Idleslope cannot be more than link speed. Port {port.name}"
+                                f"Idleslope cannot be more than link speed. "
+                                f"Port {port.name}"
                             )
 
-                    # Check if internal priority value of traffic classes is defined in ingress streams
+                    # Check if internal priority value of traffic classes
+                    # is defined in ingress streams
                     if tr.internal_priority_values:
                         for iv in tr.internal_priority_values:
                             found_stream = False
@@ -364,12 +409,15 @@ class Switch(FlyncBaseModel, UniqueName):
                                             found_stream = True
                             if not found_stream:
                                 raise ValueError(
-                                    f"Not able to find any streams with internal priority values {iv}. Traffic class {tr.name}"
+                                    f"Not able to find any streams with "
+                                    f"internal priority values {iv}. "
+                                    f"Traffic class {tr.name}"
                                 )
-                    # Check if the shaper is ATS, the instance is defined on some port on ingress
+                    # Check if the shaper is ATS, the instance is defined
+                    # on some port on ingress
                     if (
-                        tr.selection_mechanisms
-                        and tr.selection_mechanisms.type == "ats"
+                            tr.selection_mechanisms
+                            and tr.selection_mechanisms.type == "ats"
                     ):
                         found_ats = False
                         for port_find in self.ports:
@@ -379,7 +427,8 @@ class Switch(FlyncBaseModel, UniqueName):
                                         found_ats = True
                         if not found_ats:
                             raise ValueError(
-                                f"No ATS Instance found for traffic class {tr.name}"
+                                f"No ATS Instance found for traffic class "
+                                f"{tr.name}"
                             )
 
         # Verify frame filters in streams are valid.
@@ -388,45 +437,54 @@ class Switch(FlyncBaseModel, UniqueName):
                 for ing in port.ingress_streams:
                     for str in ing.stream_identification:
                         if (
-                            str.src_mac is None
-                            and str.dst_mac is None
-                            and str.vlan_tagged is None
-                            and str.vlanid is None
-                            and str.pcp is None
-                            and str.src_ipv4 is None
-                            and str.src_ipv6 is None
-                            and str.dst_ipv4 is None
-                            and str.dst_ipv6 is None
-                            and str.protocol is None
-                            and str.src_port is None
-                            and str.dst_port is None
+                                str.src_mac is None
+                                and str.dst_mac is None
+                                and str.vlan_tagged is None
+                                and str.vlanid is None
+                                and str.pcp is None
+                                and str.src_ipv4 is None
+                                and str.src_ipv6 is None
+                                and str.dst_ipv4 is None
+                                and str.dst_ipv6 is None
+                                and str.protocol is None
+                                and str.src_port is None
+                                and str.dst_port is None
                         ):
                             raise ValueError(
-                                f"At least one of the field in Frame filter should be present. Stream {ing.name} Port {port.name}"
+                                f"At least one of the field in Frame filter "
+                                f"should be present. "
+                                f"Stream {ing.name} Port {port.name}"
                             )
                         # if not str.protocol and  str.src_port:
-                        #     raise ValueError(f"if source port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                        #     raise ValueError(f"if source port is set,
+                        #     then protocol should also be set.Stream
+                        #     {ing.name} Port {port.name}")
                         # if not str.protocol and  str.dst_port:
-                        #     raise ValueError(f"if destination port is set, then protocol should also be set.Stream {ing.name} Port {port.name}")
+                        #     raise ValueError(f"if destination port is set,
+                        #     then protocol should also be set.Stream
+                        #     {ing.name} Port {port.name}")
 
                     # Verify that the policer configuration is valid
                     if ing.policer:
                         if ing.policer.cbs < ing.max_sdu_size:
                             raise ValueError(
-                                f" CBS should be greater than max frame size. Ingress stream {ing.name}"
+                                f" CBS should be greater than max frame size. "
+                                f"Ingress stream {ing.name}"
                             )
                         if (
-                            ing.policer.type == "single_rate_three_color"
-                            or ing.policer.type == "double_rate_three_color"
+                                ing.policer.type == "single_rate_three_color"
+                                or ing.policer.type ==
+                                "double_rate_three_color"
                         ):
                             if ing.policer.ebs < ing.max_sdu_size:
-
                                 raise ValueError(
-                                    f" EBS should be greater than max frame size. Ingress stream {ing.name}"
+                                    f" EBS should be greater than max frame "
+                                    f"size. Ingress stream {ing.name}"
                                 )
                             if ing.policer.ebs < ing.policer.cbs:
                                 raise ValueError(
-                                    f" EBS should be greater than CBS. Ingress stream {ing.name}"
+                                    f" EBS should be greater than CBS. "
+                                    f"Ingress stream {ing.name}"
                                 )
 
         # TCAM validaton rules
@@ -443,7 +501,9 @@ class Switch(FlyncBaseModel, UniqueName):
                     for port in port_list:
                         if port not in switch_ports:
                             raise ValueError(
-                                f"{port} in tcam rule with name {tcam_rule.name} does not exist on the switch {self.name}"
+                                f"{port} in tcam rule with "
+                                f"name {tcam_rule.name} does not exist "
+                                f"on the switch {self.name}"
                             )
                     for action in tcam_rule.action:
                         port_list = []
@@ -451,10 +511,15 @@ class Switch(FlyncBaseModel, UniqueName):
                         for port in port_list:
                             if port not in switch_ports:
                                 raise ValueError(
-                                    f"{port} in tcam rule action {action.type} with name {tcam_rule.name} does not exist on the switch {self.name}"
+                                    f"{port} in tcam rule "
+                                    f"action {action.type} "
+                                    f"with name {tcam_rule.name} "
+                                    f"does not exist on the switch {self.name}"
                                 )
 
-        # Check if the lists of ports having drop, force_egress or mirror are mutually exclusive and check if the lists of ports where vlans are overwritten and removed are mutually exclusive.
+        # Check if the lists of ports having drop, force_egress or mirror
+        # are mutually exclusive and check if the lists of ports where vlans
+        # are overwritten and removed are mutually exclusive.
         if self.tcam_rules is not None:
             for tcam_rule in self.tcam_rules:
                 if tcam_rule is not None:
@@ -467,7 +532,8 @@ class Switch(FlyncBaseModel, UniqueName):
                 if tcam_rule is not None:
                     if tcam_rule.name in names:
                         raise ValueError(
-                            f"{tcam_rule.name} is not a unique tcam rule name in the switch {self.name}"
+                            f"{tcam_rule.name} is not a unique tcam rule "
+                            f"name in the switch {self.name}"
                         )
                     names.append(tcam_rule.name)
         return self

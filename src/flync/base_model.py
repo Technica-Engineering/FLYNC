@@ -1,7 +1,6 @@
 from pydantic import BaseModel, PrivateAttr
 import logging
 import pydantic
-from typing import Dict
 from utils.flync_config_schema import register_flync_model
 
 

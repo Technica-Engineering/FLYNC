@@ -1,6 +1,8 @@
 """
-The model registry discovers all classes of Flync that inherit the FlyncBaseModel.
-The registry can be used as an import: 'from utils.model_registry import MODEL_REGISTRY'
+The model registry discovers all classes of Flync that inherit the
+FlyncBaseModel.
+The registry can be used as an import:
+    'from utils.model_registry import MODEL_REGISTRY'
 
 MODEL_REGISTRY -> Dict[str, Type[FlyncBaseModel]]
 UNIQUE_REGISTRY -> Dict[str, Type[UniqueName]]
@@ -34,16 +36,18 @@ def _get_modules(base_path: str):
 
 
 def _collect_models_by_parentclass(
-    pymodule: ModuleType, parent_classes: List[Type]
+        pymodule: ModuleType, parent_classes: List[Type]
 ) -> Dict[Type, Dict[str, Type]]:
     """Get all subclasses of a multiple parent classes from a python module.
 
     Args:
         pymodule (ModuleType): Python Module
-        parent_classes (List[Type]): List of parent classes to build registries for.
+        parent_classes (List[Type]):
+            List of parent classes to build registries for.
 
     Returns:
-        Dict[Type, Dict[str, Type]]: Dictionary of parent class to registry of subclasses.
+        Dict[Type, Dict[str, Type]]:
+            Dictionary of parent class to registry of subclasses.
     """
 
     _registries: Dict[Type, List[Type]] = {
@@ -65,7 +69,8 @@ def _collect_models_by_parentclass(
         if hasattr(model, "model_fields"):
             for field in model.model_fields.values():
                 annotation = field.annotation
-                if inspect.isclass(annotation) and issubclass(annotation, parent_class):
+                if inspect.isclass(annotation) and issubclass(annotation,
+                                                              parent_class):
                     collect(annotation, parent_class)
 
     # go trough all members (classes, functions, etc.) of the module
@@ -78,12 +83,13 @@ def _collect_models_by_parentclass(
 
 
 def _discover_flync_models(
-    package_name: str = "flync",
+        package_name: str = "flync",
 ) -> Dict[str, Type[FlyncBaseModel]]:
     """Method to discover all available Flync Models.
 
     Returns:
-        Dict [ str, Type [FlyncBaseModel] ]: Dictionary of Names and FLYNC-Models (FLYNC Model Registry)
+        Dict [ str, Type [FlyncBaseModel] ]:
+            Dictionary of Names andFLYNC-Models (FLYNC Model Registry)
     """
     package_name = package_name
     package_path = os.path.abspath(
