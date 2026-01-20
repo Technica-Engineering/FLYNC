@@ -160,7 +160,8 @@ class MultiplexedPdu(Pdu):
     """
 
     type: Literal["multiplexed_pdu"] = pydantic.Field(
-        default="multiplexed_pdu")
+        default="multiplexed_pdu"
+    )
     dynamic_parts: List[MultiplexedPart] = pydantic.Field([])
     static_parts: List[MultiplexedPart] = pydantic.Field([])
     multiplexer_selector: str  # Reference to the signal

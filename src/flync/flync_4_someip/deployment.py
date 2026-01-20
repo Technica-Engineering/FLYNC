@@ -24,9 +24,8 @@ class _Layer4Endpoint(FlyncDocument):
     """
 
     protocol: typing.Literal["UDP", "TCP"] = "UDP"
-    port: typing.Annotated[
-        int, pydantic.Field(gt=0, le=65535)] = pydantic.Field(
-        description="the l4-port"
+    port: typing.Annotated[int, pydantic.Field(gt=0, le=65535)] = (
+        pydantic.Field(description="the l4-port")
     )
 
 
@@ -38,7 +37,7 @@ class BaseUDPDeployment(_Layer4Endpoint):
 
 class UDPDeployment(BaseUDPDeployment):
     """Allows deploying a SOME/IP service onto a UDP-endpoint
-        (including multicast)"""
+    (including multicast)"""
 
     multicast: typing.Optional["MulticastEndpoint"] = pydantic.Field(
         description="multicast configuration for this endpoint", default=None
@@ -62,7 +61,8 @@ class MulticastEndpoint(BaseUDPDeployment):
     """
 
     ip_address: pydantic.IPvAnyAddress = pydantic.Field(
-        description="the ip_address")
+        description="the ip_address"
+    )
 
     @pydantic.field_validator("ip_address", mode="after")
     @classmethod
@@ -87,16 +87,16 @@ class SomeIpServiceDeployment(FlyncDocument):
     service: typing.Annotated[
         int,
         pydantic.BeforeValidator(
-            lambda v: int(v, 16) if isinstance(v, str) else v),
+            lambda v: int(v, 16) if isinstance(v, str) else v
+        ),
         pydantic.Field(gt=0, strict=True),
         pydantic.PlainSerializer(hex, return_type=int),
     ] = pydantic.Field(description="identifies the service")
     instance_id: typing.Annotated[int, pydantic.Field(gt=0, lt=0xFFFF)] = (
         pydantic.Field(description="The id of the service instance")
     )
-    find_service_multicast: typing.Optional[
-        MulticastEndpoint] = pydantic.Field(
-        description="a multicast endpoint", default=None
+    find_service_multicast: typing.Optional[MulticastEndpoint] = (
+        pydantic.Field(description="a multicast endpoint", default=None)
     )
     someip_timings_profile: int = pydantic.Field(
         description="The SOME/IP timings profile ussed for the deployment."
@@ -119,10 +119,10 @@ class SomeIpServiceDeployment(FlyncDocument):
         service_id = value
 
         service = ServiceInterface.INSTANCES.get((service_id))
-        assert (
-            service
-        ), ('did not find a service definition matching the provided '
-            f'key "{value}"')
+        assert service, (
+            "did not find a service definition matching the provided "
+            f'key "{value}"'
+        )
         return service
 
     @pydantic.field_validator("someip_timings_profile", mode="after")
@@ -130,10 +130,10 @@ class SomeIpServiceDeployment(FlyncDocument):
     def _lookup_some_ip_timing_profile_from_id(cls, value):
         profile_id = value
         time_domain = SomeIPTimings.INSTANCES.get((profile_id))
-        assert (
-            time_domain
-        ), ('did not find a Some/IP timings profile with the provided '
-            f'key "{value}"')
+        assert time_domain, (
+            "did not find a Some/IP timings profile with the provided "
+            f'key "{value}"'
+        )
         return value
 
     @pydantic.field_serializer("service")

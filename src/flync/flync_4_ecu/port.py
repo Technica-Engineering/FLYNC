@@ -1,6 +1,13 @@
 # import logging
-from typing import TYPE_CHECKING, ClassVar, Dict, List, Literal, Optional, \
-    Union
+from typing import (
+    TYPE_CHECKING,
+    ClassVar,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Union,
+)
 
 from pydantic import PrivateAttr
 
@@ -13,8 +20,15 @@ import pydantic
 
 import utils.base_utils as utils
 from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.flync_4_ecu.phy import BaseT, BaseT1, BaseT1S, Mii, Rgmii, Rmii, \
-    Sgmii
+from flync.flync_4_ecu.phy import (
+    BaseT,
+    BaseT1,
+    BaseT1S,
+    Mii,
+    Rgmii,
+    Rmii,
+    Sgmii,
+)
 from flync.helper_models import UniqueName
 
 
@@ -44,8 +58,9 @@ class EcuPort(FlyncBaseModel, UniqueName):
     _type: Literal["ecu_port"] = PrivateAttr()
     name: str
     mdi_config: Union[BaseT1, BaseT1S, BaseT] = pydantic.Field(
-        default_factory=BaseT1, discriminator="mode",
-        description="how to use this"
+        default_factory=BaseT1,
+        discriminator="mode",
+        description="how to use this",
     )
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
         default=None, discriminator="type"
@@ -76,14 +91,13 @@ class EcuPort(FlyncBaseModel, UniqueName):
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
-                        connection.root.type ==
-                        "ecu_port_to_controller_interface"
-                        and connection.root.ecu_port_name == self.name
+                    connection.root.type == "ecu_port_to_controller_interface"
+                    and connection.root.ecu_port_name == self.name
                 ):
                     comp_list.append(connection.root._iface)
                 elif (
-                        connection.root.type == "ecu_port_to_switch_port"
-                        and connection.root.ecu_port_name == self.name
+                    connection.root.type == "ecu_port_to_switch_port"
+                    and connection.root.ecu_port_name == self.name
                 ):
                     comp_list.append(connection.root._switch_port)
                 else:

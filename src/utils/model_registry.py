@@ -36,7 +36,7 @@ def _get_modules(base_path: str):
 
 
 def _collect_models_by_parentclass(
-        pymodule: ModuleType, parent_classes: List[Type]
+    pymodule: ModuleType, parent_classes: List[Type]
 ) -> Dict[Type, Dict[str, Type]]:
     """Get all subclasses of a multiple parent classes from a python module.
 
@@ -69,8 +69,9 @@ def _collect_models_by_parentclass(
         if hasattr(model, "model_fields"):
             for field in model.model_fields.values():
                 annotation = field.annotation
-                if inspect.isclass(annotation) and issubclass(annotation,
-                                                              parent_class):
+                if inspect.isclass(annotation) and issubclass(
+                    annotation, parent_class
+                ):
                     collect(annotation, parent_class)
 
     # go trough all members (classes, functions, etc.) of the module
@@ -83,7 +84,7 @@ def _collect_models_by_parentclass(
 
 
 def _discover_flync_models(
-        package_name: str = "flync",
+    package_name: str = "flync",
 ) -> Dict[str, Type[FlyncBaseModel]]:
     """Method to discover all available Flync Models.
 

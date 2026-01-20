@@ -50,7 +50,8 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     """
 
     type: typing.Literal["time_receiver"] = pydantic.Field(
-        default="time_receiver")
+        default="time_receiver"
+    )
     sync_timeout: int
     sync_followup_timeout: int
 

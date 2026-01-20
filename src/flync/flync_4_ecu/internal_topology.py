@@ -101,10 +101,9 @@ class SwitchPortToXConnection(InternalConnection):
         self.validate(self._ecu)
 
     def validate(self, ecu: "Ecu"):
-        self._ecu_switch_port = \
-            {p.name: p for p in ecu.get_all_switch_ports()}[
-                self.ecu_switch_port_name
-            ]
+        self._ecu_switch_port = {
+            p.name: p for p in ecu.get_all_switch_ports()
+        }[self.ecu_switch_port_name]
         return super().validate(ecu)
 
 
@@ -133,7 +132,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         # Look for wrong config variants: neither external nor internal PHYs
         # used
         if (not mii_port or mii_port is None) and (
-                mii_sw_port and mii_sw_port is not None
+            mii_sw_port and mii_sw_port is not None
         ):
             raise ValueError(
                 f"Invalid MII config in connection {self.id}: "
@@ -141,7 +140,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
                 f"correct neither for external or internal PHY variants."
             )
         if (mii_port and mii_port is not None) and (
-                not mii_sw_port or mii_sw_port is None
+            not mii_sw_port or mii_sw_port is None
         ):
             raise ValueError(
                 f"Invalid MII config in connection {self.id}: "
@@ -151,7 +150,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
         # External PHY is used for this connection
         if (mii_port and mii_port is not None) and (
-                mii_sw_port and mii_sw_port is not None
+            mii_sw_port and mii_sw_port is not None
         ):
             if mii_port.mode == mii_sw_port.mode:
                 raise ValueError(
@@ -179,7 +178,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
         # Internal PHY on the controller side is used for this connection
         if (not mii_port or mii_port is None) and (
-                not mii_sw_port or mii_sw_port is None
+            not mii_sw_port or mii_sw_port is None
         ):
             self.logger.info(
                 f"MII Config for connection {self.id} of ECU '{ecu.name}' "
@@ -192,8 +191,10 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
         if self.switch_port.traffic_classes:
             for tr in self.switch_port.traffic_classes:
-                if (tr.selection_mechanisms and
-                        tr.selection_mechanisms.type == "cbs"):
+                if (
+                    tr.selection_mechanisms
+                    and tr.selection_mechanisms.type == "cbs"
+                ):
                     idleslope = tr.selection_mechanisms.idleslope
                     if idleslope > speed * 1000:
                         raise ValueError(
@@ -221,7 +222,8 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
     def validate(self, ecu: "Ecu"):
         self._iface = {c.name: c for c in ecu.get_all_interfaces()}[
-            self.iface_name]
+            self.iface_name
+        ]
         super().validate(ecu)
 
         """Validation of the MII compatibility of the connection"""
@@ -232,7 +234,7 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
         # Case: Invalid config (only one has MII Config,
         # neither purely external nor internal PHY)
         if (mii_port is None and mii_iface is not None) or (
-                mii_port is not None and mii_iface is None
+            mii_port is not None and mii_iface is None
         ):
             raise ValueError(
                 f"Invalid MII config in connection {self.id}: "
@@ -292,9 +294,8 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
-    type: typing.Literal[
-        "switch_port_to_controller_interface"] = pydantic.Field(
-        "switch_port_to_controller_interface"
+    type: typing.Literal["switch_port_to_controller_interface"] = (
+        pydantic.Field("switch_port_to_controller_interface")
     )
 
     _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
@@ -306,7 +307,8 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
     def validate(self, ecu: "Ecu"):
         self._iface = {c.name: c for c in ecu.get_all_interfaces()}[
-            self.iface_name]
+            self.iface_name
+        ]
         super().validate(ecu)
         mii_switch_port = self.ecu_switch_port.mii_config
         mii_iface = self.iface.mii_config
@@ -350,13 +352,8 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         ptp_config_controller_iface = self._iface.ptp_config
 
         if (
-                (ptp_config_switch_port and
-                 ptp_config_controller_iface is None)
-                or (
-                    ptp_config_controller_iface and
-                    ptp_config_switch_port is None
-                )
-        ):
+            ptp_config_switch_port and ptp_config_controller_iface is None
+        ) or (ptp_config_controller_iface and ptp_config_switch_port is None):
             raise ValueError(
                 f"Incompatible PTP config: PTP config not present in "
                 f"{self.ecu_switch_port.name} or {self.iface.name} of "
@@ -403,8 +400,8 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                     )
 
             if (
-                    ptp_config_switch_port.cmlds_linkport_enabled
-                    != ptp_config_controller_iface.cmlds_linkport_enabled
+                ptp_config_switch_port.cmlds_linkport_enabled
+                != ptp_config_controller_iface.cmlds_linkport_enabled
             ):
                 self.logger.warning(
                     f"CMLDS mismatch: {self.ecu_switch_port.name} has "
@@ -422,7 +419,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         macsec_interface = self.iface.macsec_config
 
         if (macsec_switch and not macsec_interface) or (
-                macsec_interface and not macsec_switch
+            macsec_interface and not macsec_switch
         ):
             raise ValueError(
                 f"Incomplete MACSec Config. Both switch port "
@@ -430,15 +427,13 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                 f"should have macsec config"
             )
         if macsec_switch and macsec_interface:
-            if (not macsec_switch.mka_enabled and
-                    macsec_interface.mka_enabled):
+            if not macsec_switch.mka_enabled and macsec_interface.mka_enabled:
                 raise ValueError(
                     f"MacSec should be enabled in both - port "
                     f"{self.ecu_switch_port.name} and interface "
                     f"{self.iface_name}"
                 )
-            if (macsec_switch.mka_enabled and
-                    not macsec_interface.mka_enabled):
+            if macsec_switch.mka_enabled and not macsec_interface.mka_enabled:
                 raise ValueError(
                     f"MacSec should be enabled in both - port "
                     f"{self.ecu_switch_port.name} and interface "
@@ -528,7 +523,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         ptp_config_switch_port_2 = self.switch2_port.ptp_config
 
         if (ptp_config_switch_port_1 and ptp_config_switch_port_2 is None) or (
-                ptp_config_switch_port_2 and ptp_config_switch_port_1 is None
+            ptp_config_switch_port_2 and ptp_config_switch_port_1 is None
         ):
             raise ValueError(
                 f"Incompatible PTP config. PTP config not present in "
@@ -542,8 +537,9 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
             for port_1 in ports_1:
                 domain = port_1.domain_id
-                port_2 = next((p for p in ports_2 if p.domain_id == domain),
-                              None)
+                port_2 = next(
+                    (p for p in ports_2 if p.domain_id == domain), None
+                )
                 if port_2 is None:
                     raise ValueError(
                         f"Incompatible PTP Config: Domain {domain} not "
@@ -558,8 +554,9 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
             for port_2 in ports_2:
                 domain = port_2.domain_id
-                port_1 = next((p for p in ports_1 if p.domain_id == domain),
-                              None)
+                port_1 = next(
+                    (p for p in ports_1 if p.domain_id == domain), None
+                )
                 if port_1 is None:
                     raise ValueError(
                         f"Incompatible PTP domain: {domain} not present in "
@@ -574,8 +571,8 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
             # check cmlds_linkport_enabled match between the two ports
             if (
-                    ptp_config_switch_port_1.cmlds_linkport_enabled
-                    != ptp_config_switch_port_2.cmlds_linkport_enabled
+                ptp_config_switch_port_1.cmlds_linkport_enabled
+                != ptp_config_switch_port_2.cmlds_linkport_enabled
             ):
                 self.logger.warning(
                     f"CMLDS mismatch: {self.ecu_switch_port.name} "
@@ -593,7 +590,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         macsec_switch2 = self.switch2_port.macsec_config
 
         if (macsec_switch and not macsec_switch2) or (
-                macsec_switch2 and not macsec_switch
+            macsec_switch2 and not macsec_switch
         ):
             raise ValueError(
                 f"Incomplete MACsec Config. Both switch port "
@@ -601,15 +598,13 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
                 f"{self.switch2_port.name} should have macsec config"
             )
         if macsec_switch and macsec_switch2:
-            if (not macsec_switch.mka_enabled and
-                    macsec_switch2.mka_enabled):
+            if not macsec_switch.mka_enabled and macsec_switch2.mka_enabled:
                 raise ValueError(
                     f"MACsec should be enabled in both - port "
                     f"{self.ecu_switch_port.name} and port "
                     f"{self.switch2_port.name}"
                 )
-            if (macsec_switch.mka_enabled and
-                    not macsec_switch2.mka_enabled):
+            if macsec_switch.mka_enabled and not macsec_switch2.mka_enabled:
                 raise ValueError(
                     f"MacSec should be enabled in both - "
                     f"port {self.ecu_switch_port.name} and "
@@ -716,7 +711,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         ptp_config_interface2 = self.switch2_port.ptp_config
 
         if (ptp_config_interface1 and ptp_config_interface2 is None) or (
-                ptp_config_interface2 and ptp_config_interface1 is None
+            ptp_config_interface2 and ptp_config_interface1 is None
         ):
             raise ValueError(
                 f"Incompatible PTP config. PTP config not present in "
@@ -733,15 +728,17 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                 domain = ptp_port_iface1.domain_id
                 ptp_port_iface2 = next(
                     (p for p in ptp_ports_interface2 if p.domain_id == domain),
-                    None
+                    None,
                 )
                 if ptp_port_iface2 is None:
                     raise ValueError(
                         f"Incompatible PTP Config: Domain {domain} "
                         f"not present in {self.ecu_iface2.name} of {ecu.name}"
                     )
-                if (ptp_port_iface1.sync_config.type ==
-                        ptp_port_iface2.sync_config.type):
+                if (
+                    ptp_port_iface1.sync_config.type
+                    == ptp_port_iface2.sync_config.type
+                ):
                     raise ValueError(
                         f"Incompatible PTP Config: Domain ID {domain} "
                         f"in {self.ecu_iface1.name} and "
@@ -752,7 +749,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                 domain = ptp_port_iface2.domain_id
                 ptp_port_iface1 = next(
                     (p for p in ptp_ports_interface1 if p.domain_id == domain),
-                    None
+                    None,
                 )
 
                 if ptp_port_iface1 is None:
@@ -761,8 +758,10 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                         f"not present in {self.ecu_iface1.name} of {ecu.name}"
                     )
 
-                if (ptp_port_iface2.sync_config.type ==
-                        ptp_port_iface1.sync_config.type):
+                if (
+                    ptp_port_iface2.sync_config.type
+                    == ptp_port_iface1.sync_config.type
+                ):
                     raise ValueError(
                         f"Incompatible PTP Config: Domain ID {domain} in "
                         f"{self.ecu_iface1.name} and {self.ecu_iface2.name} "
@@ -770,8 +769,8 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                     )
 
             if (
-                    ptp_config_interface1.cmlds_linkport_enabled
-                    != ptp_config_interface2.cmlds_linkport_enabled
+                ptp_config_interface1.cmlds_linkport_enabled
+                != ptp_config_interface2.cmlds_linkport_enabled
             ):
                 raise ValueError(
                     f"CMLDS mismatch: {self.ecu_iface1.name} has "
@@ -891,5 +890,6 @@ class InternalTopology(FlyncBaseModel):
         int_topology = utils.read_yaml(int_topology_file_path[0])
         int_topology = cls.model_validate(int_topology)
         logger.info(
-            f"Parsed Internal Topology file: {int_topology_file_path[0]}")
+            f"Parsed Internal Topology file: {int_topology_file_path[0]}"
+        )
         return int_topology

@@ -48,8 +48,9 @@ class CANFrame(FlyncBaseModel, UniqueName):
     id: int
     protocol: Literal["can", "can_fd"] = Field()
     description: str
-    length: Literal[0, 1, 2, 3, 4, 5, 6, 7, 8,
-                    12, 16, 20, 24, 32, 48, 64] = Field()
+    length: Literal[0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64] = (
+        Field()
+    )
     sender: Optional[str] = Field(default=None)
     receivers: List[str] = Field([])
     id_format: Literal["standard", "extended"] = Field()

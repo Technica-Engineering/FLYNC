@@ -29,8 +29,9 @@ from flync.flync_4_someip.generators.base_generator import BaseGenerator
 def cli(log_level: str = "warning"):
     """the main cli-grop"""
     loglevel_to_set = getattr(logging, log_level.upper())
-    logging.basicConfig(level=loglevel_to_set,
-                        handlers=[logging.StreamHandler()])
+    logging.basicConfig(
+        level=loglevel_to_set, handlers=[logging.StreamHandler()]
+    )
     logging.getLogger("flync").setLevel(loglevel_to_set)
 
 
@@ -59,8 +60,8 @@ def plugins(extra_index_url=None):
     outdated_plugins = {p["name"]: p for p in outdated_plugins}
     modules = list(pkgutil.iter_modules(flync.__path__, flync.__name__ + "."))
     discovered_plugins = {
-        name: importlib.import_module(name) for _finder, name, _ispkg in
-        modules
+        name: importlib.import_module(name)
+        for _finder, name, _ispkg in modules
     }
     if not discovered_plugins:
         click.echo("No plugin installed")
@@ -68,8 +69,9 @@ def plugins(extra_index_url=None):
     table = PrettyTable()
     table.align = "l"
     table.field_names = ["Flync Plugin", "Installed", "Update", "Summary"]
-    for plugin_name in map(lambda p: p.split(".")[-1],
-                           discovered_plugins.keys()):
+    for plugin_name in map(
+        lambda p: p.split(".")[-1], discovered_plugins.keys()
+    ):
         outdated = outdated_plugins.get(plugin_name, "latest")
         plugin_version = pkg_version(plugin_name)
         plugin_metadata = metadata(plugin_name)
@@ -80,7 +82,7 @@ def plugins(extra_index_url=None):
 
 # TODO: recursive lookup of subclasses is better
 def recursive_subclasses(
-        cls: typing.Type[typing.Any],
+    cls: typing.Type[typing.Any],
 ) -> typing.List[typing.Type[typing.Any]]:
     return list(
         set(cls.__subclasses__()).union(
@@ -89,15 +91,17 @@ def recursive_subclasses(
     )
 
 
-TARGET_TYPES_BY_KEY = {s.__name__: s for s in
-                       recursive_subclasses(pydantic.BaseModel)}
+TARGET_TYPES_BY_KEY = {
+    s.__name__: s for s in recursive_subclasses(pydantic.BaseModel)
+}
 
 
 @cli.command("validate")
 @click.pass_context
 @click.option(
-    "-f", "flync_file",
-    type=click.Path(exists=True, dir_okay=False, resolve_path=True)
+    "-f",
+    "flync_file",
+    type=click.Path(exists=True, dir_okay=False, resolve_path=True),
 )
 @click.option(
     "-t",
@@ -118,7 +122,8 @@ def validate(ctx, flync_file: str, target_type: str = None):
         document = pydantic_yaml.parse_yaml_file_as(target_type, flync_file)
         click.echo(
             f'document of type "{type(document).__name__}"'
-            f'parsed successfully')
+            f"parsed successfully"
+        )
     except Exception:
         click.echo(
             f"an exception occured when trying to parse provided"
@@ -144,5 +149,6 @@ for _subclass in recursive_subclasses(BaseGenerator):
     except Exception:
         print(
             f"an error occured when trying to call register_subclass of"
-            f"{_subclass}")
+            f"{_subclass}"
+        )
         traceback.print_exc()

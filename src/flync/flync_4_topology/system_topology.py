@@ -58,13 +58,16 @@ class ExternalConnection(FlyncBaseModel):
 
     _system_topology: "SystemTopology" = pydantic.PrivateAttr(default=None)
 
-    def validate(self, flync_model: "FlyncModel",
-                 system_topology: "SystemTopology"):
+    def validate(
+        self, flync_model: "FlyncModel", system_topology: "SystemTopology"
+    ):
         self._system_topology = system_topology
         self._ecu1_port = flync_model.get_all_ecu_ports_by_name()[
-            self.ecu1_port_name]
+            self.ecu1_port_name
+        ]
         self._ecu2_port = flync_model.get_all_ecu_ports_by_name()[
-            self.ecu2_port_name]
+            self.ecu2_port_name
+        ]
         mdi_ecu1_port = self.ecu1_port.mdi_config
         mdi_ecu2_port = self.ecu2_port.mdi_config
 
@@ -121,55 +124,54 @@ class ExternalConnection(FlyncBaseModel):
             )
         # Check mdi speed
 
-        self.logger.info(f"Connection {self.id} "
-                         f"passed MDI compatibility check.")
+        self.logger.info(
+            f"Connection {self.id} " f"passed MDI compatibility check."
+        )
 
         # Check timesync validity
 
         for c in self.ecu1_port.ecu.topology.connections:
             if (
-                    c.root.type == "ecu_port_to_switch_port"
-                    and c.root.ecu_port.name == self.ecu1_port.name
+                c.root.type == "ecu_port_to_switch_port"
+                and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.switch_port
                 comp1_sw_co = (
-                    "Switch " +
-                    c.root.switch_port.get_switch(flync_model).name
+                    "Switch " + c.root.switch_port.get_switch(flync_model).name
                 )
             if (
-                    c.root.type == "ecu_port_to_controller_interface"
-                    and c.root.ecu_port.name == self.ecu1_port.name
+                c.root.type == "ecu_port_to_controller_interface"
+                and c.root.ecu_port.name == self.ecu1_port.name
             ):
                 comp1 = c.root.iface
                 comp1_sw_co = (
-                    "Controller " +
-                    c.root.iface.get_controller(flync_model).name
+                    "Controller "
+                    + c.root.iface.get_controller(flync_model).name
                 )
         for c in self.ecu2_port.ecu.topology.connections:
             if (
-                    c.root.type == "ecu_port_to_switch_port"
-                    and c.root.ecu_port.name == self.ecu2_port.name
+                c.root.type == "ecu_port_to_switch_port"
+                and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.switch_port
                 comp2_sw_co = (
-                    "Switch " +
-                    c.root.switch_port.get_switch(flync_model).name
+                    "Switch " + c.root.switch_port.get_switch(flync_model).name
                 )
             if (
-                    c.root.type == "ecu_port_to_controller_interface"
-                    and c.root.ecu_port.name == self.ecu2_port.name
+                c.root.type == "ecu_port_to_controller_interface"
+                and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.iface
                 comp2_sw_co = (
-                    "Controller " +
-                    c.root.iface.get_controller(flync_model).name
+                    "Controller "
+                    + c.root.iface.get_controller(flync_model).name
                 )
 
         ptp_config_1 = comp1.ptp_config
         ptp_config_2 = comp2.ptp_config
 
         if (ptp_config_1 and ptp_config_2 is None) or (
-                ptp_config_2 and ptp_config_1 is None
+            ptp_config_2 and ptp_config_1 is None
         ):
             raise ValueError(
                 f"Incompatible PTP config. PTP config not present in "
@@ -184,7 +186,8 @@ class ExternalConnection(FlyncBaseModel):
             for port_1 in ptp_ports_1:
                 domain = port_1.domain_id
                 port_2 = next(
-                    (p for p in ptp_ports_2 if p.domain_id == domain), None)
+                    (p for p in ptp_ports_2 if p.domain_id == domain), None
+                )
                 if port_2 is None:
                     raise ValueError(
                         f"Incompatible PTP Config: Domain {domain} "
@@ -202,7 +205,8 @@ class ExternalConnection(FlyncBaseModel):
             for port_2 in ptp_ports_2:
                 domain = port_2.domain_id
                 port_1 = next(
-                    (p for p in ptp_ports_1 if p.domain_id == domain), None)
+                    (p for p in ptp_ports_1 if p.domain_id == domain), None
+                )
                 if port_1 is None:
                     raise ValueError(
                         f"Incompatible PTP Config: Domain {domain} "
@@ -218,8 +222,8 @@ class ExternalConnection(FlyncBaseModel):
                     )
 
             if (
-                    ptp_config_1.cmlds_linkport_enabled
-                    != ptp_config_2.cmlds_linkport_enabled
+                ptp_config_1.cmlds_linkport_enabled
+                != ptp_config_2.cmlds_linkport_enabled
             ):
                 raise ValueError(
                     f"CMLDS mismatch between {comp1.name} and {comp2.name} "
@@ -238,20 +242,20 @@ class ExternalConnection(FlyncBaseModel):
                 f"and {comp2.name} should have macsec config"
             )
         if (
-                macsec1
-                and macsec2
-                and not macsec1.mka_enabled
-                and macsec2.mka_enabled
+            macsec1
+            and macsec2
+            and not macsec1.mka_enabled
+            and macsec2.mka_enabled
         ):
             raise ValueError(
                 f"MacSec should be enabled in both components {comp1.name} "
                 f"and {comp2.name}"
             )
         if (
-                macsec1
-                and macsec2
-                and macsec1.mka_enabled
-                and not macsec2.mka_enabled
+            macsec1
+            and macsec2
+            and macsec1.mka_enabled
+            and not macsec2.mka_enabled
         ):
             raise ValueError(
                 f"MacSec should be enabled in both components {comp1.name} "
@@ -333,6 +337,8 @@ class FlyncTopology(FlyncBaseModel):
         system_topology = SystemTopology.load_from_folder(topology_path)
         multicast_paths = MulticastConfig.load_from_folder(topology_path)
         return cls.model_validate(
-            dict(system_topology=system_topology,
-                 multicast_paths=multicast_paths)
+            dict(
+                system_topology=system_topology,
+                multicast_paths=multicast_paths,
+            )
         )

@@ -26,7 +26,8 @@ class Enum(Datatype):
 
     type: typing.Literal["enum"] = "enum"
     base_type: typing.Union["Ints"] = pydantic.Field(
-        default_factory=lambda: UInt8())
+        default_factory=lambda: UInt8()
+    )
     entries: list[EnumEntry] = pydantic.Field(default_factory=list)
     BASE_TYPE_RANGES: typing.ClassVar[dict[str, tuple[int, int]]] = {
         "UInt8": (0, 2**8 - 1),

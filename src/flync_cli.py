@@ -12,15 +12,21 @@ from typing_extensions import Annotated
 
 import flync.flync_parser as flync_parser
 import utils.base_utils as utils
-from _templates.generate_template import controller_template, \
-    ecu_ports_template, switch_template, internal_topology_template, \
-    system_topology_template, someip_template, someip_deployment_template
+from _templates.generate_template import (
+    controller_template,
+    ecu_ports_template,
+    switch_template,
+    internal_topology_template,
+    system_topology_template,
+    someip_template,
+    someip_deployment_template,
+)
 from utils.flync_config_loader import load_flync_config
 from utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY
 
 app = typer.Typer(
     help="FLYNC CLI tool for generation of configuration templates and "
-         "configuration validation.",
+    "configuration validation.",
     context_settings={"allow_extra_args": True},
 )
 logger = logging.getLogger(__name__)
@@ -106,8 +112,9 @@ def list_ecus(
 
     ecus = [d.name for d in ecus_dir.iterdir() if d.is_dir()]
     if not ecus:
-        rprint("[yellow]No ECUs found in the configuration directory."
-               "[/yellow]")
+        rprint(
+            "[yellow]No ECUs found in the configuration directory." "[/yellow]"
+        )
     else:
         rprint("[blue]Available ECUs:[/blue]")
         for ecu in ecus:
@@ -119,7 +126,7 @@ def generate_template(
     entity: str = typer.Argument(
         ...,
         help="Entity to generate template for (controller, ecu_ports, switch,"
-             " internal_topology, someip_deployment, system_topology, someip)",
+        " internal_topology, someip_deployment, system_topology, someip)",
     ),
     output: str = typer.Option(
         "exports/generated_templates/template.yaml",
@@ -143,42 +150,44 @@ def generate_template(
         comment = (
             comment
             + "# Add/Remove as many controller interfaces, virtual interfaces,"
-              " Multicast and PTP Ports as your controller demands.\n"
+            " Multicast and PTP Ports as your controller demands.\n"
         )
     elif entity.lower() == "ecu_ports":
         template = ecu_ports_template
-        comment = comment + ("# Add/Remove as many ECU ports as your ECU"
-                             " demands.\n")
+        comment = comment + (
+            "# Add/Remove as many ECU ports as your ECU" " demands.\n"
+        )
     elif entity.lower() == "switch":
         template = switch_template
         comment = (
             comment
             + "# Add/Remove as many switch ports, VLANs, Multicast groups,"
-              " PTP Ports, streams and traffic classes as your Switch"
-              " demands.\n"
+            " PTP Ports, streams and traffic classes as your Switch"
+            " demands.\n"
         )
     elif entity.lower() == "internal_topology":
         template = internal_topology_template
         comment = (
             comment
             + "# Add/Remove as many internal connections of the right type"
-              " as your ECU demands.\n"
+            " as your ECU demands.\n"
         )
     elif entity.lower() == "system_topology":
         template = system_topology_template
         comment = (
             comment + "# Add/Remove as many external connections System"
-                      " demands.\n"
+            " demands.\n"
         )
     elif entity.lower() == "someip":
         template = someip_template
-        comment = comment + ("# Add/Remove as many services the System"
-                             " demands.\n")
+        comment = comment + (
+            "# Add/Remove as many services the System" " demands.\n"
+        )
     elif entity.lower() == "someip_deployment":
         template = someip_deployment_template
         comment = (
             comment + "# Add/Remove services deployed on each ECU in the"
-                      " System.\n"
+            " System.\n"
         )
     else:
         rprint(
@@ -187,8 +196,9 @@ def generate_template(
         )
         raise typer.Exit(code=1)
 
-    yaml_content = yaml.dump(template, sort_keys=False,
-                             default_flow_style=False)
+    yaml_content = yaml.dump(
+        template, sort_keys=False, default_flow_style=False
+    )
     final_content = comment + yaml_content
 
     with output_path.open("w", encoding="utf-8") as f:
@@ -198,8 +208,9 @@ def generate_template(
 
 @app.command(help="Generate a sample ECU configuration directory")
 def generate_ecu(
-    ecu_name: str = typer.Argument(..., help="Name of the ECU directory"
-                                             " to create"),
+    ecu_name: str = typer.Argument(
+        ..., help="Name of the ECU directory" " to create"
+    ),
     output: str = typer.Option(
         "exports/generated_ecus",
         "--output",
@@ -242,11 +253,10 @@ def generate_ecu(
         )
         ports_file = generate_template(
             entity="ecu_ports",
-            output=Path(ports_path) / "ecu_ports_example.yaml"
+            output=Path(ports_path) / "ecu_ports_example.yaml",
         )
         switch_file = generate_template(
-            entity="switch",
-            output=Path(switches_path) / "switch_example.yaml"
+            entity="switch", output=Path(switches_path) / "switch_example.yaml"
         )
         topology_file = generate_template(
             entity="internal_topology",
@@ -276,13 +286,16 @@ def generate_ecu(
 
         rprint(f"[green]ECU directory created at {output_dir}")
     except OSError as e:
-        rprint(f"[red]Error creating ECU directory {output_dir}:"
-               f" {str(e)}[/red]")
+        rprint(
+            f"[red]Error creating ECU directory {output_dir}:"
+            f" {str(e)}[/red]"
+        )
         raise typer.Exit(code=1)
 
 
-@app.command(help="Generate a UML representation of a given"
-                  " system configuration.")
+@app.command(
+    help="Generate a UML representation of a given" " system configuration."
+)
 def generate_system_uml(
     config_dir: str = typer.Option(
         "./configs", "--config-dir", help="Root directory containing ecus/"
@@ -304,8 +317,9 @@ def generate_system_uml(
         help="Show the MACsec annotation if present in the ports",
     ),
     show_qos: Optional[bool] = typer.Option(
-        False, "--qos-status", help="Show the QoS annotation if present in "
-                                    "the ports"
+        False,
+        "--qos-status",
+        help="Show the QoS annotation if present in " "the ports",
     ),
     show_iface_info: Optional[bool] = typer.Option(
         False,
@@ -366,8 +380,9 @@ def generate_system_uml(
                     data = utils.load_yaml(ports_file)
                     ports = data.get("ports", [])
                     for port in ports:
-                        port_name = port.get("name",
-                                             f"{ecu_name}_unknown_port")
+                        port_name = port.get(
+                            "name", f"{ecu_name}_unknown_port"
+                        )
                         ecu_nodes["ports"].add(port_name)
                         node_types[port_name] = "ecu_port"
                 except Exception as e:
@@ -390,19 +405,21 @@ def generate_system_uml(
                     for iface in interfaces:
                         iface_name = iface.get(
                             "name",
-                            f"{ecu_name}_{controller_name}_unknown_interface"
+                            f"{ecu_name}_{controller_name}_unknown_interface",
                         )
                         include_iface = True
                         if vlan_id is not None:
-                            virtual_ifaces = iface.get("virtual_interfaces",
-                                                       [])
+                            virtual_ifaces = iface.get(
+                                "virtual_interfaces", []
+                            )
                             include_iface = any(
                                 vif.get("vlanid") == vlan_id
                                 for vif in virtual_ifaces
                             )
                         if include_iface:
-                            virtual_ifaces = iface.get("virtual_interfaces",
-                                                       [])
+                            virtual_ifaces = iface.get(
+                                "virtual_interfaces", []
+                            )
                             iface_dict[iface_name] = True
                             node_types[iface_name] = "controller_interface"
                             include_controller = True
@@ -487,10 +504,9 @@ def generate_system_uml(
                     allowed_ports = set()
                     if vlan_id is not None:
                         for vlan in vlans:
-                            if (vlan.get("id") == vlan_id or
-                                    str(vlan_id) in vlan.get(
-                                "name", ""
-                            )):
+                            if vlan.get("id") == vlan_id or str(
+                                vlan_id
+                            ) in vlan.get("name", ""):
                                 match_vlan = True
                                 allowed_ports = set(vlan.get("ports", []))
                                 break
@@ -513,8 +529,10 @@ def generate_system_uml(
                     if show_macsec:
                         for port in ports:
                             # Check if port is a dictionary and has a name
-                            if (isinstance(port, dict) and
-                                    port.get("name") is not None):
+                            if (
+                                isinstance(port, dict)
+                                and port.get("name") is not None
+                            ):
                                 port_name = port.get("name")
                                 # Check if macsec_config exists and
                                 # is a dictionary
@@ -522,16 +540,19 @@ def generate_system_uml(
                                     port.get("macsec_config"), dict
                                 ):
                                     macsec_config = port.get("macsec_config")
-                                    key_role = macsec_config.get("key_role",
-                                                                 [])
+                                    key_role = macsec_config.get(
+                                        "key_role", []
+                                    )
                                     macsec_nodes[port_name] = key_role
 
                     # Get the PTP nodes
                     if show_ptp_info:
                         for port in ports:
                             # Check if port is a dictionary and has a name
-                            if (isinstance(port, dict) and
-                                    port.get("name") is not None):
+                            if (
+                                isinstance(port, dict)
+                                and port.get("name") is not None
+                            ):
                                 port_name = port.get("name")
                                 ptp_port_list = []
                                 # Check if macsec_config exists and
@@ -561,20 +582,24 @@ def generate_system_uml(
                         for port in ports:
                             port_shaper_list = []
                             # Check if port is a dictionary and has a name
-                            if (isinstance(port, dict) and
-                                    port.get("name") is not None):
+                            if (
+                                isinstance(port, dict)
+                                and port.get("name") is not None
+                            ):
                                 port_name = port.get("name")
                                 # traffic classes
-                                traffic_classes = port.get("traffic_classes",
-                                                           [])
+                                traffic_classes = port.get(
+                                    "traffic_classes", []
+                                )
                                 if traffic_classes is not None:
                                     for tc in traffic_classes:
                                         sm = tc.get("selection_mechanisms")
                                         if sm and isinstance(sm, dict):
                                             shaper_info = {
                                                 "tc_name": tc.get("name"),
-                                                "pcp": tc.get("frame_priority_"
-                                                              "values"),
+                                                "pcp": tc.get(
+                                                    "frame_priority_" "values"
+                                                ),
                                                 "ipv": tc.get(
                                                     "internal_priority_values"
                                                 ),
@@ -583,8 +608,8 @@ def generate_system_uml(
                                             if sm.get("type") == "cbs":
                                                 shaper_info["type"] = "CBS"
                                                 shaper_info["params"] = [
-                                                    "idle: " +
-                                                    str(sm.get("idleslope")),
+                                                    "idle: "
+                                                    + str(sm.get("idleslope")),
                                                     "hilimit: "
                                                     + str(sm.get("hilimit")),
                                                     "lolimit: "
@@ -603,17 +628,24 @@ def generate_system_uml(
                                                     ),
                                                     "cbs: "
                                                     + str(
-                                                        sm.get("committed_"
-                                                               "burst_size")
+                                                        sm.get(
+                                                            "committed_"
+                                                            "burst_size"
+                                                        )
                                                     ),
                                                     "max_res_time: "
-                                                    + str(sm.get("max_"
-                                                                 "residence_"
-                                                                 "time")),
+                                                    + str(
+                                                        sm.get(
+                                                            "max_"
+                                                            "residence_"
+                                                            "time"
+                                                        )
+                                                    ),
                                                 ]
 
                                             port_shaper_list.append(
-                                                shaper_info)
+                                                shaper_info
+                                            )
 
                                 # assign the collected list
                                 # (after processing all TCs)
@@ -643,11 +675,12 @@ def generate_system_uml(
 
         if ecu_nodes["controllers"]:
             uml_lines.append("  ' Controllers")
-            for controller_name, iface_dict in (
-                    ecu_nodes["controllers"].items()):
+            for controller_name, iface_dict in ecu_nodes[
+                "controllers"
+            ].items():
                 uml_lines.append(
                     f'  package "Controller: {controller_name}" '
-                    f'#LightSteelBlue {{'
+                    f"#LightSteelBlue {{"
                 )
                 for iface_name in iface_dict:
                     uml_lines.append(f"    [{iface_name}] #SteelBlue")
@@ -660,8 +693,9 @@ def generate_system_uml(
                             uml_lines.append(
                                 f'        **viface: {viface.get("name")}**'
                             )
-                            uml_lines.append(f'        vlan_id: '
-                                             f'{viface.get("vlanid")}')
+                            uml_lines.append(
+                                f"        vlan_id: " f'{viface.get("vlanid")}'
+                            )
                             if not viface.get("multicast"):
 
                                 uml_lines.append("        multicast: None")
@@ -702,7 +736,7 @@ def generate_system_uml(
             for switch_name, port_dict in ecu_nodes["switches"].items():
                 uml_lines.append(
                     f'  package "Switch: {switch_name}" '
-                    f'#LightGoldenRodYellow{{'
+                    f"#LightGoldenRodYellow{{"
                 )
                 for port_name in port_dict:
 
@@ -724,7 +758,7 @@ def generate_system_uml(
                                 f"    note right of [{port_name}] #HotPink"
                             )
                             uml_lines.append(
-                                f'        **PTP Domain: '
+                                f"        **PTP Domain: "
                                 f'{ptp_port.get("domain_id")}**'
                             )
                             uml_lines.append(
@@ -736,14 +770,16 @@ def generate_system_uml(
                     if port_name in qos_nodes:
                         for tc in qos_nodes[port_name]:
                             uml_lines.append(
-                                f"    note right of [{port_name}] #Gold")
+                                f"    note right of [{port_name}] #Gold"
+                            )
                             uml_lines.append(f'        **{tc["tc_name"]}**')
                             uml_lines.append(f'        pcp: {tc["pcp"]}')
                             uml_lines.append(f'        ipv: {tc["ipv"]}')
 
                             # shaper type
                             uml_lines.append(
-                                f'        **{tc.get("type", "None")}**')
+                                f'        **{tc.get("type", "None")}**'
+                            )
 
                             # params
                             params = tc.get("params", [])
@@ -784,8 +820,10 @@ def generate_system_uml(
                             "switch_port",
                             "controller_interface",
                         ),
-                        "switch_port_to_switch_port": ("switch_port",
-                                                       "switch2_port"),
+                        "switch_port_to_switch_port": (
+                            "switch_port",
+                            "switch2_port",
+                        ),
                         "controller_interface_to_controller_interface": (
                             "controller_interface1",
                             "controller_interface2",

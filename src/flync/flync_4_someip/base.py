@@ -18,7 +18,8 @@ class FlyncImport(pydantic.RootModel):
     IMPORT_CACHE: typing.ClassVar[typing.Dict[str, typing.Any]] = {}
 
     root: str = pydantic.Field(
-        description="the path to the flync-definition to import")
+        description="the path to the flync-definition to import"
+    )
     _imported_value: typing.Any = pydantic.PrivateAttr(default=None)
     _logger: logging.Logger = pydantic.PrivateAttr(default=None)
 
@@ -44,7 +45,7 @@ class FlyncImport(pydantic.RootModel):
         service: service_interface.ServiceInterface = (
             pydantic_yaml.parse_yaml_file_as(
                 service_interface.ServiceInterface, self.root
-             )
+            )
         )
         self._logger.info(f"successfully parsed {os.path.abspath(self.root)}")
         self.IMPORT_CACHE[self.root] = service
@@ -61,8 +62,9 @@ class FlyncHeader(pydantic.BaseModel):
     :type pydantic: [type]
     """
 
-    imports: typing.Optional[typing.List[FlyncImport]
-                             ] = pydantic.Field(default=[])
+    imports: typing.Optional[typing.List[FlyncImport]] = pydantic.Field(
+        default=[]
+    )
 
 
 class FlyncDocument(pydantic.BaseModel):

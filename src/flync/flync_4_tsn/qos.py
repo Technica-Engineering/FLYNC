@@ -226,33 +226,45 @@ class FrameFilter(FlyncBaseModel):
         pydantic.Field(default=None, ge=0, le=4095)
     )
     pcp: Optional[Union[int, List[int]]] = pydantic.Field(
-        default=None, ge=0, le=7)
-    src_ipv4: Optional[Union[Ipv4AddressEntry, IPv4Address,
-        List[Union[Ipv4AddressEntry, IPv4Address]]]
+        default=None, ge=0, le=7
+    )
+    src_ipv4: Optional[
+        Union[
+            Ipv4AddressEntry,
+            IPv4Address,
+            List[Union[Ipv4AddressEntry, IPv4Address]],
+        ]
     ] = pydantic.Field(default=None)
     dst_ipv4: Optional[
-        Union[Ipv4AddressEntry, IPv4Address,
-        List[Union[Ipv4AddressEntry, IPv4Address]]]
+        Union[
+            Ipv4AddressEntry,
+            IPv4Address,
+            List[Union[Ipv4AddressEntry, IPv4Address]],
+        ]
     ] = pydantic.Field(default=None)
     src_ipv6: Optional[
-        Union[Ipv6AddressEntry, IPv6Address,
-        List[Union[Ipv6AddressEntry, IPv6Address]]]
+        Union[
+            Ipv6AddressEntry,
+            IPv6Address,
+            List[Union[Ipv6AddressEntry, IPv6Address]],
+        ]
     ] = pydantic.Field(default=None)
     dst_ipv6: Optional[
-        Union[Ipv6AddressEntry, IPv6Address,
-        List[Union[Ipv6AddressEntry, IPv6Address]]]
+        Union[
+            Ipv6AddressEntry,
+            IPv6Address,
+            List[Union[Ipv6AddressEntry, IPv6Address]],
+        ]
     ] = pydantic.Field(default=None)
-    protocol: Optional[
-        Union[Literal["tcp", "udp"]]
-    ] = pydantic.Field(default=None)
+    protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(
+        default=None
+    )
     src_port: Optional[
-        Union[int, ValueRange, List[Union[int, ValueRange]]]] = (
-        pydantic.Field(default=None)
-    )
+        Union[int, ValueRange, List[Union[int, ValueRange]]]
+    ] = pydantic.Field(default=None)
     dst_port: Optional[
-        Union[int, ValueRange, List[Union[int, ValueRange]]]] = (
-        pydantic.Field(default=None)
-    )
+        Union[int, ValueRange, List[Union[int, ValueRange]]]
+    ] = pydantic.Field(default=None)
 
     def mac_validator(value):
         mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
@@ -264,7 +276,8 @@ class FrameFilter(FlyncBaseModel):
         # Check if the MAC address is unicast
         # (first byte's least significant bit should be 0)
         mac_bytes = value.replace(":", "").replace(
-            "-", "")  # Remove separators
+            "-", ""
+        )  # Remove separators
         # Convert the first byte to an integer
         first_byte = int(mac_bytes[:2], 16)
 
@@ -303,16 +316,19 @@ class FrameFilter(FlyncBaseModel):
         if type(value) == ValueRange:
             if value.from_value <= 0 or value.to_value <= 0:
                 raise ValueError(
-                    "Transport protocol port must be greater than 0.")
+                    "Transport protocol port must be greater than 0."
+                )
         if type(value) == int:
             if value <= 0:
                 raise ValueError(
-                    "Transport protocol port must be greater than 0.")
+                    "Transport protocol port must be greater than 0."
+                )
         return value
 
 
-@register_flync_model(pattern="*ecus/*", multiple=True,
-                      yaml_key="ingress_streams")
+@register_flync_model(
+    pattern="*ecus/*", multiple=True, yaml_key="ingress_streams"
+)
 class Stream(FlyncBaseModel):
     """
     Represents a IEEE802.1Qci stream with optional traffic policing and
@@ -353,8 +369,9 @@ class Stream(FlyncBaseModel):
     ats: Optional[AtsInstance] = pydantic.Field(default=None)
 
 
-@register_flync_model(pattern="*ecus/*", multiple=True,
-                      yaml_key="traffic_classes")
+@register_flync_model(
+    pattern="*ecus/*", multiple=True, yaml_key="traffic_classes"
+)
 class TrafficClass(FlyncBaseModel):
     """
     Defines a traffic class for prioritizing and shaping traffic on device
@@ -378,13 +395,13 @@ class TrafficClass(FlyncBaseModel):
     priority: int = pydantic.Field(..., ge=1, le=8)  # 0-7, 7 highest,
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
     internal_priority_values: Optional[List[int]] = pydantic.Field([])
-    selection_mechanisms: Optional[
-        Union[CbsShaper, AtsShaper]] = pydantic.Field(
-        discriminator="type"
+    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = (
+        pydantic.Field(discriminator="type")
     )
 
-    @field_validator("frame_priority_values", "internal_priority_values",
-                     mode="after")
+    @field_validator(
+        "frame_priority_values", "internal_priority_values", mode="after"
+    )
     def validate_numbers(cls, v):
         if v:
             for num in v:
@@ -396,17 +413,19 @@ class TrafficClass(FlyncBaseModel):
 
     @field_validator("internal_priority_values", mode="after")
     def validate_at_least_one_list(
-            cls,
-            internal_priority_values: Optional[List[int]],
-            values: dict,  # Contains previously validated fields
+        cls,
+        internal_priority_values: Optional[List[int]],
+        values: dict,  # Contains previously validated fields
     ) -> Optional[List[int]]:
         frame_priority_values = values.data.get("frame_priority_values")
 
         # Check if both are None or empty lists
-        if ((frame_priority_values is None or
-            len(frame_priority_values) == 0) and
-                (internal_priority_values is None or
-                 len(internal_priority_values) == 0)):
+        if (
+            frame_priority_values is None or len(frame_priority_values) == 0
+        ) and (
+            internal_priority_values is None
+            or len(internal_priority_values) == 0
+        ):
             raise ValueError(
                 "At least one of frame_priority_values or "
                 "internal_priority_values must be provided and non-empty"
@@ -508,8 +527,9 @@ class HTBInstance(FlyncBaseModel):
                     )
         return
 
-    def check_all_classes_unique(self, child_classes, name, controller_name,
-                                 names):
+    def check_all_classes_unique(
+        self, child_classes, name, controller_name, names
+    ):
         for child in child_classes:
             if child.classid in names:
                 raise ValueError(
@@ -587,7 +607,8 @@ class HTBInstance(FlyncBaseModel):
 
         # Each classid must be unique
         self.check_all_classes_unique(
-            self.child_classes, name, controller_name, [])
+            self.child_classes, name, controller_name, []
+        )
 
         # Check that sum of child's rate should be less than parent's rate
 

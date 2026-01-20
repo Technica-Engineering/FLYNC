@@ -16,8 +16,10 @@ import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
-from flync.flync_4_fdn.comm_gateway import CAN2EthGatewayEntry, \
-    Eth2CANGatewayEntry
+from flync.flync_4_fdn.comm_gateway import (
+    CAN2EthGatewayEntry,
+    Eth2CANGatewayEntry,
+)
 from flync.flync_4_security.firewall import Firewall
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
@@ -27,8 +29,9 @@ from flync.flync_4_metadata.metadata import ControllerMetadata
 
 
 @register_flync_model(
-    pattern="*ecus/*/controllers/*", multiple=True,
-    yaml_key="virtual_interfaces"
+    pattern="*ecus/*/controllers/*",
+    multiple=True,
+    yaml_key="virtual_interfaces",
 )
 class VirtualControllerInterface(FlyncBaseModel):
     """
@@ -48,8 +51,9 @@ class VirtualControllerInterface(FlyncBaseModel):
 
     name: str
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[
-        Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = pydantic.Field()
+    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = (
+        pydantic.Field()
+    )
     multicast: Annotated[
         Optional[List[Union[IPvAnyAddress, MacAddress]]],
         pydantic.AfterValidator(common_validators.validate_multicast_list),
@@ -101,7 +105,8 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
 
     _type: Literal["controller_interface"] = PrivateAttr()
     _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(
-        default={})
+        default={}
+    )
     name: str
     mac_address: MacAddress
     mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
@@ -129,16 +134,16 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         if "macsec_config" in value and value["macsec_config"] is not None:
 
             if (
-                    not value["macsec_config"]["mka_enabled"]
-                    and value["macsec_config"]["macsec_mode"] != "disabled"
+                not value["macsec_config"]["mka_enabled"]
+                and value["macsec_config"]["macsec_mode"] != "disabled"
             ):
                 raise ValueError(
                     f"If MKA enabled is false, "
                     f"macsec mode should be disabled.{value['name']}"
                 )
             if (
-                    value["macsec_config"]["life_time"]
-                    < value["macsec_config"]["hello_time"]
+                value["macsec_config"]["life_time"]
+                < value["macsec_config"]["hello_time"]
             ):
                 raise ValueError(
                     f"Life time should be greater than hello time. "
@@ -166,8 +171,9 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
             for interface in ctrl.interfaces:
                 if interface.name == self.name:
                     return ctrl
-        raise ValueError("Fatal Error: "
-                         "The interface is not a part of any controller")
+        raise ValueError(
+            "Fatal Error: " "The interface is not a part of any controller"
+        )
 
     def get_connected_components(self, flync):
         """
@@ -176,27 +182,26 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
-                        connection.root.type
-                        == "ecu_port_to_controller_interface"
-                        and connection.root.iface_name == self.name
+                    connection.root.type == "ecu_port_to_controller_interface"
+                    and connection.root.iface_name == self.name
                 ):
                     return connection.root._ecu_port
                 elif (
-                        connection.root.type
-                        == "switch_port_to_controller_interface"
-                        and connection.root.iface_name == self.name
+                    connection.root.type
+                    == "switch_port_to_controller_interface"
+                    and connection.root.iface_name == self.name
                 ):
                     return connection.root._ecu_switch_port
                 elif (
-                        connection.root.type
-                        == "controller_interface_to_controller_interface"
-                        and connection.root.ecu_iface1_name == self.name
+                    connection.root.type
+                    == "controller_interface_to_controller_interface"
+                    and connection.root.ecu_iface1_name == self.name
                 ):
                     return connection.root._ecu_iface2
                 elif (
-                        connection.root.type
-                        == "controller_interface_to_controller_interface"
-                        and connection.root.ecu_iface2_name == self.name
+                    connection.root.type
+                    == "controller_interface_to_controller_interface"
+                    and connection.root.ecu_iface2_name == self.name
                 ):
                     return connection.root._ecu_iface1
                 else:

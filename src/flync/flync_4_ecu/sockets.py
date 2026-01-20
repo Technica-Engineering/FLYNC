@@ -113,7 +113,7 @@ class Socket(FlyncBaseModel):
     # ------------------------------------------------------------------
     @pydantic.validator("deployments", pre=True, each_item=False)
     def _filter_invalid_deployments(
-            cls, raw_list: Any, values: dict, **kwargs
+        cls, raw_list: Any, values: dict, **kwargs
     ) -> List[Any]:
         """
         *raw_list* is the list that comes straight from the input data.
@@ -123,7 +123,8 @@ class Socket(FlyncBaseModel):
         """
         socket_name: str = values.get("name", "<unknown>")
         logger = logging.getLogger(cls.__name__).getChild(
-            "filter_invalid_deployments")
+            "filter_invalid_deployments"
+        )
         if raw_list is None:
             return []
 
@@ -171,8 +172,10 @@ class Socket(FlyncBaseModel):
                     for interface in controller.interfaces:
                         for v_int in interface.virtual_interfaces:
                             for ip_addr in v_int.addresses:
-                                if str(ip_addr.address) == socket[
-                                        "endpoint_address"]:
+                                if (
+                                    str(ip_addr.address)
+                                    == socket["endpoint_address"]
+                                ):
                                     if v_int.name != vlans["vlan_name"]:
                                         raise ValueError(
                                             f"The endpoint address for the "
@@ -298,8 +301,8 @@ class SocketTCP(Socket):
         for deployment in self.deployments:
 
             if (
-                    deployment.deployment_type == "someip"
-                    and deployment.find_service_multicast is not None
+                deployment.deployment_type == "someip"
+                and deployment.find_service_multicast is not None
             ):
                 raise ValueError(
                     f"TCP Socket cannot have a multicast endpoint. "
@@ -314,8 +317,10 @@ class SocketTCP(Socket):
         tcp_profile_no = value
 
         tcp = TCPOption.INSTANCES.get((tcp_profile_no))
-        assert tcp, (f'did not find a TCP profile matching the provided '
-                     f'key "{value}"')
+        assert tcp, (
+            f"did not find a TCP profile matching the provided "
+            f'key "{value}"'
+        )
         return value
 
 

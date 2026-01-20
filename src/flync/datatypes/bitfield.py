@@ -14,8 +14,9 @@ class BitfieldEntryValue(pydantic.BaseModel):
 
 
 class BitfieldEntry(pydantic.BaseModel):
-    name: str = pydantic.Field(...,
-                               description="Name of the individual bitfield")
+    name: str = pydantic.Field(
+        ..., description="Name of the individual bitfield"
+    )
     bitposition: int = pydantic.Field(
         ..., description="Bitposition for the individual bitfield"
     )

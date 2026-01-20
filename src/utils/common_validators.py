@@ -62,7 +62,8 @@ def validate_ip_multicast(input: IPv4Address | IPv6Address) -> Any:
 
 
 def validate_any_multicast_address(
-        input: IPv4Address | IPv6Address | str) -> Any:
+    input: IPv4Address | IPv6Address | str,
+) -> Any:
     """Custom Validator for Multicast MAC or IP addresses.
     Raises:
         ValueError: The address is not a multicast address.

@@ -1,4 +1,5 @@
 from pydantic import Field
+
 # import logging
 from typing import Optional
 from flync.base_model import FlyncBaseModel

@@ -29,14 +29,15 @@ class DynamicLengthArray(BaseArray):
     type: typing.Literal["dynamic_length_array"] = "dynamic_length_array"
     length_of_length_field: typing.Literal[8, 16, 32] = pydantic.Field(
         default=32,
-        description='defines the length of the length-field in bits of the '
-                    'dynamic array\
+        description="defines the length of the length-field in bits of the "
+        'dynamic array\
             .. needextract::\
             \t:filter: id in ["SIP_RPC_254","SIP_RPC_621","SIP_RPC_257"]',
     )
     upper_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] = (
         pydantic.Field(
-            description=" the upper limit of allowed array elements")
+            description=" the upper limit of allowed array elements"
+        )
     )
     lower_limit: typing.Annotated[int, pydantic.Field(ge=0, default=None)] = (
         pydantic.Field(description="the lower limit of allowed array elements")
@@ -44,8 +45,8 @@ class DynamicLengthArray(BaseArray):
     bit_alignment: typing.Literal[8, 16, 32, 64, 128, 256] = pydantic.Field(
         default=8,
         description="defines the optional alignment padding that can be added "
-                    "after the dynamic length array to fix the alignment of "
-                    "the next parameter to 8, 16, 32, 64, 128, or 256 bits.",
+        "after the dynamic length array to fix the alignment of "
+        "the next parameter to 8, 16, 32, 64, 128, or 256 bits.",
     )
     # @pydantic.field_validator("min_size", "max_size", mode="after")
     # @classmethod
@@ -80,6 +81,6 @@ class FixedLengthArray(BaseArray):
     length_of_length_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
         default=0,
         description="defines the length of the length-field in bits of the "
-                    "fixed length array where 0 indicates that there is no "
-                    "length field present.",
+        "fixed length array where 0 indicates that there is no "
+        "length field present.",
     )

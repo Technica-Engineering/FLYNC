@@ -5,11 +5,14 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from flync.flync_4_ecu.ecu import Ecu
-from flync.flync_4_general_configuration.flync_general import \
-    FlyncGeneralConfig
+from flync.flync_4_general_configuration.flync_general import (
+    FlyncGeneralConfig,
+)
 from flync.flync_4_metadata.metadata import SystemMetadata
-from flync.flync_4_topology.system_topology import FlyncTopology, \
-    SystemTopology
+from flync.flync_4_topology.system_topology import (
+    FlyncTopology,
+    SystemTopology,
+)
 from flync.flync_model import FlyncModel
 from utils.constants import Colors as color
 
@@ -21,8 +24,9 @@ logging.basicConfig(level=logging.INFO)
 
 def load_ecus(base_dir) -> list[Ecu]:
     """Load all ECU configurations from their respective directories."""
-    if not isinstance(base_dir,
-                      Path):  # FIXME duplicated in all load functions
+    if not isinstance(
+        base_dir, Path
+    ):  # FIXME duplicated in all load functions
         base_dir = Path(base_dir)
     ecu_dir = base_dir / "ecus"
     ecus = []
@@ -116,8 +120,10 @@ def get_vsm_config(ecus):
                     for address in v_int.addresses:
                         for socket in address.sockets:
                             for deployment in socket.deployments:
-                                if (deployment.deployment_type ==
-                                        "power_distributor"):
+                                if (
+                                    deployment.deployment_type
+                                    == "power_distributor"
+                                ):
                                     key = (
                                         ecu.name
                                         + "."
@@ -134,15 +140,18 @@ def get_vsm_config(ecus):
                                     value = deployment
                                     value = deployment
                                     power_distributor_config.append(
-                                        {key: value})
+                                        {key: value}
+                                    )
 
             for interface in controller.interfaces:
                 for v_int in interface.virtual_interfaces:
                     for address in v_int.addresses:
                         for socket in address.sockets:
                             for deployment in socket.deployments:
-                                if (deployment.deployment_type ==
-                                        "vsm_consumer"):
+                                if (
+                                    deployment.deployment_type
+                                    == "vsm_consumer"
+                                ):
                                     key = (
                                         ecu.name
                                         + "."
@@ -167,21 +176,21 @@ def get_vsm_config(ecus):
                     for address in vint.addresses:
                         for socket in address.sockets:
                             for deployment in socket.deployments:
-                                if (deployment.deployment_type ==
-                                        "vsm_master"):
+                                if deployment.deployment_type == "vsm_master":
                                     interface._vsm_master_config = (
-                                        vsm_master_config)
+                                        vsm_master_config
+                                    )
                             for deployment in socket.deployments:
-                                if (deployment.deployment_type ==
-                                        "vsm_master"):
+                                if deployment.deployment_type == "vsm_master":
                                     interface._vsm_master_config = (
-                                        vsm_master_config)
+                                        vsm_master_config
+                                    )
     return ecus
 
 
 def load_model(base_dir=None, args=None):
     """Main function to load all ECUs and system topology, and validate the
-        input model"""
+    input model"""
 
     if base_dir is not None:
         base_dir = Path(base_dir)
@@ -195,7 +204,7 @@ def load_model(base_dir=None, args=None):
     # Second Step: Parse all the ECUs.
     ecus, ecu_validation_fails = load_ecus(base_dir=base_dir)
     # FIXME wrong place. this should already be raised in ECU validation
-    if (len(ecu_validation_fails) != 0):
+    if len(ecu_validation_fails) != 0:
         raise ValueError(
             f"{color.RED.value}"
             f"Validation errors in the following ECUs "

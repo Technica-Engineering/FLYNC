@@ -34,6 +34,8 @@ class PduInstance(FlyncBaseModel):
 
         pdu_id = value
         pdu = Pdu.INSTANCES.get(pdu_id)
-        assert pdu, (f'did not find a pdu definition matching the '
-                     f'provided id "{pdu_id}"')
+        assert pdu, (
+            f"did not find a pdu definition matching the "
+            f'provided id "{pdu_id}"'
+        )
         return pdu

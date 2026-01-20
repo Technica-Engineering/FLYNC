@@ -58,8 +58,9 @@ DiscriminatedCipher = Annotated[
 ]
 
 
-@register_flync_model(pattern="*ecus/*", multiple=True,
-                      yaml_key="macsec_config")
+@register_flync_model(
+    pattern="*ecus/*", multiple=True, yaml_key="macsec_config"
+)
 class MacsecConfig(FlyncBaseModel):
     """
     Configuration for MACsec (Media Access Control Security).
@@ -133,7 +134,8 @@ class MacsecConfig(FlyncBaseModel):
     key_role: typing.Literal["key_server", "key_client"] = Field()
     delay_protect: bool = Field()
     participant_activation: typing.Literal[
-        "disabled", "onoperup", "always"] = Field()
+        "disabled", "onoperup", "always"
+    ] = Field()
     sci_included: bool = Field(default=False)
     cipher_preference: List[DiscriminatedCipher] = Field(
         default_factory=lambda: [IntegrityWithoutConfidentiality()]

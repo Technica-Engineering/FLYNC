@@ -1,5 +1,8 @@
-from .controller import Controller, ControllerInterface, \
-    VirtualControllerInterface
+from .controller import (
+    Controller,
+    ControllerInterface,
+    VirtualControllerInterface,
+)
 from .sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from .ecu import Ecu
 from .internal_topology import *

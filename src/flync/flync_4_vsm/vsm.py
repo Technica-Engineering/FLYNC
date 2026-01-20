@@ -130,11 +130,15 @@ class VSMConfig(FlyncBaseModel):
                         for address in vint.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_master":
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_master"
+                                    ):
                                         vsm_masters = vsm_masters + 1
         if vsm_masters > 1:
             raise ValueError(
-                "We cannot have more than one vsm masters in the system")
+                "We cannot have more than one vsm masters in the system"
+            )
 
         # Check if the Power distributer is a class_id B or C ECU
         for ecu in ecus:
@@ -144,8 +148,14 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_consumer":
-                                        if deployment.power_distributor_id is not None:
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
+                                    ):
+                                        if (
+                                            deployment.power_distributor_id
+                                            is not None
+                                        ):
                                             result = (
                                                 deployment.class_id == "B"
                                                 or deployment.class_id == "C"
@@ -164,7 +174,10 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_consumer":
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
+                                    ):
                                         count = count + 1
                     if count > 1:
                         raise ValueError(
@@ -183,21 +196,26 @@ class VSMConfig(FlyncBaseModel):
                                 for deployment in socket.deployments:
 
                                     if (
-                                        deployment.deployment_type == "vsm_consumer"
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
                                         and deployment.efuse_id is not None
                                     ):
                                         efuse_id = deployment.efuse_id
-                                        control_bit = deployment.control_bit_position
+                                        control_bit = (
+                                            deployment.control_bit_position
+                                        )
                                         if (
                                             efuse_id in efuseids
-                                            and efuseids[efuse_id] != control_bit
+                                            and efuseids[efuse_id]
+                                            != control_bit
                                         ):
                                             raise ValueError(
                                                 f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}"
                                             )
                                         if efuse_id not in efuseids:
                                             efuseids.update(
-                                                {efuse_id: control_bit})
+                                                {efuse_id: control_bit}
+                                            )
 
             # Check if EFuse IDs are unique across ECUs
             for key in efuseids:
@@ -229,10 +247,15 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_consumer":
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
+                                    ):
                                         if (
-                                            deployment.power_distributor_id is not None
-                                            and deployment.power_distributor_id % 100
+                                            deployment.power_distributor_id
+                                            is not None
+                                            and deployment.power_distributor_id
+                                            % 100
                                             != 0
                                         ):
 
@@ -255,7 +278,9 @@ class VSMConfig(FlyncBaseModel):
                                         deployment.deployment_type
                                         == "power_distributor"
                                     ):
-                                        power_distributor_name = deployment.name
+                                        power_distributor_name = (
+                                            deployment.name
+                                        )
                                         power_distributor_id = deployment.id
                                         if (
                                             power_distributor_name
@@ -280,7 +305,10 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_consumer":
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
+                                    ):
                                         if (
                                             deployment.power_distributor_id
                                             not in power_distributor_ids
@@ -312,7 +340,8 @@ class VSMConfig(FlyncBaseModel):
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
                                     if (
-                                        deployment.deployment_type == "vsm_consumer"
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
                                         and deployment.efuse_id is not None
                                     ):
                                         efuse_id = deployment.efuse_id
@@ -322,18 +351,24 @@ class VSMConfig(FlyncBaseModel):
                                         range_efuse_id = None
                                         for pd_id in pd_ids:
                                             if pd_id:
-                                                if power_distributor_id == pd_id.id:
+                                                if (
+                                                    power_distributor_id
+                                                    == pd_id.id
+                                                ):
                                                     range_efuse_id = (
                                                         pd_id.max_efuses_connected
                                                     )
                                         if (
                                             efuse_id is not None
-                                            and power_distributor_id is not None
+                                            and power_distributor_id
+                                            is not None
                                             and range_efuse_id is not None
                                         ):
                                             if (
-                                                abs(efuse_id -
-                                                    power_distributor_id)
+                                                abs(
+                                                    efuse_id
+                                                    - power_distributor_id
+                                                )
                                                 > range_efuse_id
                                             ):
                                                 raise ValueError(
@@ -353,7 +388,9 @@ class VSMConfig(FlyncBaseModel):
                                         deployment.deployment_type
                                         == "power_distributor"
                                     ):
-                                        power_distributors = power_distributors + 1
+                                        power_distributors = (
+                                            power_distributors + 1
+                                        )
             if power_distributors > 1:
                 raise ValueError(
                     f"There are more than one power distributer component in {ecu.name}"
@@ -367,18 +404,28 @@ class VSMConfig(FlyncBaseModel):
                         for address in v_int.addresses:
                             for socket in address.sockets:
                                 for deployment in socket.deployments:
-                                    if deployment.deployment_type == "vsm_consumer":
+                                    if (
+                                        deployment.deployment_type
+                                        == "vsm_consumer"
+                                    ):
 
                                         for (
                                             state
-                                        ) in deployment.global_state_participant:
-                                            if state not in all_states.global_states:
+                                        ) in (
+                                            deployment.global_state_participant
+                                        ):
+                                            if (
+                                                state
+                                                not in all_states.global_states
+                                            ):
                                                 raise ValueError(
                                                     f"The global state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}"
                                                 )
                                         for (
                                             state
-                                        ) in deployment.functional_state_participant:
+                                        ) in (
+                                            deployment.functional_state_participant
+                                        ):
                                             if (
                                                 state
                                                 not in all_states.functional_states

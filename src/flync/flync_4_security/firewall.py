@@ -67,15 +67,17 @@ class Firewall(FlyncBaseModel):
     """
 
     default_action: Literal["reject", "accept", "drop"] = Field(
-        default="reject")
+        default="reject"
+    )
     input_rules: List[FirewallRule] = Field([])
     output_rules: List[FirewallRule] = Field([])
     forward_rules: List[FirewallRule] = Field([])
 
     @field_validator("input_rules", "output_rules", "forward_rules")
     @classmethod
-    def check_duplicate_rules(cls,
-                              rules: List[FirewallRule]) -> List[FirewallRule]:
+    def check_duplicate_rules(
+        cls, rules: List[FirewallRule]
+    ) -> List[FirewallRule]:
         filter_list = []
         for rule in rules:
             if rule.pattern in filter_list:

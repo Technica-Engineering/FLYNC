@@ -44,8 +44,9 @@ class SchemaRegistry:
 FLYNC_CONFIG_SCHEMA = SchemaRegistry()
 
 
-def register_flync_model(pattern: Any, multiple=False, yaml_key=None,
-                         mandatory=False):
+def register_flync_model(
+    pattern: Any, multiple=False, yaml_key=None, mandatory=False
+):
     """This method can be used as a decorator for Flync classes.
 
     Args:

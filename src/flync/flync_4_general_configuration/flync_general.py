@@ -8,8 +8,13 @@ from flync.base_model import FlyncBaseModel
 from flync.flync_4_ecu.sockets import TCPOption
 from flync.flync_4_signal.channels import Channel
 from flync.flync_4_signal.pdu import Pdu
-from flync.flync_4_signal.pdu_types import StandardPdu, E2EPdu, SecuredPdu, \
-    MultiplexedPdu, ContainerPdu
+from flync.flync_4_signal.pdu_types import (
+    StandardPdu,
+    E2EPdu,
+    SecuredPdu,
+    MultiplexedPdu,
+    ContainerPdu,
+)
 from flync.flync_4_someip.service_interface import SomeIPConfig
 from flync.flync_4_vsm.vsm import States
 
@@ -41,7 +46,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
     tcp_profiles: List[TCPOption] = pydantic.Field(default=[])
     someip_config: Optional[SomeIPConfig] = pydantic.Field(
         default=None,
-        description="contains the SOME/IP config for the entire system."
+        description="contains the SOME/IP config for the entire system.",
     )
     states: Optional[States] = pydantic.Field(default=None)
 
@@ -64,22 +69,24 @@ class FlyncGeneralConfig(FlyncBaseModel):
         # Load TCP profiles
 
         tcp_profiles = []
-        path_tcp_profiles = (flync_general_path /
-                             "general" / "tcp_profiles.flync..yml")
+        path_tcp_profiles = (
+            flync_general_path / "general" / "tcp_profiles.flync..yml"
+        )
         if not path_tcp_profiles.exists():
-            path_tcp_profiles = (flync_general_path /
-                                 "general" / "tcp_profiles.flync.yaml")
+            path_tcp_profiles = (
+                flync_general_path / "general" / "tcp_profiles.flync.yaml"
+            )
             if path_tcp_profiles.exists():
                 tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
 
         # Load VSM states
 
-        path_states = (flync_general_path /
-                       "general" / "vsm_states.flync.yml")
+        path_states = flync_general_path / "general" / "vsm_states.flync.yml"
         states = None
         if not path_states.exists():
-            path_states = (flync_general_path /
-                           "general" / "vsm_states.flync.yaml")
+            path_states = (
+                flync_general_path / "general" / "vsm_states.flync.yaml"
+            )
             # FIXME if vsm_states in yml: model will break.
             if path_states.exists():
                 states = States.load_from_folder(path_states)
@@ -87,8 +94,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
 
         # FIXME why is this a comment and not a validation rule???
         # Load PDUs. Multiple files possible
-        path_pdus = (flync_general_path /
-                     "general" / "channels" / "pdus")
+        path_pdus = flync_general_path / "general" / "channels" / "pdus"
 
         pdus = []
 

@@ -155,8 +155,8 @@ class MulticastConfig(FlyncBaseModel):
 
                         conn = comp.get_connected_components(flync)
                         if (
-                                conn not in connected_components
-                                and conn not in new_connected_components
+                            conn not in connected_components
+                            and conn not in new_connected_components
                         ):
                             new_list.append(conn)
                         switch = comp.get_switch(flync)
@@ -166,34 +166,33 @@ class MulticastConfig(FlyncBaseModel):
                         for sport in mcast_ports:
                             sport_obj = switch.get_port_by_name(sport)
                             if (
-                                    sport_obj not in connected_components
-                                    and sport_obj not in
-                                    new_connected_components
-                                    and sport_obj.name != comp.name
+                                sport_obj not in connected_components
+                                and sport_obj not in new_connected_components
+                                and sport_obj.name != comp.name
                             ):
                                 new_list.append(sport_obj)
 
                     if comp._type == "controller_interface":
                         conn = comp.get_connected_components(flync)
                         if (
-                                conn not in connected_components
-                                and conn not in new_connected_components
+                            conn not in connected_components
+                            and conn not in new_connected_components
                         ):
                             new_list.append(conn)
                         all_interfaces = comp.get_other_interfaces(flync)
                         for iface in all_interfaces:
                             if (
-                                    iface not in connected_components
-                                    and iface.name != comp.name
-                                    and conn not in new_connected_components
+                                iface not in connected_components
+                                and iface.name != comp.name
+                                and conn not in new_connected_components
                             ):
                                 new_list.append(iface)
                     if comp._type == "ecu_port":
                         conn = comp.get_connected_components(flync)
                         for conn1 in conn:
                             if (
-                                    conn1 not in connected_components
-                                    and conn not in new_connected_components
+                                conn1 not in connected_components
+                                and conn not in new_connected_components
                             ):
                                 new_list.append(conn1)
                 connected_components.extend(new_connected_components)
@@ -212,8 +211,10 @@ class MulticastConfig(FlyncBaseModel):
             mcast_path._connected_component = connected_components
             # Build the part that lists all components
             components_str = " ---> ".join(
-                comp.name for comp in connected_components)
+                comp.name for comp in connected_components
+            )
 
             # One‑line log message
             logging.info(
-                f"Multicast Path validated {address}  {components_str}")
+                f"Multicast Path validated {address}  {components_str}"
+            )

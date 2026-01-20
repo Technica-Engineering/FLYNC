@@ -10,8 +10,15 @@ import utils.base_utils as utils
 import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 from flync.flync_4_ecu.controller import ControllerInterface
-from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii, BaseT1, BaseT1S, \
-    BaseT
+from flync.flync_4_ecu.phy import (
+    Mii,
+    Rgmii,
+    Rmii,
+    Sgmii,
+    BaseT1,
+    BaseT1S,
+    BaseT,
+)
 from flync.flync_4_metadata.metadata import SwitchMetadata
 from flync.flync_4_security.macsec import MacsecConfig
 from flync.flync_4_tsn.qos import FrameFilter, Stream, TrafficClass
@@ -19,9 +26,9 @@ from flync.flync_4_tsn.timesync import PtpConfig
 from flync.helper_models import UniqueName
 
 
-@register_flync_model(pattern="*ecus/*/switches/*",
-                      multiple=True,
-                      yaml_key="ports")
+@register_flync_model(
+    pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports"
+)
 class SwitchPort(FlyncBaseModel, UniqueName):
     """
     Represents an Switch Port and its configuration.
@@ -83,16 +90,16 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     def validate_macsec_config(cls, value):
         if "macsec_config" in value and value["macsec_config"] is not None:
             if (
-                    not value["macsec_config"]["mka_enabled"]
-                    and value["macsec_config"]["macsec_mode"] != "disabled"
+                not value["macsec_config"]["mka_enabled"]
+                and value["macsec_config"]["macsec_mode"] != "disabled"
             ):
                 raise ValueError(
                     f" If MKA enabled is false, macsec mode should be "
                     f"disabled.{value['name']}"
                 )
             if (
-                    value["macsec_config"]["life_time"]
-                    < value["macsec_config"]["hello_time"]
+                value["macsec_config"]["life_time"]
+                < value["macsec_config"]["hello_time"]
             ):
                 raise ValueError(
                     f" Life time should be greater than hello time. "
@@ -112,25 +119,25 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
-                        connection.root.type ==
-                        "switch_port_to_controller_interface"
-                        and connection.root.ecu_switch_port_name == self.name
+                    connection.root.type
+                    == "switch_port_to_controller_interface"
+                    and connection.root.ecu_switch_port_name == self.name
                 ):
                     return connection.root._iface
                 elif (
-                        connection.root.type == "switch_to_switch_same_ecu"
-                        and connection.root.switch2_port_name == self.name
+                    connection.root.type == "switch_to_switch_same_ecu"
+                    and connection.root.switch2_port_name == self.name
                 ):
                     return connection.root._ecu_switch_port
                 elif (
-                        connection.root.type == "switch_to_switch_same_ecu"
-                        and connection.root.ecu_switch_port_name == self.name
+                    connection.root.type == "switch_to_switch_same_ecu"
+                    and connection.root.ecu_switch_port_name == self.name
                 ):
                     return connection.root._switch2_port
 
                 elif (
-                        connection.root.type == "ecu_port_to_switch_port"
-                        and connection.root.switch_port_name == self.name
+                    connection.root.type == "ecu_port_to_switch_port"
+                    and connection.root.switch_port_name == self.name
                 ):
                     return connection.root._ecu_port
                 else:
@@ -173,7 +180,8 @@ class MulticastGroup(FlyncBaseModel):
     address: Annotated[
         IPvAnyAddress | MacAddress,
         pydantic.AfterValidator(
-            common_validators.validate_any_multicast_address),
+            common_validators.validate_any_multicast_address
+        ),
     ]
     ports: List[str]
 
@@ -303,9 +311,8 @@ class TCAMRule(FlyncBaseModel):
     match_filter: FrameFilter
     match_ports: List[str]
     action: List[
-        (Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)] = (
-        pydantic.Field()
-    )
+        (Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)
+    ] = pydantic.Field()
 
     @model_validator(mode="after")
     def validate(self):
@@ -372,7 +379,8 @@ class Switch(FlyncBaseModel, UniqueName):
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
     host_controller: Optional[ControllerInterface] = pydantic.Field(
-        default=None)
+        default=None
+    )
     meta: SwitchMetadata = Field()
 
     @model_validator(mode="after")
@@ -386,9 +394,9 @@ class Switch(FlyncBaseModel, UniqueName):
 
                     # Verify CBS shaper parameters
                     if (
-                            tr.selection_mechanisms
-                            and tr.selection_mechanisms.type == "cbs"
-                            and port.mii_config
+                        tr.selection_mechanisms
+                        and tr.selection_mechanisms.type == "cbs"
+                        and port.mii_config
                     ):
                         idleslope = tr.selection_mechanisms.idleslope
                         if idleslope > port.mii_config.speed * 1000:
@@ -416,8 +424,8 @@ class Switch(FlyncBaseModel, UniqueName):
                     # Check if the shaper is ATS, the instance is defined
                     # on some port on ingress
                     if (
-                            tr.selection_mechanisms
-                            and tr.selection_mechanisms.type == "ats"
+                        tr.selection_mechanisms
+                        and tr.selection_mechanisms.type == "ats"
                     ):
                         found_ats = False
                         for port_find in self.ports:
@@ -437,18 +445,18 @@ class Switch(FlyncBaseModel, UniqueName):
                 for ing in port.ingress_streams:
                     for str in ing.stream_identification:
                         if (
-                                str.src_mac is None
-                                and str.dst_mac is None
-                                and str.vlan_tagged is None
-                                and str.vlanid is None
-                                and str.pcp is None
-                                and str.src_ipv4 is None
-                                and str.src_ipv6 is None
-                                and str.dst_ipv4 is None
-                                and str.dst_ipv6 is None
-                                and str.protocol is None
-                                and str.src_port is None
-                                and str.dst_port is None
+                            str.src_mac is None
+                            and str.dst_mac is None
+                            and str.vlan_tagged is None
+                            and str.vlanid is None
+                            and str.pcp is None
+                            and str.src_ipv4 is None
+                            and str.src_ipv6 is None
+                            and str.dst_ipv4 is None
+                            and str.dst_ipv6 is None
+                            and str.protocol is None
+                            and str.src_port is None
+                            and str.dst_port is None
                         ):
                             raise ValueError(
                                 f"At least one of the field in Frame filter "
@@ -472,9 +480,8 @@ class Switch(FlyncBaseModel, UniqueName):
                                 f"Ingress stream {ing.name}"
                             )
                         if (
-                                ing.policer.type == "single_rate_three_color"
-                                or ing.policer.type ==
-                                "double_rate_three_color"
+                            ing.policer.type == "single_rate_three_color"
+                            or ing.policer.type == "double_rate_three_color"
                         ):
                             if ing.policer.ebs < ing.max_sdu_size:
                                 raise ValueError(

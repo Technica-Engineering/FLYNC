@@ -72,8 +72,9 @@ class Signal(FlyncBaseModel, UniqueName):
     upper_limit: Optional[float] = Field(default=None)
     unit: Optional[str] = Field()  # inside compu method
     compu_methods: str
-    initial_value: Optional[Union[float, int,
-                                  bytes, str]] = Field(default=None)
+    initial_value: Optional[Union[float, int, bytes, str]] = Field(
+        default=None
+    )
 
 
 class SignalInstance(FlyncBaseModel):
@@ -95,7 +96,8 @@ class SignalInstance(FlyncBaseModel):
     signal: Signal
     bit_position: Optional[int] = pydantic.Field(default=None)
     update_indication_bit_position: Optional[int] = pydantic.Field(
-        default=None)
+        default=None
+    )
 
 
 class SignalGroup(FlyncBaseModel, UniqueName):
@@ -144,4 +146,5 @@ class SignalGroupInstance(FlyncBaseModel):
     signal_group: SignalGroup
     bit_position: Optional[int] = pydantic.Field(default=None)
     update_indication_bit_position: Optional[int] = pydantic.Field(
-        default=None)
+        default=None
+    )
