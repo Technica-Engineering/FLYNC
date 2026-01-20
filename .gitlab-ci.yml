@@ -47,7 +47,7 @@ format:
   script:
     - poetry install --no-root --only static-analysis
     - mkdir format-reports
-    - poetry run black --check --diff --line-length 79 --color src > format-reports/black-report.diff
+    - poetry run black --check --diff --color src > format-reports/black-report.diff
   artifacts:
     expire_in: 2 days
     paths:
