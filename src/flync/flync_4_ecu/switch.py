@@ -109,6 +109,15 @@ class SwitchPort(FlyncBaseModel, UniqueName):
                 )
         return value
 
+    @model_validator(mode="after")
+    def validate_traffic_classes(self):
+        if self.mii_config and self.traffic_classes:
+            common_validators.validate_traffic_classes(
+                self.traffic_classes,
+                self.mii_config.speed,
+            )
+        return self
+
     def model_post_init(self, __context):
         self.__class__._INSTANCES[self.name] = self
         self._type = "switch_port"
@@ -393,19 +402,6 @@ class Switch(FlyncBaseModel, UniqueName):
         for port in self.ports:
             if port.traffic_classes:
                 for tr in port.traffic_classes:
-
-                    # Verify CBS shaper parameters
-                    if (
-                        tr.selection_mechanisms
-                        and tr.selection_mechanisms.type == "cbs"
-                        and port.mii_config
-                    ):
-                        idleslope = tr.selection_mechanisms.idleslope
-                        if idleslope > port.mii_config.speed * 1000:
-                            raise ValueError(
-                                f"Idleslope cannot be more than link speed. "
-                                f"Port {port.name}"
-                            )
 
                     # Check if internal priority value of traffic classes
                     # is defined in ingress streams

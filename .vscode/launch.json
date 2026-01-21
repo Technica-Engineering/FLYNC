@@ -13,11 +13,12 @@
             "justMyCode": false
         },
         {
-            "name": "Run parser",
+            "name": "Validate flync basic example",
             "type": "debugpy",
             "request": "launch",
             "program": "src/flync/flync_parser.py",
             "console": "integratedTerminal",
+            "args": "examples/flync_basic_example"
         }
     ]
 }

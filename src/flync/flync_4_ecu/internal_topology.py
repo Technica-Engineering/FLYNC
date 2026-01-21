@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, List, Union
 import pydantic
 
 import utils.base_utils as utils
+import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
 
 if TYPE_CHECKING:
@@ -185,23 +186,11 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
                 f"using an internal PHY are correct and compatible"
             )
 
-        # If the switch port has CBS, validate the CBS parameters
-
-        speed = self.ecu_port.mdi_config.speed
-
-        if self.switch_port.traffic_classes:
-            for tr in self.switch_port.traffic_classes:
-                if (
-                    tr.selection_mechanisms
-                    and tr.selection_mechanisms.type == "cbs"
-                ):
-                    idleslope = tr.selection_mechanisms.idleslope
-                    if idleslope > speed * 1000:
-                        raise ValueError(
-                            f"Idleslope cannot be more than link speed. "
-                            f"Switch Port {self.switch_port.name} of "
-                            f"{ecu.name}"
-                        )
+        if self.ecu_port.mdi_config and self.switch_port.traffic_classes:
+            common_validators.validate_traffic_classes(
+                self.switch_port.traffic_classes,
+                self.ecu_port.mdi_config.speed,
+            )
 
         # Once everything is validated, copy MDI config to Switch Port from
         # ECU Port.

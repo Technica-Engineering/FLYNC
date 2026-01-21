@@ -97,3 +97,46 @@ def validate_multicast_list(val_list):
     for value in val_list:
         validate_any_multicast_address(value)
     return val_list
+
+
+def validate_traffic_classes(traffic_classes: list, port_speed: int) -> list:
+    """Custom Validator for a list of Traffic Classes.
+
+    Args:
+        traffic_classes (list): List of element type TrafficClass
+        port_speed (int): MII or MDI speed of the port.
+
+    Raises:
+        ValueError: Traffic Classes must be validated against MII/MDI speed.
+                    Therefore the variable port_speed must be > 0.
+        ValueError: The sum of idleslopes of all shapers on one port
+                    must be equal or lower than the port speed.
+
+    Returns:
+        list: Return list of traffic classes as received.
+    """
+    if not traffic_classes:
+        return
+    if not port_speed:
+        raise ValueError(
+            "Cannot validate Traffic Classes! "
+            "No port speed defined. Make sure to configure MII or MDI."
+        )
+
+    sum_idleslopes = 0
+
+    for tr_class in traffic_classes:
+        if (
+            tr_class.selection_mechanisms
+            and tr_class.selection_mechanisms.type == "cbs"
+        ):
+            sum_idleslopes += tr_class.selection_mechanisms.idleslope
+
+    if sum_idleslopes > port_speed * 1000:
+        raise ValueError(
+            (
+                "The sum of idleslopes of all shapers on one port"
+                + " cannot be higher than the link speed!"
+            )
+        )
+    return traffic_classes
