@@ -21,26 +21,36 @@ from flync.flync_4_vsm.vsm import States
 
 class FlyncGeneralConfig(FlyncBaseModel):
     """
-    The top‑level configuration object that aggregates all reusable
+    The top-level configuration object that aggregates all reusable 
     FLYNC settings for the whole system.
 
-    **Parameters**:
-        - **tcp_profiles** (List[:class:`TCPOption`]):
-          List of TCP profiles that define the selectable TCP socket options.
-        - **someip_config** (:class:`SomeIPConfig`):
-          Configuration block that holds the global SOME/IP service interface
-          definition and SOME/IP timings and SD timings profiles used
-          by every ECU in the system.
-        - **states** (Optional[:class:`States`]):
-          Optional collection of global and functional VSM states.
-        - **pdus** (List[Union[:class:`StandardPdu`, :class:`E2EPdu`, \
-          :class:`SecuredPdu`,
-          :class:`MultiplexedPdu`,
-          :class:`ContainerPdu`]]):
-          List of all PDU definitions that can be referenced by ECUs.
-        - **channels** (Optional[List[:class:`Channel`]]):
-          Optional list of channel definitions (CAN, LIN, etc.) that can be
-          imported by any ECU.
+    Parameters
+    ----------
+    tcp_profiles : list of \
+    :class:`~flync.flync_4_ecu.sockets.TCPOption`
+        List of TCP profiles that define the selectable 
+        TCP socket options.
+
+    someip_config : :class:`SomeIPConfig`
+        Configuration block that holds the global SOME/IP service 
+        interface definition, SOME/IP timings, and SD timings profiles
+        used by every ECU in the system.
+
+    states : :class:`~flync.flync_4_vsm.vsm.States`, optional
+        Optional collection of global and functional VSM states.
+
+    pdus : list of \
+    :class:`~flync.flync_4_signal.pdu_types.StandardPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.E2EPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.SecuredPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.MultiplexedPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.ContainerPdu`
+        List of all PDU definitions that can be referenced by ECUs.
+
+    channels : list of :class:`~flync.flync_4_signal.channels.Channel`, \ 
+    optional
+        Optional list of channel definitions (CAN, LIN, etc.) that can be
+        imported by any ECU.
     """
 
     tcp_profiles: List[TCPOption] = pydantic.Field(default=[])

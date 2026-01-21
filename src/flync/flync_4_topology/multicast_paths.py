@@ -13,18 +13,33 @@ from utils.constants import Colors as color
 
 class MulticastPath(FlyncBaseModel):
     """
-    Describes a single multicast path in detail.
+    Represents a single multicast path in detail.
 
-    **Parameters**
-        - **vlan** (int): The VLAN ID over which the multicast traffic is sent.
-        - **address** (IPvAnyAddress | MacAddress):
-            The multicast address for this path.
-            It can be an IPv6 address, an IPv4 address,
-            or a plain string representation.
-        - **src_interface** (str):
-            The source controller interface that originates the multicast.
-        - **dst_interface** (str): The destination controller interface that
-            receives (sinks) the multicast.
+    Describes how multicast traffic is sent from a source interface
+    to one or more destination interfaces, including VLAN tagging and
+    the multicast address.
+
+    Parameters
+    ----------
+    vlan : int
+        VLAN ID over which the multicast traffic is sent (0-4095).
+
+    address : :class:`IPvAnyAddress` or :class:`MacAddress`
+        Multicast address for this path (IPv4, IPv6, or MAC).
+
+    src_interface : str
+        Name of the source controller interface that originates the
+        multicast.
+
+    dst_interface : list of str
+        Names of destination controller interfaces that receive the
+        multicast.
+
+    Private Attributes
+    ------------------
+    _connected_component : object, optional
+        Internal reference to the connected component for this
+        multicast path.
     """
 
     vlan: int = Field(..., ge=0, le=4095)  # Optional for untagged, or 0
@@ -60,13 +75,15 @@ class MulticastPath(FlyncBaseModel):
 
 class MulticastConfig(FlyncBaseModel):
     """
-    Represents the system‑wide multicast paths, i.e. the collection of
-    source‑ and destination‑host pairs that define each multicast route.
+    Represents the system-wide multicast paths.
 
-    **Parameters**
-        - **paths** (List[:class:`multicast_path`]):
-        A list of :class:`multicast_path` instances that describe the
-        individual multicast paths in the system.
+    This model aggregates all source and destination pairs that define
+    each multicast route in the system.
+
+    Parameters
+    ----------
+    paths : list of :class:`MulticastPath`
+        Instances representing individual multicast paths in the system.
     """
 
     paths: list[MulticastPath]

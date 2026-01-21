@@ -205,9 +205,9 @@ def test_negative_tcp_socket_parameters(tcp_socket):
         pytest.param(
             {
                 "tcp_profile_id": 1,
-                "no_delay": False,
+                "nagle": True,
             },
-            id="Test No delay",
+            id="Test Nagle true",
         ),
         pytest.param(
             {
@@ -459,7 +459,9 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
             id="VSM consumer deployment",
         ),
         pytest.param(
-            lambda: [PowerDistributor(name="PD1", id=100, max_efuses_connected=44)],
+            lambda: [
+                PowerDistributor(name="PD1", id=100, max_efuses_connected=44)
+            ],
             id="Power distributor deployment",
         ),
         pytest.param(
@@ -477,7 +479,9 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         ),
     ],
 )
-def test_sockets_deployments(metadata_entry, deployments, someip_timings_profile_entry):
+def test_sockets_deployments(
+    metadata_entry, deployments, someip_timings_profile_entry
+):
     s = ServiceInterface(meta=metadata_entry, name="s", service_id=1)
     deploy = deployments()
     udp_socket = {

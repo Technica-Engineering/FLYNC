@@ -16,26 +16,34 @@ if TYPE_CHECKING:
 
 class ExternalConnection(FlyncBaseModel):
     """
-    Represents a connection between two ECU (Electronic Control Unit) ports.
+    Represents a connection between two ECU (Electronic Control Unit)
+    ports.
 
-    This model captures a directed or undirected link between two named ports
-    on separate ECUs.
+    This model captures a directed or undirected link between two
+    named ports on separate ECUs.
 
-    **Parameters**:
-        - **type** (Literal["ecu_port_to_ecu_port"]):
-            The type of the connection.
-            Fixed to "ecu_port_to_ecu_port" for schema identification.
-        - **id** (str): A unique identifier for the external connection.
-        - **ecu1_port_name** (str): The name of the first ECU port
-            (alias: "ecu1_port").
-        - **ecu2_port_name** (str): The name of the second ECU port
-            (alias: "ecu2_port").
+    Parameters
+    ----------
+    type : Literal["ecu_port_to_ecu_port"]
+        The type of the connection.
+        Fixed to "ecu_port_to_ecu_port" for schema identification.
 
-    **Private Attributes**:
-        - **_ecu1_port** (EcuPort):
-            Runtime reference to the first EcuPort object.
-        - **_ecu2_port** (EcuPort):
-            Runtime reference to the second EcuPort object.
+    id : str
+        A unique identifier for the external connection.
+
+    ecu1_port_name : str
+        The name of the first ECU port (alias: "ecu1_port").
+
+    ecu2_port_name : str
+        The name of the second ECU port (alias: "ecu2_port").
+
+    Private Attributes
+    ------------------
+    _ecu1_port : :class:`~flync.flync_4_ecu.port.EcuPort`
+        Runtime reference to the first EcuPort object.
+
+    _ecu2_port : :class:`~flync.flync_4_ecu.port.EcuPort`
+        Runtime reference to the second EcuPort object.
     """
 
     type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(
@@ -276,10 +284,17 @@ class SystemTopology(FlyncBaseModel):
     Represents the system-wide topology consisting of external connections
     between ECUs.
 
-    **Parameters**:
-        **connections** (List[:class:`ExternalConnection`]):
-            A list of ExternalConnection instances that define
-            the links between ECU ports.
+    Parameters
+    ----------
+    connections : list of :class:`ExternalConnection`
+        A list of ExternalConnection instances that define the links
+        between ECU ports.
+
+    Private Attributes
+    ------------------
+    _flync_model : :class:`~flync.flync_model.FlyncModel`
+        Internal reference to the FLYNC model that owns this topology.
+        Managed internally and not part of the public API.
     """
 
     connections: List[ExternalConnection] = pydantic.Field([])
@@ -324,6 +339,22 @@ class SystemTopology(FlyncBaseModel):
 
 
 class FlyncTopology(FlyncBaseModel):
+    """
+    Represents the complete FLYNC system topology, including ECU connections
+    and multicast routing configuration.
+
+    Parameters
+    ----------
+    system_topology : :class:`SystemTopology`
+        The system-wide external connection topology between ECUs.
+
+    multicast_paths : \
+    :class:`~flync.flync_4_topology.multicast_paths.MulticastConfig`, \
+    optional
+        Optional collection of system-wide multicast paths, defining source
+        and destination host pairs for each multicast route.
+    """
+
     system_topology: SystemTopology
     multicast_paths: Optional[MulticastConfig] = pydantic.Field(default=None)
 

@@ -32,39 +32,51 @@ from flync.helper_models import UniqueName
 )
 class SwitchPort(FlyncBaseModel, UniqueName):
     """
-    Represents an Switch Port and its configuration.
+    Represents a Switch Port and its configuration.
 
-    .. note::
+    Parameters
+    ----------
+    name : str
+        Name of the Switch Port.
 
-        In case of a switch port with an integrated PHY:
-        :class:`~flync.flync_4_ecu.phy.Mii` shall be empty.
+    silicon_port_no : int
+        Silicon hardware port number (vendor-specific).
 
-        In case of a switch port without integrated PHY:
-        :class:`~flync.flync_4_ecu.phy.Mii` shall be provided with a
-        correct configuration.
+    default_vlan_id : int
+        VLAN ID to be added to an untagged frame ingressing on the port.
 
-    **Parameters**:
-        - **name** (str): Name of the Switch Port.
-        - **silicon_port_no** (int): Silicon HW port number (vendor-specific).
-        - **default_vlan_id** (int): VLAN ID to be added to an untagged frame
-            ingressing on the port.
-        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
-            :class:`~flync.flync_4_ecu.phy.Rmii` |
-            :class:`~flync.flync_4_ecu.phy.Sgmii` |
-            :class:`~flync.flync_4_ecu.phy.Rgmii` |
-            :class:`~flync.flync_4_ecu.phy.Xfi` | None):
-            Media-Independent Interface configuration (e.g., MII or RMII).
-        - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` |
-        None): Precision Time Protocol configuration.
-        - **ingress_streams** (List[:class:`~flync.flync_4_tsn.qos.Stream`] |
-        None): stream-based IEEE802.1Qci configuration.
-        - **traffic_classes**
-            (List[:class:`~flync.flync_4_tsn.qos.TrafficClass`] | None):
-            traffic class definition and traffic shaping configuration on
-            egress port queues.
-        - **macsec_config**
-            (:class:`~flync.flync_4_security.macsec.MacsecConfig` | None):
-            MACsec port configuration.
+    mii_config : :class:`~flync.flync_4_ecu.phy.Mii` or \
+    :class:`~flync.flync_4_ecu.phy.Rmii` or \
+    :class:`~flync.flync_4_ecu.phy.Sgmii` or \
+    :class:`~flync.flync_4_ecu.phy.Rgmii`, optional
+        Media-independent interface configuration (e.g., MII or RMII).
+
+    ptp_config : :class:`~flync.flync_4_tsn.timesync.PtpConfig`, \
+    optional
+        Precision Time Protocol configuration.
+
+    ingress_streams : list of :class:`~flync.flync_4_tsn.qos.Stream`, \
+    optional
+        Stream-based IEEE 802.1Qci configuration.
+
+    traffic_classes : list of \
+    :class:`~flync.flync_4_tsn.qos.TrafficClass`, optional
+        Traffic class definitions and traffic shaping configuration 
+        applied to egress port queues.
+
+    macsec_config : \
+    :class:`~flync.flync_4_security.macsec.MacsecConfig`, \
+    optional
+        MACsec configuration for the port.
+
+    Private Attributes
+    ------------------
+    _type : Literal["switch_port"]
+
+    _mdi_config : :class:`~flync.flync_4_ecu.phy.BaseT1` or \
+    :class:`~flync.flync_4_ecu.phy.BaseT1S` or \
+    :class:`~flync.flync_4_ecu.phy.BaseT`
+
     """
 
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
@@ -181,11 +193,18 @@ class MulticastGroup(FlyncBaseModel):
     """
     Represents a multicast group configuration.
 
-    **Parameters**:
-        - **address** (:class:`IPv4Address` | :class:`IPv6Address`):
-            The multicast address. Must be a valid MAC or IP multicast address.
-        - **ports** (List[str]): A list of switch port names that are part of
-            the multicast group.
+    This class defines a multicast group by associating a multicast
+    destination address with a set of switch ports that participate
+    in the group.
+
+    Parameters
+    ----------
+    address : :class:`IPv4Address` or :class:`IPv6Address` or \
+    :class:`MacAddress`
+        The multicast address. Must be a valid MAC or IP multicast address.
+
+    ports : list of str
+        A list of switch port names that are part of the multicast group.
     """
 
     address: Annotated[
@@ -201,15 +220,22 @@ class VlanEntry(FlyncBaseModel):
     """
     Represents a VLAN entry for a switch.
 
-    **Parameters**:
-        - **name** (str): Human-readable name for the VLAN.
-        - **id** (int): VLAN ID (0-4095).
-        - **default_priority** (int):
-            Default frame priority for the VLAN (0-7).
-        - **ports** (List[str]):
-            List of switch port names members of this VLAN.
-        - **multicast** (List[:class:`MulticastGroup`] | None):
-            List of multicast group configurations associated with this VLAN.
+    Parameters
+    ----------
+    name : str
+        Human-readable name for the VLAN.
+
+    id : int
+        VLAN ID (0-4095).
+
+    default_priority : int
+        Default frame priority for the VLAN (0-7).
+
+    ports : list of str
+        List of switch port names members of this VLAN.
+
+    multicast : list of :class:`MulticastGroup`, optional
+        List of multicast group configurations associated with this VLAN.
     """
 
     name: str
@@ -223,10 +249,13 @@ class Drop(FlyncBaseModel):
     """
     Action that discards traffic on the selected egress ports.
 
-    **Parameters**
-        - **type** (Literal["drop"]): Discriminator used by Pydantic.
-        - **ports** (List[str]): Egress ports where the drop action
-          should be applied.
+    Parameters
+    ----------
+    type : Literal["drop"]
+        Discriminator used by Pydantic.
+
+    ports : list of str
+        Egress ports where the drop action should be applied.
     """
 
     model_config = {"extra": "forbid"}
@@ -238,10 +267,13 @@ class Mirror(FlyncBaseModel):
     """
     Action that mirrors incoming traffic to additional egress ports.
 
-    **Parameters**
-        - **type** (Literal["mirror"]): Discriminator used by Pydantic.
-        - **ports** (List[str]): Egress ports that will receive the
-          mirrored traffic.
+    Parameters
+    ----------
+    type : Literal["mirror"]
+        Discriminator used by Pydantic.
+
+    ports : list of str
+        Egress ports that will receive the mirrored traffic.
     """
 
     model_config = {"extra": "forbid"}
@@ -254,10 +286,13 @@ class ForceEgress(FlyncBaseModel):
     Action that forces a packet to leave through a given set of ports,
     bypassing the normal forwarding decision.
 
-    **Parameters**
-        - **type** (Literal["force_egress"]): Discriminator used by Pydantic.
-        - **ports** (List[str]): Egress ports to which the messages
-          are force-forwarded.
+    Parameters
+    ----------
+    type : Literal["force_egress"]
+        Discriminator used by Pydantic.
+
+    ports : list of str
+        Egress ports to which the messages are force-forwarded.
     """
 
     model_config = {"extra": "forbid"}
@@ -269,14 +304,19 @@ class VlanOverwrite(FlyncBaseModel):
     """
     Action that overwrites VLAN ID and/or PCP values on selected ports.
 
-    **Parameters**
-        - **type** (Literal["vlan_overwrite"]): Discriminator used by Pydantic.
-        - **overwrite_vlan_id** (Optional[int]): New VLAN identifier
-          (0-4095). ``None`` leaves the VLAN ID unchanged.
-        - **overwrite_vlan_pcp** (Optional[int]): New PCP value
-          (0-7). ``None`` leaves the PCP unchanged.
-        - **ports** (List[str]): Ports at which the overwriting should
-          take place.
+    Parameters
+    ----------
+    type : Literal["vlan_overwrite"]
+        Discriminator used by Pydantic.
+
+    overwrite_vlan_id : int, optional
+        New VLAN identifier (0-4095). If ``None``, the VLAN ID is left unchanged.
+
+    overwrite_vlan_pcp : int, optional
+        New PCP value (0-7). If ``None``, the PCP value is left unchanged.
+
+    ports : list of str
+        Egress ports at which the overwriting should take place.
     """
 
     model_config = {"extra": "forbid"}
@@ -290,10 +330,13 @@ class RemoveVlan(FlyncBaseModel):
     """
     Action that removes the VLAN tag from packets on the given ports.
 
-    **Parameters**
-        - **type** (Literal["remove_vlan"]): Discriminator used by Pydantic.
-        - **ports** (List[str]): Ports where the VLAN tag will be
-          removed.
+    Parameters
+    ----------
+    type : Literal["remove_vlan"]
+        Discriminator used by Pydantic.
+
+    ports : list of str
+        Egress ports where the VLAN tag will be removed.
     """
 
     model_config = {"extra": "forbid"}
@@ -306,15 +349,23 @@ class TCAMRule(FlyncBaseModel):
     Definition of a TCAM (ternary content-addressable memory) rule for a
     switch.
 
-    **Parameters**:
-        - **match_filter** (:class:`~flync.flync_4_tsn.qos.FrameFilter`):
-          Packet-matching filter used to decide whether the rule applies.
-        - **match_ports** (List[str]): Ports to which the rule is bound.
-        - **action** (List[:class:`Drop` | :class:`Mirror` |
-          :class:`ForceEgress` | :class:`VlanOverwrite` |
-          :class:`RemoveVlan`]): One or more actions
-          performed when the rule matches.  The ``type`` field of each action
-          class acts as the discriminating key for Pydantic.
+    Parameters
+    ----------
+    name : str
+        Name for the description of the TCAM rule.
+
+    match_filter : :class:`~flync.flync_4_tsn.qos.FrameFilter`
+        Packet-matching filter used to decide whether the rule applies.
+
+    match_ports : list of str
+        Ports to which the rule is bound.
+
+    action : list of :class:`Drop` or :class:`Mirror` or \
+    :class:`ForceEgress` or :class:`VlanOverwrite` or \
+    :class:`RemoveVlan`
+        One or more actions performed when the rule matches.
+        The ``type`` field of each action class acts as the discriminating
+        key for Pydantic.
     """
 
     model_config = {"extra": "forbid"}
@@ -371,18 +422,34 @@ class TCAMRule(FlyncBaseModel):
 @register_flync_model(pattern="*ecus/*/switches/*", multiple=True)
 class Switch(FlyncBaseModel, UniqueName):
     """
-    Represents a network switch with VLAN and port configuration.
+    Represents an automotive Ethernet network switch configuration.
 
-    **Parameters**:
-        - **name** (str): Name of the switch.
-        - **ports** (List[:class:`SwitchPort`]):
-            List of external (connected to ECU Ports) or
-            internal (connected to internal ECU interfaces) switch ports.
-        - **vlans** (List[:class:`VlanEntry`]):
-            List of VLAN entries configured on the switch.
-        - **host_controller**
-            (:class:`~flync.flync_4_ecu.controller.ControllerInterface`] |
-            None): Switch Host Controller configuration.
+    Parameters
+    ----------
+    meta : :class:`~flync.flync_4_metadata.metadata.SwitchMetadata`
+        Metadata associated with the switch, such as vendor-specific
+        or implementation-specific attributes.
+
+    name : str
+        Name of the switch.
+
+    ports : list of :class:`SwitchPort`
+        List of external (connected to ECU ports) or internal
+        (connected to internal ECU interfaces) switch ports.
+
+    vlans : list of :class:`VlanEntry`
+        List of VLAN entries configured on the switch.
+
+    host_controller : \
+    :class:`~flync.flync_4_ecu.controller.ControllerInterface`, optional
+        Switch host controller configuration, if the switch is managed
+        by an internal controller.
+    
+    tcam_rules : list of :class:`TCAMRule`, optional
+        List of TCAM rules configured on the switch. These rules define
+        packet-matching conditions and associated actions applied to
+        ingress or egress traffic.
+
     """
 
     name: str

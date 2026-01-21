@@ -12,16 +12,22 @@ from flync.base_model import FlyncBaseModel, register_flync_model
 
 class PowerDistributor(FlyncBaseModel):
     """
-    Represent the attributes of the power distributor if present in the
-    VSM consumer config.
+    Represents the attributes of a power distributor if present in the
+    VSM consumer configuration.
 
-    **Parameters**:
-        - **name** (str):
-            name of the power distributor.
-        - **id** (int):
-            unique ID of the power distributor.
-        - **max_efuses_connected** (int):
-            max number of controllers powered by the power distributor.
+    Parameters
+    ----------
+    deployment_type : Literal["power_distributor"]
+        Fixed type identifier for schema recognition.
+
+    name : str
+        Name of the power distributor.
+
+    id : int
+        Unique ID of the power distributor.
+
+    max_efuses_connected : int
+        Maximum number of controllers powered by the power distributor.
     """
 
     deployment_type: typing.Literal["power_distributor"] = "power_distributor"
@@ -33,11 +39,15 @@ class PowerDistributor(FlyncBaseModel):
 @register_flync_model(pattern="*vsm_states.y*ml")
 class States(FlyncBaseModel):
     """
-    List of global and functional states supported in the system.
+    Represents the global and functional states supported in the system.
 
-    **Parameters**:
-        - **global_states**: list of the global states.
-        - **functional_states**: list of the functional states
+    Parameters
+    ----------
+    global_states : list
+        List of global states available in the system.
+
+    functional_states : list
+        List of functional states available in the system.
     """
 
     global_states: list[str]
@@ -65,11 +75,14 @@ class States(FlyncBaseModel):
 
 class VSMMaster(FlyncBaseModel):
     """
-    Represents that the VSM Master is deployed on a particular socket.
+    Represents a VSM (Vehicle State Manager) Master deployed on a
+    specific socket.
 
-    model_config = {
-        "extra": "forbid"
-    }
+    Parameters
+    ----------
+    deployment_type : Literal["vsm_master"]
+        Literal identifier specifying that this instance is a
+        VSM Master.
     """
 
     deployment_type: typing.Literal["vsm_master"] = "vsm_master"
@@ -77,35 +90,49 @@ class VSMMaster(FlyncBaseModel):
 
 class VSMConfig(FlyncBaseModel):
     """
-    Represents a VSM consumer configuration on a controller interface.
+    Represents a VSM (Vehicle State Manager) consumer configuration
+    on a controller interface.
 
-    A consumer can be an ECU **with** a power distributor
-    (and possibly other services),
-    or an ECU **without** a power distributor but with an efuse.
+    A consumer can be an ECU **with** a power distributor (and
+    possibly other services), or an ECU **without** a power distributor
+    but with an efuse.
 
-    **Parameters**
-        - **efuse_id** (int):
-            Unique identifier of the efuse that powers the controller.
-        - **control_bit_position** (int):
-            Bit position in the ECU control message used to turn the
-            controller on/off.
-        - **global_state_participant** (:class:`GlobalStates`):
-            The Global‑State services attached to the controller.
-        - **functional_state_participant** (:class:`FunctionalStates`):
-            The Functional‑State services attached to the controller.
-        - **functional_state_requester** (bool): If ``True``,
-            the ECU may request functional states from other ECUs.
-        - **class_id** (Literal[\"A\", \"B\", \"C\"]):
-            Classification of the ECU (class A, B, or C).
-        - **shutdown_time** (int):
-            Time (in seconds) the ECU needs to shut down after the last
-            control message is received.
-        - **consumption_group** (int):
-            Identifier of the consumption group to which the controller
-            belongs.
-        - **power_distributor_id** (int, optional):
-            Identifier of the power distributor that supplies this
-            controller.
+    Parameters
+    ----------
+    deployment_type : Literal["vsm_consumer"]
+        Literal identifier specifying that this instance is a VSM
+        consumer.
+
+    efuse_id : int
+        Unique identifier of the efuse that powers the controller.
+
+    control_bit_position : int
+        Bit position in the ECU control message used to turn the
+        controller on/off.
+
+    global_state_participant : list of str
+        List of global states attached to the controller.
+
+    functional_state_participant : list of str
+        List of functional states attached to the controller.
+
+    functional_state_requester : bool
+        If True, the ECU may request functional states from other ECUs.
+
+    class_id : Literal["A", "B", "C"]
+        Classification of the ECU (class A, B, or C).
+
+    shutdown_time : int, optional
+        Time (in seconds) the ECU needs to shut down after the last
+        control message is received.
+
+    consumption_group : int, optional
+        Identifier of the consumption group to which the controller
+        belongs.
+
+    power_distributor_id : int, optional
+        Identifier of the power distributor that supplies this
+        controller.
     """
 
     deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"

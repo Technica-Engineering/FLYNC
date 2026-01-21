@@ -12,17 +12,20 @@ class Channel(FlyncBaseModel, UniqueName):
     """
     Represents a communication channel used to transport messages over a
     specific automotive bus protocol (e.g., CAN, LIN, nPDU-based Ethernet).
-    A channel acts as a logical grouping of frames or PDUs
-    associated with one physical or virtual bus in the system.
+    A channel acts as a logical grouping of frames or PDUs associated with
+    one physical or virtual bus in the system.
 
-    **Parameters**:
-        - **name** (str):
-            Human-readable unique name of the communication channel.
-        - **description** (str | None):
-            Optional description of the channel's purpose, topology,
-            or usage context.
-        - **protocol** (:class:`~flync.flync_4_signal.can.CANBus`):
-            The bus protocol handled by this channel. Currently limited to CAN.
+    Parameters
+    ----------
+    name : str
+        Human-readable unique name of the communication channel.
+
+    description : str, optional
+        Optional description of the channel's purpose, topology, or usage
+        context.
+
+    protocol : :class:`~flync.flync_4_signal.can.CANBus`
+        The bus protocol handled by this channel. Currently limited to CAN.
     """
 
     name: str

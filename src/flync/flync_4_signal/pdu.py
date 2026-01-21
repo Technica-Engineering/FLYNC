@@ -14,15 +14,17 @@ class EventTiming(FlyncBaseModel):
     """
     AUTOSAR event-based transmission timing.
 
-    Represents timing behavior for event-driven PDUs, including the number of
-    final repetitions and the time range used for repeated transmissions. This
-    corresponds to AUTOSAR event-based triggering conditions.
+    Represents timing behavior for event-driven PDUs, including the number
+    of final repetitions and the time range used for repeated transmissions.
+    This corresponds to AUTOSAR event-based triggering conditions.
 
-    **Parameters**:
-        - **final_repetitions** (int):
-            Number of repetitions after an event is triggered.
-        - **repeating_time_range** (float):
-            Time interval (in seconds) between repetitions.
+    Parameters
+    ----------
+    final_repetitions : int
+        Number of repetitions after an event is triggered.
+
+    repeating_time_range : float
+        Time interval (in seconds) between repetitions.
     """
 
     final_repetitions: int = pydantic.Field(default=0)
@@ -34,16 +36,19 @@ class CyclicTiming(FlyncBaseModel):
     AUTOSAR cyclic transmission timing.
 
     Defines the periodic cyclic timing configuration for a PDU, with optional
-    minimum and maximum cycle values. Represents classic COM cyclic triggering
-    behavior.
+    minimum and maximum cycle values. Represents classic COM cyclic
+    triggering behavior.
 
-    **Parameters**:
-        - **cycle** (float):
-            Base cycle time in seconds for the cyclic transmission.
-        - **max_value** (float | None):
-            Optional maximum allowed cycle time.
-        - **min_value** (float | None):
-            Optional minimum allowed cycle time.
+    Parameters
+    ----------
+    cycle : float
+        Base cycle time in seconds for the cyclic transmission.
+
+    max_value : float, optional
+        Optional maximum allowed cycle time.
+
+    min_value : float, optional
+        Optional minimum allowed cycle time.
     """
 
     cycle: float
@@ -60,13 +65,16 @@ class PduTiming(FlyncBaseModel):
     This unifies the PDU's timing specification across triggered and cyclic
     modes.
 
-    **Parameters**:
-        - **debounce_time** (float | None):
-            Optional debounce delay before transmission occurs.
-        - **cyclic_timings** (List[:class:`CyclicTiming`]):
-            List of cyclic timing configurations.
-        - **event_timings** (List[:class:`EventTiming`]):
-            List of event-driven timing configurations.
+    Parameters
+    ----------
+    debounce_time : float, optional
+        Optional debounce delay before transmission occurs.
+
+    cyclic_timings : list of :class:`CyclicTiming`
+        List of cyclic timing configurations.
+
+    event_timings : list of :class:`EventTiming`
+        List of event-driven timing configurations.
     """
 
     debounce_time: Optional[float] = pydantic.Field(default=None)
@@ -80,18 +88,30 @@ class Pdu(FlyncBaseModel, UniqueName):
 
     Represents a complete PDU including its metadata, structure, timing
     configuration, mapped signals, and underlying AUTOSAR communication
-    properties. The `properties` field acts as a discriminator and may refer to
-    Standard, E2E, Secured, Multiplexed, or Container PDU types.
+    properties. The `properties` field acts as a discriminator and may
+    refer to Standard, E2E, Secured, Multiplexed, or Container PDU types.
 
-    **Parameters**:
-        - **name** (str):
-            Name of the PDU (unique).
-        - **length** (int):
-            Length of the PDU in bytes.
-        - **description** (str | None):
-            Optional description of the PDU.
-        - **timing** (:class:`PduTiming`):
-            Timing configuration (cyclic/event/debounce).
+    Parameters
+    ----------
+    name : str
+        Name of the PDU (unique).
+
+    id : int
+        Unique identifier of the PDU.
+
+    length : int
+        Length of the PDU in bytes.
+
+    description : str, optional
+        Optional description of the PDU.
+
+    timing : :class:`PduTiming`, optional
+        Timing configuration including cyclic, event-driven, and
+        debounce settings.
+
+    meta : :class:`~flync.flync_4_metadata.metadata.PduMetadata`
+        Metadata information describing the PDU, including versioning,
+        author, and compatibility information.
     """
 
     INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "Pdu"]] = {}

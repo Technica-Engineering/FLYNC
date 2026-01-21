@@ -21,12 +21,13 @@ import typing
 
 class Ipv4AddressEndpoint(Ipv4AddressEntry):
     """
-    Represents an IPv4 address entry for a network interface.
+    Represents an IPv4 address endpoint for a network interface.
 
-    **Parameters**:
-        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`,
-            :class:`~flync.flync_4_ecu.sockets.SocketUDP`):
-            List of TCP and UDP sockets that are part of the IPV4 address
+    Parameters
+    ----------
+    sockets : list of :class:`~flync.flync_4_ecu.sockets.SocketTCP` or \
+    :class:`~flync.flync_4_ecu.sockets.SocketUDP`
+        TCP and UDP sockets that are part of this IPv4 address endpoint.
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -46,12 +47,13 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
 
 class Ipv6AddressEndpoint(Ipv6AddressEntry):
     """
-    Represents an IPv6 address entry for a network interface.
+    Represents an IPv6 address endpoint for a network interface.
 
-    **Parameters**:
-        - **sockets** (:class:`~flync.flync_4_ecu.sockets.SocketTCP`,
-            :class:`~flync.flync_4_ecu.sockets.SocketUDP`):
-            List of TCP and UDP sockets that are part of the IPV6 address
+    Parameters
+    ----------
+    sockets : list of :class:`~flync.flync_4_ecu.sockets.SocketTCP` or \
+    :class:`~flync.flync_4_ecu.sockets.SocketUDP`
+        TCP and UDP sockets that are part of this IPv6 address endpoint.
     """
 
     sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = pydantic.Field(
@@ -70,25 +72,32 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
 
 class Socket(FlyncBaseModel):
     """
-    Defines a virtual‑interface socket that is bound to a specific IP address.
+    Defines a virtual-interface socket that is bound to a specific IP 
+    address.
 
-    **Parameters**
-        - **ip** (str): The IP address assigned to the socket.
-        - **name** (str): A readable identifier for the socket.
-        - **port_no** (int): The port number the socket uses for communication.
-        - **deployments** (List[Dict[str, Union[
-            :class:`~flync.flync_4_someip.deployment.
-                SomeIpServiceConsumerDeployment`,
-            :class:`~flync.flync_4_someip.deployment.
-                SomeIpServiceProviderDeployment`,
-            :class:`~flync.flync_4_vsm.vsm.VSMConfig`,
-            :class:`~flync.flync_4_vsm.vsm.PowerDistributor`,
-            :class:`~flync.flync_4_vsm.vsm.VSMMaster`,
-            :class:`~flync.flync_4_signal.ethernet_npdu.
-                NPduContainerReceiverDeployment`,
-            :class:`~flync.flync_4_signal.ethernet_npdu.
-                NPduContainerTransmitterDeployment`
-        ]]]): A list of deployment specifications that belong to this socket.
+    Parameters
+    ----------
+    ip : str
+        The IP address assigned to the socket.
+
+    name : str
+        A readable identifier for the socket.
+
+    port_no : int
+        The port number the socket uses for communication.
+
+    deployments : list of \
+    :class:`~flync.flync_4_someip.deployment.SomeIpServiceConsumerDeployment` \
+    or \
+    :class:`~flync.flync_4_someip.deployment.SomeIpServiceProviderDeployment` \
+    or \
+    :class:`~flync.flync_4_vsm.vsm.VSMConfig` or \
+    :class:`~flync.flync_4_vsm.vsm.PowerDistributor` or \
+    :class:`~flync.flync_4_vsm.vsm.VSMMaster` or \
+    :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment` \
+    or \
+    :class:`~flync.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment`
+        A list of deployment specifications associated with this socket.
     """
 
     endpoint_address: str = (
@@ -208,29 +217,50 @@ class TCPOption(FlyncBaseModel):
     """
     TCP options that can be enabled for a connection.
 
-    **Parameters**
-        - **tcp_profile_id** (int): Unique identifier of the TCP profile.
-        - **no_delay** (strict_bool): Enable or disable Nagle’s algorithm.
-        - **keepalive_enabled** (bool): Enable or disable the TCP keep‑alive
-            option.
-        - **keepidle** (int): Seconds the connection must stay idle before the
-            first keep‑alive probe is sent.
-        - **keepcount** (int): Maximum number of keep‑alive probes that may be
-            sent before the connection is dropped.
-        - **keepintvl** (int): Seconds between successive keep‑alive probes.
-        - **user_timeout** (int): Maximum time (seconds) that un‑acknowledged
-            data may remain before the connection is closed.
-        - **congestion_avoidance** (str): Congestion‑avoidance algorithm to use
-            (e.g., ``Reno``, ``cubic`` or ``bbr``).
-        - **tcp_maxseg** (int): Maximum segment size for outgoing TCP packets.
-        - **tcp_quickack** (bool): Enable or disable the “quick‑ack” feature.
-        - **tcp_syncnt** (int): Number of SYN retransmissions TCP may perform
-            before aborting the connection attempt.
+    Parameters
+    ----------
+    tcp_profile_id : int
+        Unique identifier of the TCP profile.
+
+    nagle : strict_bool
+        Enable or disable Nagle algorithm.
+
+    keepalive_enabled : bool
+        Enable or disable the TCP keep-alive option.
+
+    keepidle : int
+        Seconds the connection must stay idle before the first
+        keep-alive probe is sent.
+
+    keepcount : int
+        Maximum number of keep-alive probes that may be sent before the
+        connection is dropped.
+
+    keepintvl : int
+        Seconds between successive keep-alive probes.
+
+    user_timeout : int
+        Maximum time in seconds that unacknowledged data may remain
+        before the connection is closed.
+
+    congestion_avoidance : str
+        Congestion-avoidance algorithm to use (e.g., ``Reno``, ``cubic``,
+        or ``bbr``).
+
+    tcp_maxseg : int
+        Maximum segment size for outgoing TCP packets.
+
+    tcp_quickack : bool
+        Enable or disable the “quick-ack” feature.
+
+    tcp_syncnt : int
+        Number of SYN retransmissions TCP may perform before aborting
+        the connection attempt.
     """
 
     INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "TCPOption"]] = {}
     tcp_profile_id: int = pydantic.Field()
-    no_delay: Optional[StrictBool] = pydantic.Field(default=True)
+    nagle: Optional[StrictBool] = pydantic.Field(default=False)
     keepalive_enabled: Optional[StrictBool] = pydantic.Field(default=True)
     keepidle: Optional[int] = pydantic.Field(default=10)
     keepcount: Optional[int] = pydantic.Field(default=10)
@@ -274,12 +304,12 @@ class UDPOption(FlyncBaseModel):
     """
     UDP options that can be enabled for a connection.
 
-    **Parameters**
-        - **udp_cork** (bool): Enables buffering of UDP messages before
-            they are sent.
+    Parameters
+    ----------
+    udp_cork : bool
+        Enables buffering of UDP messages before they are sent.
     """
 
-    # To add more parameters in the future.
     udp_cork: bool = pydantic.Field(default=False)
 
 
@@ -287,10 +317,13 @@ class SocketTCP(Socket):
     """
     Represents a TCP socket.
 
-    **Parameters**
-        - **tcp_profile** (int):
-            The unique identifier of the TCP profile whose options are applied
-            to the socket.
+    Parameters
+    ----------
+    protocol : Literal["tcp"]
+        Transport protocol for the socket. Fixed to ``"tcp"``.
+    tcp_profile : int
+        The unique identifier of the TCP profile whose options
+        are applied to the socket.
     """
 
     protocol: typing.Literal["tcp"] = pydantic.Field(default="tcp")
@@ -328,8 +361,11 @@ class SocketUDP(Socket):
     """
     Represents a UDP socket.
 
-    **Parameters**
-        - **udp_options** (List[:class:`UDPOption`]):
+    Parameters
+    ----------
+    protocol : Literal["udp"]
+        Transport protocol for the socket. Fixed to ``"udp"``.
+    udp_options : list of :class:`UDPOption`:
         The UDP options that can be configured for this socket.
     """
 

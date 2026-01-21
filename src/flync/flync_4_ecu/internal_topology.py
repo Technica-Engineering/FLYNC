@@ -17,16 +17,28 @@ if TYPE_CHECKING:
 
 class InternalConnection(FlyncBaseModel):
     """
-    Represents a base internal connection between two ECU components.
+    Represents a base internal connection between two
+    ECU components.
 
-    **Parameters**:
-        - **type** (str): The type of the connection.
-        - **id** (str): Unique identifier for the connection.
-        - **component1_name** (Optional[str]): Name of the first component
-            in the connection.
-        - **component2_name** (Optional[str]): Name of the second component
-            in the connection.
-        - **_ecu** (Ecu): The ECU object to which this connection belongs.
+    Parameters
+    ----------
+    type : str
+        The type of the connection.
+
+    id : str
+        Unique identifier for the connection.
+
+    component1_name : str, optional
+        Name of the first component in the connection.
+
+    component2_name : str, optional
+        Name of the second component in the connection.
+
+    Private Attributes
+    ------------------
+    _ecu : :class:`~flync.flync_4_ecu.ecu.Ecu`
+        The ECU object to which this connection belongs.
+        Managed internally.
     """
 
     type: str
@@ -41,12 +53,19 @@ class InternalConnection(FlyncBaseModel):
 
 class EcuPortToXConnection(InternalConnection):
     """
-    Base class for connections from an ECU port to another ECU component.
+    Base class for connections from an ECU port to another
+    ECU component.
 
-    **Parameters**:
-        - **ecu_port_name** (str): Name of the ECU port (alias: 'ecu_port').
-        - **_ecu_port** (EcuPort): Private attribute for the actual
-            ECU port object.
+    Parameters
+    ----------
+    ecu_port_name : str
+        Name of the ECU port (alias: ``ecu_port``).
+
+    Private Attributes
+    ------------------
+    _ecu_port : :class:`~flync.flync_4_ecu.port.EcuPort`
+        Internal reference to the actual ECU port object.
+        Managed privately.
     """
 
     ecu_port_name: str = pydantic.Field(alias="ecu_port")
@@ -59,7 +78,7 @@ class EcuPortToXConnection(InternalConnection):
     @ecu_port.setter
     def ecu_port(self, val: "EcuPort"):
         """
-        this allows me to do <connection>.ecu_port = <some-other-port>
+        this allows to do <connection>.ecu_port = <some-other-port>
         """
         # we would have to make sure that "val" is a child of "our" Ecu
         # --> run validation on assignment
@@ -76,11 +95,16 @@ class SwitchPortToXConnection(InternalConnection):
     """
     Base class for connections from an ECU switch port to another component.
 
-    **Parameters**:
-        - **ecu_switch_port_name** (str): Name of the ECU switch port
-            (alias: 'switch_port').
-        - **_ecu_switch_port** (SwitchPort): Private attribute for the
-            actual switch port object.
+    Parameters
+    ----------
+    ecu_switch_port_name : str
+        Name of the ECU switch port (alias: ``switch_port``).
+
+    Private Attributes
+    ------------------
+    _ecu_switch_port : :class:`~flync.flync_4_ecu.switch.SwitchPort`
+        Internal reference to the actual switch port object.
+        Managed privately.
     """
 
     ecu_switch_port_name: str = pydantic.Field(alias="switch_port")
@@ -93,7 +117,7 @@ class SwitchPortToXConnection(InternalConnection):
     @ecu_switch_port.setter
     def ecu_switch_port(self, val: "SwitchPort"):
         """
-        this allows me to do <connection>.ecu_switch_port = <some-other-port>
+        this allows to do <connection>.ecu_switch_port = <some-other-port>
         """
         # we would have to make sure that "val" is a child of "our" Ecu
         # --> run validation on assignment
@@ -109,6 +133,24 @@ class SwitchPortToXConnection(InternalConnection):
 
 
 class EcuPortToSwitchPort(EcuPortToXConnection):
+    """
+    Represents a connection from an ECU port to a switch port.
+
+    Parameters
+    ----------
+    type : Literal["ecu_port_to_switch_port"]
+        Type of the connection. Fixed to ``"ecu_port_to_switch_port"``.
+
+    switch_port_name : str
+        Name of the switch port (alias: ``switch_port``).
+
+    Private Attributes
+    ------------------
+    _switch_port : :class:`~flync.flync_4_ecu.switch.SwitchPort`
+        Internal reference to the actual SwitchPort object.
+        Managed privately.
+    """
+
     type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field(
         "ecu_port_to_switch_port"
     )
@@ -198,6 +240,24 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
 
 
 class EcuPortToControllerInterface(EcuPortToXConnection):
+    """
+    Represents a connection from an ECU port to a controller interface.
+
+    Parameters
+    ----------
+    type : Literal["ecu_port_to_controller_interface"]
+        Type of the connection. Fixed to ``"ecu_port_to_controller_interface"``.
+
+    iface_name : str
+        Name of the controller interface (alias: ``controller_interface``).
+
+    Private Attributes
+    ------------------
+    _iface : :class:`~flync.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the actual ControllerInterface object.
+        Managed privately.
+    """
+
     type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field(
         "ecu_port_to_controller_interface"
     )
@@ -283,6 +343,25 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
+    """
+    Represents a connection from a switch port to a controller interface.
+
+    Parameters
+    ----------
+    type : Literal["switch_port_to_controller_interface"]
+        Type of the connection.
+        Fixed to ``"switch_port_to_controller_interface"``.
+
+    iface_name : str
+        Name of the controller interface (alias: ``controller_interface``).
+
+    Private Attributes
+    ------------------
+    _iface : :class:`~flync.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the actual ControllerInterface object.
+        Managed privately.
+    """
+
     type: typing.Literal["switch_port_to_controller_interface"] = (
         pydantic.Field("switch_port_to_controller_interface")
     )
@@ -453,6 +532,24 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
 
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
+    """
+    Represents a connection between two switch ports on the same ECU.
+
+    Parameters
+    ----------
+    type : Literal["switch_to_switch_same_ecu"]
+        Type of the connection. Fixed to ``"switch_to_switch_same_ecu"``.
+
+    switch2_port_name : str
+        Name of the second switch port (alias: ``switch2_port``).
+
+    Private Attributes
+    ------------------
+    _switch2_port : :class:`~flync.flync_4_ecu.switch.SwitchPort`
+        Internal reference to the second switch port object.
+        Managed privately.
+    """
+
     type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field(
         "switch_to_switch_same_ecu"
     )
@@ -610,6 +707,34 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
 
 
 class ControllerInterfaceToControllerInterface(InternalConnection):
+    """
+    Represents a direct connection between two controller interfaces in an ECU.
+
+    Parameters
+    ----------
+    type : Literal["controller_interface_to_controller_interface"]
+        Type of the connection. Fixed to \
+        ``"controller_interface_to_controller_interface"``.
+
+    ecu_iface1_name : str
+        Name of the first controller 
+        interface (alias: ``controller_interface1``).
+
+    ecu_iface2_name : str
+        Name of the second controller 
+        interface (alias: ``controller_interface2``).
+
+    Private Attributes
+    ------------------
+    _ecu_iface1 : :class:`~flync.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the first controller interface. 
+        Managed privately.
+
+    _ecu_iface2 : :class:`~flync.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the second controller interface. 
+        Managed privately.
+    """
+
     type: typing.Literal["controller_interface_to_controller_interface"] = (
         pydantic.Field("controller_interface_to_controller_interface")
     )
@@ -834,23 +959,29 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
 
 class InternalConnectionUnion(pydantic.RootModel):
     """
-    Union type representing a connection between two internal components.
+    Union type representing a connection between two internal
+    ECU components.
 
-    This model wraps a union of different internal connection types,
-    and uses the 'type' field as a discriminator to determine which
-    specific connection type is present.
+    This model wraps a union of different internal connection
+    types and uses the ``type`` field as a discriminator to
+    determine which specific connection type is present.
 
-    **Possible types**:
-        - :class:`~flync.flync_4_ecu.internal_topology.
-            EcuPortToSwitchPort`
-        - :class:`~flync.flync_4_ecu.internal_topology.
-            EcuPortToControllerInterface`
-        - :class:`~flync.flync_4_ecu.internal_topology.
-            SwitchPortToControllerInterface`
-        - :class:`~flync.flync_4_ecu.internal_topology.
-            SwitchPortToSwitchPort`
-        - :class:`~flync.flync_4_ecu.internal_topology.
-            ControllerInterfaceToControllerInterface`
+    Possible types
+    --------------
+    :class:`~flync.flync_4_ecu.internal_topology.EcuPortToSwitchPort`
+        Connection from an ECU port to a switch port.
+
+    :class:`~flync.flync_4_ecu.internal_topology.EcuPortToControllerInterface`
+        Connection from an ECU port to a controller interface.
+
+    :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToControllerInterface`
+        Connection from a switch port to a controller interface.
+
+    :class:`~flync.flync_4_ecu.internal_topology.SwitchPortToSwitchPort`
+        Connection between two switch ports on the same ECU.
+
+    :class:`~flync.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface`
+        Connection between two controller interfaces.
     """
 
     root: Union[
@@ -864,6 +995,14 @@ class InternalConnectionUnion(pydantic.RootModel):
 
 @register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
 class InternalTopology(FlyncBaseModel):
+    """
+    Parameters
+    ----------
+    connections : list of :class:`InternalConnectionUnion`
+        List of internal connections between ECU components.
+        Defaults to an empty list.
+    """
+
     connections: List[InternalConnectionUnion] = pydantic.Field([])
 
     def get_all_connections(self):

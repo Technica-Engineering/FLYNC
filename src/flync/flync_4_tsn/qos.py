@@ -14,19 +14,22 @@ from flync.datatypes.value_range import ValueRange
 
 class AtsInstance(FlyncBaseModel):
     """
-    Defines an ATS (Asynchronous Traffic Shaping) instance configuration for
-    an ingress stream. ATS Shaping will take place on egress,
-    when :class:`AtsShaper` configured.
+    Defines an ATS (Asynchronous Traffic Shaping) instance configuration
+    for an ingress stream. ATS shaping is applied on egress when an
+    :class:`AtsShaper` is configured.
 
-    **Parameters**:
-        - **committed_information_rate** (int):
-            Guaranteed data rate in kilobits per second (kbps).
-        - **committed_burst_size** (int):
-            Maximum burst size allowed within the committed rate
-            in kilobytes (kB).
-        - **max_residence_time** (int):
-            Maximum time a frame can reside within the switch
-            in microseconds (us).
+    Parameters
+    ----------
+    committed_information_rate : int
+        Guaranteed data rate in kilobits per second (kbps).
+
+    committed_burst_size : int
+        Maximum burst size allowed within the committed rate
+        in kilobytes (kB).
+
+    max_residence_time : int
+        Maximum time a frame can reside within the switch
+        in microseconds (µs).
     """
 
     committed_information_rate: int = pydantic.Field(..., ge=0)
@@ -36,9 +39,17 @@ class AtsInstance(FlyncBaseModel):
 
 class AtsShaper(FlyncBaseModel):
     """
-    Specifies a shaper using ATS (Asynchronous Traffic Shaping) mechanism.
-    This shaper will apply for a specific stream ATS instance configured on
+    Specifies a shaper using the ATS (Asynchronous Traffic Shaping)
+    mechanism.
+
+    This shaper applies to a specific stream ATS instance configured on
     an :class:`AtsInstance`.
+
+    Parameters
+    ----------
+    type : Literal["ats"]
+        Literal identifier specifying the shaper type.
+        Fixed to "ats" for schema identification.
     """
 
     type: typing.Literal["ats"] = pydantic.Field(default="ats")
@@ -49,21 +60,25 @@ class CbsShaper(FlyncBaseModel):
     Credit-Based Shaper (CBS) configuration model.
 
     This class represents the configuration for a CBS traffic shaping
-    mechanism, which is used to manage bandwidth allocation and latency for
-    time-sensitive networking (TSN) streams. CBS uses a credit-based algorithm
-    to control frame transmission rates.
+    mechanism, which manages bandwidth allocation and latency for
+    time-sensitive networking (TSN) streams. CBS uses a credit-based
+    algorithm to control frame transmission rates.
 
-    **Parameters**:
-        - **idleslope** (int):
-            The rate at which credits accumulate when thestream is not
-            transmitting. Determines bandwidth allocation.
-            Value specified in kilobits per second (kbps).
-            Must be between 0 and 1000000.
+    Parameters
+    ----------
+    type : Literal["cbs"]
+        Literal identifier specifying the shaper type.
+        Fixed to "cbs" for schema identification.
 
+    idleslope : int
+        The rate at which credits accumulate when the stream is not
+        transmitting. Determines bandwidth allocation.
+        Value specified in kilobits per second (kbps).
+        Must be between 0 and 1000000.
     """
 
     type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
-    idleslope: int = pydantic.Field(..., ge=0, le=1000000000)
+    idleslope: int = pydantic.Field(..., ge=0, le=1000000)
 
 
 class SingleRateTwoColorMarker(FlyncBaseModel):
@@ -72,25 +87,34 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
 
     This model marks traffic based on a single committed rate (CIR),
     with two traffic colors: conforming and exceeding.
-    It does not support excess information rate (EIR) and operates without
-    coupling.
+    It does not support excess information rate (EIR) and operates
+    without coupling.
 
-    **Parameters**:
-        - **cir** (int):
-            Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - **cbs** (int):
-            Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **eir** (Literal[0]):
-            Excess Information Rate.
-            Fixed at 0 for this model.
-        - **ebs** (int):
-            Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **coupling** (Literal[False]):
-            Coupling Flag.
-            Disabled for two-color model.
+    Parameters
+    ----------
+    type : Literal["single_rate_two_color"]
+        Literal identifier specifying the policer type.
+        Fixed to "single_rate_two_color" for schema identification.
+
+    cir : int
+        Committed Information Rate in kilobits per second (kbps).
+        Must be greater than 0.
+
+    cbs : int
+        Committed Burst Size in kilobytes (kB).
+        Must be greater than 0.
+
+    eir : Literal[0]
+        Excess Information Rate.
+        Fixed at 0 for this model.
+
+    ebs : int
+        Excess Burst Size in kilobytes (kB).
+        Must be greater than or equal to 0.
+
+    coupling : Literal[False]
+        Coupling flag.
+        Disabled for the two-color model.
     """
 
     type: typing.Literal["single_rate_two_color"] = pydantic.Field(
@@ -112,22 +136,31 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
     Coupling is enabled to allow the excess bucket to draw from the
     committed bucket.
 
-    **Parameters**:
-        - **cir** (int):
-            Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - **cbs** (int):
-            Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **eir** (Literal[0]):
-            Excess Information Rate.
-            Fixed at 0 for this model.
-        - **ebs** (int):
-            Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **coupling** (Literal[True]):
-            Coupling Flag.
-            Enabled for three-color behavior.
+    Parameters
+    ----------
+    type : Literal["single_rate_three_color"]
+        Literal identifier specifying the policer type.
+        Fixed to "single_rate_three_color" for schema identification.
+
+    cir : int
+        Committed Information Rate in kilobits per second (kbps).
+        Must be greater than 0.
+
+    cbs : int
+        Committed Burst Size in kilobytes (kB).
+        Must be greater than 0.
+
+    eir : Literal[0]
+        Excess Information Rate.
+        Fixed at 0 for this model.
+
+    ebs : int
+        Excess Burst Size in kilobytes (kB).
+        Must be greater than 0.
+
+    coupling : Literal[True]
+        Coupling flag.
+        Enabled for three-color behavior.
     """
 
     type: typing.Literal["single_rate_three_color"] = pydantic.Field(
@@ -149,22 +182,32 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     conforming, exceeding, and violating.
     Coupling behavior is configurable.
 
-    **Parameters**:
-        - **cir** (int):
-            Committed Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - **cbs** (int):
-            Committed Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **eir** (int):
-            Excess Information Rate in kilobits per second (kbps).
-            Must be greater than 0.
-        - **ebs** (int):
-            Excess Burst Size in kilobytes (kB).
-            Must be greater than 0.
-        - **coupling** (bool):
-            Coupling Flag.
-            Determines whether excess bucket draws from committed bucket.
+    Parameters
+    ----------
+    type : Literal["double_rate_three_color"]
+        Literal identifier specifying the policer type.
+        Fixed to "double_rate_three_color" for schema identification.
+
+    cir : int
+        Committed Information Rate in kilobits per second (kbps).
+        Must be greater than 0.
+
+    cbs : int
+        Committed Burst Size in kilobytes (kB).
+        Must be greater than 0.
+
+    eir : int
+        Excess Information Rate in kilobits per second (kbps).
+        Must be greater than 0.
+
+    ebs : int
+        Excess Burst Size in kilobytes (kB).
+        Must be greater than 0.
+
+    coupling : bool
+        Coupling flag.
+        Determines whether the excess bucket draws from the committed
+        bucket.
     """
 
     type: typing.Literal["double_rate_three_color"] = pydantic.Field(
@@ -182,36 +225,70 @@ class FrameFilter(FlyncBaseModel):
     Defines filtering rules for frames based on MAC/IP addresses, VLAN,
     and transport protocol ports.
 
-    **Parameters**
-        - **src_mac** (Optional[List[Union[str, MacAddressEntry]]]):
-            Source MAC address(es) to filter by.
-            Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
-            ``xx-xx-xx-xx-xx-xx`` (hexadecimal).  Must be unicast.
-        - **dst_mac** (Optional[List[Union[str, MacAddressEntry]]]):
-            Destination MAC address(es) to filter by.
-            Same format rules as ``src_mac``.
-        - **vlan_tagged** (Optional[bool]):
-            Whether the frame has a 802.1Q VLAN tag.
-        - **vlanid** (Optional[List[Union[int, ValueRange]]]):
-            VLAN Identifier(s) to match.
-            Integer values must be in the range 0-4095.
-            ``ValueRange`` can specify an inclusive interval.
-        - **pcp** (Optional[List[int]]):
-            Priority Code Point (IEEE 802.1p traffic class). Values 0-7.
-        - **src_ipv4** (Optional[List[Union[Ipv4AddressEntry, IPv4Address]]]):
-            Source IPv4 address(es) to filter by.
-        - **dst_ipv4** (Optional[List[Union[Ipv4AddressEntry, IPv4Address]]]):
-            Destination IPv4 address(es) to filter by.
-        - **src_ipv6** (Optional[List[Union[Ipv6AddressEntry, IPv6Address]]]):
-            Source IPv6 address(es) to filter by.
-        - **dst_ipv6** (Optional[List[Union[Ipv6AddressEntry, IPv6Address]]]):
-            Destination IPv6 address(es) to filter by.
-        - **protocol** (Optional[Literal["tcp", "udp"]]):
-            Transport protocol to filter by.
-        - **src_port** (Optional[List[Union[int, ValueRange]]]):
-            Source transportlayer port(s). Integers must be > 0.
-        - **dst_port** (Optional[List[Union[int, ValueRange]]]):
-            Destination transportlayer port(s). Integers must be > 0.
+    Parameters
+    ----------
+    src_mac : str or :class:`~flync.datatypes.macaddress.MacAddressEntry` \
+    or list of  \
+    (str | :class:`~flync.datatypes.macaddress.MacAddressEntry`), optional
+        Source MAC address(es) to filter by.
+        Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
+        ``xx-xx-xx-xx-xx-xx`` (hexadecimal). Must be unicast.
+
+    dst_mac : str or :class:`~flync.datatypes.macaddress.MacAddressEntry` \
+    or list of \
+    (str | :class:`~flync.datatypes.macaddress.MacAddressEntry`), optional
+        Destination MAC address(es) to filter by.
+        Same format rules as ``src_mac``.
+
+    vlan_tagged : bool, optional
+        Whether the frame has a 802.1Q VLAN tag.
+
+    vlanid : int or :class:`~flync.datatypes.value_range.ValueRange` or \
+    list of \
+    (int | :class:`~flync.datatypes.value_range.ValueRange`), optional
+        VLAN Identifier(s) to match.
+        Integer values must be in the range 0-4095.
+        ``ValueRange`` can specify an inclusive interval.
+
+    pcp : int or list of int, optional
+        Priority Code Point (IEEE 802.1p traffic class). Values 0-7.
+
+    src_ipv4 : :class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` or \
+    :class:`IPv4Address` or list of \
+    (:class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` | \
+    :class:`IPv4Address`), optional
+        Source IPv4 address(es) to filter by.
+
+    dst_ipv4 : :class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` or \
+    :class:`IPv4Address` or list of \
+    (:class:`~flync.datatypes.ipaddress.Ipv4AddressEntry` | \
+    :class:`IPv4Address`), optional
+        Destination IPv4 address(es) to filter by.
+
+    src_ipv6 : :class:`~flync.datatypes.ipaddress.Ipv6AddressEntry` or \
+    :class:`IPv6Address` or list of \
+    (:class:`~flync.datatypes.ipaddress.Ipv6AddressEntry` | \
+    :class:`IPv6Address`), optional
+        Source IPv6 address(es) to filter by.
+
+    dst_ipv6 : :class:`~flync.datatypes.ipaddress.Ipv6AddressEntry` or \
+    :class:`IPv6Address` or list of \
+    (:class:`~flync.datatypes.ipaddress.Ipv6AddressEntry` | \
+    :class:`IPv6Address`), optional
+        Destination IPv6 address(es) to filter by.
+
+    protocol : Literal["tcp", "udp"], optional
+        Transport protocol to filter by.
+
+    src_port : int or :class:`~flync.datatypes.value_range.ValueRange` \
+    or list of \
+    (int | :class:`~flync.datatypes.value_range.ValueRange`), optional
+        Source transport layer port(s). Integers must be > 0.
+
+    dst_port : int or :class:`~flync.datatypes.value_range.ValueRange` \
+    or list of \
+    (int | :class:`~flync.datatypes.value_range.ValueRange`), optional
+        Destination transport layer port(s). Integers must be > 0.
     """
 
     model_config = {"extra": "forbid"}
@@ -331,27 +408,37 @@ class FrameFilter(FlyncBaseModel):
 )
 class Stream(FlyncBaseModel):
     """
-    Represents a IEEE802.1Qci stream with optional traffic policing and
-    filtering.
+    Represents an IEEE 802.1Qci stream with optional traffic policing,
+    and filtering.
 
-    **Parameters**:
-        - **name** (str):
-            Unique name of the stream.
-        - **stream_identification** (List[:class:`FrameFilter`]):
-            Filters used to identify stream traffic.
-        - **drop_at_ingress** (bool):
-            Whether to drop traffic at ingress.
-        - **max_sdu_size** (int):
-            Maximum size of the Service Data Unit (default: 1522 bytes).
-        - **policer** (:class:`SingleRateTwoColorMarker` |
-            :class:`SingleRateThreeColorMarker` |
-            :class:`DoubleRateThreeColorMarker` | None):
-            Optional traffic policer configuration,
-            based on metering algorithm.
-        - **ipv** (int | None):
-            Internal priority value (0-7) assigned to the stream, if applied.
-        - **ats** (:class:`AtsInstance` | None):
-        Optional ATS configuration for ingress streams.
+    Parameters
+    ----------
+    name : str
+        Unique name of the stream.
+
+    stream_identification : list of :class:`FrameFilter`
+        List of filters used to identify stream traffic.
+
+    drop_at_ingress : bool, optional
+        Whether to drop traffic at ingress. Default is False.
+
+    max_sdu_size : int, optional
+        Maximum size of the Service Data Unit in bytes.
+        Default is 1522 bytes.
+
+    policer : :class:`SingleRateTwoColorMarker`, \
+    :class:`SingleRateThreeColorMarker`, \
+    or :class:`DoubleRateThreeColorMarker`, optional
+        Optional traffic policer configuration for this stream.
+        Determines how traffic is metered or marked.
+        The correct subclass is selected based on the `type` discriminator.
+
+    ipv : int, optional
+        Internal Priority Value (0-7) assigned to the stream, if used.
+
+    ats : :class:`AtsInstance`, optional
+        Optional Asynchronous Traffic Shaping configuration for ingress 
+        streams.
     """
 
     name: str = pydantic.Field()
@@ -374,25 +461,38 @@ class Stream(FlyncBaseModel):
 )
 class TrafficClass(FlyncBaseModel):
     """
-    Defines a traffic class for prioritizing and shaping traffic on device
-    egress queues.
+    Defines a traffic class for prioritizing and shaping traffic on 
+    device egress queues.
 
-    **Parameters**:
-        - **name** (str):
-            Name/description of the traffic class.
-        - **priority** (int):
-            Traffic Class priority value (1-8).
-        - **frame_priority_values** (List[int] | None):
-            Mapped priority values from Ethernet frame (PCP values) (1-7).
-        - **internal_priority_values** (List[int] | None):
-            Mapped internal switch priority values (IPV) (1-7).
-        - **selection_mechanisms** (:class:`CbsShaper` |
-            :class:`AtsShaper` | None):
-            Shaping mechanism (ATS or CBS), if applied.
+    Parameters
+    ----------
+    name : str
+        Name or description of the traffic class.
+
+    priority : int
+        Traffic Class priority value.
+        Valid range: 0-7.
+
+    frame_priority_values : list of int, optional
+        Mapped priority values from Ethernet frames (PCP values).
+        Valid range for each entry: 0-7.
+        Default is an empty list.
+
+    internal_priority_values : list of int, optional
+        Mapped internal switch priority values (IPV).
+        Valid range for each entry: 0-7.
+        Default is an empty list.
+
+    selection_mechanisms : :class:`CbsShaper` or :class:`AtsShaper`, \
+    optional
+        Optional shaping mechanism applied to the traffic class.
+        Can be a CBS (Credit-Based Shaper) or ATS 
+        (Asynchronous Traffic Shaper) instance. 
+        The correct subclass is selected using the `type` discriminator.
     """
 
     name: str
-    priority: int = pydantic.Field(..., ge=1, le=8)  # 0-7, 7 highest,
+    priority: int = pydantic.Field(..., ge=0, le=7)
     frame_priority_values: Optional[List[int]] = pydantic.Field([])
     internal_priority_values: Optional[List[int]] = pydantic.Field([])
     selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = (
@@ -435,10 +535,13 @@ class TrafficClass(FlyncBaseModel):
 
 class HTBFilter(FrameFilter):
     """
-    Defines a filter for HTB child classes.
+    Defines a filter for HTB (Hierarchical Token Bucket) child
+    classes.
 
-    **Parameters**:
-        - **prio**: priority of the filter.
+    Parameters
+    ----------
+    prio : int
+        Priority of the filter.
     """
 
     prio: int = pydantic.Field()
@@ -446,20 +549,26 @@ class HTBFilter(FrameFilter):
 
 class ChildClass(FlyncBaseModel):
     """
-    Defines a child class for HTB.
+    Defines a child class for HTB (Hierarchical Token Bucket).
 
-    **Parameters**:
-        - **classid** (int):
-            int describing classid.
-        - **rate** (int):
-            minimum rate guranteed for the child class.
-        - **ceil** (int):
-            maximum rate in MBPS the child class can take
-            if there is leftover bandwidth.
-        - **filter** (List[:class:`HTBFilter`]):
-            filters used to identify stream traffic.
-        - **child_classes** : (List[:class:`ChildClass`]):
-            list of the child classes.
+    Parameters
+    ----------
+    classid : int
+        Unique identifier for the child class.
+
+    rate : int
+        Minimum guaranteed bandwidth for this child class in Mbps.
+
+    ceil : int
+        Maximum bandwidth this class can consume if leftover \
+        capacity is available (in Mbps).
+
+    filter : list of :class:`HTBFilter`, optional
+        List of filters applied to identify traffic belonging to this 
+        class.
+
+    child_classes : list of :class:`ChildClass`, optional
+        Nested child classes under this HTB class.
     """
 
     classid: int = pydantic.Field()
@@ -472,17 +581,22 @@ class ChildClass(FlyncBaseModel):
 @register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
 class HTBInstance(FlyncBaseModel):
     """
-    Defines an HTB instance for dividing the traffic into classes and
-    then shaping it.
+    Defines an HTB (Hierarchical Token Bucket) instance for traffic shaping
+    and class-based bandwidth management.
 
-    **Parameters**:
-        - **root_id** (str):
-            root id of HTB.
-        - **default_class** (int):
-            default class where the traffic which does not fit into any class
-            is directed.
-        - **child** (List[:class:`ChildClass`]):
-            list of child classes of the htb root.
+    Parameters
+    ----------
+    root_id : str
+        Identifier for the root of the HTB hierarchy.
+        Must follow the format `"number:"`.
+
+    default_class : int, optional
+        Default class ID to which traffic is assigned if it does not match
+        any child class.
+
+    child_classes : list of :class:`ChildClass`
+        List of child classes under the HTB root, defining traffic
+        priorities, guaranteed rates, ceilings, and filters.
     """
 
     root_id: str = pydantic.Field(..., pattern=r"^\d+:$")

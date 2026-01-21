@@ -9,12 +9,23 @@ class BaseT1(FlyncBaseModel):
     """
     Represents a BASE-T1 Ethernet interface configuration.
 
-    **Description**:
-        - **mode** ("base_t1"): Interface mode, fixed to "base_t1".
-        - **speed** (100 | 10000): Supported speeds (100 Mbps or 1 Gbps).
-        - **duplex** ("full"): Duplex mode, fixed to "full".
-        - **role** ("master" | "slave"]): Role of the PHY (master or slave).
-        - **autonegotiation** (bool): Whether autonegotiation is enabled.
+    Parameters
+    ----------
+    mode : Literal["base_t1"]
+        Interface mode. Fixed to ``"base_t1"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are
+        100 or 1000.
+
+    duplex : Literal["full"]
+        Duplex mode. Fixed to ``"full"``.
+
+    role : Literal["master", "slave"]
+        Role of the PHY, either master or slave.
+
+    autonegotiation : bool
+        Indicates whether autonegotiation is enabled.
     """
 
     mode: typing.Literal["base_t1"] = pydantic.Field(default="base_t1")
@@ -28,12 +39,22 @@ class BaseT1S(FlyncBaseModel):
     """
     Represents a BASE-T1S Ethernet interface configuration.
 
-    **Description**:
-        - **mode** ("base_t1s"): Interface mode, fixed to "base_t1s".
-        - **speed** (10): Supported speed, fixed to 10 Mbps.
-        - **duplex** ("half"): Duplex mode, fixed to "half".
-        - **role** ("master" | "slave"): Role of the PHY (master or slave).
-        - **autonegotiation** (bool): Whether autonegotiation is enabled.
+    Parameters
+    ----------
+    mode : Literal["base_t1s"]
+        Interface mode. Fixed to ``"base_t1s"``.
+
+    speed : int
+        Supported link speed in megabits per second. Fixed to 10.
+
+    duplex : Literal["half"]
+        Duplex mode. Fixed to ``"half"``.
+
+    role : Literal["master", "slave"]
+        Role of the PHY, either master or slave.
+
+    autonegotiation : bool
+        Indicates whether autonegotiation is enabled.
     """
 
     mode: typing.Literal["base_t1s"] = pydantic.Field(default="base_t1s")
@@ -47,11 +68,20 @@ class BaseT(FlyncBaseModel):
     """
     Represents a BASE-T Ethernet interface configuration.
 
-    **Description**:
-        - **mode** ("base_t"): Interface mode, fixed to "base_t".
-        - **speed** (100 | 10000): Supported speeds (100 Mbps or 1 Gbps).
-        - **duplex** ("full"): Duplex mode, fixed to "full".
-        - **autonegotiation** (bool): Whether autonegotiation is enabled.
+    Parameters
+    ----------
+    mode : Literal["base_t"]
+        Interface mode. Fixed to ``"base_t"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are
+        100 or 1000.
+
+    duplex : Literal["full"]
+        Duplex mode. Fixed to ``"full"``.
+
+    autonegotiation : bool
+        Indicates whether autonegotiation is enabled.
     """
 
     mode: typing.Literal["base_t"] = pydantic.Field(default="base_t")
@@ -64,10 +94,17 @@ class Mii(FlyncBaseModel):
     """
     Represents a Media Independent Interface (MII) configuration.
 
-    **Description**:
-        - **type** ("mii"): Interface type, fixed to "mii".
-        - **speed** (10 | 100): Supported speeds (10 or 100 Mbps).
-        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
+    Parameters
+    ----------
+    type : Literal["mii"]
+        Interface type. Fixed to ``"mii"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are
+        10 or 100.
+
+    mode : Literal["mac", "phy"]
+        Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["mii"] = pydantic.Field(default="mii")
@@ -77,12 +114,20 @@ class Mii(FlyncBaseModel):
 
 class Rmii(FlyncBaseModel):
     """
-    Represents a Reduced Media Independent Interface (RMII) configuration.
+    Represents a Reduced Media Independent Interface (RMII)
+    configuration.
 
-    **Description**:
-        - **type** ("rmii"): Interface type, fixed to "rmii".
-        - **speed** (100, 10): Supported speeds (10 or 100 Mbps).
-        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
+    Parameters
+    ----------
+    type : Literal["rmii"]
+        Interface type. Fixed to ``"rmii"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are
+        10 or 100.
+
+    mode : Literal["mac", "phy"]
+        Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["rmii"] = pydantic.Field(default="rmii")
@@ -92,14 +137,20 @@ class Rmii(FlyncBaseModel):
 
 class Sgmii(FlyncBaseModel):
     """
-    Represents a Serial Gigabit Media Independent Interface (SGMII or SGMII+)
-    configuration.
+    Represents a Serial Gigabit Media Independent Interface
+    (SGMII or SGMII+) configuration.
 
-    **Description**:
-        - **type** ("sgmii"): Interface type, fixed to "sgmii".
-        - **speed** (10 | 100 | 1000 | 2500): Supported speed,
-            default to 1000 (Mbps).
-        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
+    Parameters
+    ----------
+    type : Literal["sgmii"]
+        Interface type. Fixed to ``"sgmii"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are 10,
+        100, 1000, or 2500. Defaults to 1000 Mbps.
+
+    mode : Literal["mac", "phy"]
+        Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["sgmii"] = pydantic.Field(default="sgmii")
@@ -112,10 +163,17 @@ class Rgmii(FlyncBaseModel):
     Represents a Reduced Gigabit Media Independent Interface (RGMII)
     configuration.
 
-    **Description**:
-        - **type** ("rgmii"): Interface type, fixed to "rgmii".
-        - **speed** (10 | 100 | 1000): Supported speed, default to 1000 (Mbps).
-        - **mode** ("mac" | "phy"): Operating mode, either MAC or PHY.
+    Parameters
+    ----------
+    type : Literal["rgmii"]
+        Interface type. Fixed to ``"rgmii"``.
+
+    speed : int
+        Supported link speed in megabits per second. Valid values are 10,
+        100, or 1000. Defaults to 1000 Mbps.
+
+    mode : Literal["mac", "phy"]
+        Operating mode, either MAC or PHY.
     """
 
     type: typing.Literal["rgmii"] = pydantic.Field(default="rgmii")

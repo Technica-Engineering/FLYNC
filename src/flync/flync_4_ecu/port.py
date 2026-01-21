@@ -36,22 +36,26 @@ from flync.helper_models import UniqueName
 @register_flync_model(pattern="*ecus/*/ports", mandatory=True)
 class EcuPort(FlyncBaseModel, UniqueName):
     """
-    Represents an ECU  Port and its configuration.
+    Represents an ECU port and its configuration.
 
     This class encapsulates both the media-dependent (MDI) and
     media-independent (MII) interface configurations for a port.
 
-    **Parameters**:
-        - **name** (str): Name of the ECU Port.
-        - **mdi_config** (:class:`~flync.flync_4_ecu.phy.BaseT1` |
-            :class:`~flync.flync_4_ecu.phy.BaseT1S`):
-            Media-Dependent Interface configuration
-            (e.g., BASE-T1 or BASE-T1S).
-        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
-            :class:`~flync.flync_4_ecu.phy.Rmii` |
-            :class:`~flync.flync_4_ecu.phy.Sgmii` |
-            :class:`~flync.flync_4_ecu.phy.Rgmii` | None):
-            Media-Independent Interface configuration (e.g., MII or RMII).
+    Parameters
+    ----------
+    name : str
+        Name of the ECU port.
+
+    mdi_config : :class:`~flync.flync_4_ecu.phy.BaseT1` or \
+    :class:`~flync.flync_4_ecu.phy.BaseT1S`
+        Media-dependent interface configuration, such as BASE-T1 or
+        BASE-T1S.
+
+    mii_config : :class:`~flync.flync_4_ecu.phy.Mii` or \
+    :class:`~flync.flync_4_ecu.phy.Rmii` or \
+    :class:`~flync.flync_4_ecu.phy.Sgmii` or \
+    :class:`~flync.flync_4_ecu.phy.Rgmii`, optional
+        Media-independent interface configuration, such as MII or RMII.
     """
 
     _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})

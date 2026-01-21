@@ -4,12 +4,18 @@
 API Reference
 =============
 
+****************
+FLYNC Base Model
+****************
+
+.. autoclass:: flync.flync_model.FlyncModel
+
 ***********
 flync_4_ecu
 ***********
 
 ECU Config
-##############
+##########
 
 Ecu
 ===
@@ -18,10 +24,10 @@ Ecu
 
 
 ECU Ports Config
-#################
+################
 
 EcuPort
-========
+=======
 
 .. autoclass:: flync.flync_4_ecu.port.EcuPort
 
@@ -46,39 +52,39 @@ VirtualControllerInterface
 
 
 Sockets Config
-#################
+##############
 
 
 .. autoclass:: flync.flync_4_ecu.sockets.Socket
 
 TCPOption
-================
+=========
 
 .. autoclass:: flync.flync_4_ecu.sockets.TCPOption
 
 
 UDPOption
-================
+=========
 
 .. autoclass:: flync.flync_4_ecu.sockets.UDPOption
 
 SocketUDP
-================
+=========
 
 .. autoclass:: flync.flync_4_ecu.sockets.SocketUDP
 
 SocketTCP
-================
+=========
 
 .. autoclass:: flync.flync_4_ecu.sockets.SocketTCP
 
 Ipv4AddressEndpoint
-================
+===================
 
 .. autoclass:: flync.flync_4_ecu.sockets.Ipv4AddressEndpoint
 
 Ipv6AddressEndpoint
-================
+===================
 
 .. autoclass:: flync.flync_4_ecu.sockets.Ipv6AddressEndpoint
 
@@ -136,7 +142,6 @@ RemoveVlan
 .. autoclass:: flync.flync_4_ecu.switch.RemoveVlan
 
 
-
 PHY Config
 ##########
 
@@ -146,13 +151,13 @@ Media-Dependent Interfaces
 ==========================
 
 BaseT1
--------
+------
 
 .. autoclass:: flync.flync_4_ecu.phy.BaseT1
 
 
 BaseT1S
---------
+-------
 
 .. autoclass:: flync.flync_4_ecu.phy.BaseT1S
 
@@ -219,7 +224,12 @@ flync_4_topology
 ****************
 
 Flync Topology Config
-######################
+#####################
+
+FlyncTopology
+=============
+
+.. autoclass:: flync.flync_4_topology.system_topology.FlyncTopology
 
 SystemTopology
 ==============
@@ -308,9 +318,9 @@ HTB Shaper
 
 
 
-****************
+**************
 flync_4_someip
-****************
+**************
 
 Service Discovery
 #################
@@ -391,6 +401,8 @@ SecOC Configuration
 Firewall Configuration
 ######################
 
+.. autoclass:: flync.flync_4_security.firewall.Firewall
+
 .. autoclass:: flync.flync_4_security.firewall.FirewallRule
 
 
@@ -435,14 +447,16 @@ flync_4_metadata
 
 
 
-****************
+***********
 flync_4_vsm
-****************
+***********
 
 VSM Configuration
-####################
+#################
 
 .. autoclass:: flync.flync_4_vsm.vsm.VSMConfig
+
+.. autoclass:: flync.flync_4_vsm.vsm.VSMMaster
 
 .. autoclass:: flync.flync_4_vsm.vsm.PowerDistributor
 
@@ -509,7 +523,7 @@ PDU Instance Configuration
     
 
 CAN Bus Configuration
-##################################
+#####################
 
 CAN Frame
 =========
@@ -552,13 +566,13 @@ The approach reuses the standard AUTOSAR nPDU concept: legacy bus messages (CAN,
     FDN is targeted at command-&-control interzonal traffic (e.g., vehicle-wide control signals), not at high-bandwidth streams such as video or audio.
 
 Communication Gateway
-####################
+#####################
 
 .. autoclass:: flync.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry
 
 .. autoclass:: flync.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry
 
 General FLYNC Config
-######################
+####################
 
 .. autoclass:: flync.flync_4_general_configuration.flync_general.FlyncGeneralConfig

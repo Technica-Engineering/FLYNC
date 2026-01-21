@@ -8,21 +8,24 @@ class PduInstance(FlyncBaseModel):
     """
     Instance-level placement of an AUTOSAR PDU.
 
-    Represents a PDU mapped into an I-PDU, frame, or container, including its
-    bit position and update bit location when applicable. Used for routing,
-    container PDUs, and signal/PDU placement modeling.
+    Represents a PDU mapped into an I-PDU, frame, or container, 
+    including its bit position and update bit location when applicable. 
+    Used for routing, container PDUs, and signal/PDU placement modeling.
 
-    **Parameters**:
-        - **pdu** (:class:`~flync.flync_4_signal.pdu_types.StandardPdu` |
-            :class:`~flync.flync_4_signal.pdu_types.E2EPdu` |
-            :class:`~flync.flync_4_signal.pdu_types.SecuredPdu` |
-            :class:`~flync.flync_4_signal.pdu_types.MultiplexedPdu` |
-            :class:`~flync.flync_4_signal.pdu_types.ContainerPdu`):
-            The PDU being instantiated.
-        - **bit_position** (int | None):
-            Optional bit offset where this PDU begins.
-        - **update_bit_position** (int | None):
-            Optional bit position for an update bit.
+    Parameters
+    ----------
+    pdu : :class:`~flync.flync_4_signal.pdu_types.StandardPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.E2EPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.SecuredPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.MultiplexedPdu` or \
+    :class:`~flync.flync_4_signal.pdu_types.ContainerPdu`
+        The PDU being instantiated.
+
+    bit_position : int, optional
+        Optional bit offset where this PDU begins.
+
+    update_bit_position : int, optional
+        Optional bit position for an update bit.
     """
 
     pdu: int = pydantic.Field()

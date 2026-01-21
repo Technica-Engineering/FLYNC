@@ -26,22 +26,31 @@ class Ecu(FlyncBaseModel, UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 
-    **Parameters**:
-        - **name** (str): Name of the ECU.
-        - **ports** (List[:class:`~flync.flync_4_ecu.port.EcuPort`]):
-            List of physical ECU ports. Must include at least one.
-        - **controllers** (List[
-            :class:`~flync.flync_4_ecu.controller.Controller`]):
-            List of controllers associated with this ECU.
-        - **switches** (List[
-            :class:`~flync.flync_4_ecu.switch.Switch`] |
-            None): List of switches integrated within the ECU.
-        - **topology** (
-            :class:`~flync.flync_4_ecu.internal_topology.InternalTopology`):
-            Internal topology definition connecting the components of the ECU.
-        - **info** (
-            :class:`~flync.flync_4_metadata.info.Information`):
-            Metadata information of the ECU.
+    Parameters
+    ----------
+    name : str
+        Name of the ECU.
+
+    ports : list of :class:`~flync.flync_4_ecu.port.EcuPort`
+        List of physical ECU ports. 
+        At least one port must be provided.
+
+    controllers : list of \
+    :class:`~flync.flync_4_ecu.controller.Controller`
+        Controllers associated with this ECU.
+
+    switches : list of \
+    :class:`~flync.flync_4_ecu.switch.Switch`, optional
+        Switches integrated within the ECU. If not provided, the ECU
+        contains no internal switches.
+
+    topology : \
+    :class:`~flync.flync_4_ecu.internal_topology.InternalTopology`
+        Internal topology defining the connectivity between
+        ECU components.
+
+    info : :class:`~flync.flync_4_metadata.info.Information`
+        Metadata information describing the ECU.
     """
 
     name: str

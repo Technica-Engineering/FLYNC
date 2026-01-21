@@ -22,6 +22,31 @@ from utils.constants import Colors as color
 
 
 class FlyncModel(FlyncBaseModel):
+    """
+    Represents the top-level FLYNC configuration model for a system.
+
+    This model aggregates all ECUs, system topology, metadata, and
+    general configuration settings for the entire system.
+
+    Parameters
+    ----------
+    ecus : list of :class:`~flync.flync_4_ecu.ecu.Ecu`
+        List of ECU definitions included in the system.
+
+    topology : :class:`~flync.flync_4_topology.system_topology.FlyncTopology`
+        The system-wide topology including external ECU connections
+        and optional multicast paths.
+
+    metadata : :class:`~flync.flync_4_metadata.metadata.SystemMetadata`
+        System-level metadata including OEM, platform, and hardware/software
+        information.
+
+    general : \
+    :class:`~flync.flync_4_general_configuration.flync_general.FlyncGeneralConfig`, \
+    optional
+        Optional general configuration settings applicable system-wide.
+    """
+
     ecus: List[Ecu]
     topology: FlyncTopology
     metadata: SystemMetadata

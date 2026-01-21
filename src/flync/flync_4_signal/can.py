@@ -12,36 +12,44 @@ class CANFrame(FlyncBaseModel, UniqueName):
 
     This model describes the structure and metadata of a CAN/CAN FD frame,
     including identifier format, data length, sender/receiver information,
-    and the PDU carried within the frame. It is used to map AUTOSAR PDUs onto
-    physical CAN network frames.
+    and the PDU carried within the frame. It is used to map AUTOSAR PDUs
+    onto physical CAN network frames.
 
-    **Parameters**:
-        - **name** (str):
-            Unique name of the CAN frame.
-        - **id** (int):
-            CAN identifier used on the bus (11-bit for standard,
-            29-bit for extended).
-        - **protocol** ("can" | "can_fd"]):
-            The protocol variant used for transmission: classic CAN or CAN FD.
-        - **description** (str):
-            Human-readable description of the frame.
-        - **length** (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
-                      | 12 | 16 | 20 | 24 | 32 | 48 | 64):
-                      Length of the frame payload in bytes.
-                      For CAN FD, larger payload sizes (12-64 bytes) are
-                      allowed.
-        - **sender** (str | None):
-            ECU or node that transmits the frame. `None` indicates that the
-            sender is not explicitly defined.
-        - **receivers** (List[str]):
-            List of ECUs or nodes that receive the frame.
-        - **id_format** ("standard" | "extended"):
-            Identifier format:
-                - `"standard"` → 11-bit ID
-                - `"extended"` → 29-bit ID
-        - **pdu** (:class:`~flync.flync_4_signal.pdu_instance.PduInstance`):
-            PDU mapped into the CAN frame payload, defining the signals or
-            security data carried by the frame.
+    Parameters
+    ----------
+    name : str
+        Unique name of the CAN frame.
+
+    id : int
+        CAN identifier used on the bus (11-bit for standard, 29-bit for
+        extended).
+
+    protocol : Literal["can", "can_fd"]
+        The protocol variant used for transmission: classic CAN or CAN FD.
+
+    description : str
+        Human-readable description of the frame.
+
+    length : int
+        Length of the frame payload in bytes. For classic CAN, valid values
+        are 0-8. For CAN FD, larger payload sizes (12, 16, 20, 24, 32, 48,
+        64) are allowed.
+
+    sender : str, optional
+        ECU or node that transmits the frame. ``None`` indicates that the
+        sender is not explicitly defined.
+
+    receivers : list of str
+        List of ECUs or nodes that receive the frame.
+
+    id_format : Literal["standard", "extended"]
+        Identifier format:
+            - ``"standard"`` → 11-bit ID
+            - ``"extended"`` → 29-bit ID
+
+    pdu : :class:`~flync.flync_4_signal.pdu_instance.PduInstance`
+        PDU mapped into the CAN frame payload, defining the signals or
+        security data carried by the frame.
     """
 
     name: str
@@ -62,29 +70,39 @@ class CANBus(FlyncBaseModel, UniqueName):
     Represents a CAN or CAN FD communication bus.
 
     This class models the main properties of a CAN bus, including its
-    arbitration rate, data rate, and the entities connected to it
-    (nodes and messages). It supports both Classical CAN and CAN FD protocols.
+    arbitration rate, data rate, and the entities connected to it (nodes and
+    messages). It supports both Classical CAN and CAN FD protocols.
 
-    **Parameters**:
-        - **name** (str):
-            Unique name of the bus.
-        - **type** ("can" | "can_fd"):
-            Bus protocol; can be "can" for Classical CAN or
-            can_fd" for CAN-FD.
-        - **description** (str | None):
-            Optional description of the bus.
-        - **arbitration_rate** (int):
-            Bit rate used during the arbitration phase
-            (in kilobits per second).
-        - **data_rate** (int):
-            Bit rate used during the data phase (in bits per second).
-            In Classical CAN, this is equal to `arbitration_rate`;
-            in CAN FD, it may be higher.
-        - **nodes** (List[str]):
-            List of node names connected to the bus (ECUs).
-        - **messages** (List[:class:`~flync.flync_4_signal.can.CANFrame`]):
-            List of messages defined on the bus, which may be CAN or CAN FD
-            messages, depending on the selected protocol.
+    Parameters
+    ----------
+    name : str
+        Unique name of the bus.
+
+    type : Literal["can", "can_fd"]
+        Bus protocol; can be ``"can"`` for Classical CAN or ``"can_fd"``
+        for CAN-FD.
+
+    description : str, optional
+        Optional description of the bus.
+
+    arbitration_rate : int
+        Bit rate used during the arbitration phase (in kilobits per second).
+
+    data_rate : int
+        Bit rate used during the data phase (in kilobits per second). In
+        Classical CAN, this is equal to `arbitration_rate`; in CAN FD, it
+        may be higher.
+
+    nodes : list of str
+        List of node names connected to the bus (ECUs).
+
+    messages : list of :class:`~flync.flync_4_signal.can.CANFrame`
+        List of messages defined on the bus, which may be CAN or CAN FD
+        messages, depending on the selected protocol.
+
+    meta : :class:`~flync.flync_4_metadata.metadata.CanBusMetadata`
+        Metadata information describing the CAN Bus, including versioning,
+        author, and compatibility information.
     """
 
     name: str

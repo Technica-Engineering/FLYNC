@@ -10,23 +10,29 @@ class BaseMetadata(FlyncBaseModel):
     """
     Base class for model and system metadata definitions.
 
-    This class provides common metadata attributes shared across different
-    configuration artifacts, such as systems, ECUs, PDUs, and services.
+    This class provides common metadata attributes shared across
+    different configuration artifacts, such as systems, ECUs, PDUs, and
+    services.
     It defines identifying and versioning information used for traceability
     and documentation.
 
-    **Parameters**:
-        - **type** (str):
-            Type identifier of the metadata object.
-        - **version** (str):
-            Version identifier of the entity.
-        - **author** (str):
-            Author or organization responsible for the entity definition.
-        - **compatible_flync_version** (str):
-            FLYNC version with which this model is compatible.
-        - **extensions** (Dict[str, str] | None):
-            Optional map of extension keys and values for custom or
-            tool-specific metadata.
+    Parameters
+    ----------
+    type : str
+        Type identifier of the metadata object.
+
+    version : str
+        Version identifier of the entity.
+
+    author : str
+        Author or organization responsible for the entity definition.
+
+    compatible_flync_version : str
+        FLYNC version with which this model is compatible.
+
+    extensions : dict of str to str, optional
+        Optional map of extension keys and values for custom or
+        tool-specific metadata.
     """
 
     type: str = Field()
@@ -41,14 +47,16 @@ class SystemMetadata(BaseMetadata):
     """
     Represents system-level metadata.
 
-    This metadata describes the overall system context, including OEM and
-    platform information.
+    This metadata describes the overall system context, including OEM
+    and platform information.
 
-    **Parameters**:
-        - **oem** (str):
-            Original Equipment Manufacturer responsible for the system.
-        - **platform** (str | None):
-            Target platform or system family identifier.
+    Parameters
+    ----------
+    oem : str
+        Original Equipment Manufacturer responsible for the system.
+
+    platform : str, optional
+        Target platform or system family identifier.
     """
 
     type: Literal["system"] = Field("system")
@@ -67,13 +75,19 @@ class HardwareMetadata(FlyncBaseModel):
     """
     Represents hardware-related metadata.
 
-    This model describes supplier and versioning information for hardware
-    components.
+    This model describes supplier and versioning information for
+    hardware components.
 
-    **Parameters**:
-        - **supplier** (str | None): Name of the hardware supplier.
-        - **part_number** (str | None): Supplier-specific part number.
-        - **hw_version** (str): Hardware version identifier.
+    Parameters
+    ----------
+    supplier : str, optional
+        Name of the hardware supplier.
+
+    part_number : str, optional
+        Supplier-specific part number.
+
+    hw_version : str
+        Hardware version identifier.
     """
 
     supplier: Optional[str] = Field(default=None)

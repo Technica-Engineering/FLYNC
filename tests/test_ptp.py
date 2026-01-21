@@ -1,7 +1,10 @@
 import pytest
 
 from pydantic import ValidationError
-from flync.flync_4_ecu.controller import ControllerInterface, VirtualControllerInterface
+from flync.flync_4_ecu.controller import (
+    ControllerInterface,
+    VirtualControllerInterface,
+)
 from flync.flync_4_tsn.timesync import PtpPort
 from flync.flync_4_tsn.timesync import PtpConfig
 from flync.flync_4_ecu.switch import SwitchPort
@@ -18,7 +21,7 @@ def test_positive_ptp_config_controller_time_transmitter(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -34,7 +37,10 @@ def test_positive_ptp_config_controller_time_transmitter(
             "mac_address": "00:11:22:33:44:55",
             "mii_config": None,
             "virtual_interfaces": [virtual_controller_interface],
-            "ptp_config": {"cmlds_linkport_enabled": False, "ptp_ports": [ptp_port]},
+            "ptp_config": {
+                "cmlds_linkport_enabled": False,
+                "ptp_ports": [ptp_port],
+            },
         }
     )
 
@@ -47,7 +53,7 @@ def test_positive_ptp_config_controller_time_receiver(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_receiver",
             "sync_timeout": 3,
@@ -62,7 +68,10 @@ def test_positive_ptp_config_controller_time_receiver(
             "mac_address": "00:11:22:33:44:55",
             "mii_config": None,
             "virtual_interfaces": [virtual_controller_interface],
-            "ptp_config": {"cmlds_linkport_enabled": False, "ptp_ports": [ptp_port]},
+            "ptp_config": {
+                "cmlds_linkport_enabled": False,
+                "ptp_ports": [ptp_port],
+            },
         }
     )
 
@@ -75,7 +84,7 @@ def test_positive_two_domain_different_roles(
 ):
     ptp_port1 = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -86,7 +95,7 @@ def test_positive_two_domain_different_roles(
     }
     ptp_port2 = {
         "domain_id": 1,
-        "src_port_identity": "src_port2",
+        "src_port_identity": 2,
         "sync_config": {
             "type": "time_receiver",
             "sync_timeout": 3,
@@ -121,7 +130,7 @@ def test_negative_missing_domain_id_controller(
     virtual_controller_interface: VirtualControllerInterface,
 ):
     ptp_port = {
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -151,7 +160,7 @@ def test_negative_wrong_src_port_identity_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": 2,
+        "src_port_identity": "wrong",
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -181,8 +190,12 @@ def test_negative_time_transmitter_no_sync_interval_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
-        "sync_config": {"type": "time_transmitter", "two_step": True, "tlv": None},
+        "src_port_identity": 1,
+        "sync_config": {
+            "type": "time_transmitter",
+            "two_step": True,
+            "tlv": None,
+        },
         "pdelay_config": {"log_tx_period": 0},
     }
 
@@ -206,7 +219,7 @@ def test_negative_time_transmitter_wrong_sync_interval_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": 125,
@@ -236,7 +249,7 @@ def test_negative_time_transmitter_wrong_role_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_receiver",
             "log_tx_period": -3,
@@ -266,7 +279,7 @@ def test_negative_time_receiver_wrong_role_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "sync_timeout": 3,
@@ -295,7 +308,7 @@ def test_negative_no_sync_config_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "pdelay_config": {"log_tx_period": 0},
     }
 
@@ -319,7 +332,7 @@ def test_negative_wrong_pdelay_config_controller(
 ):
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -350,7 +363,7 @@ def test_negative_wrong_pdelay_config_controller(
 def test_positive_ptp_config_switch_time_transmitter():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -366,7 +379,10 @@ def test_positive_ptp_config_switch_time_transmitter():
             "silicon_port_no": 1,
             "default_vlan_id": 10,
             "mii_config": None,
-            "ptp_config": {"cmlds_linkport_enabled": False, "ptp_ports": [ptp_port]},
+            "ptp_config": {
+                "cmlds_linkport_enabled": False,
+                "ptp_ports": [ptp_port],
+            },
         }
     )
 
@@ -377,7 +393,7 @@ def test_positive_ptp_config_switch_time_transmitter():
 def test_positive_ptp_config_switch_time_receiver():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_receiver",
             "sync_timeout": 3,
@@ -392,7 +408,10 @@ def test_positive_ptp_config_switch_time_receiver():
             "silicon_port_no": 1,
             "default_vlan_id": 10,
             "mii_config": None,
-            "ptp_config": {"cmlds_linkport_enabled": False, "ptp_ports": [ptp_port]},
+            "ptp_config": {
+                "cmlds_linkport_enabled": False,
+                "ptp_ports": [ptp_port],
+            },
         }
     )
 
@@ -403,7 +422,7 @@ def test_positive_ptp_config_switch_time_receiver():
 def test_positive_two_domain_switch_different_roles():
     ptp_port1 = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -414,7 +433,7 @@ def test_positive_two_domain_switch_different_roles():
     }
     ptp_port2 = {
         "domain_id": 1,
-        "src_port_identity": "src_port2",
+        "src_port_identity": 2,
         "sync_config": {
             "type": "time_receiver",
             "sync_timeout": 3,
@@ -448,7 +467,7 @@ def test_positive_two_domain_switch_different_roles():
 
 def test_negative_missing_domain_id_switch():
     ptp_port = {
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -476,7 +495,7 @@ def test_negative_missing_domain_id_switch():
 def test_negative_wrong_src_port_identity_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": 2,
+        "src_port_identity": "two",
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -504,8 +523,12 @@ def test_negative_wrong_src_port_identity_switch():
 def test_negative_time_transmitter_no_sync_interval_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
-        "sync_config": {"type": "time_transmitter", "two_step": True, "tlv": None},
+        "src_port_identity": 1,
+        "sync_config": {
+            "type": "time_transmitter",
+            "two_step": True,
+            "tlv": None,
+        },
         "pdelay_config": {"log_tx_period": 0},
     }
 
@@ -527,7 +550,7 @@ def test_negative_time_transmitter_no_sync_interval_switch():
 def test_negative_time_transmitter_wrong_sync_interval_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": 125,
@@ -555,7 +578,7 @@ def test_negative_time_transmitter_wrong_sync_interval_switch():
 def test_negative_time_transmitter_wrong_role_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_receiver",
             "log_tx_period": -3,
@@ -583,7 +606,7 @@ def test_negative_time_transmitter_wrong_role_switch():
 def test_negative_time_receiver_wrong_role_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "sync_timeout": 3,
@@ -610,7 +633,7 @@ def test_negative_time_receiver_wrong_role_switch():
 def test_negative_no_sync_config_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "pdelay_config": {"log_tx_period": 0},
     }
 
@@ -632,7 +655,7 @@ def test_negative_no_sync_config_switch():
 def test_negative_wrong_pdelay_config_switch():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -660,7 +683,7 @@ def test_negative_wrong_pdelay_config_switch():
 def test_positive_ptp_config_with_cmlds_enabled():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,
@@ -689,7 +712,7 @@ def test_positive_ptp_config_with_cmlds_enabled():
 def test_negative_cmlds_enabled_missing():
     ptp_port = {
         "domain_id": 0,
-        "src_port_identity": "src_port1",
+        "src_port_identity": 1,
         "sync_config": {
             "type": "time_transmitter",
             "log_tx_period": -3,

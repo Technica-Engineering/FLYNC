@@ -1,7 +1,3 @@
-"""
-Base classes for configuration of any controller inside an ECU.
-"""
-
 import logging
 import typing
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
@@ -37,16 +33,22 @@ class VirtualControllerInterface(FlyncBaseModel):
     """
     Represents a virtual interface on a controller.
 
-    **Parameters**:
-        - **name** (str): Name of the virtual interface.
-        - **vlanid** (int): VLAN ID (0-4095).
-        - **addresses** (List[
-            :class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` |
-            :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`]):
-            List of assigned IPv4/IPv6 entries.
-        - **multicast** (List[:class:`IPv4Address` | :
-            class:`Ipv6Address` | str] | None):
-            List of allowed multicast addresses.
+    Parameters
+    ----------
+    name : str
+        Name of the virtual interface.
+
+    vlanid : int
+        VLAN identifier in the range 0-4095.
+
+    addresses : list of \
+    :class:`~flync.flync_4_ecu.sockets.Ipv4AddressEndpoint` or \
+    :class:`~flync.flync_4_ecu.sockets.Ipv6AddressEndpoint`
+        Assigned IPv4 and IPv6 address endpoints.
+
+    multicast : list of :class:`IPv4Address` or :class:`Ipv6Address` \
+    or str, optional
+        Allowed multicast addresses.
     """
 
     name: str
@@ -65,42 +67,56 @@ class VirtualControllerInterface(FlyncBaseModel):
 )
 class ControllerInterface(FlyncBaseModel, UniqueName):
     """
-    Represents a physical controller interface including virtual interfaces
-    and optional PTP configuration.
+    Represents a physical controller interface including virtual 
+    interfaces and optional PTP configuration.
 
-    **Parameters**:
-        - **name** (str): Interface name.
-        - **mac_address** (str): MAC address in standard format.
-        - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
-            :class:`~flync.flync_4_ecu.phy.Rmii` |
-            :class:`~flync.flync_4_ecu.phy.Sgmii` |
-            :class:`~flync.flync_4_ecu.phy.Rgmii` | None):
-            MII configuration.
-        - **virtual_interfaces** (List[
-            :class:`VirtualControllerInterface`]):
-            Virtual interfaces configured on top of the physical
-            controller interface.
-        - **ptp_config** (
-            :class:`~flync.flync_4_tsn.timesync.PtpConfig` |
-            None): Precision Time Protocol configuration.
-        - **macsec_config** (
-            :class:`~flync.flync_4_security.macsec.MacsecConfig` |
-            None): MACsec configuration.
-        - **firewall** (
-            :class:`~flync.flync_4_security.firewall.Firewall` |
-            None): Firewall configuration for the interface.
-        - **htb** (:class:`~flync.flync_4_qos.HTBInstance` |
-            None): HTB configuration.
-        - **ingress_streams** (List[
-            :class:`~flync.flync_4_tsn.qos.Stream`] | None):
-            stream-based IEEE802.1Qci configuration
-        - **traffic_classes** (List[
-            :class:`~flync.flync_4_tsn.qos.TrafficClass`] |
-            None): traffic class definition and traffic shaping configuration
-            on interface egress queues.
-        - **vsm_master** (bool | None):
-            Flag indicating whether the interface acts as a
-            Vehicle State Manager master.
+    Parameters
+    ----------
+    name : str
+        Interface name.
+
+    mac_address : str
+        MAC address in standard notation.
+
+    mii_config : :class:`~flync.flync_4_ecu.phy.Mii` or \
+    :class:`~flync.flync_4_ecu.phy.Rmii` or \
+    :class:`~flync.flync_4_ecu.phy.Sgmii` or \
+    :class:`~flync.flync_4_ecu.phy.Rgmii`, optional
+        Media-independent interface configuration.
+
+    virtual_interfaces : list of :class:`VirtualControllerInterface`
+        Virtual interfaces configured on top of the physical controller
+        interface.
+
+    ptp_config : :class:`~flync.flync_4_tsn.timesync.PtpConfig`, \
+    optional
+        Precision Time Protocol configuration.
+
+    macsec_config : \
+    :class:`~flync.flync_4_security.macsec.MacsecConfig`, optional
+        MACsec configuration.
+
+    firewall : :class:`~flync.flync_4_security.firewall.Firewall`, \
+    optional
+        Firewall configuration for the interface.
+
+    htb : :class:`~flync.flync_4_qos.HTBInstance`, optional
+        Hierarchical Token Bucket (HTB) configuration.
+
+    ingress_streams : list of :class:`~flync.flync_4_tsn.qos.Stream`, \
+    optional
+        Stream-based IEEE 802.1Qci configuration.
+
+    traffic_classes : list of \
+    :class:`~flync.flync_4_tsn.qos.TrafficClass`, optional
+        Traffic class definitions and traffic shaping configuration
+        applied to egress queues.
+
+    Private Attributes
+    ------------------
+    _vsm_master_config : list, optional
+        Internal Vehicle State Manager configuration. This attribute 
+        is managed internally and is not part of the public API.
     """
 
     _type: Literal["controller_interface"] = PrivateAttr()
@@ -221,10 +237,27 @@ class Controller(FlyncBaseModel, UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 
-    **Parameters**:
-        - **name** (str): Name of the controller.
-        - **interfaces** (List[:class:`ControllerInterface`]):
-            List of physical interfaces of the controller.
+    Parameters
+    ----------
+    meta : :class:`~flync.flync_4_metadata.metadata.ControllerMetadata`
+        Metadata describing the controller.
+
+    type : Literal["Controller"]
+        Indicates the type of the device. Default is "Controller".
+
+    name : str
+        Name of the controller.
+
+    interfaces : list of :class:`ControllerInterface`
+        Physical interfaces of the controller.
+
+    gateway : list of \
+    :class:`~flync.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry` or \
+    :class:`~flync.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry`], \
+    optional
+        Optional gateway entries, either CAN-to-Ethernet or 
+        Ethernet-to-CAN.
+        Uses `type` as a discriminator for correct parsing.
     """
 
     INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
@@ -235,7 +268,7 @@ class Controller(FlyncBaseModel, UniqueName):
     gateway: Optional[
         List[
             Annotated[
-                Union[CAN2EthGatewayEntry, Eth2CANGatewayEntry],
+                CAN2EthGatewayEntry | Eth2CANGatewayEntry,
                 Field(discriminator="type"),
             ]
         ]
