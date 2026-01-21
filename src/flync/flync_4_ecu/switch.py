@@ -15,6 +15,7 @@ from flync.flync_4_ecu.phy import (
     Rgmii,
     Rmii,
     Sgmii,
+    Xfi,
     BaseT1,
     BaseT1S,
     BaseT,
@@ -50,7 +51,8 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         - **mii_config** (:class:`~flync.flync_4_ecu.phy.Mii` |
             :class:`~flync.flync_4_ecu.phy.Rmii` |
             :class:`~flync.flync_4_ecu.phy.Sgmii` |
-            :class:`~flync.flync_4_ecu.phy.Rgmii` | None):
+            :class:`~flync.flync_4_ecu.phy.Rgmii` |
+            :class:`~flync.flync_4_ecu.phy.Xfi` | None):
             Media-Independent Interface configuration (e.g., MII or RMII).
         - **ptp_config** (:class:`~flync.flync_4_tsn.timesync.PtpConfig` |
         None): Precision Time Protocol configuration.
@@ -70,7 +72,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     name: str
     silicon_port_no: int
     default_vlan_id: int = Field(..., ge=0, le=4095)
-    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii] = pydantic.Field(
+    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = pydantic.Field(
         default=None, discriminator="type"
     )
     ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)

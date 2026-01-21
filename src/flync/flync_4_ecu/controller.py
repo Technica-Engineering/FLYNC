@@ -14,7 +14,7 @@ from pydantic_extra_types.mac_address import MacAddress
 import utils.base_utils as utils
 import utils.common_validators as common_validators
 from flync.base_model import FlyncBaseModel, register_flync_model
-from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii
+from flync.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii, Xfi
 from flync.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
 from flync.flync_4_fdn.comm_gateway import (
     CAN2EthGatewayEntry,
@@ -109,7 +109,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     )
     name: str
     mac_address: MacAddress
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = pydantic.Field(
         default=None, discriminator="type"
     )
     virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(

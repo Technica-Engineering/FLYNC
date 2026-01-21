@@ -28,6 +28,7 @@ from flync.flync_4_ecu.phy import (
     Rgmii,
     Rmii,
     Sgmii,
+    Xfi,
 )
 from flync.helper_models import UniqueName
 
@@ -62,7 +63,7 @@ class EcuPort(FlyncBaseModel, UniqueName):
         discriminator="mode",
         description="how to use this",
     )
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = pydantic.Field(
         default=None, discriminator="type"
     )
     _ecu: "Ecu" = pydantic.PrivateAttr(default=None)

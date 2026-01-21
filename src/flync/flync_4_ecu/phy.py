@@ -123,4 +123,29 @@ class Rgmii(FlyncBaseModel):
     mode: typing.Literal["mac", "phy"] = pydantic.Field()
 
 
-__all__ = ["BaseT1", "BaseT1S", "BaseT", "Mii", "Rmii", "Sgmii", "Rgmii"]
+class Xfi(FlyncBaseModel):
+    """
+    Represents a 10-Gigabit Ethernet (10GbE) serial electrical interface (XFI)
+    configuration.
+
+    **Description**:
+        - **type** ("xfi"): Interface type, fixed to "xfi".
+        - **speed** (10000): Supported speed, default to 10000 (Mbps).
+        - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
+    """
+
+    type: typing.Literal["xfi"] = pydantic.Field(default="xfi")
+    speed: typing.Literal[10000] = pydantic.Field(default=10000)
+    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+
+
+__all__ = [
+    "BaseT1",
+    "BaseT1S",
+    "BaseT",
+    "Mii",
+    "Rmii",
+    "Sgmii",
+    "Rgmii",
+    "Xfi",
+]
