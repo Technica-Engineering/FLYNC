@@ -182,6 +182,11 @@ Rgmii
 
 .. autoclass:: flync.flync_4_ecu.phy.Rgmii
 
+Xfi
+---
+
+.. autoclass:: flync.flync_4_ecu.phy.Xfi
+
 .. _internal_topology:
 
 ECU Internal Topology Config

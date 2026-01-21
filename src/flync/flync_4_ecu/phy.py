@@ -125,14 +125,21 @@ class Rgmii(FlyncBaseModel):
 
 class Xfi(FlyncBaseModel):
     """
-    Represents a 10-Gigabit Ethernet (10GbE) serial electrical interface (XFI)
-    configuration.
+    Represents a 10-Gigabit Ethernet (10GbE) serial electrical interface
+    (XFI) configuration.
 
-    **Description**:
-        - **type** ("xfi"): Interface type, fixed to "xfi".
-        - **speed** (10000): Supported speed, default to 10000 (Mbps).
-        - **mode** ("mac" | "phy"]): Operating mode, either MAC or PHY.
+    Parameters
+    ----------
+    type : Literal["xfi"]
+        Interface type. Fixed to "xfi".
+
+    speed : int, optional
+        Supported speed in Mbps. Defaults to 10000.
+
+    mode : Literal["mac", "phy"]
+        Operating mode of the interface, either MAC or PHY.
     """
+
 
     type: typing.Literal["xfi"] = pydantic.Field(default="xfi")
     speed: typing.Literal[10000] = pydantic.Field(default=10000)
