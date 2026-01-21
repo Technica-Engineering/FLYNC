@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1
+from flync.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, Xfi
 from flync.flync_4_ecu.switch import SwitchPort
 from flync.flync_4_ecu.port import EcuPort
 
@@ -105,6 +105,29 @@ def test_positive_rgmii_config_ecu_port():
     assert isinstance(ecu_port2.mii_config, Rgmii)
 
 
+def test_positive_xfi_config_ecu_port():
+    mii_config1 = {"type": "xfi", "mode": "mac", "speed": 10000}
+    mii_config2 = {"type": "xfi", "mode": "phy", "speed": 10000}
+
+    ecu_port1 = EcuPort.model_validate(
+        {
+            "name": "test_ecu_port1",
+            "mii_config": mii_config1,
+            "mdi_config": BaseT1(speed=100, role="master"),
+        }
+    )
+
+    ecu_port2 = EcuPort.model_validate(
+        {
+            "name": "test_ecu_port2",
+            "mii_config": mii_config2,
+            "mdi_config": BaseT1(speed=100, role="master"),
+        }
+    )
+    assert isinstance(ecu_port1.mii_config, Xfi)
+    assert isinstance(ecu_port2.mii_config, Xfi)
+
+
 # Negative Tests for MII Config in ECU Ports
 
 
@@ -180,6 +203,29 @@ def test_negative_speed_for_sgmii_ecu_port():
 def test_negative_speed_for_rgmii_ecu_port():
     mii_config1 = {"type": "rgmii", "mode": "mac", "speed": 10000}
     mii_config2 = {"type": "rgmii", "mode": "phy", "speed": 10000}
+
+    with pytest.raises(ValidationError) as val_error_port1:
+        ecu_port1 = EcuPort.model_validate(
+            {
+                "name": "test_ecu_port1",
+                "mii_config": mii_config1,
+                "mdi_config": BaseT1(speed=100, role="master"),
+            }
+        )
+
+    with pytest.raises(ValidationError) as val_error_port2:
+        ecu_port2 = EcuPort.model_validate(
+            {
+                "name": "test_ecu_port2",
+                "mii_config": mii_config2,
+                "mdi_config": BaseT1(speed=100, role="master"),
+            }
+        )
+
+
+def test_negative_speed_for_xfi_ecu_port():
+    mii_config1 = {"type": "xfi", "mode": "mac", "speed": 1000}
+    mii_config2 = {"type": "xfi", "mode": "phy", "speed": 1000}
 
     with pytest.raises(ValidationError) as val_error_port1:
         ecu_port1 = EcuPort.model_validate(
@@ -301,3 +347,28 @@ def test_positive_rgmii_config_switch_port():
 
     assert isinstance(switch_port1.mii_config, Rgmii)
     assert isinstance(switch_port2.mii_config, Rgmii)
+
+
+def test_positive_xfi_config_switch_port():
+    mii_config1 = {"type": "xfi", "mode": "mac", "speed": 10000}
+    mii_config2 = {"type": "xfi", "mode": "phy", "speed": 10000}
+
+    switch_port1 = SwitchPort.model_validate(
+        {
+            "name": "test_switch_port1",
+            "mii_config": mii_config1,
+            "silicon_port_no": 0,
+            "default_vlan_id": 0,
+        }
+    )
+    switch_port2 = SwitchPort.model_validate(
+        {
+            "name": "test_switch_port2",
+            "mii_config": mii_config2,
+            "silicon_port_no": 1,
+            "default_vlan_id": 0,
+        }
+    )
+
+    assert isinstance(switch_port1.mii_config, Xfi)
+    assert isinstance(switch_port2.mii_config, Xfi)

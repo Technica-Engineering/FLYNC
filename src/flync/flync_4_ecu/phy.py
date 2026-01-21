@@ -140,7 +140,6 @@ class Xfi(FlyncBaseModel):
         Operating mode of the interface, either MAC or PHY.
     """
 
-
     type: typing.Literal["xfi"] = pydantic.Field(default="xfi")
     speed: typing.Literal[10000] = pydantic.Field(default=10000)
     mode: typing.Literal["mac", "phy"] = pydantic.Field()
