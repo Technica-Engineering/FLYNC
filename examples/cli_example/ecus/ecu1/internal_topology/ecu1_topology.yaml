@@ -1,9 +1,0 @@
-connections:
-  - type: ecu_port_to_switch_port
-    id: conn1
-    ecu_port: ecu1_port1
-    switch_port: couplingPort_from_ecu1_to_ecu2
-  - type: switch_port_to_controller_interface
-    id: conn2
-    switch_port: couplingPort_from_switch1_to_internal_controller
-    controller_interface: ecu1_controller1_iface1

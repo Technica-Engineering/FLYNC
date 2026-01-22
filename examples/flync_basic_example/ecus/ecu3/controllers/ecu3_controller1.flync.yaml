@@ -21,22 +21,11 @@ interfaces:
       cmlds_linkport_enabled: false
       ptp_ports:
         - domain_id: 0
-          src_port_identity: 0x001122FFFFFF3344,1
+          src_port_identity: 0x001122FFFFFF3344
           sync_config:
             type: time_receiver
             sync_timeout: 3
             sync_followup_timeout: 10
-    htb:
-    # vsm_consumer_config:
-    #   efuse_id: 205
-    #   control_bit_position: 15
-    #   global_state_participant:
-    #     - parking
-    #     - veh_on_user_off
-    #   functional_state_participant:
-    #     - entertainment_system
-    #   functional_state_requester: False
-    #   class_id: C
-    #   power_distributor_id: 200
+
 
     

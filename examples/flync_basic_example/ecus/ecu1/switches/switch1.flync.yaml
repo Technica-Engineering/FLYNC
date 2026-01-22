@@ -15,7 +15,7 @@ ports:
     cmlds_linkport_enabled: false
     ptp_ports:
       - domain_id: 0
-        src_port_identity: 0x001122FFFFFF3344,1
+        src_port_identity: 0x001122FFFFFF3344
         sync_config:
           type: time_transmitter
           log_tx_period: -3
@@ -88,7 +88,7 @@ ports:
     cmlds_linkport_enabled: false
     ptp_ports:
       - domain_id: 0
-        src_port_identity: 0x001122FFFFFF3344,1
+        src_port_identity: 0x001122FFFFFF3344
         sync_config:
           type: time_receiver
           sync_timeout: 3
