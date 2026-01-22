@@ -347,7 +347,7 @@ class RemoveVlan(FlyncBaseModel):
     ports: List[str] = pydantic.Field(default=None)
 
 
-class TCAMRule(FlyncBaseModel):
+class TcamRule(FlyncBaseModel):
     """
     Definition of a TCAM (ternary content-addressable memory) rule for a
     switch.
@@ -448,7 +448,7 @@ class Switch(FlyncBaseModel, UniqueName):
         Switch host controller configuration, if the switch is managed
         by an internal controller.
     
-    tcam_rules : list of :class:`TCAMRule`, optional
+    tcam_rules : list of :class:`TcamRule`, optional
         List of TCAM rules configured on the switch. These rules define
         packet-matching conditions and associated actions applied to
         ingress or egress traffic.
@@ -456,7 +456,7 @@ class Switch(FlyncBaseModel, UniqueName):
     """
 
     name: str
-    tcam_rules: Optional[List[TCAMRule]] = pydantic.Field(default=[])
+    tcam_rules: Optional[List[TcamRule]] = pydantic.Field(default=[])
     ports: List[SwitchPort]
     vlans: List[VlanEntry]
     host_controller: Optional[ControllerInterface] = pydantic.Field(

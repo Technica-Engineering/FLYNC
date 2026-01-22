@@ -1,5 +1,5 @@
 from pydantic import ValidationError
-from flync.model.flync_4_ecu.switch import Switch, TCAMRule, SwitchPort
+from flync.model.flync_4_ecu.switch import Switch, TcamRule, SwitchPort
 import pytest
 
 
@@ -35,7 +35,7 @@ def test_positive_switch_tcam(metadata_entry, vlan_entry, switch_port):
         }
     )
 
-    assert isinstance(switch_example.tcam_rules[0], TCAMRule)
+    assert isinstance(switch_example.tcam_rules[0], TcamRule)
 
 
 def test_negative_no_filter_switch_tcam(vlan_entry, switch_port):
@@ -118,7 +118,7 @@ def test_negative_incorrect_filter_tcam(switch_port):
     }
 
     with pytest.raises(ValidationError) as e:
-        tcam_rule = TCAMRule.model_validate(
+        tcam_rule = TcamRule.model_validate(
             {
                 "name": "tcam_rule_1",
                 "match_ports": [switch_port.name],

@@ -76,7 +76,7 @@ class States(FlyncBaseModel):
         return vsm_states
 
 
-class VSMMaster(FlyncBaseModel):
+class VsmMaster(FlyncBaseModel):
     """
     Represents a VSM (Vehicle State Manager) Master deployed on a
     specific socket.
@@ -91,7 +91,7 @@ class VSMMaster(FlyncBaseModel):
     deployment_type: typing.Literal["vsm_master"] = "vsm_master"
 
 
-class VSMConfig(FlyncBaseModel):
+class VsmConfig(FlyncBaseModel):
     """
     Represents a VSM (Vehicle State Manager) consumer configuration
     on a controller interface.

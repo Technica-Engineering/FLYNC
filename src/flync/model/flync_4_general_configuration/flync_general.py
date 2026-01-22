@@ -5,7 +5,7 @@ import pydantic
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_ecu.sockets import TCPOption
+from flync.model.flync_4_ecu.sockets import TcpOption
 from flync.model.flync_4_signal.channels import Channel
 from flync.model.flync_4_signal.pdu import Pdu
 from flync.model.flync_4_signal.pdu_types import (
@@ -27,7 +27,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
     Parameters
     ----------
     tcp_profiles : list of \
-    :class:`~flync.model.flync_4_ecu.sockets.TCPOption`
+    :class:`~flync.model.flync_4_ecu.sockets.TcpOption`
         List of TCP profiles that define the selectable 
         TCP socket options.
 
@@ -53,7 +53,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
         imported by any ECU.
     """
 
-    tcp_profiles: List[TCPOption] = pydantic.Field(default=[])
+    tcp_profiles: List[TcpOption] = pydantic.Field(default=[])
     someip_config: Optional[SomeIPConfig] = pydantic.Field(
         default=None,
         description="contains the SOME/IP config for the entire system.",
@@ -87,7 +87,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
                 flync_general_path / "general" / "tcp_profiles.flync.yaml"
             )
             if path_tcp_profiles.exists():
-                tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
+                tcp_profiles = TcpOption.load_from_folder(path_tcp_profiles)
 
         # Load VSM states
 

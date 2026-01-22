@@ -21,10 +21,10 @@ from flync.model.flync_4_ecu.phy import Mii, BaseT1
 from flync.model.flync_4_ecu.sockets import (
     Ipv4AddressEndpoint,
     Ipv6AddressEndpoint,
-    SocketTCP,
-    SocketUDP,
-    TCPOption,
-    UDPOption,
+    Socket,
+    SocketUdp,
+    TcpOption,
+    UdpOption,
 )
 from flync.model.flync_4_tsn.qos import (
     CbsShaper,
@@ -248,8 +248,8 @@ def controller(virtual_controller_interface):
 
 @pytest.fixture(scope="session")
 def tcp_socket_entry_ipv4():
-    tcp_options = TCPOption(tcp_profile_id=1)
-    tcp_socket_entry_ipv4 = SocketTCP(
+    tcp_options = TcpOption(tcp_profile_id=1)
+    tcp_socket_entry_ipv4 = SocketTcp(
         endpoint_address="10.0.1.1",
         name="my_socket",
         port_no=4400,
@@ -261,11 +261,11 @@ def tcp_socket_entry_ipv4():
 
 @pytest.fixture(scope="session")
 def udp_socket_entry_ipv4():
-    udp_socket_entry_ipv4 = SocketUDP(
+    udp_socket_entry_ipv4 = SocketUdp(
         endpoint_address="10.0.1.1",
         name="my_socket",
         port_no=4400,
-        udp_options=UDPOption(),
+        udp_options=UdpOption(),
         protocol="udp",
     )
     yield udp_socket_entry_ipv4
@@ -273,8 +273,8 @@ def udp_socket_entry_ipv4():
 
 @pytest.fixture(scope="session")
 def tcp_socket_entry_ipv6():
-    tcp_options = TCPOption(tcp_profile_id=1)
-    tcp_socket_entry_ipv6 = SocketTCP(
+    tcp_options = TcpOption(tcp_profile_id=1)
+    tcp_socket_entry_ipv6 = SocketTcp(
         endpoint_address="2001:db8:85a3::8a2e:370:7334",
         name="my_socket",
         port_no=4400,
@@ -286,11 +286,11 @@ def tcp_socket_entry_ipv6():
 
 @pytest.fixture(scope="session")
 def udp_socket_entry_ipv6():
-    udp_socket_entry_ipv6 = SocketUDP(
+    udp_socket_entry_ipv6 = SocketUdp(
         endpoint_address="2001:db8:85a3::8a2e:370:7334",
         name="my_socket",
         port_no=4400,
-        udp_options=UDPOption(),
+        udp_options=UdpOption(),
         protocol="udp",
     )
     yield udp_socket_entry_ipv6

@@ -17,7 +17,7 @@ from flync.model.flync_4_metadata.metadata import SystemMetadata
 from flync.model.flync_4_topology.system_topology import FlyncTopology
 from flync.model.flync_4_tsn.qos import *
 from flync.model.flync_4_tsn.timesync import *
-from flync.model.flync_4_vsm.vsm import VSMConfig
+from flync.model.flync_4_vsm.vsm import VsmConfig
 from flync.core.utils.constants import Colors as color
 
 
@@ -78,7 +78,7 @@ class FlyncModel(FlyncBaseModel):
                 f"Cannot validate the VSM Config {color.RESET.value}"
             )
             return self
-        VSMConfig.validate(self.ecus, self.general.states)
+        VsmConfig.validate(self.ecus, self.general.states)
         return self
 
     @pydantic.model_validator(mode="after")

@@ -6,7 +6,7 @@ from flync.model.flync_4_signal.pdu_instance import PduInstance
 from flync.model.flync_4_metadata.metadata import CanBusMetadata
 
 
-class CANFrame(FlyncBaseModel, UniqueName):
+class CanFrame(FlyncBaseModel, UniqueName):
     """
     Represents a CAN or CAN FD frame definition.
 
@@ -65,7 +65,7 @@ class CANFrame(FlyncBaseModel, UniqueName):
     pdu: PduInstance = Field()
 
 
-class CANBus(FlyncBaseModel, UniqueName):
+class CanBus(FlyncBaseModel, UniqueName):
     """
     Represents a CAN or CAN FD communication bus.
 
@@ -96,7 +96,7 @@ class CANBus(FlyncBaseModel, UniqueName):
     nodes : list of str
         List of node names connected to the bus (ECUs).
 
-    messages : list of :class:`~flync.model.flync_4_signal.can.CANFrame`
+    messages : list of :class:`~flync.model.flync_4_signal.can.CanFrame`
         List of messages defined on the bus, which may be CAN or CAN FD
         messages, depending on the selected protocol.
 
@@ -111,5 +111,5 @@ class CANBus(FlyncBaseModel, UniqueName):
     arbitration_rate: int
     data_rate: int
     nodes: List[str] = Field([])
-    messages: List[CANFrame] = Field([])
+    messages: List[CanFrame] = Field([])
     meta: CanBusMetadata = Field()

@@ -8,7 +8,7 @@ from flync.model.flync_4_someip.deployment import (
     SomeIpServiceProviderDeployment,
 )
 from flync.model.flync_4_someip.service_interface import ServiceInterface
-from flync.model.flync_4_vsm.vsm import PowerDistributor, VSMConfig, VSMMaster
+from flync.model.flync_4_vsm.vsm import PowerDistributor, VsmConfig, VsmMaster
 
 
 def test_positive_udp_socket():
@@ -19,8 +19,8 @@ def test_positive_udp_socket():
         "udp_options": {"udp_cork": False},
         "protocol": "udp",
     }
-    udp_example = SocketUDP.model_validate(udp_socket)
-    assert isinstance(udp_example, SocketUDP)
+    udp_example = SocketUdp.model_validate(udp_socket)
+    assert isinstance(udp_example, SocketUdp)
 
 
 @pytest.mark.parametrize(
@@ -102,11 +102,11 @@ def test_negative_udp_socket_parameters(udp_socket):
 
     print(udp_socket)
     with pytest.raises(ValidationError) as e:
-        udp_example = SocketUDP.model_validate(udp_socket)
+        udp_example = SocketUdp.model_validate(udp_socket)
 
 
 def test_positive_tcp_socket():
-    tcp_options = TCPOption(tcp_profile_id=1)
+    tcp_options = TcpOption(tcp_profile_id=1)
     tcp_socket = {
         "endpoint_address": "10.0.0.1",
         "name": "my_socket",
@@ -114,8 +114,8 @@ def test_positive_tcp_socket():
         "tcp_profile": 1,
         "protocol": "tcp",
     }
-    tcp_example = SocketTCP.model_validate(tcp_socket)
-    assert isinstance(tcp_example, SocketTCP)
+    tcp_example = SocketTcp.model_validate(tcp_socket)
+    assert isinstance(tcp_example, SocketTcp)
 
 
 @pytest.mark.parametrize(
@@ -194,10 +194,10 @@ def test_positive_tcp_socket():
     ],
 )
 def test_negative_tcp_socket_parameters(tcp_socket):
-    tcp_options = TCPOption(tcp_profile_id=1)
+    tcp_options = TcpOption(tcp_profile_id=1)
     print(tcp_socket)
     with pytest.raises(ValidationError) as e:
-        tcp_example = SocketTCP.model_validate(tcp_socket)
+        tcp_example = SocketTcp.model_validate(tcp_socket)
 
 
 @pytest.mark.parametrize(
@@ -277,8 +277,8 @@ def test_negative_tcp_socket_parameters(tcp_socket):
 )
 def test_positive_tcp_options(tcp_options):
 
-    tcp_options_example = TCPOption.model_validate(tcp_options)
-    assert isinstance(tcp_options_example, TCPOption)
+    tcp_options_example = TcpOption.model_validate(tcp_options)
+    assert isinstance(tcp_options_example, TcpOption)
 
 
 @pytest.mark.parametrize(
@@ -370,7 +370,7 @@ def test_positive_tcp_options(tcp_options):
 def test_negative_tcp_options(tcp_options):
 
     with pytest.raises(ValidationError) as e:
-        tcp_option_example = TCPOption.model_validate(tcp_options)
+        tcp_option_example = TcpOption.model_validate(tcp_options)
 
 
 def test_tcp_socket_is_instance_of_socket(tcp_socket_entry_ipv4):
@@ -450,7 +450,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         ),
         pytest.param(
             lambda: [
-                VSMConfig(
+                VsmConfig(
                     efuse_id=101,
                     control_bit_position=11,
                     functional_state_requester=False,
@@ -466,7 +466,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
             id="Power distributor deployment",
         ),
         pytest.param(
-            lambda: [VSMMaster()],
+            lambda: [VsmMaster()],
             id="VSM Master deployment",
         ),
         pytest.param(
@@ -474,7 +474,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
                 SomeIpServiceConsumerDeployment(
                     service=1, someip_timings_profile=1, instance_id=1
                 ),
-                VSMMaster(),
+                VsmMaster(),
             ],
             id="Two or more deployments",
         ),
@@ -493,15 +493,15 @@ def test_sockets_deployments(
         "protocol": "udp",
         "deployments": deploy,
     }
-    udp_example = SocketUDP.model_validate(udp_socket)
+    udp_example = SocketUdp.model_validate(udp_socket)
     assert isinstance(udp_example, Socket)
 
 
 def test_tcp_socket_with_multicast_deployment():
-    tcp_options = TCPOption(tcp_profile_id=1)
+    tcp_options = TcpOption(tcp_profile_id=1)
 
     with pytest.raises(ValidationError) as e:
-        tcp_socket_entry_ipv6 = SocketTCP(
+        tcp_socket_entry_ipv6 = SocketTcp(
             endpoint_address="2001:0db8:85a3:0000:0000:8a2e:0370:7334",
             name="my_socket",
             port_no=4400,

@@ -2,7 +2,7 @@ from typing import Literal
 from flync.core.base_models.base_model import FlyncBaseModel
 
 
-class CAN2EthGatewayEntry(FlyncBaseModel):
+class Can2EthGatewayEntry(FlyncBaseModel):
     """
     Represents a CAN-to-Ethernet gateway routing entry.
 
@@ -35,7 +35,7 @@ class CAN2EthGatewayEntry(FlyncBaseModel):
     target_container_id: int
 
 
-class Eth2CANGatewayEntry(FlyncBaseModel):
+class Eth2CanGatewayEntry(FlyncBaseModel):
     """
     Represents an Ethernet-to-CAN gateway routing entry.
 

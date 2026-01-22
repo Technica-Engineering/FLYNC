@@ -29,9 +29,9 @@ def test_positive_ecu_without_pd(virtual_controller_interface):
         "shutdown_time": 100,
         "consumption_group": 1,
     }
-    vsm_example = VSMConfig.model_validate(vsm_example)
+    vsm_example = VsmConfig.model_validate(vsm_example)
 
-    assert isinstance(vsm_example, VSMConfig)
+    assert isinstance(vsm_example, VsmConfig)
 
 
 def test_positive_ecu_with_pd_and_other_services(virtual_controller_interface):
@@ -47,9 +47,9 @@ def test_positive_ecu_with_pd_and_other_services(virtual_controller_interface):
         "power_distributor_id": 200,
     }
 
-    vsm_example = VSMConfig.model_validate(vsm_example)
+    vsm_example = VsmConfig.model_validate(vsm_example)
 
-    assert isinstance(vsm_example, VSMConfig)
+    assert isinstance(vsm_example, VsmConfig)
 
 
 def test_positive_ecu_as_pd_only(virtual_controller_interface):
@@ -63,9 +63,9 @@ def test_positive_ecu_as_pd_only(virtual_controller_interface):
         "power_distributor_id": 200,
     }
 
-    vsm_example = VSMConfig.model_validate(vsm_example)
+    vsm_example = VsmConfig.model_validate(vsm_example)
 
-    assert isinstance(vsm_example, VSMConfig)
+    assert isinstance(vsm_example, VsmConfig)
 
 
 def test_negative_vsm_with_wrong_class_id(virtual_controller_interface):
@@ -86,7 +86,11 @@ def test_negative_vsm_with_wrong_class_id(virtual_controller_interface):
         },
         "functional_state_requester": True,
         "class_id": "D",
-        "power_distributor": {"name": "PD_1", "id": 100, "max_efuses_connected": 27},
+        "power_distributor": {
+            "name": "PD_1",
+            "id": 100,
+            "max_efuses_connected": 27,
+        },
     }
     with pytest.raises(ValidationError) as e:
         controller_iface = ControllerInterface.model_validate(

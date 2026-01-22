@@ -582,7 +582,7 @@ class ChildClass(FlyncBaseModel):
 
 
 @register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
-class HTBInstance(FlyncBaseModel):
+class HtbInstance(FlyncBaseModel):
     """
     Defines an HTB (Hierarchical Token Bucket) instance for traffic shaping
     and class-based bandwidth management.

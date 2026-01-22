@@ -17,12 +17,12 @@ from flync.model.flync_4_ecu.sockets import (
     Ipv6AddressEndpoint,
 )
 from flync.model.flync_4_fdn.comm_gateway import (
-    CAN2EthGatewayEntry,
-    Eth2CANGatewayEntry,
+    Can2EthGatewayEntry,
+    Eth2CanGatewayEntry,
 )
 from flync.model.flync_4_security.firewall import Firewall
 from flync.model.flync_4_security.macsec import MacsecConfig
-from flync.model.flync_4_tsn.qos import HTBInstance, Stream, TrafficClass
+from flync.model.flync_4_tsn.qos import HtbInstance, Stream, TrafficClass
 from flync.model.flync_4_tsn.timesync import PtpConfig
 from flync.core.base_models import UniqueName
 from flync.model.flync_4_metadata.metadata import ControllerMetadata
@@ -104,7 +104,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     optional
         Firewall configuration for the interface.
 
-    htb : :class:`~flync.model.flync_4_qos.HTBInstance`, optional
+    htb : :class:`~flync.model.flync_4_qos.HtbInstance`, optional
         Hierarchical Token Bucket (HTB) configuration.
 
     ingress_streams : list of :class:`~flync.model.flync_4_tsn.qos.Stream`, \
@@ -138,7 +138,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
     macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
     firewall: Optional[Firewall] = pydantic.Field(default=None)
-    htb: Optional[HTBInstance] = pydantic.Field(default=None)
+    htb: Optional[HtbInstance] = pydantic.Field(default=None)
     ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
     _vsm_master_config: Optional[List] = PrivateAttr()
@@ -256,8 +256,8 @@ class Controller(FlyncBaseModel, UniqueName):
         Physical interfaces of the controller.
 
     gateway : list of \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry` or \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry`], \
+    :class:`~flync.model.flync_4_fdn.comm_gateway.Can2EthGatewayEntry` or \
+    :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CanGatewayEntry`], \
     optional
         Optional gateway entries, either CAN-to-Ethernet or 
         Ethernet-to-CAN.
@@ -272,7 +272,7 @@ class Controller(FlyncBaseModel, UniqueName):
     gateway: Optional[
         List[
             Annotated[
-                CAN2EthGatewayEntry | Eth2CANGatewayEntry,
+                Can2EthGatewayEntry | Eth2CanGatewayEntry,
                 Field(discriminator="type"),
             ]
         ]
