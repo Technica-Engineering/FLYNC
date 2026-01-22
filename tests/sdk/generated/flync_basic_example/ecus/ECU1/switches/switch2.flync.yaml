@@ -1,0 +1,36 @@
+name: switch2
+tcam_rules: []
+ports:
+- name: couplingPort_from_switch2_to_switch1
+  silicon_port_no: 2
+  default_vlan_id: 1
+  mii_config:
+    type: rmii
+    speed: 100
+    mode: phy
+  ptp_config: null
+  ingress_streams: null
+  traffic_classes: null
+  macsec_config:
+    vlan_bypass:
+    - 63
+    - 64
+    - 65
+    mka_enabled: true
+    hello_time: 1000
+    bounded_hello_time: 2000
+    life_time: 100000
+    sak_retire_time: 20000
+    hello_time_rampup: []
+    sak_rekey_time: 3
+    macsec_mode: integrity
+    kay_on: true
+    key_role: key_server
+    delay_protect: false
+    participant_activation: always
+    sci_included: false
+    cipher_preference:
+    - type: integrity_without_confidentiality
+      offset_preference: 0
+vlans: []
+host_controller: null

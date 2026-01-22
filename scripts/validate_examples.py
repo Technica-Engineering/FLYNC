@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
-from flync.flync_parser import load_model
+from flync.sdk.legacy.flync_parser import load_model
 
 PROJECT_BASE = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = PROJECT_BASE / "examples"
@@ -52,7 +52,8 @@ def render_validation_errors() -> None:
 
     for example_name, example_errs in EXAMPLES_VALIDATION_ERRORS.items():
         table = Table(
-            title=f"[bold]{example_name}[/bold] example errors", show_lines=True
+            title=f"[bold]{example_name}[/bold] example errors",
+            show_lines=True,
         )
         table.add_column("Num.", justify="right")
         table.add_column("Error Type", style="red")
@@ -70,7 +71,9 @@ for example_dir in list(EXAMPLES_DIR.iterdir()):
     if not example_dir.is_dir:
         continue
 
-    console.print(f"[italic green]Validating example {example_dir.name}[/italic green]")
+    console.print(
+        f"[italic green]Validating example {example_dir.name}[/italic green]"
+    )
 
     try:
         model = load_model(base_dir=str(example_dir.resolve()))

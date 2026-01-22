@@ -129,3 +129,5 @@ exports/
 
 
 public/
+
+tests/sdk_tests/generated

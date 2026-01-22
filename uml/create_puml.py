@@ -12,7 +12,7 @@ from py2puml.parsing.astvisitors import shorten_compound_type_annotation
 from py2puml.parsing.moduleresolver import ModuleResolver
 from py2puml.parsing.parseclassconstructor import parse_class_constructor
 from py2puml.parsing import compoundtypesplitter
-from flync.ecu.ecu import Ecu
+from flync.model.flync_4_ecu import Ecu
 
 
 def inspect_static_attributes(
@@ -68,7 +68,9 @@ def inspect_static_attributes(
                 continue
             else:
                 attr_type, full_namespaced_definitions = (
-                    shorten_compound_type_annotation(attr_raw_type, module_resolver)
+                    shorten_compound_type_annotation(
+                        attr_raw_type, module_resolver
+                    )
                 )
                 relations_by_target_fqdn.update(
                     {

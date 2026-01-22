@@ -190,6 +190,13 @@ FLYNC relies heavily on `Pydantic <https://docs.pydantic.dev/latest/>`_ for data
 
             _mdi_config: Union[BaseT1, BaseT1S, BaseT] = PrivateAttr()
 
+    - The field defines how the workspace will look like for this model (read/write). So make sure you're using the correct types and annotations.
+    Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
+
+        .. code-block:: python
+
+            info: Annotated["MetadataECU", External(output_structure=OutputStrategy.SINGLE_FILE)] = pydantic.Field()
+
 - **Validators**:
     - Use Pydantic’s ``@field_validator`` and ``@model_validator`` for field-specific and model-wide validations, respectively.
     - Place validators in the appropriate mode (``before``, ``after``) based on the validation needs.
@@ -215,7 +222,7 @@ FLYNC relies heavily on `Pydantic <https://docs.pydantic.dev/latest/>`_ for data
 
 - **Documentation**:
     - Provide detailed docstrings for all models, including parameters, constraints, and usage notes.
-    - Reference related classes using RST-style links (e.g., ``mii_config (:class:`~flync.flync_4_ecu.phy.Mii`)``).
+    - Reference related classes using RST-style links (e.g., ``mii_config (:class:`~flync.model.flync_4_ecu.phy.Mii`)``).
 
 
 Error Handling and Logging
@@ -265,7 +272,7 @@ Update documentation for any changes that affect usage or contribution guideline
 
 - **Code Documentation**:
     - Provide comprehensive docstrings for all classes, methods, and functions.
-    - Use RST-style references for cross-linking to other classes or modules (e.g., ``:class:`~flync.flync_4_ecu.phy.Mii```).
+    - Use RST-style references for cross-linking to other classes or modules (e.g., ``:class:`~flync.model.flync_4_ecu.phy.Mii```).
     - Include usage notes for complex configurations (e.g., conditions for optional fields).
 
 - **Project Documentation**:

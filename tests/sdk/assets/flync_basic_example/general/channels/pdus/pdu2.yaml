@@ -1,0 +1,17 @@
+name: pdu_2
+length: 18
+type: standard
+id: 2
+signals:
+  - signal:
+      name: speed
+      description: "speed current"
+      bit_length: 20
+      base_data_type: uint8
+      endianness: big
+      lower_limit: 0
+      upper_limit: 200
+      unit: knph  # inside compu method
+      compu_methods: "m/s+3.6 = kmph"
+      initial_value: 0
+    

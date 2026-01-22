@@ -1,0 +1,34 @@
+name: channel_1
+description: "Temperature CAN Bus"
+protocol:
+  name: can_bus_1
+  type: can
+  description: "temperature bus of can"
+  arbitration_rate: 1
+  data_rate: 1  
+  nodes: ["ecu1","ecu2", "ecu3"]
+  messages: 
+    - name: can_frame_1
+      id: 1
+      protocol: can 
+      description: "temperature from the front"
+      length: 20
+      sender: ecu1
+      receivers: ["ecu2", "ecu3"]
+      id_format: standard
+      pdu: 
+        pdu: 1
+        bit_position: 3
+        update_bit_position: 5
+    - name: can_frame_2
+      id: 2
+      protocol: can
+      description: "temperature from the back"
+      length: 20
+      sender: ecu2
+      receivers: ["ecu3","ecu1"]
+      id_format: standard
+      pdu: 
+        pdu: 1 # pdu id to map
+        bit_position: 5
+        update_bit_position: 7

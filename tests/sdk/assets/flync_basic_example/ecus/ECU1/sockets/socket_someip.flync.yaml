@@ -1,0 +1,28 @@
+vlan_name: vlan10
+sockets:
+  - endpoint_address: 10.0.0.1
+    name: my_cool_socket
+    port_no: 1234
+    protocol: udp
+    udp_options:
+      udp_cork: False
+    deployments:
+      - deployment_type: someip
+        type: consumer
+        service: 257
+        instance_id: 1
+        find_service_multicast:
+          ip_address: 224.223.221.123
+          port: 7890
+        someip_timings_profile: 1
+  - endpoint_address: 10.0.0.1
+    name: my_cool_socket_2
+    port_no: 123
+    protocol: tcp
+    tcp_profile: 1
+    deployments:
+      - deployment_type: someip
+        type: consumer
+        service: 257
+        instance_id: 1
+        someip_timings_profile: 2

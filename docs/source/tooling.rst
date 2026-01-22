@@ -22,33 +22,9 @@ FLYNC Loader
 #############
 
 
-To load a Config use the Flync Config Loader: 
-**********************************************
+Generating and Loading a FLYNC configuration properly requires the fields to be properly annotated. The following section explains these annotations in FLYNC:
 
-.. automodule:: utils.flync_config_loader
-
-.. autofunction:: utils.flync_config_loader.load_flync_config
-
-
-Register a Class
-*******************
-
-To add a class to the FLYNC_CONFIG_SCHEMA it needs to be registered with a class decorator:
-
-.. code-block:: python
-
-    from flync.base_model import register_flync_model
-
-    @register_flync_model(...)
-    class FLYNC_example(): ...
-
-
-utils.flync_config_schema
-==========================
-
-.. autofunction:: utils.flync_config_schema.register_flync_model
-
-The registration is then used for a pattern matching using the library fnmatch on the path to the yaml file.
+.. include:: guidelines/field_annotations.rst
 
 
 

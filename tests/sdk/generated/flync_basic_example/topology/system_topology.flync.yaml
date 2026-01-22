@@ -1,0 +1,9 @@
+connections:
+- type: ecu_port_to_ecu_port
+  id: conn12
+  ecu1_port_name: ecu1_port1
+  ecu2_port_name: ecu2_port1
+- type: ecu_port_to_ecu_port
+  id: conn13
+  ecu1_port_name: ecu1_port2
+  ecu2_port_name: ecu3_port1

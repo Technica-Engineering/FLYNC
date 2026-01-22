@@ -1,0 +1,96 @@
+name: pdu_1
+length: 18
+description: "PDU defined for temperature"
+timing:
+  debounce_time: 1.2
+  cyclic_timings:
+  - cycle: 1.5
+    max_value: 2
+    min_value: 10
+  - cycle: 2.5
+    max_value: 2
+    min_value: 10
+  event_timings:
+  - final_repetitions: 1
+    repeating_time_range: 2.2
+  - final_repetitions: 1
+    repeating_time_range: 2.2
+type: standard
+id: 1
+signals:
+  - signal:
+      name: signal1
+      description: "temperature_inside"
+      bit_length: 2
+      base_data_type: uint8
+      endianness: big
+      scale: 1.2  # inside compu method
+      offset: 0.2 # inside compu methods
+      lower_limit: 0
+      upper_limit: 100
+      unit: celcius  # inside compu method
+      compu_methods: "F=9/5*C+32"
+      initial_value: 32
+    bit_position: 2
+    update_indication_bit_position: 4
+  - signal:
+      name: signal2
+      description: "temperature_outside"
+      bit_length: 2
+      base_data_type: uint8
+      endianness: big
+      scale: 1.2  # inside compu method
+      offset: 0.2 # inside compu methods
+      lower_limit: 0
+      upper_limit: 100
+      unit: celcius  # inside compu method
+      compu_methods: "F=9/5*C+32"
+      initial_value: 32
+    bit_position: 4
+    update_indication_bit_position: 6
+signal_groups:
+  - signal_group: 
+      name: temperature_group
+      description: "temperature below the car"
+      e2e_config: 
+        bits_to_shift: 2
+        chl_signal: "chl"
+        counter_signal: "counter"
+        crc_signal: "crc"
+        data_id: 1
+        data_id_signal: "str"
+        data_length: 6
+        header_length: 2
+        length_signal: "pdu_20"
+        profile: 1a
+      signals: 
+        - signal:
+            name: signal3
+            description: "temperature_below front Zc"
+            bit_length: 2
+            base_data_type: uint8
+            endianness: big
+            scale: 1.2  # inside compu method
+            offset: 0.2 # inside compu methods
+            lower_limit: 0
+            upper_limit: 100
+            unit: celcius  # inside compu method
+            compu_methods: "F=9/5*C+32"
+            initial_value: 32
+          bit_position: 6
+          update_indication_bit_position: 8
+        - signal:
+            name: signal4
+            description: "temperature below rear zc"
+            bit_length: 2
+            base_data_type: uint8
+            endianness: big
+            scale: 1.2  # inside compu method
+            offset: 0.2 # inside compu methods
+            lower_limit: 0
+            upper_limit: 100
+            unit: celcius  # inside compu method
+            compu_methods: "F=9/5*C+32"
+            initial_value: 32
+          bit_position: 8
+          update_indication_bit_position: 10

@@ -1,0 +1,6 @@
+paths:
+ - vlan: 10
+   address: 239.0.0.1
+   src_interface: ecu1_controller1_iface1
+   dst_interface: 
+   - ecu2_controller1_iface1

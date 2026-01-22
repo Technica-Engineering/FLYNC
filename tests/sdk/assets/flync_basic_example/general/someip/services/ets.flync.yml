@@ -1,0 +1,626 @@
+name: Enhanced Testability Services (High)
+service_id: 0x101
+fields:
+- &field_0x8005
+  name: InterfaceVersion
+  parameters:
+  - name: InterfaceVersion_Param
+    type: uint8
+  field_notifier_id: 32773
+  field_getter_id: 37
+- &field_0x8006
+  name: TestFieldUINT8
+  field_notifier_id: 32774
+  field_setter_id: 39
+  field_getter_id: 38
+  parameters:
+  - name: TestFieldUINT8_Param
+    type: uint8
+- &field_0x8007
+  name: TestFieldUINT8Array
+  field_notifier_id: 32775
+  field_setter_id: 41
+  field_getter_id: 40
+  parameters:
+  - name: TestFieldUINT8Array_Param
+    type: uint8
+- &field_0x8008
+  name: TestFieldUINT8Reliable
+  field_notifier_id: 32776
+  field_setter_id: 43
+  field_getter_id: 42
+  parameters:
+  - name: TestFieldUINT8Reliable_Param
+    type: uint8
+events:
+- &event_0x8001
+  name: TestEventUINT8
+  event_id: 32769
+  parameters:
+  - name: clientServiceGetLastValueOfEventUDPUnicast_ResArg1
+    type: uint8
+- &event_0x8002
+  name: TestEventUINT8Array
+  event_id: 32770
+  parameters:
+  - name: TestEventUINT8Array_ResArg1
+    type: uint8
+- &event_0x8004
+  name: TestEventUINT8E2E
+  event_id: 32772
+  parameters:
+  - name: TestEventUINT8E2E_ResArg1
+    type: uint8
+- &event_0x8003
+  name: TestEventUINT8Reliable
+  event_id: 32771
+  parameters:
+  - name: clientServiceGetLastValueOfEventTCP_ResArg1
+    type: uint8
+- &event_0x800b
+  name: TestEventUINT8Multicast
+  event_id: 32779
+  parameters:
+  - name: clientServiceGetLastValueOfEventUDPMulticast_ResArg1
+    type: uint8
+eventgroups:
+- name: eventgroup_2
+  eventgroup_id: 2
+  events:
+  - *event_0x8001
+  - *event_0x8002
+  - *event_0x8004
+  - *event_0x8003
+  - *event_0x800b
+  - *field_0x8005
+  - *field_0x8006
+  - *field_0x8007
+  - *field_0x8008
+- name: eventgroup_5
+  eventgroup_id: 5
+  events:
+  - *event_0x8001
+  - *event_0x8002
+  - *event_0x8004
+  - *event_0x800b
+  - *field_0x8005
+  - *field_0x8006
+  - *field_0x8007
+- name: eventgroup_6
+  eventgroup_id: 6
+  events:
+  - *event_0x800b
+methods:
+- name: checkByteOrder
+  type: request_response
+  method_id: 31
+  input_parameters:
+  - name: checkByteOrder_ReqArg1
+    type: uint8
+  - name: checkByteOrder_ReqArg2
+    type: uint16
+  output_parameters:
+  - name: checkByteOrder_ResArg1
+    type: uint32
+- name: clientServiceActivate
+  type: fire_and_forget
+  method_id: 47
+  input_parameters:
+  - name: clientServiceActivate_ReqArg1
+    type: uint8
+- name: clientServiceDeactivate
+  type: fire_and_forget
+  method_id: 48
+  input_parameters:
+  - name: clientServiceDeactivate_ReqArg1
+    type: uint8
+- name: clientServiceSubscribeEventgroup
+  type: fire_and_forget
+  method_id: 50
+  input_parameters:
+  - name: clientServiceSubscribeEventgroup_ReqArg1
+    type: uint32
+  - name: clientServiceSubscribeEventgroup_ReqArg2
+    type: uint32
+- name: echoCommonDatatypes
+  type: request_response
+  method_id: 35
+  input_parameters:
+  - name: EchoCommonDatatypes_ReqArg1
+    type: boolean
+  - name: EchoCommonDatatypes_ReqArg2
+    type: uint8
+  - name: EchoCommonDatatypes_ReqArg3
+    type: uint16
+  - name: EchoCommonDatatypes_ReqArg4
+    type: uint32
+  - name: EchoCommonDatatypes_ReqArg5
+    type: sint8
+  - name: EchoCommonDatatypes_ReqArg6
+    type: sint16
+  - name: EchoCommonDatatypes_ReqArg7
+    type: sint32
+  - name: EchoCommonDatatypes_ReqArg8
+    type: float32
+  - name: EchoCommonDatatypes_ReqArg9
+    type: float64
+  output_parameters:
+  - name: EchoCommonDatatypes_ResArg1
+    type: float64
+  - name: EchoCommonDatatypes_ResArg2
+    type: float32
+  - name: EchoCommonDatatypes_ResArg3
+    type: sint32
+  - name: EchoCommonDatatypes_ResArg4
+    type: sint16
+  - name: EchoCommonDatatypes_ResArg5
+    type: sint8
+  - name: EchoCommonDatatypes_ResArg6
+    type: uint32
+  - name: EchoCommonDatatypes_ResArg7
+    type: uint16
+  - name: EchoCommonDatatypes_ResArg8
+    type: uint8
+  - name: EchoCommonDatatypes_ResArg9
+    type: boolean 
+- name: echoENUM
+  type: request_response
+  method_id: 23
+  input_parameters:
+  - name: echoENUM_ReqArg
+    type: enum
+    base_type:
+      type: uint8
+    entries:
+    - value: 0
+      name: echoENUM_ReqArg1
+      description: This is the first request of echoENUM
+  output_parameters:
+  - name: echoENUM_ResArg
+    type: enum
+    base_type:
+      type: uint8
+    entries:
+    - value: 0
+      name: echoENUM_ResArg1
+      description: This is the first response of echoENUM
+- name: echoFLOAT64
+  type: request_response
+  method_id: 18
+  input_parameters:
+  - name: echoFLOAT64_ReqArg1
+    type: float64
+  output_parameters:
+  - name: echoFLOAT64_ResArg1
+    type: float64
+- name: echoInt64
+  type: request_response
+  method_id: 52
+  input_parameters:
+  - name: echoInt64_ReqArg1
+    type: sint64
+  output_parameters:
+  - name: echoInt64_ResArg1
+    type: sint64
+- name: echoINT8
+  type: request_response
+  method_id: 14
+  input_parameters:
+  - name: echoINT8_ReqArg1
+    type: sint8
+  output_parameters:
+  - name: echoINT8_ResArg1
+    type: sint8
+- name: echoStaticUINT8Array
+  type: request_response
+  method_id: 54
+  input_parameters:
+  - name: echoStaticUINT8Array_ReqArg1
+    type: fixed_length_array
+    element_type:
+      type: uint8
+    length: 5
+    length_of_length_field: 0
+  output_parameters:
+  - name: echoStaticUINT8Array_ResArg1
+    type: fixed_length_array
+    element_type:
+      type: uint8
+    length: 5
+    length_of_length_field: 0
+- name: echoUINT8
+  type: request_response
+  method_id: 8
+  input_parameters:
+  - name: echoUINT8_ReqArg1
+    type: uint8
+  output_parameters:
+  - name: echoUINT8_ResArg1
+    type: uint8
+- name: echoUINT8Array
+  type: request_response
+  method_id: 9
+  input_parameters:
+  - name: echoUINT8Array_ReqArg1
+    type: uint32
+  - name: echoUINT8Array_ReqArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+  output_parameters:
+  - name: echoUINT8Array_ResArg1
+    type: uint32
+  - name: echoUINT8Array_ResArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+- name: echoUINT8Array8BitLength
+  type: request_response
+  method_id: 62
+  input_parameters:
+  - name: echoUINT8Array8BitLength_ReqArg1
+    type: uint8
+  - name: echoUINT8Array8BitLength_ReqArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 8
+  output_parameters:
+  - name: echoUINT8Array8BitLength_ResArg1
+    type: uint8
+  - name: echoUINT8Array8BitLength_ResArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 8
+- name: echoUINT8Array16BitLength
+  type: request_response
+  method_id: 63
+  input_parameters:
+  - name: echoUINT8Array16BitLength_ReqArg1
+    type: uint16
+  - name: echoUINT8Array16BitLength_ReqArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 16
+  output_parameters:
+  - name: echoUINT8Array16BitLength_ResArg1
+    type: uint16
+  - name: echoUINT8Array16BitLength_ResArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 16
+- name: echoUINT8Array2Dim
+  type: request_response
+  method_id: 53
+  input_parameters:
+  - name: echoUINT8Array2Dim_ReqArg1
+    type: uint32
+  - name: echoUINT8Array2Dim_ReqArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+  output_parameters:
+  - name: echoUINT8Array2Dim_ResArg1
+    type: uint32
+  - name: echoUINT8Array2Dim_ResArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+- name: echoUINT8ArrayMinSize
+  type: request_response
+  method_id: 55
+  input_parameters:
+  - name: echoUINT8ArrayMinSize_ReqArg1
+    type: uint32
+  - name: echoUINT8ArrayMinSize_ReqArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    lower_limit: 3
+    upper_limit: 5
+    length_of_length_field: 32
+  output_parameters:
+  - name: echoUINT8ArrayMinSize_ResArg1
+    type: uint32
+  - name: echoUINT8ArrayMinSize_ResArg2
+    type: dynamic_length_array
+    element_type:
+      type: uint8
+    lower_limit: 3
+    upper_limit: 5
+    length_of_length_field: 32
+- name: echoUINT8E2E
+  type: request_response
+  method_id: 11
+  input_parameters:
+  - name: echoUINT8E2E_ReqArg1
+    type: uint32
+  - name: echoUINT8E2E_ReqArg2
+    type: uint32
+  - name: echoUINT8E2E_ReqArg3
+    type: uint32
+  - name: echoUINT8E2E_ReqArg4
+    type: uint32
+  - name: echoUINT8E2E_ReqArg5
+    type: uint8
+  output_parameters:
+  - name: echoUINT8E2E_ResArg1
+    type: uint32
+  - name: echoUINT8E2E_ResArg2
+    type: uint32
+  - name: echoUINT8E2E_ResArg3
+    type: uint32
+  - name: echoUINT8E2E_ResArg4
+    type: uint32
+  - name: echoUINT8E2E_ResArg5
+    type: uint8
+- name: echoUINT8RELIABLE
+  type: request_response
+  method_id: 10
+  input_parameters:
+  - name: echoUINT8RELIABLE_ReqArg1
+    type: uint8
+  output_parameters:
+  - name: echoUINT8RELIABLE_ResArg1
+    type: uint8
+- name: echoUNION
+  type: request_response
+  method_id: 25
+  input_parameters:
+  - name: echoUNION_ReqArg1
+    type: uint32
+  - name: echoUNION_ReqArg2
+    type: uint32
+  - name: echoUNION_ReqArg3
+    type: union
+    allowed_types:
+    - type: boolean
+      name: Boolean
+    - type: uint8
+      name: UInt8
+    - type: uint16
+      name: UInt16
+    - type: uint32
+      name: UInt32
+    - type: sint8
+      name: SInt8
+    - type: sint16
+      name: SInt16
+    - type: sint32
+      name: SInt32
+    - type: float32
+      name: Float32
+  output_parameters:
+  - name: echoUNION_ResArg1
+    type: uint32
+  - name: echoUNION_ResArg2
+    type: uint32
+  - name: echoUNION_ResArg3
+    type: union
+    allowed_types:
+    - type: boolean
+      name: Boolean
+    - type: uint8
+      name: UInt8
+    - type: uint16
+      name: UInt16
+    - type: uint32
+      name: UInt32
+    - type: sint8
+      name: SInt8
+    - type: sint16
+      name: SInt16
+    - type: sint32
+      name: SInt32
+    - type: float32
+      name: Float32
+- name: echoUTF16DYNAMIC
+  type: request_response
+  method_id: 22
+  input_parameters:
+  - name: echoUTF16DYNAMIC_ReqArg1
+    type: uint32
+  - name: echoUTF16DYNAMIC_ReqArg2
+    type: dynamic_length_string
+    encoding: UTF-16BE
+  output_parameters:
+  - name: echoUTF16DYNAMIC_ResArg1
+    type: uint32
+  - name: echoUTF16DYNAMIC_ResArg2
+    type: dynamic_length_string
+    encoding: UTF-16BE
+- name: echoUTF16FIXED
+  type: request_response
+  method_id: 20
+  input_parameters:
+  - name: echoUTF16FIXED_ReqArg1
+    type: fixed_length_string
+    encoding: UTF-16BE
+    length: 64
+  output_parameters:
+  - name: echoUTF16FIXED_ResArg1
+    type: fixed_length_string
+    encoding: UTF-16BE
+    length: 64
+- name: echoUTF8DYNAMIC
+  type: request_response
+  method_id: 21
+  input_parameters:
+  - name: echoUTF8DYNAMIC_ReqArg1
+    type: uint32
+  - name: echoUTF8DYNAMIC_ReqArg2
+    type: dynamic_length_string
+    encoding: UTF-8
+  output_parameters:
+  - name: echoUTF8DYNAMIC_ResArg1
+    type: uint32
+  - name: echoUTF8DYNAMIC_ResArg2
+    type: dynamic_length_string
+    encoding: UTF-8
+- name: echoUTF8FIXED
+  type: request_response
+  method_id: 19
+  input_parameters:
+  - name: echoUTF8FIXED_ReqArg1
+    type: fixed_length_string
+    encoding: UTF-8
+    length: 64
+  output_parameters:
+  - name: echoUTF8FIXED_ResArg1
+    type: fixed_length_string
+    encoding: UTF-8
+    length: 64
+- name: resetInterface
+  type: fire_and_forget
+  method_id: 1
+- name: suspendInterface
+  type: fire_and_forget
+  method_id: 2
+  input_parameters:
+  - name: suspendInterface_ReqArg1
+    type: uint32
+  - name: suspendInterface_ReqArg2
+    type: uint32
+- name: triggerEventUINT8
+  type: fire_and_forget
+  method_id: 3
+  input_parameters:
+  - name: triggerEventUINT8_ReqArg1
+    type: uint32
+  - name: triggerEventUINT8_ReqArg2
+    type: uint32
+  - name: triggerEventUINT8_ReqArg3
+    type: uint32
+- name: triggerEventUINT8Array
+  type: fire_and_forget
+  method_id: 4
+  input_parameters:
+  - name: triggerEventUINT8Array_ReqArg1
+    type: fixed_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+  - name: triggerEventUINT8_ReqArg2
+    type: fixed_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+  - name: triggerEventUINT8_ReqArg3
+    type: fixed_length_array
+    element_type:
+      type: uint8
+    length_of_length_field: 32
+- name: triggerEventUINT8E2E
+  type: fire_and_forget
+  method_id: 6
+  input_parameters:
+  - name: triggerEventUINT8E2E_ReqArg1
+    type: uint32
+  - name: triggerEventUINT8E2E_ReqArg2
+    type: uint32
+  - name: triggerEventUINT8E2E_ReqArg3
+    type: uint32
+- name: triggerEventUINT8Reliable
+  type: fire_and_forget
+  method_id: 5
+  input_parameters:
+  - name: triggerEventUINT8Reliable_ReqArg1
+    type: uint32
+  - name: triggerEventUINT8Reliable_ReqArg2
+    type: uint32
+  - name: triggerEventUINT8Reliable_ReqArg3
+    type: uint32
+- name: triggerEventUINT8Multicast
+  type: fire_and_forget
+  method_id: 58
+  input_parameters:
+  - name: triggerEventUINT8Multicast_ReqArg1
+    type: uint32
+  - name: triggerEventUINT8Multicast_ReqArg2
+    type: uint32
+  - name: triggerEventUINT8Multicast_ReqArg3
+    type: uint32
+- name: clientServiceGetLastValueOfEventTCP
+  type: request_response
+  method_id: 59
+  output_parameters:
+  - name: clientServiceGetLastValueOfEventTCP_ResArg1
+    type: uint8
+- name: clientServiceGetLastValueOfEventUDPUnicast
+  type: request_response
+  method_id: 60
+  output_parameters:
+  - name: clientServiceGetLastValueOfEventUDPUnicast_ResArg1
+    type: uint8
+- name: clientServiceGetLastValueOfEventUDPMulticast
+  type: request_response
+  method_id: 61
+  output_parameters:
+  - name: clientServiceGetLastValueOfEventUDPMulticast_ResArg1
+    type: uint8
+- name: echoBitfields
+  type: request_response
+  method_id: 65
+  input_parameters:
+  - name: echoBitfields_ReqArg1
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ReqArg1_field1
+        bitposition: 0
+        values:
+          - value: 8
+            name: echoBitfields_ReqArg1_field1_val1
+  - name: echoBitfields_ReqArg2
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ReqArg2_field1
+        bitposition: 0
+        values:
+          - value: 8
+            name: echoBitfields_ReqArg2_field1_val1
+  - name: echoBitfields_ReqArg3
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ReqArg3_field1
+        bitposition: 24
+        values:
+          - value: 32
+            name: echoBitfields_ReqArg3_field1_val1
+  output_parameters:
+  - name: echoBitfields_ResArg1
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ResArg1_field1
+        bitposition: 0
+        values:
+          - value: 8
+            name: echoBitfields_ResArg1_field1_val1
+  - name: echoBitfields_ResArg2
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ResArg2_field1
+        bitposition: 8
+        values:
+          - value: 16
+            name: echoBitfields_ResArg2_field1_val1
+  - name: echoBitfields_ResArg3
+    type: bitfield
+    length: 8
+    fields:
+      - name: echoBitfields_ResArg3_field1
+        bitposition: 24
+        values:
+          - value: 32
+            name: echoBitfields_ResArg3_field1_val1

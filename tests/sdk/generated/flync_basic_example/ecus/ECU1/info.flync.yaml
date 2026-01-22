@@ -1,0 +1,5 @@
+name: ECU1
+date: 26/7/2025
+ecu_version: '1.0'
+number_of_controllers: 1
+number_of_switches: 0
