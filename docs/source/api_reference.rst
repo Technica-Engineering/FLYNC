@@ -114,7 +114,7 @@ MulticastGroup
 TcamRule
 ========
 
-.. autoclass:: flync.model.flync_4_ecu.switch.TCAMRule
+.. autoclass:: flync.model.flync_4_ecu.switch.TcamRule
 
 Drop
 ====

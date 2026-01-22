@@ -77,26 +77,53 @@ def validate_any_multicast_address(
     return input
 
 
-def validate_multicast_list_only_ip(val_list):
+def validate_multicast_list_only_ip(input_list: list):
     """Custom Validator for a list of Multicast IP addresses.
     Raises:
         ValueError:
             Any of the addresses in the list is not an IP multicast address.
     """
-    for value in val_list:
+    for value in input_list:
         validate_ip_multicast(value)
-    return val_list
+    return input_list
 
 
-def validate_multicast_list(val_list):
+def validate_multicast_list(input_list: list):
     """Custom Validator for a list of Multicast MAC or IP addresses.
     Raises:
         ValueError:
             Any of the addresses in the list is not a multicast address.
     """
-    for value in val_list:
+    for value in input_list:
         validate_any_multicast_address(value)
-    return val_list
+    return input_list
+
+
+def validate_list_items_unique(
+    input_list: list, list_label: str = None
+) -> list:
+    """Custom Validator for a list of items where every item should be unique.
+
+    Args:
+        input_list (list): List of items
+        list_label(str): Add an optional label to the error message.
+
+    Raises:
+        ValueError: List contains duplicates.
+
+    Returns:
+        list: Input is handed over.
+    """
+    dupes = []
+    if list_label:
+        msg = f"Duplicates found in {list_label}:"
+    else:
+        msg = "Duplicates found:"
+
+    if len(set(input_list)) != len(input_list):
+        dupes = utils.get_duplicates_in_list(input_list)
+        raise ValueError(msg + str(dupes))
+    return input_list
 
 
 def validate_traffic_classes(traffic_classes: list, port_speed: int) -> list:

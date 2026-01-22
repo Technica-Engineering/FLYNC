@@ -2,7 +2,7 @@ import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
 import pydantic
-from pydantic import Field, PrivateAttr, model_validator
+from pydantic import Field, PrivateAttr, model_validator, StrictInt
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
@@ -347,6 +347,9 @@ class RemoveVlan(FlyncBaseModel):
     ports: List[str] = pydantic.Field(default=None)
 
 
+from pydantic import StrictInt
+
+
 class TcamRule(FlyncBaseModel):
     """
     Definition of a TCAM (ternary content-addressable memory) rule for a
@@ -373,6 +376,7 @@ class TcamRule(FlyncBaseModel):
 
     model_config = {"extra": "forbid"}
     name: str
+    id: StrictInt
     match_filter: FrameFilter
     match_ports: List[str]
     action: List[
@@ -399,7 +403,7 @@ class TcamRule(FlyncBaseModel):
             raise ValueError(
                 f"list of ports having actions drop, force_egress and mirror "
                 f"are not mutually exclusive for tcam rule "
-                f"with name {self.name} and id {self.rule_id}"
+                f"with name {self.name} and id {self.id}"
             )
 
         # Check if the lists of ports where vlans are overwritten and
@@ -417,7 +421,7 @@ class TcamRule(FlyncBaseModel):
             raise ValueError(
                 f"list of ports where vlans are overwritten and vlans are "
                 f"removed are not mutually exclusive for tcam rule "
-                f"with name {self.name} and id {self.rule_id}"
+                f"with name {self.name} and id {self.id}"
             )
         return self
 
@@ -568,7 +572,6 @@ class Switch(FlyncBaseModel, UniqueName):
         for port in self.ports:
             switch_ports.append(port.name)
         if self.tcam_rules is not None:
-            print(switch_ports)
             for tcam_rule in self.tcam_rules:
                 if tcam_rule is not None:
                     port_list = []
@@ -592,25 +595,14 @@ class Switch(FlyncBaseModel, UniqueName):
                                     f"does not exist on the switch {self.name}"
                                 )
 
-        # Check if the lists of ports having drop, force_egress or mirror
-        # are mutually exclusive and check if the lists of ports where vlans
-        # are overwritten and removed are mutually exclusive.
-        if self.tcam_rules is not None:
-            for tcam_rule in self.tcam_rules:
-                if tcam_rule is not None:
-                    tcam_rule.validate()
+        ids = [tcam.id for tcam in self.tcam_rules]
+        common_validators.validate_list_items_unique(ids, "tcam_rules (id)")
 
-        # Check if  name are unique across a switch.
-        names = []
-        if self.tcam_rules is not None:
-            for tcam_rule in self.tcam_rules:
-                if tcam_rule is not None:
-                    if tcam_rule.name in names:
-                        raise ValueError(
-                            f"{tcam_rule.name} is not a unique tcam rule "
-                            f"name in the switch {self.name}"
-                        )
-                    names.append(tcam_rule.name)
+        names = [tcam.name for tcam in self.tcam_rules]
+        common_validators.validate_list_items_unique(
+            names, "tcam_rules (name)"
+        )
+
         return self
 
     def get_port_by_name(self, name):

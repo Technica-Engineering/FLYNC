@@ -205,3 +205,25 @@ def is_ip_multicast(input: IPv4Address | IPv6Address) -> Tuple[bool, str]:
         is_multicast = False
         msg = f"{input} is not an IP Multicast. See RFC 3171 for details."
     return is_multicast, msg
+
+
+def get_duplicates_in_list(input: list) -> list:
+    """Find duplicates in a list.
+
+    Args:
+        input (list): a list where duplicates are suspected.
+
+    Returns:
+        list: returns a list of the duplicates that were found.
+    """
+
+    seen = set()
+    dupes = set()
+
+    for value in input:
+        if value in seen:
+            dupes.add(value)
+        else:
+            seen.add(value)
+
+    return list(dupes)
