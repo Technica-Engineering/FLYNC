@@ -18,7 +18,7 @@ from .internal_topology import (
 )
 from .phy import BaseT1, BaseT1S, BaseT, Mii, Rgmii, Rmii, Sgmii, Xfi
 from .port import EcuPort
-from .switch import MulticastGroup, Switch, SwitchPort
+from .switch import MulticastGroup, Switch, SwitchPort, VlanEntry
 
 __all__ = [
     "Controller",
