@@ -71,7 +71,7 @@ class MacsecConfig(FlyncBaseModel):
     """
     Configuration for MACsec (Media Access Control Security).
 
-    Includes global MKA (MACsec Key Agreement) settings and per-port 
+    Includes global MKA (MACsec Key Agreement) settings and per-port
     security configuration.
 
     Parameters
@@ -105,7 +105,7 @@ class MacsecConfig(FlyncBaseModel):
 
     macsec_mode : Literal["disabled", "integrity", \
     "integrity_confidentiality"]
-        MACsec operation mode. Options include disabled, integrity-only, 
+        MACsec operation mode. Options include disabled, integrity-only,
         and full encryption.
 
     kay_on : bool
@@ -117,7 +117,7 @@ class MacsecConfig(FlyncBaseModel):
 
     delay_protect : bool
         When enabled, performs frequent updates of the packet number on
-        the receiving side to prevent attackers from delaying MACsec 
+        the receiving side to prevent attackers from delaying MACsec
         frames.
 
     participant_activation : Literal["disabled", "onoperup", "always"]
@@ -128,7 +128,7 @@ class MacsecConfig(FlyncBaseModel):
         frames.
 
     cipher_preference : list of :class:`DiscriminatedCipher`
-        List of preferred ciphers to negotiate, ordered by priority. 
+        List of preferred ciphers to negotiate, ordered by priority.
         Defaults to using integrity-only without confidentiality.
     """
 

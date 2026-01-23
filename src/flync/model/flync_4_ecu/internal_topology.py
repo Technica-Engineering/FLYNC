@@ -249,7 +249,8 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
     Parameters
     ----------
     type : Literal["ecu_port_to_controller_interface"]
-        Type of the connection. Fixed to ``"ecu_port_to_controller_interface"``.
+        Type of the connection.
+        Fixed to ``"ecu_port_to_controller_interface"``.
 
     iface_name : str
         Name of the controller interface (alias: ``controller_interface``).
@@ -493,7 +494,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
             macsec_interface and not macsec_switch
         ):
             raise ValueError(
-                f"Incomplete MACSec Config. Both switch port "
+                f"Incomplete MACsec Config. Both switch port "
                 f"{self.ecu_switch_port.name} and interface {self.iface_name} "
                 f"should have macsec config"
             )
@@ -516,7 +517,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
                     f"{self.iface_name} should have similar macsec_mode"
                 )
 
-        self.logger.info(f"MACSec config of {ecu.name} valid.")
+        self.logger.info(f"MACsec config of {ecu.name} valid.")
 
         # Check if HTB rate in the controller interface is less than
         # link speed of the interface
@@ -706,7 +707,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
                     f"similar macsec_mode"
                 )
 
-        self.logger.info(f"MACSec config of {ecu.name} valid.")
+        self.logger.info(f"MACsec config of {ecu.name} valid.")
 
 
 class ControllerInterfaceToControllerInterface(InternalConnection):
@@ -720,21 +721,23 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         ``"controller_interface_to_controller_interface"``.
 
     ecu_iface1_name : str
-        Name of the first controller 
+        Name of the first controller
         interface (alias: ``controller_interface1``).
 
     ecu_iface2_name : str
-        Name of the second controller 
+        Name of the second controller
         interface (alias: ``controller_interface2``).
 
     Private Attributes
     ------------------
-    _ecu_iface1 : :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`
-        Internal reference to the first controller interface. 
+    _ecu_iface1 : \
+    :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the first controller interface.
         Managed privately.
 
-    _ecu_iface2 : :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`
-        Internal reference to the second controller interface. 
+    _ecu_iface2 : \
+    :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`
+        Internal reference to the second controller interface.
         Managed privately.
     """
 
@@ -777,15 +780,123 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         self._ecu_iface2 = val
         self.validate(self._ecu)
 
-    def validate(self, ecu: "Ecu"):
-        self._ecu_iface1 = {p.name: p for p in ecu.get_all_interfaces()}[
-            self.ecu_iface1_name
-        ]
-        self._ecu_iface2 = {p.name: p for p in ecu.get_all_interfaces()}[
-            self.ecu_iface2_name
-        ]
-        super().validate(ecu)
+    def validate_htb(self, ecu):
+        # Check if HTB rate in the controller interface is less than
+        # link speed of the interface
 
+        speed1 = self.mii_iface1.speed
+        speed2 = self.mii_iface2.speed
+
+        if self.ecu_iface1.htb:
+            sum_child_rates = 0
+            for child in self.ecu_iface1.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed1:
+                raise ValueError(
+                    f"Incompatible HTB config for {self.ecu_iface1.name} of "
+                    f"ecu {self.ecu.name}. Sum of all child classes rates "
+                    f"should be less than link speed."
+                )
+
+        if self.ecu_iface2.htb:
+            sum_child_rates = 0
+            for child in self.ecu_iface2.htb.child_classes:
+                sum_child_rates = sum_child_rates + child.rate
+            if sum_child_rates > speed2:
+                raise ValueError(
+                    f"Incompatible HTB config for {self.ecu_iface2.name} of "
+                    f"ecu {ecu.name}. Sum of all child classes rates should "
+                    f"be less than link speed."
+                )
+
+    def validate_macsec(self, ecu):
+        # Check if macsec_config is compatible
+
+        macsec_i1 = self.ecu_iface1.macsec_config
+        macsec_i2 = self.ecu_iface2.macsec_config
+
+        if (macsec_i1 and not macsec_i2) or (macsec_i2 and not macsec_i1):
+            raise ValueError(
+                f"Incomplete MACsec Config. Both switch port "
+                f"{self.ecu_iface1.name} and port {self.ecu_iface2.name} "
+                f"should have macsec config"
+            )
+        if macsec_i1 and macsec_i2:
+            if not macsec_i1.mka_enabled and macsec_i2.mka_enabled:
+                raise ValueError(
+                    f"MACsec should be enabled in both - "
+                    f"port {self.ecu_iface1.name} and "
+                    f"port {self.ecu_iface2.name}"
+                )
+            if macsec_i1.mka_enabled and not macsec_i2.mka_enabled:
+                raise ValueError(
+                    f"MACsec should be enabled in both - "
+                    f"port {self.ecu_iface1.name} and "
+                    f"port {self.ecu_iface2.name}"
+                )
+            if macsec_i1.macsec_mode != macsec_i2.macsec_mode:
+                raise ValueError(
+                    f"Both port {self.ecu_iface1.name} and port "
+                    f"{self.ecu_iface2.name} should have similar macsec_mode"
+                )
+
+        self.logger.info(f"MACsec config of {ecu.name} valid.")
+
+    def validate_gptp(self, ecu):
+        # verify ptp config
+        ptp_cfg_iface1 = self.ecu_switch_port.ptp_config
+        ptp_cfg_iface2 = self.switch2_port.ptp_config
+
+        if (ptp_cfg_iface1 and ptp_cfg_iface2 is None) or (
+            ptp_cfg_iface2 and ptp_cfg_iface1 is None
+        ):
+            raise ValueError(
+                f"Incompatible PTP config. PTP config not present in "
+                f"{self.ecu_iface1.name} or {self.ecu_iface2.name} of "
+                f"{ecu.name}"
+            )
+
+        if ptp_cfg_iface1 and ptp_cfg_iface2:
+            self.validate_gptp_domains(ecu, ptp_cfg_iface1, ptp_cfg_iface2)
+            self.validate_gptp_domains(ecu, ptp_cfg_iface2, ptp_cfg_iface1)
+
+            if (
+                ptp_cfg_iface1.cmlds_linkport_enabled
+                != ptp_cfg_iface2.cmlds_linkport_enabled
+            ):
+                raise ValueError(
+                    f"CMLDS mismatch: {self.ecu_iface1.name} has "
+                    f"cmlds_linkport_enabled="
+                    f"{ptp_cfg_iface1.cmlds_linkport_enabled}, but "
+                    f"{self.ecu_iface2.name} has "
+                    f"{ptp_cfg_iface2.cmlds_linkport_enabled}"
+                )
+
+        self.logger.info(f"PTP config of {ecu} valid.")
+
+    def validate_gptp_domains(self, ecu, ptp_cfg_iface1, ptp_cfg_iface2):
+        for ptp_port_iface1 in ptp_cfg_iface1.ptp_ports:
+            domain = ptp_port_iface1.domain_id
+            ptp_port_iface2 = next(
+                (p for p in ptp_cfg_iface2.ptp_ports if p.domain_id == domain),
+                None,
+            )
+            if ptp_port_iface2 is None:
+                raise ValueError(
+                    f"Incompatible PTP Config: Domain {domain} "
+                    f"not present in {self.ecu_iface2.name} of {ecu.name}"
+                )
+            if (
+                ptp_port_iface1.sync_config.type
+                == ptp_port_iface2.sync_config.type
+            ):
+                raise ValueError(
+                    f"Incompatible PTP Config: Domain ID {domain} "
+                    f"in {self.ecu_iface1.name} and "
+                    f"{self.ecu_iface2.name} of {ecu.name}"
+                )
+
+    def validate_mii(self, ecu):
         mii_iface1 = self.ecu_iface1.mii_config
         mii_iface2 = self.ecu_iface2.mii_config
 
@@ -823,141 +934,19 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                 f"(MII configuration missing)."
             )
 
-        # verify ptp config
-        ptp_config_interface1 = self.ecu_switch_port.ptp_config
-        ptp_config_interface2 = self.switch2_port.ptp_config
+    def validate(self, ecu: "Ecu"):
+        self._ecu_iface1 = {p.name: p for p in ecu.get_all_interfaces()}[
+            self.ecu_iface1_name
+        ]
+        self._ecu_iface2 = {p.name: p for p in ecu.get_all_interfaces()}[
+            self.ecu_iface2_name
+        ]
+        super().validate(ecu)
 
-        if (ptp_config_interface1 and ptp_config_interface2 is None) or (
-            ptp_config_interface2 and ptp_config_interface1 is None
-        ):
-            raise ValueError(
-                f"Incompatible PTP config. PTP config not present in "
-                f"{self.ecu_iface1.name} or {self.ecu_iface2.name} of "
-                f"{ecu.name}"
-            )
-
-        if ptp_config_interface1 and ptp_config_interface2:
-
-            ptp_ports_interface1 = ptp_config_interface1.ptp_ports
-            ptp_ports_interface2 = ptp_config_interface2.ptp_ports
-
-            for ptp_port_iface1 in ptp_ports_interface1:
-                domain = ptp_port_iface1.domain_id
-                ptp_port_iface2 = next(
-                    (p for p in ptp_ports_interface2 if p.domain_id == domain),
-                    None,
-                )
-                if ptp_port_iface2 is None:
-                    raise ValueError(
-                        f"Incompatible PTP Config: Domain {domain} "
-                        f"not present in {self.ecu_iface2.name} of {ecu.name}"
-                    )
-                if (
-                    ptp_port_iface1.sync_config.type
-                    == ptp_port_iface2.sync_config.type
-                ):
-                    raise ValueError(
-                        f"Incompatible PTP Config: Domain ID {domain} "
-                        f"in {self.ecu_iface1.name} and "
-                        f"{self.ecu_iface2.name} of {ecu.name}"
-                    )
-
-            for ptp_port_iface2 in ptp_ports_interface2:
-                domain = ptp_port_iface2.domain_id
-                ptp_port_iface1 = next(
-                    (p for p in ptp_ports_interface1 if p.domain_id == domain),
-                    None,
-                )
-
-                if ptp_port_iface1 is None:
-                    raise ValueError(
-                        f"Incompatible PTP Config: Domain {domain} "
-                        f"not present in {self.ecu_iface1.name} of {ecu.name}"
-                    )
-
-                if (
-                    ptp_port_iface2.sync_config.type
-                    == ptp_port_iface1.sync_config.type
-                ):
-                    raise ValueError(
-                        f"Incompatible PTP Config: Domain ID {domain} in "
-                        f"{self.ecu_iface1.name} and {self.ecu_iface2.name} "
-                        f"of {ecu.name}"
-                    )
-
-            if (
-                ptp_config_interface1.cmlds_linkport_enabled
-                != ptp_config_interface2.cmlds_linkport_enabled
-            ):
-                raise ValueError(
-                    f"CMLDS mismatch: {self.ecu_iface1.name} has "
-                    f"cmlds_linkport_enabled="
-                    f"{ptp_config_interface1.cmlds_linkport_enabled}, but "
-                    f"{self.ecu_iface2.name} has "
-                    f"{ptp_config_interface2.cmlds_linkport_enabled}"
-                )
-
-        self.logger.info(f"PTP config of {ecu} valid.")
-
-        # Check if macsec_config is compatible
-
-        macsec_i1 = self.ecu_iface1.macsec_config
-        macsec_i2 = self.ecu_iface2.macsec_config
-
-        if (macsec_i1 and not macsec_i2) or (macsec_i2 and not macsec_i1):
-            raise ValueError(
-                f"Incomplete MACsec Config. Both switch port "
-                f"{self.ecu_iface1.name} and port {self.ecu_iface2.name} "
-                f"should have macsec config"
-            )
-        if macsec_i1 and macsec_i2:
-            if not macsec_i1.mka_enabled and macsec_i2.mka_enabled:
-                raise ValueError(
-                    f"MACsec should be enabled in both - "
-                    f"port {self.ecu_iface1.name} and "
-                    f"port {self.ecu_iface2.name}"
-                )
-            if macsec_i1.mka_enabled and not macsec_i2.mka_enabled:
-                raise ValueError(
-                    f"MACsec should be enabled in both - "
-                    f"port {self.ecu_iface1.name} and "
-                    f"port {self.ecu_iface2.name}"
-                )
-            if macsec_i1.macsec_mode != macsec_i2.macsec_mode:
-                raise ValueError(
-                    f"Both port {self.ecu_iface1.name} and port "
-                    f"{self.ecu_iface2.name} should have similar macsec_mode"
-                )
-
-        self.logger.info(f"MACSec config of {ecu.name} valid.")
-
-        # Check if HTB rate in the controller interface is less than
-        # link speed of the interface
-
-        speed1 = self.mii_iface1.speed
-        speed2 = self.mii_iface2.speed
-
-        if self.ecu_iface1.htb:
-            sum_child_rates = 0
-            for child in self.ecu_iface1.htb.child_classes:
-                sum_child_rates = sum_child_rates + child.rate
-            if sum_child_rates > speed1:
-                raise ValueError(
-                    f"Incompatible HTB config for {self.ecu_iface1.name} of "
-                    f"ecu {self.ecu.name}. Sum of all child classes rates "
-                    f"should be less than link speed."
-                )
-
-        if self.ecu_iface2.htb:
-            sum_child_rates = 0
-            for child in self.ecu_iface2.htb.child_classes:
-                sum_child_rates = sum_child_rates + child.rate
-            if sum_child_rates > speed1:
-                raise ValueError(
-                    f"Incompatible HTB config for {self.ecu_iface2.name} of "
-                    f"ecu {ecu.name}. Sum of all child classes rates should "
-                    f"be less than link speed."
-                )
+        self.validate_mii(ecu)
+        self.validate_gptp(ecu)
+        self.validate_macsec(ecu)
+        self.validate_htb(ecu)
 
 
 class InternalConnectionUnion(pydantic.RootModel):

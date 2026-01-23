@@ -9,18 +9,18 @@ from flync.model.flync_4_safety.e2e import E2EInformation
 
 class Signal(FlyncBaseModel, UniqueName):
     """
-    Logical or physical data element transmitted within a 
+    Logical or physical data element transmitted within a
     communication message.
 
-    Represents a single signal within a PDU, including its bit-level 
-    placement, base data type, scaling, offset, physical limits, unit, 
+    Represents a single signal within a PDU, including its bit-level
+    placement, base data type, scaling, offset, physical limits, unit,
     and initial value.
     Used as the fundamental building block for PDUs and signal groups.
 
     This abstraction is bus-agnostic and may be applied to a variety of
-    technologies such as CAN, LIN, FlexRay, or Ethernet-based transport 
+    technologies such as CAN, LIN, FlexRay, or Ethernet-based transport
     layers.
-    Bus-specific fields (e.g., bit numbering or multiplexing) may be 
+    Bus-specific fields (e.g., bit numbering or multiplexing) may be
     used or omitted depending on the protocol.
 
     Parameters
@@ -109,9 +109,9 @@ class SignalGroup(FlyncBaseModel, UniqueName):
     """
     AUTOSAR signal group definition.
 
-    Represents a group of signals that are transmitted together within 
+    Represents a group of signals that are transmitted together within
     a PDU.
-    Signal groups allow combining multiple signals for optimized 
+    Signal groups allow combining multiple signals for optimized
     communication or E2E protection.
 
     Parameters

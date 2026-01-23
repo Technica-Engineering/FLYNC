@@ -230,16 +230,20 @@ class FrameFilter(FlyncBaseModel):
 
     Parameters
     ----------
-    src_mac : str or :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
+    src_mac : str or \
+    :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
     or list of  \
-    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), optional
+    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), \
+    optional
         Source MAC address(es) to filter by.
         Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
         ``xx-xx-xx-xx-xx-xx`` (hexadecimal). Must be unicast.
 
-    dst_mac : str or :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
+    dst_mac : str or \
+    :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
     or list of \
-    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), optional
+    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), \
+    optional
         Destination MAC address(es) to filter by.
         Same format rules as ``src_mac``.
 
@@ -393,16 +397,13 @@ class FrameFilter(FlyncBaseModel):
     @field_validator("src_port", "dst_port", mode="after")
     @classmethod
     def validate_port_assignment(cls, value):
-        if type(value) == ValueRange:
+        if isinstance(value, ValueRange):
             if value.from_value <= 0 or value.to_value <= 0:
                 raise ValueError(
                     "Transport protocol port must be greater than 0."
                 )
-        if type(value) == int:
-            if value <= 0:
-                raise ValueError(
-                    "Transport protocol port must be greater than 0."
-                )
+        if isinstance(value, int) and value <= 0:
+            raise ValueError("Transport protocol port must be greater than 0.")
         return value
 
 
@@ -440,7 +441,7 @@ class Stream(FlyncBaseModel):
         Internal Priority Value (0-7) assigned to the stream, if used.
 
     ats : :class:`AtsInstance`, optional
-        Optional Asynchronous Traffic Shaping configuration for ingress 
+        Optional Asynchronous Traffic Shaping configuration for ingress
         streams.
     """
 
@@ -464,7 +465,7 @@ class Stream(FlyncBaseModel):
 )
 class TrafficClass(FlyncBaseModel):
     """
-    Defines a traffic class for prioritizing and shaping traffic on 
+    Defines a traffic class for prioritizing and shaping traffic on
     device egress queues.
 
     Parameters
@@ -489,8 +490,8 @@ class TrafficClass(FlyncBaseModel):
     selection_mechanisms : :class:`CbsShaper` or :class:`AtsShaper`, \
     optional
         Optional shaping mechanism applied to the traffic class.
-        Can be a CBS (Credit-Based Shaper) or ATS 
-        (Asynchronous Traffic Shaper) instance. 
+        Can be a CBS (Credit-Based Shaper) or ATS
+        (Asynchronous Traffic Shaper) instance.
         The correct subclass is selected using the `type` discriminator.
     """
 
@@ -567,7 +568,7 @@ class ChildClass(FlyncBaseModel):
         capacity is available (in Mbps).
 
     filter : list of :class:`HTBFilter`, optional
-        List of filters applied to identify traffic belonging to this 
+        List of filters applied to identify traffic belonging to this
         class.
 
     child_classes : list of :class:`ChildClass`, optional

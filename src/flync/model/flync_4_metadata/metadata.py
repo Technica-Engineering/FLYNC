@@ -148,10 +148,13 @@ class EcuMetadata(BaseMetadata):
         - **type** (Literal["ecu"]):
             Literal identifier specifying ECU metadata.
         - **hardware**
-            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` | None):
+            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` \
+            | None):
             Optional hardware metadata associated with the ECU.
         - **software** +
-            (:class:`~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` | None):
+            (:class:\
+            `~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` \
+            | None):
             Optional software metadata associated with the ECU.
     """
 
@@ -178,10 +181,13 @@ class ControllerMetadata(BaseMetadata):
         - **type** (Literal["controller"]):
             Literal identifier specifying controller metadata.
         - **hardware**
-            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` | None):
+            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` \
+            | None):
             Optional hardware metadata.
         - **software**
-            (:class:`~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` | None):
+            (:class:\
+            `~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` \
+            |None):
             Optional software metadata.
     """
 
@@ -198,10 +204,13 @@ class SwitchMetadata(BaseMetadata):
         - **type** (Literal["switch"]):
             Literal identifier specifying switch metadata.
         - **hardware**
-            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` | None):
+            (:class:`~flync.model.flync_4_metadata.info.HardwareMetadata` \
+            | None):
             Optional hardware metadata.
         - **software**
-            (:class:`~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` | None):
+            (:class:\
+            `~flync.model.flync_4_metadata.info.ComponentSoftwareMetadata` \
+            | None):
             Optional software metadata.
     """
 

@@ -72,7 +72,7 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
 
 class Socket(FlyncBaseModel):
     """
-    Defines a virtual-interface socket that is bound to a specific IP 
+    Defines a virtual-interface socket that is bound to a specific IP
     address.
 
     Parameters
@@ -87,16 +87,20 @@ class Socket(FlyncBaseModel):
         The port number the socket uses for communication.
 
     deployments : list of \
-    :class:`~flync.model.flync_4_someip.deployment.SomeIpServiceConsumerDeployment` \
+    :class:\
+    `~flync.model.flync_4_someip.deployment.SomeIpServiceConsumerDeployment` \
     or \
-    :class:`~flync.model.flync_4_someip.deployment.SomeIpServiceProviderDeployment` \
+    :class:\
+    `~flync.model.flync_4_someip.deployment.SomeIpServiceProviderDeployment` \
     or \
     :class:`~flync.model.flync_4_vsm.vsm.VsmConfig` or \
     :class:`~flync.model.flync_4_vsm.vsm.PowerDistributor` or \
     :class:`~flync.model.flync_4_vsm.vsm.VsmMaster` or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment` \
+    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
+    NPduContainerReceiverDeployment` \
     or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment`
+    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
+    NPduContainerTransmitterDeployment`
         A list of deployment specifications associated with this socket.
     """
 

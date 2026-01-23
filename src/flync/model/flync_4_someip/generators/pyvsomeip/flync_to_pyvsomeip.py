@@ -84,7 +84,9 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             logger.info(f"flync files {flync_files}")
             deployments: typing.Dict[
                 typing.Type[SomeIpServiceConsumerDeployment]
-                | typing.Type[SomeIpServiceProviderDeployment] : typing.List[
+                | typing.Type[
+                    SomeIpServiceProviderDeployment
+                ] : typing.List[  # noqa: E203, E501
                     SomeIpServiceConsumerDeployment
                 ]
                 | typing.List[SomeIpServiceProviderDeployment]
@@ -188,7 +190,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             py_filename = re.sub(
                 r"_+",
                 "_",
-                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}"
+                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}"  # noqa E501
                 f"_consumer.py",
             )
             with open(os.path.join(dest_path, py_filename), "w") as f:
@@ -252,7 +254,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             py_filename = re.sub(
                 r"_+",
                 "_",
-                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}.py",
+                f"{snake_case_name.replace(' ', '_').replace('(', '_').replace(')', '_')}.py",  # noqa E501
             )
             with open(os.path.join(dest_path, py_filename), "w") as f:
                 f.write("# TODO\n")

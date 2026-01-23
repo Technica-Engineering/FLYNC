@@ -85,7 +85,7 @@ def events_unique(events: typing.List[typing.Union[Event, Field]]):
     duplicates = [(k, len(v)) for k, v in unique_events.items() if len(v) > 1]
     assert (
         len(duplicates) == 0
-    ), f'detected duplicates: {", ".join([f"ID: 0x{d[0]: 02X} appeared {d[1]} times" for d in duplicates])}'
+    ), f'detected duplicates: {", ".join([f"ID: 0x{d[0]: 02X} appeared {d[1]} times" for d in duplicates])}'  # noqa: E501
     return events
 
 

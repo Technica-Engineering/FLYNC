@@ -1,6 +1,6 @@
 import logging
 import typing
-from typing import Literal, Optional
+from typing import Literal, Optional, Any
 
 import pydantic
 from pydantic import ValidationError
@@ -150,316 +150,343 @@ class VsmConfig(FlyncBaseModel):
     power_distributor_id: Optional[int] = pydantic.Field(default=None)
 
     @staticmethod
+    def get_all_addresses_with_context(ecu):
+        """
+        Return a List of all a set of:
+        * ecu
+        * controller
+        * interface
+        * virtual_interface
+        * address
+        """
+
+        ret = []
+
+        for ctrl in ecu.controllers:
+            for interface in ctrl.interfaces:
+                for v_int in interface.virtual_interfaces:
+                    for address in v_int.addresses:
+                        ret.append((ecu, ctrl, interface, v_int, address))
+
+        return ret
+
+    @staticmethod
+    def get_all_sockets_deployments_with_context(ecu):
+        """
+        Return a List of all deployments with their context of an ECU,
+        represented by a dict.
+        The following keys should be set:
+        * ecu
+        * controller
+        * interface
+        * virtual_interface
+        * address
+        * socket
+        * deployment
+        """
+
+        ret = []
+
+        tmp = VsmConfig.get_all_addresses_with_context(ecu)
+        for ecu, ctrl, interface, v_int, address in tmp:
+            for socket in address.sockets:
+                for deploy in socket.deployments:
+                    tmp = dict()
+                    tmp["ecu"] = ecu
+                    tmp["controller"] = ctrl
+                    tmp["interface"] = interface
+                    tmp["virtual_interface"] = v_int
+                    tmp["address"] = address
+                    tmp["socket"] = socket
+                    tmp["deployment"] = deploy
+                    ret.append(tmp)
+
+        return ret
+
+    @staticmethod
     def validate(ecus, all_states):
-        # Check if there is only one VSM Master in the entire system.
-        vsm_masters = 0
+        deployments = []
+
         for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for vint in interface.virtual_interfaces:
-                        for address in vint.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_master"
-                                    ):
-                                        vsm_masters = vsm_masters + 1
-        if vsm_masters > 1:
+            tmp = VsmConfig.get_all_sockets_deployments_with_context(ecu)
+            deployments += tmp
+
+        deployments_vsm_master = []
+        deployments_vsm_consumer = []
+        deployments_power_distributor = []
+        for deploy in deployments:
+            if deploy["deployment"].deployment_type == "vsm_master":
+                deployments_vsm_master.append(deploy)
+            elif deploy["deployment"].deployment_type == "vsm_consumer":
+                deployments_vsm_consumer.append(deploy)
+            elif deploy["deployment"].deployment_type == "power_distributor":
+                deployments_power_distributor.append(deploy)
+
+        # Check if there is only one VSM Master in the entire system.
+        if len(deployments_vsm_master) > 1:
             raise ValueError(
-                "We cannot have more than one vsm masters in the system"
+                "We cannot have more than one vsm master in the system"
             )
 
-        # Check if the Power distributer is a class_id B or C ECU
+        VsmConfig.check_power_dist_id_b_c(deployments_vsm_consumer)
+
+        VsmConfig.check_only_one_consumer_per_iface(deployments_vsm_consumer)
+
+        VsmConfig.check_ctrl_efuse_id_vs_control_bit(ecus)
+
+        VsmConfig.check_distr_ids_flat_100_base(deployments_vsm_consumer)
+
+        power_distributor_ids = VsmConfig.check_power_distr_name_unique(
+            deployments_power_distributor
+        )
+
+        VsmConfig.check_power_distr_already_exists(
+            deployments_vsm_consumer, power_distributor_ids
+        )
+
+        VsmConfig.check_efuse_id_valid_range(
+            deployments_power_distributor, deployments_vsm_consumer
+        )
+
+        VsmConfig.check_single_power_distr_per_ecu(ecus)
+
+        VsmConfig.check_global_and_functional_states(
+            all_states, deployments_vsm_consumer
+        )
+
+    @staticmethod
+    def check_global_and_functional_states(
+        all_states, deployments_vsm_consumer: list[Any]
+    ):
+        # Check if the global and functional states are defined in the global
+        for d in deployments_vsm_consumer:
+            deployment = d["deployment"]
+
+            for state in deployment.global_state_participant:
+                if state not in all_states.global_states:
+                    raise ValueError(
+                        f"The global state {state} in VSM consumer config "
+                        "needs to be in the states defined. "
+                        f"Interface {d['interface'].name} of "
+                        f"controller {d['controller'].name} of "
+                        f"ECU {d['ecu'].name}"
+                    )
+
+            for state in deployment.functional_state_participant:
+                if state not in all_states.functional_states:
+                    raise ValueError(
+                        f"The functional state {state} in VSM consumer config "
+                        "needs to be in the states defined. "
+                        f"Interface {d['interface'].name} of "
+                        f"controller {d['controller'].name} of "
+                        f"ECU {d['ecu'].name}"
+                    )
+
+    @staticmethod
+    def check_single_power_distr_per_ecu(ecus):
+        # Check if there is only one power distributer component per ECU or
+        # Zonal
         for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                    ):
-                                        if (
-                                            deployment.power_distributor_id
-                                            is not None
-                                        ):
-                                            result = (
-                                                deployment.class_id == "B"
-                                                or deployment.class_id == "C"
-                                            )
-                                            if not result:
-                                                raise ValueError(
-                                                    f"We cannot have Power distributer for an ECU that is not class_id B or C. Controller {controller.name} of ECU {ecu.name} has class_id that is not B or C."
-                                                )
+            power_distributors = 0
+            for d in VsmConfig.get_all_sockets_deployments_with_context(ecu):
+                deployment = d["deployment"]
 
-        # Check if there are more than one VSM consumers per interface.
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    count = 0
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                    ):
-                                        count = count + 1
-                    if count > 1:
-                        raise ValueError(
-                            f"We cannot have more than one VSM consumer in a controller interface. Interface {interface.name} Controller {controller.name} of ECU {ecu.name} ."
-                        )
+                if deployment.deployment_type == "power_distributor":
+                    power_distributors = power_distributors + 1
+            if power_distributors > 1:
+                raise ValueError(
+                    "There are more than one power distributer component "
+                    f"in {ecu.name}"
+                )
 
-        # Check if the controllers within an ECU have same efuse id then they have the same control bit
-        all_ecu_ids = dict()
-        for ecu in ecus:
-            efuseids = dict()
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
+    @staticmethod
+    def get_pd_ids_from_deployments(
+        deployments_power_distributor: list[Any],
+    ) -> list[Any]:
+        pd_ids = [{}]
+        for d in deployments_power_distributor:
+            pd_ids.append(d["deployment"])
+        return pd_ids
 
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                        and deployment.efuse_id is not None
-                                    ):
-                                        efuse_id = deployment.efuse_id
-                                        control_bit = (
-                                            deployment.control_bit_position
-                                        )
-                                        if (
-                                            efuse_id in efuseids
-                                            and efuseids[efuse_id]
-                                            != control_bit
-                                        ):
-                                            raise ValueError(
-                                                f"If two consumers have the same eFuse ID, they should have the same control bit. ECU {ecu.name}"
-                                            )
-                                        if efuse_id not in efuseids:
-                                            efuseids.update(
-                                                {efuse_id: control_bit}
-                                            )
+    @staticmethod
+    def check_efuse_id_valid_range(
+        deployments_power_distributor: list[Any],
+        deployments_vsm_consumer: list[Any],
+    ):
+        # Check if eFuse IDs are inside Power Distribution Range
+        pd_ids = VsmConfig.get_pd_ids_from_deployments(
+            deployments_power_distributor
+        )
 
-            # Check if EFuse IDs are unique across ECUs
-            for key in efuseids:
-                for key2 in all_ecu_ids:
-                    value2 = all_ecu_ids[key2]
-                    if key in value2:
-                        raise ValueError(
-                            f"EFuse ID needs to be unique across different ECUs. EFuse ID {key} in {ecu.name} is repeated"
-                        )
+        for d in deployments_vsm_consumer:
+            deployment = d["deployment"]
+            if deployment.efuse_id is not None:
+                efuse_id = deployment.efuse_id
+                power_distributor_id = deployment.power_distributor_id
+                range_efuse_id = None
+                for pd_id in pd_ids:
+                    if pd_id and power_distributor_id == pd_id.id:
+                        range_efuse_id = pd_id.max_efuses_connected
+                if (
+                    efuse_id is not None
+                    and power_distributor_id is not None
+                    and range_efuse_id is not None
+                    and abs(efuse_id - power_distributor_id) > range_efuse_id
+                ):
+                    raise ValueError(
+                        "eFuse Id is outside the Power distributor range "
+                        f"for ECU {d['ecu'].name} and "
+                        f"controller {d['controller'].name}"
+                    )
 
-            # Check if control bit is unique across ECUs
-            for key in efuseids:
-                value = efuseids[key]
-                for key2 in all_ecu_ids:
-                    value2 = all_ecu_ids[key2]
-                    for key3 in value2:
-                        value3 = value2[key3]
-                        if value == value3:
-                            raise ValueError(
-                                f"Control bit needs to be unique across different ECUs. Control bit {value} in {ecu.name} is repeated"
-                            )
-            all_ecu_ids.update({ecu.name: efuseids})
+    @staticmethod
+    def check_power_distr_already_exists(
+        deployments_vsm_consumer: list[Any], power_distributor_ids: list[Any]
+    ):
+        # Check if the power distributor actually exists in the system
+        for d in deployments_vsm_consumer:
+            deployment = d["deployment"]
 
-        # Check if power distributor IDs are flat 100 based numbers
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                    ):
-                                        if (
-                                            deployment.power_distributor_id
-                                            is not None
-                                            and deployment.power_distributor_id
-                                            % 100
-                                            != 0
-                                        ):
+            if deployment.power_distributor_id not in power_distributor_ids:
+                raise ValueError(
+                    f"Power distributor {deployment.power_distributor_id} "
+                    f"of controller {d['controller'].name} of "
+                    f"ECU {d['ecu'].name} should exist. "
+                    f"Interface {d['interface'].name}."
+                )
 
-                                            raise ValueError(
-                                                f"The power distributor ID is not a flat 100 based number in {controller.name} of {ecu.name}"
-                                            )
-
+    @staticmethod
+    def check_power_distr_name_unique(
+        deployments_power_distributor: list[Any],
+    ) -> list[Any]:
         # Check if power distributor names are unique
         power_distributor_names = []
         power_distributor_ids = []
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
 
-                                    if (
-                                        deployment.deployment_type
-                                        == "power_distributor"
-                                    ):
-                                        power_distributor_name = (
-                                            deployment.name
-                                        )
-                                        power_distributor_id = deployment.id
-                                        if (
-                                            power_distributor_name
-                                            in power_distributor_names
-                                        ):
-                                            raise ValueError(
-                                                f"Power distributor names have to be unique. Controller {controller.name} of ECU {ecu.name}"
-                                            )
-                                        power_distributor_names.append(
-                                            power_distributor_name
-                                        )
-                                        power_distributor_ids.append(
-                                            power_distributor_id
-                                        )
+        for d in deployments_power_distributor:
+            deployment = d["deployment"]
 
-        # Check if the power distributor actually exists in the system
-
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                    ):
-                                        if (
-                                            deployment.power_distributor_id
-                                            not in power_distributor_ids
-                                        ):
-                                            raise ValueError(
-                                                f"Power distributor {deployment.power_distributor_id} in controller {controller.name} of ECU {ecu.name} should exist. VSM consumer config of interface {interface.name} of controller {controller.name} in ECU {ecu.name}"
-                                            )
-
-        # Check if eFuse IDs are inside Power Distribution Range
-        pd_ids = [{}]
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-
-                                    if (
-                                        deployment.deployment_type
-                                        == "power_distributor"
-                                    ):
-                                        pd_ids.append(deployment)
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                        and deployment.efuse_id is not None
-                                    ):
-                                        efuse_id = deployment.efuse_id
-                                        power_distributor_id = (
-                                            deployment.power_distributor_id
-                                        )
-                                        range_efuse_id = None
-                                        for pd_id in pd_ids:
-                                            if pd_id:
-                                                if (
-                                                    power_distributor_id
-                                                    == pd_id.id
-                                                ):
-                                                    range_efuse_id = (
-                                                        pd_id.max_efuses_connected
-                                                    )
-                                        if (
-                                            efuse_id is not None
-                                            and power_distributor_id
-                                            is not None
-                                            and range_efuse_id is not None
-                                        ):
-                                            if (
-                                                abs(
-                                                    efuse_id
-                                                    - power_distributor_id
-                                                )
-                                                > range_efuse_id
-                                            ):
-                                                raise ValueError(
-                                                    f"eFuse Id is outside the Power distributor range for ECU {ecu.name} and controller {controller.name}"
-                                                )
-
-        # Check if there is only one power distributer component per ECU or Zonal
-        for ecu in ecus:
-            power_distributors = 0
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "power_distributor"
-                                    ):
-                                        power_distributors = (
-                                            power_distributors + 1
-                                        )
-            if power_distributors > 1:
+            power_distributor_name = deployment.name
+            power_distributor_id = deployment.id
+            if power_distributor_name in power_distributor_names:
                 raise ValueError(
-                    f"There are more than one power distributer component in {ecu.name}"
+                    "Power distributor names have to be unique! "
+                    f"Controller {d['controller'].name} of ECU {d['ecu'].name}"
+                )
+            power_distributor_names.append(power_distributor_name)
+            power_distributor_ids.append(power_distributor_id)
+        return power_distributor_ids
+
+    @staticmethod
+    def check_distr_ids_flat_100_base(deployments_vsm_consumer: list[Any]):
+        # Check if power distributor IDs are flat 100 based numbers
+        for d in deployments_vsm_consumer:
+            deployment = d["deployment"]
+
+            if (
+                deployment.power_distributor_id is not None
+                and deployment.power_distributor_id % 100 != 0
+            ):
+                raise ValueError(
+                    "The power distributor ID is not a flat 100 based "
+                    f"number in {d['controller'].name} of "
+                    f"ECU {d['ecu'].name}"
                 )
 
-        # Check if the global and functional states are defined in the global
+    @staticmethod
+    def check_ctrl_efuse_id_vs_control_bit(ecus):
+        # Check if the controllers within an ECU have same efuse id then they
+        # have the same control bit
+        all_ecu_ids = dict()
         for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for v_int in interface.virtual_interfaces:
-                        for address in v_int.addresses:
-                            for socket in address.sockets:
-                                for deployment in socket.deployments:
-                                    if (
-                                        deployment.deployment_type
-                                        == "vsm_consumer"
-                                    ):
+            efuseids = dict()
 
-                                        for (
-                                            state
-                                        ) in (
-                                            deployment.global_state_participant
-                                        ):
-                                            if (
-                                                state
-                                                not in all_states.global_states
-                                            ):
-                                                raise ValueError(
-                                                    f"The global state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}"
-                                                )
-                                        for (
-                                            state
-                                        ) in (
-                                            deployment.functional_state_participant
-                                        ):
-                                            if (
-                                                state
-                                                not in all_states.functional_states
-                                            ):
-                                                raise ValueError(
-                                                    f"The functional state {state} in VSM consumer config needs to be in the states defined. Interface {interface.name} of controller {controller.name} of ECU {ecu.name}"
-                                                )
+            VsmConfig.get_all_sockets_deployments_with_context(ecu)
+
+            VsmConfig.check_ctrl_efuse_id_for_conflict(ecu, efuseids)
+
+            VsmConfig.check_efuse_ids_and_control_bits_access_ecus(
+                all_ecu_ids, ecu, efuseids
+            )
+
+            all_ecu_ids.update({ecu.name: efuseids})
+
+    @staticmethod
+    def check_efuse_ids_and_control_bits_access_ecus(
+        all_ecu_ids, ecu, efuseids
+    ):
+        for key in efuseids:
+            value = efuseids[key]
+            for key2, value2 in all_ecu_ids.items():
+
+                # Check if EFuse IDs are unique across ECUs
+                if key in value2:
+                    raise ValueError(
+                        "EFuse ID needs to be unique across different "
+                        f"ECUs. EFuse ID {key} in {ecu.name} is repeated"
+                    )
+
+                # Check if control bit is unique across ECUs
+                for key3, value3 in value2.items():
+                    if value == value3:
+                        raise ValueError(
+                            "Control bit needs to be unique across "
+                            f"different ECUs. Control bit {value} in "
+                            f"{ecu.name} is repeated"
+                        )
+
+    @staticmethod
+    def check_ctrl_efuse_id_for_conflict(ecu, efuseids: dict[Any, Any]):
+        for d in VsmConfig.get_all_sockets_deployments_with_context(ecu):
+            deployment = d["deployment"]
+
+            if (
+                deployment.deployment_type == "vsm_consumer"
+                and deployment.efuse_id is not None
+            ):
+                efuse_id = deployment.efuse_id
+                control_bit = deployment.control_bit_position
+
+                if efuse_id in efuseids and efuseids[efuse_id] != control_bit:
+                    raise ValueError(
+                        "If two consumers have the same eFuse ID, "
+                        "they should have the same control bit. "
+                        f"ECU {ecu.name}"
+                    )
+
+                if efuse_id not in efuseids:
+                    efuseids.update({efuse_id: control_bit})
+
+    @staticmethod
+    def check_only_one_consumer_per_iface(deployments_vsm_consumer: list[Any]):
+        # Check if there are more than one VSM consumers per interface.
+        tmp_interface = []
+
+        for d in deployments_vsm_consumer:
+            this_interface = d["interface"]
+            if this_interface in tmp_interface:
+                raise ValueError(
+                    "We cannot have more than one VSM consumer in a "
+                    "controller interface."
+                    f"Interface {this_interface.name} "
+                    f"Controller {d['controller'].name} "
+                    f"of ECU {d['ecu'].name} ."
+                )
+            else:
+                tmp_interface.append(this_interface)
+
+    @staticmethod
+    def check_power_dist_id_b_c(deployments_vsm_consumer: list[Any]):
+        # Check if the Power distributer is a class_id B or C ECU
+        for d in deployments_vsm_consumer:
+            deployment = d["deployment"]
+
+            if deployment.power_distributor_id is not None:
+                if deployment.class_id not in ("B", "C"):
+                    raise ValueError(
+                        "We cannot have a power distributer for an ECU that "
+                        "is not class_id B or C. "
+                        f"Controller {d['controller'].name} of "
+                        f"ECU {d['ecu'].name} "
+                        "has class_id that is not B or C."
+                    )

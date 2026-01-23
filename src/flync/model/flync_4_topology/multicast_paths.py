@@ -161,7 +161,6 @@ class MulticastConfig(FlyncBaseModel):
 
             connected_components = []
             direct_conn = src_interface.get_connected_components(flync)
-            src_ctrl = src_interface.get_controller(flync)
 
             new_connected_components = [direct_conn]
             connected_components.append(src_interface)

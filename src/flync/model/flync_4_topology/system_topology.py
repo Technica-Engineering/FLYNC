@@ -165,18 +165,11 @@ class ExternalConnection(FlyncBaseModel):
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.switch_port
-                comp2_sw_co = (
-                    "Switch " + c.root.switch_port.get_switch(flync_model).name
-                )
             if (
                 c.root.type == "ecu_port_to_controller_interface"
                 and c.root.ecu_port.name == self.ecu2_port.name
             ):
                 comp2 = c.root.iface
-                comp2_sw_co = (
-                    "Controller "
-                    + c.root.iface.get_controller(flync_model).name
-                )
 
         ptp_config_1 = comp1.ptp_config
         ptp_config_2 = comp2.ptp_config

@@ -12,12 +12,12 @@ from flync.model.flync_4_security.secoc import SecOCConfiguration
 
 class StandardPdu(Pdu):
     """
-    Represents a standard (non-secured, non-multiplexed) 
+    Represents a standard (non-secured, non-multiplexed)
     AUTOSAR signal PDU.
 
-    This PDU type contains signals and signal groups without any 
-    additional protection, multiplexing logic, or security wrapping. 
-    It represents the simplest form of a communication PDU used for 
+    This PDU type contains signals and signal groups without any
+    additional protection, multiplexing logic, or security wrapping.
+    It represents the simplest form of a communication PDU used for
     transmitting AUTOSAR signals.
 
     Parameters
@@ -75,7 +75,8 @@ class SecuredPdu(StandardPdu):
     type : Literal["secured"]
         Literal identifier specifying that this PDU uses SecOC protection.
 
-    secoc_config : :class:`~flync.model.flync_4_security.secoc.SecOCConfiguration`
+    secoc_config : \
+        :class:`~flync.model.flync_4_security.secoc.SecOCConfiguration`
         Configuration describing the SecOC authentication algorithm, freshness
         mechanism, and metadata placement within the secured PDU.
 

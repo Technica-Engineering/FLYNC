@@ -9,9 +9,12 @@ class Document:
     """Represents a YAML document with parsing capabilities.
 
     Attributes:
-        uri (str): The unique identifier for the document.
-        text (str): The raw YAML content.
-        ast (Any | None): The parsed abstract syntax tree, or None if not parsed.
+        uri (str):
+            The unique identifier for the document.
+        text (str):
+            The raw YAML content.
+        ast (Any | None):
+            The parsed abstract syntax tree, or None if not parsed.
     """
 
     def __init__(self, uri: str, text: str):

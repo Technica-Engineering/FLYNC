@@ -17,7 +17,7 @@ from flync.core.annotations import (
     OutputStrategy,
 )
 from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_model import FlyncModel, FlyncTopology
+from flync.model.flync_model import FlyncModel
 from flync.sdk.context.workspace_config import WorkspaceConfiguration
 from flync.sdk.core.utils import get_metadata, get_name
 
@@ -36,13 +36,20 @@ class FlyncWorkspace:
     semantic and source APIs for use by the SDK and language server.
 
     Attributes:
-        name (str): Name of the workspace.
-        documents (Dict[str, Document]): Mapping of document URIs to Document objects.
-        objects (Dict[ObjectId, SemanticObject]): Semantic objects indexed by ObjectId.
-        sources (Dict[ObjectId, SourceRef]): Source references indexed by ObjectId.
-        dependencies (Dict[ObjectId, Set[ObjectId]]): Dependency graph.
-        reverse_deps (Dict[ObjectId, Set[ObjectId]]): Reverse dependency graph.
-        _diagnostics (list[Diagnostic]): Collected diagnostics.
+        name (str):
+            Name of the workspace.
+        documents (Dict[str, Document]):
+            Mapping of document URIs to Document objects.
+        objects (Dict[ObjectId, SemanticObject]):
+            Semantic objects indexed by ObjectId.
+        sources (Dict[ObjectId, SourceRef]):
+            Source references indexed by ObjectId.
+        dependencies (Dict[ObjectId, Set[ObjectId]]):
+            Dependency graph.
+        reverse_deps (Dict[ObjectId, Set[ObjectId]]):
+            Reverse dependency graph.
+        _diagnostics (list[Diagnostic]):
+            Collected diagnostics.
     """
 
     def __init__(
@@ -145,14 +152,16 @@ class FlyncWorkspace:
     ):
         """Load a FlyncModel into the workspace.
 
-        This is a placeholder implementation that stores the model for later use.
+        This is a placeholder implementation that stores the model for later
+        use.
         """
         content = self.__get_model_content(flync_model, file_path)
         self.__save_content_to_file(file_path, content)
 
     def __save_content_to_file(self, file_path: Path, content):
         if not content:
-            # everything in the object was external, no need to create a document
+            # everything in the object was external,
+            # no need to create a document
             return
         uri = self.workspace_root / file_path.with_suffix(
             self.configuration.flync_file_extension
@@ -224,6 +233,89 @@ class FlyncWorkspace:
                 "Unable to load object {} from flync object", field_name
             )
 
+    def __handle_generic_types_list(
+        self,
+        base_type_args: tuple,
+        external,
+        external_path: str,
+        field_name: str,
+        module_load_info: dict,
+        path: Path,
+    ) -> bool:
+        list_item_value = []
+        list_element_type = base_type_args[0]
+        if external.output_structure == OutputStrategy.FOLDER:
+            item_dir = path / external_path
+            for sub_item_path in item_dir.iterdir():
+                list_item_value.append(
+                    self.__load_from_path(sub_item_path, list_element_type)
+                )
+            module_load_info[field_name] = list_item_value
+            return True
+
+        return False
+
+    def __handle_generic_types_dict(
+        self,
+        base_type_args: tuple,
+        external,
+        external_path: str,
+        field_name: str,
+        module_load_info: dict,
+        path: Path,
+    ) -> bool:
+        dict_item_value = {}
+        dict_element_type = base_type_args[1]
+        if external.output_structure == OutputStrategy.FOLDER:
+            item_dir = path / external_path
+            for sub_item_path in item_dir.iterdir():
+                dict_item_value[sub_item_path.name] = self.__load_from_path(
+                    sub_item_path, dict_element_type
+                )
+            module_load_info[field_name] = dict_item_value
+            return True
+        return False
+
+    def __handle_generic_types_union(
+        self,
+        base_type_args: tuple,
+        external,
+        external_path: str,
+        field_name: str,
+        module_load_info: dict,
+        path: Path,
+    ) -> bool:
+        success_union = False
+        for possible_type in base_type_args:
+            try:
+                if possible_type is None:
+                    # optional external field, don't do anything
+                    continue
+                possible_base_type = get_origin(possible_type)
+                if issubclass(
+                    possible_base_type or possible_type, FlyncBaseModel
+                ):
+                    module_load_info[field_name] = self.__load_from_path(
+                        path / external_path, possible_type
+                    )
+                else:
+                    self.__handle_generic_types(
+                        possible_type,
+                        possible_base_type,
+                        get_args(possible_type),
+                        external,
+                        path,
+                        external_path,
+                        module_load_info,
+                        field_name,
+                    )
+                success_union = True
+                break
+            # What exception are you trying to catch?
+            except:  # noqa: E722
+                pass
+        return success_union
+
     def __handle_generic_types(
         self,
         attribute_type: type,
@@ -236,62 +328,51 @@ class FlyncWorkspace:
         field_name: str,
     ):
 
+        done = False
+
         if base_type is list:
-            list_item_value = []
-            list_element_type = base_type_args[0]
-            if external.output_structure == OutputStrategy.FOLDER:
-                item_dir = path / external_path
-                for sub_item_path in item_dir.iterdir():
-                    list_item_value.append(
-                        self.__load_from_path(sub_item_path, list_element_type)
-                    )
-                module_load_info[field_name] = list_item_value
-                return
-        elif base_type is dict:
-            dict_item_value = {}
-            dict_element_type = base_type_args[1]
-            if external.output_structure == OutputStrategy.FOLDER:
-                item_dir = path / external_path
-                for sub_item_path in item_dir.iterdir():
-                    dict_item_value[sub_item_path.name] = (
-                        self.__load_from_path(sub_item_path, dict_element_type)
-                    )
-                module_load_info[field_name] = dict_item_value
-                return
-        elif base_type is Union:
-            success_union = False
-            for possible_type in base_type_args:
-                try:
-                    if possible_type is None:
-                        # optional external field, don't do anything
-                        continue
-                    possible_base_type = get_origin(possible_type)
-                    if issubclass(
-                        possible_base_type or possible_type, FlyncBaseModel
-                    ):
-                        module_load_info[field_name] = self.__load_from_path(
-                            path / external_path, possible_type
-                        )
-                    else:
-                        self.__handle_generic_types(
-                            possible_type,
-                            possible_base_type,
-                            get_args(possible_type),
-                            external,
-                            path,
-                            external_path,
-                            module_load_info,
-                            field_name,
-                        )
-                    success_union = True
-                    break
-                except:
-                    pass
-            if success_union:
-                return
-        if attribute_type is type(None):
+            if self.__handle_generic_types_list(
+                base_type_args,
+                external,
+                external_path,
+                field_name,
+                module_load_info,
+                path,
+            ):
+                done = True
+
+        elif not done and base_type is dict:
+            if self.__handle_generic_types_dict(
+                base_type_args,
+                external,
+                external_path,
+                field_name,
+                module_load_info,
+                path,
+            ):
+                done = True
+
+        elif (
+            not done
+            and base_type is Union
+            and self.__handle_generic_types_union(
+                base_type_args,
+                external,
+                external_path,
+                field_name,
+                module_load_info,
+                path,
+            )
+        ):
+            done = True
+
+        if not done and attribute_type is type(None):
             # optional type
+            done = True
+
+        if done:
             return
+
         if not issubclass(
             get_origin(attribute_type) or attribute_type, FlyncBaseModel
         ):
@@ -439,10 +520,12 @@ class FlyncWorkspace:
         self._diagnostics.extend(diags)
 
     def _remove_objects_from_uri(self, uri: str):
-        """Remove all objects, sources and dependencies that belong to the given URI.
+        """Remove all objects, sources and dependencies that belong to the
+        given URI.
 
         Args:
-            uri (str): The URI of the document whose related data should be removed.
+            uri (str):
+                The URI of the document whose related data should be removed.
 
         Returns:
             None
@@ -464,10 +547,12 @@ class FlyncWorkspace:
         """Retrieve a semantic object by its ObjectId.
 
         Args:
-            id (ObjectId): Identifier of the semantic object.
+            id (ObjectId):
+                Identifier of the semantic object.
 
         Returns:
-            SemanticObject: The requested semantic object.
+            SemanticObject:
+                The requested semantic object.
         """
         return self.objects[id]
 
@@ -475,7 +560,8 @@ class FlyncWorkspace:
         """Return a list of all ObjectIds present in the workspace.
 
         Returns:
-            list[ObjectId]: List of object identifiers.
+            list[ObjectId]:
+                List of object identifiers.
         """
         return list(self.objects.keys())
 
@@ -483,10 +569,12 @@ class FlyncWorkspace:
         """Get the set of ObjectIds that the given object depends on.
 
         Args:
-            id (ObjectId): Identifier of the object whose dependencies are requested.
+            id (ObjectId):
+                Identifier of the object whose dependencies are requested.
 
         Returns:
-            Set[ObjectId]: Set of dependent object identifiers.
+            Set[ObjectId]:
+                Set of dependent object identifiers.
         """
         return self.dependencies.get(id, set())
 
@@ -498,25 +586,32 @@ class FlyncWorkspace:
         """Retrieve the source reference for a given ObjectId.
 
         Args:
-            id (ObjectId): Identifier of the object.
+            id (ObjectId):
+                Identifier of the object.
 
         Returns:
-            SourceRef: The source reference associated with the object.
+            SourceRef:
+                The source reference associated with the object.
         """
         return self.sources[id]
 
     def objects_at(
         self, uri: str, line: int, character: int
     ) -> list[ObjectId]:
-        """Return the list of ObjectIds located at the specified position in a document.
+        """Return the list of ObjectIds located at the specified position in a
+        document.
 
         Args:
-            uri (str): Document URI.
-            line (int): Line number (0-based).
-            character (int): Character offset within the line (0-based).
+            uri (str):
+                Document URI.
+            line (int):
+                Line number (0-based).
+            character (int):
+                Character offset within the line (0-based).
 
         Returns:
-            list[ObjectId]: List of object identifiers at the given position.
+            list[ObjectId]:
+                List of object identifiers at the given position.
         """
         result = []
         for oid, src in self.sources.items():
@@ -538,10 +633,13 @@ class FlyncWorkspace:
     # region diagnostics
 
     def diagnostics(self, uri: str | None = None) -> list[Diagnostic]:
-        """Return diagnostics for a specific URI or all diagnostics if no URI is provided.
+        """Return diagnostics for a specific URI or all diagnostics if no URI
+        is provided.
 
         Args:
-            uri (str | None, optional): The document URI to filter diagnostics. If ``None``, returns all diagnostics.
+            uri (str | None, optional):
+                The document URI to filter diagnostics.
+                If ``None``, returns all diagnostics.
 
         Returns:
             list[Diagnostic]: List of diagnostics matching the criteria.

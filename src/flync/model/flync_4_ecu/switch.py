@@ -64,7 +64,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
 
     traffic_classes : list of \
     :class:`~flync.model.flync_4_tsn.qos.TrafficClass`, optional
-        Traffic class definitions and traffic shaping configuration 
+        Traffic class definitions and traffic shaping configuration
         applied to egress port queues.
 
     macsec_config : \
@@ -313,7 +313,8 @@ class VlanOverwrite(FlyncBaseModel):
         Discriminator used by Pydantic.
 
     overwrite_vlan_id : int, optional
-        New VLAN identifier (0-4095). If ``None``, the VLAN ID is left unchanged.
+        New VLAN identifier (0-4095).
+        If ``None``, the VLAN ID is left unchanged.
 
     overwrite_vlan_pcp : int, optional
         New PCP value (0-7). If ``None``, the PCP value is left unchanged.
@@ -345,9 +346,6 @@ class RemoveVlan(FlyncBaseModel):
     model_config = {"extra": "forbid"}
     type: Literal["remove_vlan"] = pydantic.Field(default="remove_vlan")
     ports: List[str] = pydantic.Field(default=None)
-
-
-from pydantic import StrictInt
 
 
 class TcamRule(FlyncBaseModel):
@@ -451,7 +449,7 @@ class Switch(FlyncBaseModel, UniqueName):
     :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`, optional
         Switch host controller configuration, if the switch is managed
         by an internal controller.
-    
+
     tcam_rules : list of :class:`TcamRule`, optional
         List of TCAM rules configured on the switch. These rules define
         packet-matching conditions and associated actions applied to

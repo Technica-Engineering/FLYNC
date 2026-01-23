@@ -45,7 +45,7 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time receiver.
 
-    This class defines the settings required for a device acting as 
+    This class defines the settings required for a device acting as
     a time receiver in a PTP domain.
 
     Parameters
@@ -86,14 +86,14 @@ class PtpPort(FlyncBaseModel):
     """
     PTP port configuration for an ECU (Electronic Control Unit).
 
-    This class defines the configuration of a PTP port that may act 
-    as a transmitter or receiver, and optionally support peer delay 
+    This class defines the configuration of a PTP port that may act
+    as a transmitter or receiver, and optionally support peer delay
     measurements.
 
     Parameters
     ----------
     domain_id : int
-        PTP domain identifier used to separate multiple time sync 
+        PTP domain identifier used to separate multiple time sync
         domains.
         Must be greater than or equal to 0.
 

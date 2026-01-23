@@ -31,7 +31,7 @@ class NPduContainerTransmitterDeployment(FlyncBaseModel):
         Destination UDP port used for transmitting the N-PDU container.
 
     container_id : int
-        Reference identifier of the configured container 
+        Reference identifier of the configured container
         PDU being transmitted.
     """
 

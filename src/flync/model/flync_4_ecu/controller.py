@@ -71,7 +71,7 @@ class VirtualControllerInterface(FlyncBaseModel):
 )
 class ControllerInterface(FlyncBaseModel, UniqueName):
     """
-    Represents a physical controller interface including virtual 
+    Represents a physical controller interface including virtual
     interfaces and optional PTP configuration.
 
     Parameters
@@ -119,7 +119,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     Private Attributes
     ------------------
     _vsm_master_config : list, optional
-        Internal Vehicle State Manager configuration. This attribute 
+        Internal Vehicle State Manager configuration. This attribute
         is managed internally and is not part of the public API.
     """
 
@@ -259,7 +259,7 @@ class Controller(FlyncBaseModel, UniqueName):
     :class:`~flync.model.flync_4_fdn.comm_gateway.Can2EthGatewayEntry` or \
     :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CanGatewayEntry`], \
     optional
-        Optional gateway entries, either CAN-to-Ethernet or 
+        Optional gateway entries, either CAN-to-Ethernet or
         Ethernet-to-CAN.
         Uses `type` as a discriminator for correct parsing.
     """

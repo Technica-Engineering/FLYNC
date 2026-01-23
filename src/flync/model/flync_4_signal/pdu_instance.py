@@ -8,8 +8,8 @@ class PduInstance(FlyncBaseModel):
     """
     Instance-level placement of an AUTOSAR PDU.
 
-    Represents a PDU mapped into an I-PDU, frame, or container, 
-    including its bit position and update bit location when applicable. 
+    Represents a PDU mapped into an I-PDU, frame, or container,
+    including its bit position and update bit location when applicable.
     Used for routing, container PDUs, and signal/PDU placement modeling.
 
     Parameters

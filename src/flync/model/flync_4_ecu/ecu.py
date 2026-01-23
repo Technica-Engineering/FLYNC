@@ -32,7 +32,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         Name of the ECU.
 
     ports : list of :class:`~flync.model.flync_4_ecu.port.EcuPort`
-        List of physical ECU ports. 
+        List of physical ECU ports.
         At least one port must be provided.
 
     controllers : list of \
@@ -192,13 +192,12 @@ class Ecu(FlyncBaseModel, UniqueName):
                             f"{color.RESET.value}"
                         )
         # Parse Sockets (Multiple Files Possible)
-        sockets = []
         if path_sockets.exists():
             yaml_files = utils.get_yaml_paths(path_sockets)
 
             if yaml_files:
                 try:
-                    sockets = Socket.load_from_folder(yaml_files)
+                    Socket.load_from_folder(yaml_files)
                 except (ValueError, ValidationError) as e:
                     # FIXME should be raised in component validation
                     raise ValueError(

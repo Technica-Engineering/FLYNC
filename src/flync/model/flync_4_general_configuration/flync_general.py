@@ -21,18 +21,18 @@ from flync.model.flync_4_vsm.vsm import States
 
 class FlyncGeneralConfig(FlyncBaseModel):
     """
-    The top-level configuration object that aggregates all reusable 
+    The top-level configuration object that aggregates all reusable
     FLYNC settings for the whole system.
 
     Parameters
     ----------
     tcp_profiles : list of \
     :class:`~flync.model.flync_4_ecu.sockets.TcpOption`
-        List of TCP profiles that define the selectable 
+        List of TCP profiles that define the selectable
         TCP socket options.
 
     someip_config : :class:`SomeIPConfig`
-        Configuration block that holds the global SOME/IP service 
+        Configuration block that holds the global SOME/IP service
         interface definition, SOME/IP timings, and SD timings profiles
         used by every ECU in the system.
 

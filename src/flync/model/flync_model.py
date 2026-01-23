@@ -1,22 +1,25 @@
+import logging
 import typing
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 import pydantic
 
 from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_ecu.controller import *
+from flync.model.flync_4_ecu.controller import Controller  # noqa F401
+from flync.model.flync_4_ecu.controller import ControllerInterface  # noqa F401
+from flync.model.flync_4_ecu.controller import VirtualControllerInterface
 from flync.model.flync_4_ecu.ecu import Ecu
-from flync.model.flync_4_ecu.internal_topology import *
-from flync.model.flync_4_ecu.phy import *
-from flync.model.flync_4_ecu.port import *
-from flync.model.flync_4_ecu.switch import *
+from flync.model.flync_4_ecu.phy import BaseT1, BaseT1S, BaseT  # noqa F401
+from flync.model.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii  # noqa F401
+from flync.model.flync_4_ecu.phy import Xfi  # noqa F401
+from flync.model.flync_4_ecu.port import EcuPort
+from flync.model.flync_4_ecu.switch import VlanEntry
+from flync.model.flync_4_ecu.switch import Switch  # noqa F401
 from flync.model.flync_4_general_configuration.flync_general import (
     FlyncGeneralConfig,
 )
 from flync.model.flync_4_metadata.metadata import SystemMetadata
 from flync.model.flync_4_topology.system_topology import FlyncTopology
-from flync.model.flync_4_tsn.qos import *
-from flync.model.flync_4_tsn.timesync import *
 from flync.model.flync_4_vsm.vsm import VsmConfig
 from flync.core.utils.constants import Colors as color
 
@@ -33,7 +36,8 @@ class FlyncModel(FlyncBaseModel):
     ecus : list of :class:`~flync.model.flync_4_ecu.ecu.Ecu`
         List of ECU definitions included in the system.
 
-    topology : :class:`~flync.model.flync_4_topology.system_topology.FlyncTopology`
+    topology : \
+    :class:`~flync.model.flync_4_topology.system_topology.FlyncTopology`
         The system-wide topology including external ECU connections
         and optional multicast paths.
 
@@ -42,8 +46,8 @@ class FlyncModel(FlyncBaseModel):
         information.
 
     general : \
-    :class:`~flync.model.flync_4_general_configuration.flync_general.FlyncGeneralConfig`, \
-    optional
+    :class:`~flync.model.flync_4_general_configuration.\
+    flync_general.FlyncGeneralConfig`, optional
         Optional general configuration settings applicable system-wide.
     """
 
