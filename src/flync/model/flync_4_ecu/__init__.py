@@ -3,11 +3,22 @@ from .controller import (
     ControllerInterface,
     VirtualControllerInterface,
 )
-from .sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
+from .sockets import (
+    Ipv4AddressEndpoint,
+    Ipv6AddressEndpoint,
+    Socket,
+    TcpOption,
+    UdpOption,
+    SocketTcp,
+    SocketUdp,
+)
 from .ecu import Ecu
-from .phy import BaseT1, BaseT1S, Mii, Rgmii, Rmii, Sgmii
+from .internal_topology import (
+    InternalTopology,
+)
+from .phy import BaseT1, BaseT1S, BaseT, Mii, Rgmii, Rmii, Sgmii, Xfi
 from .port import EcuPort
-from .switch import MulticastGroup, Switch, SwitchPort, VlanEntry
+from .switch import MulticastGroup, Switch, SwitchPort
 
 __all__ = [
     "Controller",
@@ -15,11 +26,19 @@ __all__ = [
     "VirtualControllerInterface",
     "Ipv4AddressEndpoint",
     "Ipv6AddressEndpoint",
+    "Socket",
+    "TcpOption",
+    "UdpOption",
+    "SocketTcp",
+    "SocketUdp",
     "Ecu",
+    "InternalTopology",
     "Mii",
     "Rmii",
     "Rgmii",
     "Sgmii",
+    "Xfi",
+    "BaseT",
     "BaseT1",
     "BaseT1S",
     "EcuPort",

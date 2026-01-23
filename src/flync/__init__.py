@@ -1,16 +1,5 @@
-from flync.model.flync_model import *  # noqa: F401,F403
-from flync.core.base_models.base_model import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.ecu import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.controller import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.switch import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.port import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.phy import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.internal_topology import *  # noqa: F401,F403
-from flync.model.flync_4_ecu.sockets import *  # noqa: F401,F403
-from flync.model.flync_4_topology.system_topology import *  # noqa: F401,F403
-from flync.model.flync_4_topology.multicast_paths import *  # noqa: F401,F403
-from flync.model.flync_4_tsn.timesync import *  # noqa: F401,F403
-from flync.model.flync_4_tsn.qos import *  # noqa: F401,F403
-from flync.model.flync_4_someip import *  # noqa: F401,F403
-from flync.model.flync_4_signal import *  # noqa: F401,F403
-from flync.model.flync_4_signal.can import *  # noqa: F401,F403
+from . import model
+
+__all__ = [
+    "model",
+]

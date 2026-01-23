@@ -22,6 +22,7 @@ from flync.model.flync_4_ecu.sockets import (
     Ipv4AddressEndpoint,
     Ipv6AddressEndpoint,
     Socket,
+    SocketTcp,
     SocketUdp,
     TcpOption,
     UdpOption,
