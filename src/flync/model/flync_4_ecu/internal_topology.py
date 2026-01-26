@@ -784,8 +784,8 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         # Check if HTB rate in the controller interface is less than
         # link speed of the interface
 
-        speed1 = self.mii_iface1.speed
-        speed2 = self.mii_iface2.speed
+        speed1 = self.ecu_iface1.mii_config.speed
+        speed2 = self.ecu_iface1.mii_config.speed
 
         if self.ecu_iface1.htb:
             sum_child_rates = 0
@@ -844,8 +844,8 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
 
     def validate_gptp(self, ecu):
         # verify ptp config
-        ptp_cfg_iface1 = self.ecu_switch_port.ptp_config
-        ptp_cfg_iface2 = self.switch2_port.ptp_config
+        ptp_cfg_iface1 = self.ecu_iface1.ptp_config
+        ptp_cfg_iface2 = self.ecu_iface2.ptp_config
 
         if (ptp_cfg_iface1 and ptp_cfg_iface2 is None) or (
             ptp_cfg_iface2 and ptp_cfg_iface1 is None
@@ -872,7 +872,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
                     f"{ptp_cfg_iface2.cmlds_linkport_enabled}"
                 )
 
-        self.logger.info(f"PTP config of {ecu} valid.")
+        self.logger.info(f"PTP config of {ecu.name} valid.")
 
     def validate_gptp_domains(self, ecu, ptp_cfg_iface1, ptp_cfg_iface2):
         for ptp_port_iface1 in ptp_cfg_iface1.ptp_ports:
