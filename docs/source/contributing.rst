@@ -31,11 +31,12 @@ To contribute, you will need:
 
 
 Contribution Workflow
---------------------
+----------------------
 
 Follow these steps to contribute to the FLYNC project:
 
 1. **Fork the Repository**:
+
    - Fork the repository to your own account on the hosting platform (e.g., GitHub, GitLab).
    - Clone your fork to your local machine:
 
@@ -44,20 +45,28 @@ Follow these steps to contribute to the FLYNC project:
         git clone <your-fork-url>
 
 2. **Create a Feature Branch**:
+   
    - Create a new branch for your contribution:
 
      .. code-block:: bash
 
         git checkout -b feature/<your-feature-name>
 
-   - Use descriptive branch names, such as ``feature/add-new-command`` or ``bugfix/fix-yaml-parsing``.
+   - Use descriptive branch names:
+      - For new features: ``feat/<description>``
+      - For fixes: ``fix/<description>``
+      - For documentation changes: ``docs/<description>``
+      - For refactoring: ``refactor/<description>``
+      - For other changes: ``chore/<description>``.
 
-3. **Make Changes**:
+1. **Make Changes**:
+   
    - Implement your changes, ensuring they align with the project's coding standards (see `Coding Standards`_).
    - Update or add tests to cover your changes.
-   - Update documentation if your changes affect usage or contribution guidelines.
+   - Update documentation by adding examples or extending the API reference.
 
-4. **Commit Changes**:
+2. **Commit Changes**:
+   
    - Write clear, concise commit messages following the format:
 
      .. code-block:: text
@@ -76,19 +85,22 @@ Follow these steps to contribute to the FLYNC project:
 
    - Types include ``feat`` (new feature), ``fix`` (bug fix), ``docs`` (documentation), ``test`` (tests), etc.
 
-5. **Push Changes**:
+3. **Push Changes**:
+   
    - Push your branch to your fork:
 
      .. code-block:: bash
 
         git push origin feature/<your-feature-name>
 
-6. **Submit a Pull Request**:
+4. **Submit a Pull Request**:
+   
    - Open a pull request (PR) against the main repository’s ``main`` branch.
    - Provide a clear description of your changes, referencing any related issues (e.g., ``Fixes #123``).
    - Ensure your PR passes all automated checks (e.g., linting, tests).
 
-7. **Code Review**:
+5. **Code Review**:
+   
    - Technica Engineering maintainers will review your PR.
    - Address any feedback by making additional commits to the same branch.
    - Once approved, your changes will be merged.
@@ -103,7 +115,7 @@ Follow these steps to contribute to the FLYNC project:
       git rebase upstream/main
 
 Coding Standards
----------------
+-----------------
 
 The FLYNC project, developed by Technica Engineering GmbH, adheres to strict coding standards to ensure consistency, maintainability, and readability across the codebase. These standards are particularly important when introducing new parts to the model, such as new classes, methods, or configuration validations, to ensure seamless integration with the existing architecture.
 
@@ -115,7 +127,7 @@ General Python conventions
 The FLYNC project follows `PEP 8 <https://www.python.org/dev/peps/pep-0008/>`_ for Python code style, with specific conventions tailored to the project’s needs. Key guidelines include:
 
 - **Indentation**: Use 4 spaces per indentation level. Do not use tabs.
-- **Line Length**: Limit lines to 88 characters (per Black formatter recommendations) for readability.
+- **Line Length**: Limit lines to 79 characters (pep8) for readability.
 - **Imports**:
     - Group imports in the following order: standard library, third-party, local project modules.
     - Use explicit imports (e.g., ``from typing import List`` instead of ``import typing``).
@@ -133,16 +145,25 @@ The FLYNC project follows `PEP 8 <https://www.python.org/dev/peps/pep-0008/>`_ f
     .. code-block:: python
 
         class VirtualControllerInterface(FlyncBaseModel):
-        """Represents a virtual interface on a controller.
+        """
+        Represents a virtual interface on a controller.
 
-           Parameters:
-                - name (str): Name of the virtual interface.
-                - vlanid (int): VLAN ID (0-4095).
-                - addresses (List[:class:`Ipv4AddressEntry` | :class:`Ipv6AddressEntry`]): List of assigned IPv4/IPv6 addresses.
-                - multicast (List[:class:`IPv4Address` | :class:`IPv6Address`] | None): List of allowed multicast IPs.
+        Parameters
+        ----------
+        name : str
+            Name of the virtual interface.
 
-           Methods:
-                - validate_multicast_ip: Validates that all provided multicast addresses are indeed multicast.
+        vlanid : int
+            VLAN identifier in the range 0-4095.
+
+        addresses : list of \
+        :class:`~flync.model.flync_4_ecu.sockets.Ipv4AddressEndpoint` or \
+        :class:`~flync.model.flync_4_ecu.sockets.Ipv6AddressEndpoint`
+            Assigned IPv4 and IPv6 address endpoints.
+
+        multicast : list of :class:`IPv4Address` or :class:`Ipv6Address` \
+        or str, optional
+            Allowed multicast addresses.
         """
 
 Pydantic Model Development
@@ -162,36 +183,34 @@ FLYNC relies heavily on `Pydantic <https://docs.pydantic.dev/latest/>`_ for data
                 # ... other fields
 
 - **Model Configuration**:
-    - Set ``model_config`` to forbid extra fields, ensuring strict validation:
+    - Set ``model_config`` as desired. Some defaults are already set in ``FlyncBaseModel``:
 
-        .. code-block:: python
-
-            model_config = {
-                "extra": "forbid"
-            }
+        .. autoattribute:: flync.core.base_models.base_model.FlyncBaseModel.model_config
 
 - **Fields**:
-    - Use type hints for all fields, leveraging ``typing`` module types (e.g., ``List``, ``Optional``, ``Union``).
+    - Use type hints for all fields, leveraging ``typing`` module types (e.g., ``List``, ``Optional``).
     - For constrained fields, use Pydantic’s ``Field`` with appropriate constraints (e.g., ``ge``, ``le``):
 
         .. code-block:: python
 
             default_vlan_id: int = Field(..., ge=0, le=4095)
 
-    - For union types with discriminators (e.g., different PHY types), use ``pydantic.Field`` with a discriminator:
+    - For union types with discriminators (e.g., different PHY types), use pythons pipe operator:
 
         .. code-block:: python
 
-            mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii]] = pydantic.Field(default=None, discriminator='type')
+            mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = pydantic.Field(default=None, discriminator="type")
+
 
     - For private attributes, use Pydantic’s ``PrivateAttr``:
 
         .. code-block:: python
 
-            _mdi_config: Union[BaseT1, BaseT1S, BaseT] = PrivateAttr()
+            _mdi_config: BaseT1 | BaseT1S | BaseT = PrivateAttr()
+
 
     - The field defines how the workspace will look like for this model (read/write). So make sure you're using the correct types and annotations.
-    Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
+      Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
 
         .. code-block:: python
 
@@ -306,7 +325,7 @@ When introducing new parts to the model (e.g., new Pydantic classes), follow the
     - Include integration tests to ensure the new model works with existing components.
 
 5. **Update Documentation**:
-    - Add the new model to the :ref:`api_reference` for the model definition and to the :ref:`examples` with usage examples.
+    - Add the new model to the :ref:`model_reference` for the model definition and to the :ref:`examples` with usage examples.
     - Update any relevant diagrams or examples (e.g., UML generation).
 
 .. hint::
@@ -349,8 +368,8 @@ The FLYNC project is licensed under the GNU General Public License v2 (GPLv2). B
    Include a copy of the GPLv2 license text in the repository root as ``LICENSE``. Ensure all contributors understand their contributions are licensed under GPLv2.
 
 
+
 Contact
 -------
 
-For questions or support, contact Technica Engineering GmbH at [insert contact email or link]. For development discussions, use the issue tracker or pull request comments.
-
+.. include:: contact.rst

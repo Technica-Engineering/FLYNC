@@ -1,12 +1,16 @@
 .. _quickstart:
 
-=====================
-Quickstart to FLYNC
-=====================
+	
 
+######################
+Quickstart to FLYNC
+######################
+
+************
 First Steps
------------
-Welcome to ``flync``, a Python package for modeling automotive network configurations using layered, strongly-typed data models built with pydantic.
+************
+
+Welcome to ``flync``, a Python package for modeling automotive configurations using layered, strongly-typed data models built with pydantic.
 
 This quickstart guide helps you get you started in the library, explore the basic structure, and run your first commands.
 
@@ -56,15 +60,9 @@ You are now ready to start playing around with the tool!
 
     
 Understand the Project Layout 
------------------------------
-Flync is structured into modular, layered models under ``src/flync/``, using **`pydantic`** for data validation and structure. Inside the source code ``src/flync``, you will find several modules for the different parts of the model:
+******************************
 
-- **flync_4_ecu**: contains the different classes to model an ECU object, such as controllers, switches, ports, PHYs, etc.
-- **flync_4_metadata**: metadata information for the different entities of the model.
-- **flync_4_security**: contains the security protocols for the model (e.g., MACsec).
-- **flync_4_someip**: contains the SOME/IP interface and deployment model, as well as the configuration for Service Discovery.
-- **flync_4_topology**: contains the classes to resolve the topology of a system consisting on several ECUs.
-- **flync_4_tsn**: contains the classes for the TSN features.
+To understand the project layout browse the :doc:`flync_reference`.
 
 
 Create your First FLYNC Configuration
@@ -127,8 +125,8 @@ To validate an existing FLYNC configuration file/system, try out the following c
 Next Steps
 ----------
 
-Now that you've seen Flync in action, here's where to go next:
+Now that you've seen FLYNC in action, here's where to go next:
 
-- :doc:`language_reference` - Dive into each layer of the system model
+- :doc:`language_reference` - Dive into each layer of the model.
 - :doc:`examples` - Learn how to define your own ECUs, services, and topology configs.
-- :doc:`api_reference` - API reference, auto-generated from Pydantic classes
+- :doc:`flync_reference/model_reference` - model reference, auto-generated from Pydantic classes.

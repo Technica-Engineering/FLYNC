@@ -537,7 +537,7 @@ class TrafficClass(FlyncBaseModel):
         return internal_priority_values
 
 
-class HTBFilter(FrameFilter):
+class HtbFilter(FrameFilter):
     """
     Defines a filter for HTB (Hierarchical Token Bucket) child
     classes.
@@ -578,7 +578,7 @@ class ChildClass(FlyncBaseModel):
     classid: int = pydantic.Field()
     rate: int = pydantic.Field()
     ceil: int = pydantic.Field()
-    filter: Optional[List[HTBFilter]] = pydantic.Field(default=[])
+    filter: Optional[List[HtbFilter]] = pydantic.Field(default=[])
     child_classes: Optional[List["ChildClass"]] = pydantic.Field(default=[])
 
 

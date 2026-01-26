@@ -1,3 +1,5 @@
+"""Statically defined values are defined in this module."""
+
 from enum import Enum
 
 

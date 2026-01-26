@@ -3,7 +3,7 @@
 Examples and Tutorials
 ======================
 
-Welcome to the configuration examples and tutorials! This section walks you through practical usage of the ``flync`` configuration system with real  examples.
+Welcome to the configuration examples and tutorials! This section walks you through practical usage of the ``flync`` configuration system with real examples.
 
 ECU Configuration
 -----------------
@@ -31,13 +31,13 @@ Inside 📁 ``controllers/`` directory, there will be as many files as host cont
 
 Inside 📁 ``internal_topology/`` directory, a single file is expected, that contains the different internal connections between the sub-components of the configured ECU.
 
-.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.flync.yaml`` extension.
 
 .. important:: The name for the directory must be respected (``ports/``, ``controllers/``, ``internal_topology/``).
 
 **Mandatory files to add inside the new 📁 ecu1/:**
 
-- 📝 ``metadata_ecu.yaml``
+- 📝 ``metadata_ecu.flync.yaml``
 
 This file will include the metadata for the newly configured ECU.
 
@@ -54,7 +54,7 @@ Inside 📁 ``sockets/`` directory there will be several files that define a gro
    It is advisable to keep sockets that provide similar functionality together
    (e.g. all SOME/IP sockets in the same file).
 
-.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.yaml`` or ``.yml`` extension.
+.. note:: The name for any file may be freely selected and it must always be a YAML file with ``.flync.yaml`` extension.
 
 .. important:: The name for the directory must be respected (``switches/``, ``sockets/``).
 
@@ -118,7 +118,7 @@ Single controller, single (virtual) interface, external PHY
 
 .. note:: Attributes ``ptp_config``. ``htb``, ``macsec_config``, ``firewall``, ``vsm_master`` may be left unwritten in this file, since they are not applicable for the example.
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -135,7 +135,7 @@ Single controller, single (virtual) interface, integrated PHY
 .. image:: ./_static/images/ecu_variants/single_controller_single_iface_int_PHY.png
    :width: 700px
 
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -151,7 +151,7 @@ Single controller, single (virtual) interface, integrated PHY
 
 .. note:: Since PHY is integrated into the host controller, no MII configuration is needed on the port side.
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -177,7 +177,7 @@ Single controller, single (virtual) interface, integrated PHY
 
 .. note:: Since PHY is integrated into the host controller, no MII configuration is needed here either.
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -193,7 +193,7 @@ Single controller, multiple (virtual) interfaces, external PHY
 .. image:: ./_static/images/ecu_variants/single_controller_multiple_iface_ext_PHY.png
    :width: 900px
 
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -210,7 +210,7 @@ Single controller, multiple (virtual) interfaces, external PHY
             speed: 100
             mode: phy
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -244,7 +244,7 @@ Single controller, multiple (virtual) interfaces, external PHY
          firewall: null
          vsm_master: false
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -260,7 +260,7 @@ Single controller, multiple (virtual) interfaces, integrated PHY
 .. image:: ./_static/images/ecu_variants/single_controller_multiple_iface_int_PHY.png
    :width: 900px
   
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -274,7 +274,7 @@ Single controller, multiple (virtual) interfaces, integrated PHY
             autonegotiation: false
         mii_config: null
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -305,7 +305,7 @@ Single controller, multiple (virtual) interfaces, integrated PHY
          firewall: null
          vsm_master: false
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -322,7 +322,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
 .. image:: ./_static/images/ecu_variants/switch_ecu_ext_PHY.png
    :width: 900px
 
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -350,7 +350,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
             speed: 100
             mode: phy
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -383,7 +383,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
          firewall: null
          vsm_master: false
 
-*ecu1_switch1.yaml*
+*ecu1_switch1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -454,7 +454,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
 
 .. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -479,7 +479,7 @@ Switch ECU, multiple (virtual) interfaces, integrated PHY
 .. image:: ./_static/images/ecu_variants/switch_ecu_int_PHY.png
    :width: 900px
 
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -501,7 +501,7 @@ Switch ECU, multiple (virtual) interfaces, integrated PHY
             autonegotiation: false
         mii_config: null
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -534,7 +534,7 @@ Switch ECU, multiple (virtual) interfaces, integrated PHY
          firewall: null
          vsm_master: false
 
-*ecu1_switch1.yaml*
+*ecu1_switch1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -609,7 +609,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
 .. image:: ./_static/images/ecu_variants/switch_ecu_with_host_ext_PHY.png
    :width: 1000px
 
-*ecu1_ports.yaml*
+*ecu1_ports.flync.yaml*
 
 .. code-block:: yaml
 
@@ -637,7 +637,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
             speed: 100
             mode: phy
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -676,7 +676,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
          firewall: null
          vsm_master: false
 
-*ecu1_switch1.yaml*
+*ecu1_switch1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -765,7 +765,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
 
 .. note:: The Host controller of the switch will have the same configuration as any Controller Interface.
 
-*ecu1_internal_topology.yaml*
+*ecu1_internal_topology.flync.yaml*
 
 .. code-block:: yaml
 
@@ -927,7 +927,7 @@ While each device role requires a distinct configuration, they all share the sam
 
 **Grandmaster configuration**
 
-*ecu1_controller1.yaml*
+*ecu1_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -963,7 +963,7 @@ While each device role requires a distinct configuration, they all share the sam
 
 **gPTP Bridge configuration**
 
-*ecu2_switch1.yaml*
+*ecu2_switch1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -1044,7 +1044,7 @@ While each device role requires a distinct configuration, they all share the sam
 
 **Endpoint Time Receiver configuration**
 
-*ecu2_controller1.yaml*
+*ecu2_controller1.flync.yaml*
 
 .. code-block:: yaml
 
@@ -1079,7 +1079,7 @@ While each device role requires a distinct configuration, they all share the sam
          firewall: null
          vsm_master: false
 
-*ecu3_controller1.yaml*
+*ecu3_controller1.flync.yaml*
 
 .. code-block:: yaml
 

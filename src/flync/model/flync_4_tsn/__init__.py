@@ -8,7 +8,7 @@ from .qos import (
     FrameFilter,
     Stream,
     TrafficClass,
-    HTBFilter,
+    HtbFilter,
     ChildClass,
     HtbInstance,
 )
@@ -31,7 +31,7 @@ __all__ = [
     "FrameFilter",
     "Stream",
     "TrafficClass",
-    "HTBFilter",
+    "HtbFilter",
     "ChildClass",
     "HtbInstance",
     "PtpTimeTransmitterConfig",

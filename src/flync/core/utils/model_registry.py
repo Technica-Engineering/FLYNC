@@ -2,7 +2,7 @@
 The model registry discovers all classes of Flync that inherit the
 FlyncBaseModel.
 The registry can be used as an import:
-    'from flync.core.utils.model_registry import MODEL_REGISTRY'
+'from flync.core.utils.model_registry import MODEL_REGISTRY'
 
 MODEL_REGISTRY -> Dict[str, Type[FlyncBaseModel]]
 UNIQUE_REGISTRY -> Dict[str, Type[UniqueName]]
@@ -18,7 +18,8 @@ from typing import Dict, List, Set, Type
 
 from rich import print as rprint
 
-from flync.model.flync_model import FlyncBaseModel, UniqueName
+from flync.model.flync_model import FlyncBaseModel
+from flync.core.base_models import UniqueName
 
 
 def _get_modules(base_path: str):

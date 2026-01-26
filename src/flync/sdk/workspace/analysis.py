@@ -25,7 +25,8 @@ def analyze_document(doc) -> tuple[
                 Dependency graph mapping each object ID to a set of dependent
                 object IDs.
             - list[Diagnostic]:
-            List of diagnostics generated during analysis.
+                List of diagnostics generated during analysis.
+
     """
     # PLACEHOLDER — you will replace this
     return [], {}, {}, []

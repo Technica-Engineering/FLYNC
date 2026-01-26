@@ -60,8 +60,8 @@ class NPduContainerReceiverDeployment(FlyncBaseModel):
     type : Literal["receiver"]
         Specifies that this deployment instance is used for reception.
 
-    tx_address : :class:`~flync.model.datatypes.IPv4Address` or
-                 :class:`~flync.model.datatypes.IPv6Address`
+    tx_address : :class:`~flync.model.datatypes.IPv4Address` or \
+        :class:`~flync.model.datatypes.IPv6Address`
         Source IP address from which the N-PDU container is received.
 
     tx_port : int

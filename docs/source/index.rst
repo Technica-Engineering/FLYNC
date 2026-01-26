@@ -50,19 +50,6 @@ Get Started in 2 Minutes
 
 ----
 
-Resources
----------
-
-- **Installation Guide** — :doc:`installation`
-- **Quickstart** — :doc:`quickstart`
-- **Concepts & Language** — :doc:`language_reference`
-- **Examples & Tutorials** — :doc:`examples`
-- **API Reference** — :doc:`api_reference`
-- **Contributing** — :doc:`contributing`
-- **License** — :doc:`license`
-
-----
-
 About the Project
 -----------------
 
@@ -70,17 +57,18 @@ This project is developed by **Technica Engineering GmbH**. It's open source und
 
 ----
 
-Contents
---------
+Resources
+---------
 
 .. toctree::
+   :maxdepth: 2
+
    installation
    quickstart
    language_reference
-   tooling
    cli_documentation
    examples
-   api_reference
+   flync_reference
    contributing
    license
    

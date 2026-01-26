@@ -11,7 +11,7 @@ The repository base structure is organized into three general directories, plus 
 - **ecus**: configuration for all the network nodes.
 - **topology**: description of the interconnections between nodes.
 - **general**: Configuration that can be reused across various ecus.
-- **flync-metadata.yml**: the global metadata for the entire **FLYNC** model.
+- **flync-metadata.flync.yaml**: the global metadata for the entire **FLYNC** model.
 
 .. warning:: This directory structure must be fully respected for the model to work.
 
@@ -25,16 +25,16 @@ The `ecus` folder contains several subfolders describing all the ECUs in the sys
 - 📁 ``switches/``
 - 📁 ``internal_topology/``
 - 📁 ``sockets/``
-- 📝 ``ecu_metadata.yaml``
+- 📝 ``ecu_metadata.flync.yaml``
 
 
 📁 ``controllers/``
 """""""""""""""""""
-This directory contains the configuration files (`.yaml`) that describe each one of the **Host Controllers** of the device (each controller shall have its own YAML file).
+This directory contains the configuration files (`.flync.yaml`) that describe each one of the **Host Controllers** of the device (each controller shall have its own YAML file).
 
 .. attention:: This is a **mandatory** dir for the ECU configuration, since all ECUs need to define (at least) one controller.
 
-📝 ``controller_config.yaml``
+📝 ``controller_config.flync.yaml``
 +++++++++++++++++++++++++++++
 
 For controller interfaces that have an external PHY, the ``mii_config`` (see :ref:`mii_config`) for that interface must be provided.
@@ -51,7 +51,7 @@ The Ports directory contains a single file for the configuration of the external
 
 .. attention:: This is a **mandatory** dir for the ECU configuration, since all ECUs need to define (at least) one port.
 
-📝 ``ports_config.yaml``
+📝 ``ports_config.flync.yaml``
 ++++++++++++++++++++++++
 
 In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`). 
@@ -68,7 +68,7 @@ The Switches directory contains the individual configuration files for every swi
 
 .. note:: This is a **non-mandatory** dir for the ECU configuration, since not all ECUs have switches.
 
-📝 ``switch_config.yaml``
+📝 ``switch_config.flync.yaml``
 +++++++++++++++++++++++++
 
 Similar to controller config, each port of switch with an external PHY has an ``mii_config`` (see :ref:`mii_config`), describing the various properties of the MII connected to that port.
@@ -81,7 +81,7 @@ The Topology directory contains all the different internal connections between e
 
 .. attention:: This is a **mandatory** dir for the ECU configuration, since all ECUs present (at least) one **ECU port** and one **Controller Interface**.
 
-📝 ``ecu_topology.yaml``
+📝 ``ecu_topology.flync.yaml``
 +++++++++++++++++++++++++
 
 In this file all the connections will be listed. Each connection will contain a ``type``, and the two interconnected entities' names.
@@ -180,7 +180,7 @@ the CAN frames that belong to that bus.
    The folder **must** be named ``can`` – the model parser expects this exact
    directory name.
 
-📝 ``can_bus.yaml``
+📝 ``can_bus.flync.yaml``
 ~~~~~~~~~~~~~~~~~~~
 
 📁 ``lin/``
@@ -196,7 +196,7 @@ Represents a complete PDU, including its metadata, structure, timing
 configuration, mapped signals, and the underlying AUTOSAR communication
 properties.
 
-📝 ``pdu1.yaml``
+📝 ``pdu1.flync.yaml``
 ~~~~~~~~~~~~~~~~~~~
 
 📁 ``someip/``

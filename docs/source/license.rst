@@ -34,4 +34,4 @@ All contributions to the FLYNC project must be licensed under GPLv2. By submitti
 Contact
 -------
 
-For questions regarding the licensing of the FLYNC project, contact Technica Engineering GmbH at [insert contact email or link].
+.. include:: contact.rst
