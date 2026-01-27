@@ -10,9 +10,12 @@ from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
 )
-from flync.model.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from flync.model.datatypes.macaddress import MacAddressEntry
-from flync.model.datatypes.value_range import ValueRange
+from flync.model.datatypes import (
+    Ipv4AddressEntry,
+    Ipv6AddressEntry,
+    MacAddressEntry,
+    ValueRange,
+)
 
 
 class AtsInstance(FlyncBaseModel):

@@ -2,9 +2,8 @@ from pydantic import Field
 import pydantic
 from typing import List, Optional, Union, Literal
 
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.core.base_models import UniqueName
-from flync.model.flync_4_safety.e2e import E2EInformation
+from flync.core.base_models import FlyncBaseModel, UniqueName
+from flync.model.flync_4_safety import E2EInformation
 
 
 class Signal(FlyncBaseModel, UniqueName):

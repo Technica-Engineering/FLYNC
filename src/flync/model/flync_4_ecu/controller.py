@@ -1,5 +1,4 @@
 import logging
-import typing
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
 import pydantic
@@ -9,7 +8,7 @@ from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models import FlyncBaseModel, UniqueName
 from flync.core.utils.flync_config_schema import register_flync_model
 from flync.model.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii, Xfi
 from flync.model.flync_4_ecu.sockets import (
@@ -20,12 +19,14 @@ from flync.model.flync_4_fdn.comm_gateway import (
     Can2EthGatewayEntry,
     Eth2CanGatewayEntry,
 )
-from flync.model.flync_4_security.firewall import Firewall
-from flync.model.flync_4_security.macsec import MacsecConfig
-from flync.model.flync_4_tsn.qos import HtbInstance, Stream, TrafficClass
-from flync.model.flync_4_tsn.timesync import PtpConfig
-from flync.core.base_models import UniqueName
-from flync.model.flync_4_metadata.metadata import ControllerMetadata
+from flync.model.flync_4_security import Firewall, MacsecConfig
+from flync.model.flync_4_tsn import (
+    HtbInstance,
+    Stream,
+    TrafficClass,
+    PtpConfig,
+)
+from flync.model.flync_4_metadata import ControllerMetadata
 
 
 @register_flync_model(
@@ -264,7 +265,7 @@ class Controller(FlyncBaseModel, UniqueName):
         Uses `type` as a discriminator for correct parsing.
     """
 
-    INSTANCES: typing.ClassVar[typing.List["Controller"]] = []
+    INSTANCES: ClassVar[List["Controller"]] = []
     meta: ControllerMetadata = Field()
     type: Literal["Controller"] = "Controller"
     name: str

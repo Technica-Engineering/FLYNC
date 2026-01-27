@@ -6,15 +6,14 @@ import pydantic
 from pydantic import ValidationError
 
 import flync.core.utils.base_utils as utils
+from flync.core.base_models import FlyncBaseModel, UniqueName
 from flync.core.utils.constants import Colors as color
-from flync.core.base_models.base_model import FlyncBaseModel
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_ecu.port import EcuPort
 from flync.model.flync_4_ecu.sockets import Socket
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
-from flync.model.flync_4_metadata.metadata import EcuMetadata
-from flync.core.base_models import UniqueName
+from flync.model.flync_4_metadata import EcuMetadata
 
 
 def RESET_unique_name_cache():

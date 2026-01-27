@@ -1,5 +1,4 @@
-import typing
-from typing import List, Optional, Union
+from typing import List, Optional, Union, Literal
 
 from pydantic import Field
 
@@ -33,9 +32,7 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
         in Sync messages.
     """
 
-    type: typing.Literal["time_transmitter"] = Field(
-        default="time_transmitter"
-    )
+    type: Literal["time_transmitter"] = Field(default="time_transmitter")
     log_tx_period: int = Field(..., ge=-7, le=1)
     two_step: bool = Field(default=True)
     tlv: Optional[List[str]] = Field([])
@@ -59,7 +56,7 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
         after a Sync message.
     """
 
-    type: typing.Literal["time_receiver"] = Field(default="time_receiver")
+    type: Literal["time_receiver"] = Field(default="time_receiver")
     sync_timeout: int
     sync_followup_timeout: int
 

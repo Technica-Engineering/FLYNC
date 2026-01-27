@@ -22,6 +22,9 @@ from .string import DynamicLengthString, FixedLengthString
 from .struct import Struct
 from .union import Union
 from .bitfield import Bitfield
+from .ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from .macaddress import MacAddressEntry
+from .value_range import ValueRange
 
 SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
 UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
@@ -71,4 +74,8 @@ __all__ = [
     "Float64",
     "Union",
     "Bitfield",
+    "Ipv4AddressEntry",
+    "Ipv6AddressEntry",
+    "MacAddressEntry",
+    "ValueRange",
 ]

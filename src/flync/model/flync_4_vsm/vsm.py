@@ -1,5 +1,4 @@
 import logging
-import typing
 from typing import Literal, Optional, Any
 
 import pydantic
@@ -33,7 +32,7 @@ class PowerDistributor(FlyncBaseModel):
         Maximum number of controllers powered by the power distributor.
     """
 
-    deployment_type: typing.Literal["power_distributor"] = "power_distributor"
+    deployment_type: Literal["power_distributor"] = "power_distributor"
     name: str = pydantic.Field()
     id: int = pydantic.Field()
     max_efuses_connected: int = pydantic.Field()
@@ -88,7 +87,7 @@ class VsmMaster(FlyncBaseModel):
         VSM Master.
     """
 
-    deployment_type: typing.Literal["vsm_master"] = "vsm_master"
+    deployment_type: Literal["vsm_master"] = "vsm_master"
 
 
 class VsmConfig(FlyncBaseModel):
@@ -138,7 +137,7 @@ class VsmConfig(FlyncBaseModel):
         controller.
     """
 
-    deployment_type: typing.Literal["vsm_consumer"] = "vsm_consumer"
+    deployment_type: Literal["vsm_consumer"] = "vsm_consumer"
     efuse_id: int = pydantic.Field()
     control_bit_position: int = pydantic.Field()
     global_state_participant: list[str] = pydantic.Field(default=[])

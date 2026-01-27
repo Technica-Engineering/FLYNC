@@ -4,19 +4,19 @@ from typing import List, Optional, Union
 import pydantic
 
 import flync.core.utils.base_utils as utils
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_ecu.sockets import TcpOption
-from flync.model.flync_4_signal.channels import Channel
-from flync.model.flync_4_signal.pdu import Pdu
-from flync.model.flync_4_signal.pdu_types import (
-    StandardPdu,
-    E2EPdu,
-    SecuredPdu,
-    MultiplexedPdu,
+from flync.core.base_models import FlyncBaseModel
+from flync.model.flync_4_ecu import TcpOption
+from flync.model.flync_4_signal import (
+    Channel,
     ContainerPdu,
+    E2EPdu,
+    MultiplexedPdu,
+    Pdu,
+    SecuredPdu,
+    StandardPdu,
 )
-from flync.model.flync_4_someip.service_interface import SomeIPConfig
-from flync.model.flync_4_vsm.vsm import States
+from flync.model.flync_4_someip import SomeIPConfig
+from flync.model.flync_4_vsm import States
 
 
 class FlyncGeneralConfig(FlyncBaseModel):

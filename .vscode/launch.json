@@ -16,7 +16,7 @@
             "name": "Validate flync basic example",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/flync/flync_parser.py",
+            "program": "src/flync/sdk/legacy/flync_parser.py",
             "console": "integratedTerminal",
             "args": "examples/flync_basic_example"
         }

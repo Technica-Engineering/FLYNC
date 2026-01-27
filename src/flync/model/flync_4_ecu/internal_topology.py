@@ -1,6 +1,5 @@
 import logging
-import typing
-from typing import TYPE_CHECKING, List, Union
+from typing import TYPE_CHECKING, List, Union, Optional, Literal
 
 import pydantic
 
@@ -46,8 +45,8 @@ class InternalConnection(FlyncBaseModel):
 
     type: str
     id: str
-    component1_name: typing.Optional[str] = None
-    component2_name: typing.Optional[str] = None
+    component1_name: Optional[str] = None
+    component2_name: Optional[str] = None
     _ecu: "Ecu" = pydantic.PrivateAttr(default=None)
 
     def validate(self, ecu: "Ecu"):
@@ -154,7 +153,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         Managed privately.
     """
 
-    type: typing.Literal["ecu_port_to_switch_port"] = pydantic.Field(
+    type: Literal["ecu_port_to_switch_port"] = pydantic.Field(
         "ecu_port_to_switch_port"
     )
 
@@ -262,7 +261,7 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
         Managed privately.
     """
 
-    type: typing.Literal["ecu_port_to_controller_interface"] = pydantic.Field(
+    type: Literal["ecu_port_to_controller_interface"] = pydantic.Field(
         "ecu_port_to_controller_interface"
     )
 
@@ -366,8 +365,8 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         Managed privately.
     """
 
-    type: typing.Literal["switch_port_to_controller_interface"] = (
-        pydantic.Field("switch_port_to_controller_interface")
+    type: Literal["switch_port_to_controller_interface"] = pydantic.Field(
+        "switch_port_to_controller_interface"
     )
 
     _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
@@ -554,7 +553,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         Managed privately.
     """
 
-    type: typing.Literal["switch_to_switch_same_ecu"] = pydantic.Field(
+    type: Literal["switch_to_switch_same_ecu"] = pydantic.Field(
         "switch_to_switch_same_ecu"
     )
 
@@ -741,7 +740,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         Managed privately.
     """
 
-    type: typing.Literal["controller_interface_to_controller_interface"] = (
+    type: Literal["controller_interface_to_controller_interface"] = (
         pydantic.Field("controller_interface_to_controller_interface")
     )
     ecu_iface1_name: str = pydantic.Field(alias="controller_interface1")

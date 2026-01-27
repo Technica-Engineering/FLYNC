@@ -2,7 +2,7 @@ import typing
 
 import pydantic
 
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models import FlyncBaseModel
 
 
 class BaseT1(FlyncBaseModel):

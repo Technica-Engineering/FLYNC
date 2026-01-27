@@ -1,13 +1,10 @@
-# import logging
-import typing
-from typing import List, Optional
+from typing import List, Optional, ClassVar, Dict, Any
 
 import pydantic
 from pydantic import Field
 import flync.core.utils.base_utils as utils
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.core.base_models import UniqueName
-from flync.model.flync_4_metadata.metadata import PduMetadata
+from flync.core.base_models import FlyncBaseModel, UniqueName
+from flync.model.flync_4_metadata import PduMetadata
 
 
 class EventTiming(FlyncBaseModel):
@@ -114,7 +111,7 @@ class Pdu(FlyncBaseModel, UniqueName):
         author, and compatibility information.
     """
 
-    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "Pdu"]] = {}
+    INSTANCES: ClassVar[Dict[Any, "Pdu"]] = {}
     name: str
     id: int = pydantic.Field()
     length: int

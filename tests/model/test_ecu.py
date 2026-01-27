@@ -1,7 +1,10 @@
 import pytest
 
-from flync.model.flync_4_someip import ServiceInterface, SomeIpServiceDeployment
-from flync.model.flync_model import (
+from flync.model.flync_4_someip import (
+    ServiceInterface,
+    SomeIpServiceDeployment,
+)
+from flync.model.flync_4_ecu import (
     BaseT1,
     Controller,
     Ecu,
@@ -15,8 +18,8 @@ from flync.model.flync_model import (
 )
 
 
-def test_ecu_parsing_from_dicts(metadata_entry,ecu_port: EcuPort, MII_entry):
-    ServiceInterface(meta = metadata_entry,name="s", service_id=1)
+def test_ecu_parsing_from_dicts(metadata_entry, ecu_port: EcuPort, MII_entry):
+    ServiceInterface(meta=metadata_entry, name="s", service_id=1)
     kwargs = dict(
         name="test",
         topology={
@@ -31,7 +34,7 @@ def test_ecu_parsing_from_dicts(metadata_entry,ecu_port: EcuPort, MII_entry):
         },
         switches=[
             dict(
-                meta = metadata_entry,
+                meta=metadata_entry,
                 name="a",
                 ports=[
                     dict(
@@ -42,7 +45,11 @@ def test_ecu_parsing_from_dicts(metadata_entry,ecu_port: EcuPort, MII_entry):
                     ),
                     dict(name="c", silicon_port_no=1, default_vlan_id=1),
                 ],
-                vlans=[VlanEntry(name="vlan10", id=1, default_priority=1, ports=["a"])],
+                vlans=[
+                    VlanEntry(
+                        name="vlan10", id=1, default_priority=1, ports=["a"]
+                    )
+                ],
             )
         ],
         controllers=[],
@@ -53,7 +60,7 @@ def test_ecu_parsing_from_dicts(metadata_entry,ecu_port: EcuPort, MII_entry):
                 mii_config=Mii(mode="phy"),
             )
         ],
-        ecu_metadata = metadata_entry,
+        ecu_metadata=metadata_entry,
     )
     # print(ecu_port_example)
     # assert isinstance(ecu_port_example,EcuPort)

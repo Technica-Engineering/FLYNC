@@ -3,19 +3,20 @@ import pathlib
 import pytest
 
 import flync.sdk.legacy.flync_parser as flync_parser
-from flync.model.flync_4_ecu.ecu import Ecu
 from flync.model.flync_4_someip import ServiceInterface
 from flync.model.flync_4_topology.system_topology import SystemTopology
-from flync.model.flync_model import (
+from flync.model.flync_4_ecu import (
     BaseT1,
     Ecu,
+    Mii,
     EcuPort,
+    VlanEntry,
+)
+from flync.model.flync_model import (
     FlyncGeneralConfig,
     FlyncModel,
     FlyncTopology,
     SystemMetadata,
-    Mii,
-    VlanEntry,
 )
 from flync.sdk.workspace.document import Document
 from flync.sdk.workspace.flync_workspace import FlyncWorkspace

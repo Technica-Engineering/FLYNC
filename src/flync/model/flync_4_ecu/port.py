@@ -1,4 +1,3 @@
-# import logging
 from typing import (
     TYPE_CHECKING,
     ClassVar,
@@ -9,16 +8,15 @@ from typing import (
     Union,
 )
 
+import pydantic
+import os
 from pydantic import PrivateAttr
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import Ecu
 
-import os
-
-import pydantic
-
 import flync.core.utils.base_utils as utils
+from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
@@ -33,7 +31,6 @@ from flync.model.flync_4_ecu.phy import (
     Sgmii,
     Xfi,
 )
-from flync.core.base_models import UniqueName
 
 
 @register_flync_model(pattern="*ecus/*/ports", mandatory=True)

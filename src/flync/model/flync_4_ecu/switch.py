@@ -2,32 +2,36 @@ import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
 import pydantic
-from pydantic import Field, PrivateAttr, model_validator, StrictInt
+from pydantic import Field, PrivateAttr, StrictInt, model_validator
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
+from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
 )
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu.phy import (
+    BaseT,
+    BaseT1,
+    BaseT1S,
     Mii,
     Rgmii,
     Rmii,
     Sgmii,
     Xfi,
-    BaseT1,
-    BaseT1S,
-    BaseT,
 )
-from flync.model.flync_4_metadata.metadata import SwitchMetadata
-from flync.model.flync_4_security.macsec import MacsecConfig
-from flync.model.flync_4_tsn.qos import FrameFilter, Stream, TrafficClass
-from flync.model.flync_4_tsn.timesync import PtpConfig
-from flync.core.base_models import UniqueName
+from flync.model.flync_4_metadata import SwitchMetadata
+from flync.model.flync_4_security import MacsecConfig
+from flync.model.flync_4_tsn import (
+    FrameFilter,
+    Stream,
+    TrafficClass,
+    PtpConfig,
+)
 
 
 @register_flync_model(

@@ -1,22 +1,22 @@
+import logging
+from typing import Any, List, Optional, Union, ClassVar, Dict, Literal
+
 import pydantic
-from pydantic import model_validator, ValidationError, parse_obj_as, StrictBool
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_someip.deployment import (
-    SomeIpServiceProviderDeployment,
-    SomeIpServiceConsumerDeployment,
-)
-from flync.model.flync_4_signal.ethernet_npdu import (
+from pydantic import StrictBool, ValidationError, model_validator, parse_obj_as
+
+import flync.core.utils.base_utils as utils
+from flync.core.utils.constants import Colors as color
+from flync.core.base_models import FlyncBaseModel
+from flync.model.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from flync.model.flync_4_signal import (
     NPduContainerReceiverDeployment,
     NPduContainerTransmitterDeployment,
 )
-import logging
-from flync.model.flync_4_vsm.vsm import VsmConfig, PowerDistributor, VsmMaster
-from typing import List, Optional, Union, Any
-from flync.model.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-import flync.core.utils.base_utils as utils
-from flync.core.utils.constants import Colors as color
-
-import typing
+from flync.model.flync_4_someip import (
+    SomeIpServiceConsumerDeployment,
+    SomeIpServiceProviderDeployment,
+)
+from flync.model.flync_4_vsm import PowerDistributor, VsmConfig, VsmMaster
 
 
 class Ipv4AddressEndpoint(Ipv4AddressEntry):
@@ -262,7 +262,7 @@ class TcpOption(FlyncBaseModel):
         the connection attempt.
     """
 
-    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "TcpOption"]] = {}
+    INSTANCES: ClassVar[Dict[Any, "TcpOption"]] = {}
     tcp_profile_id: int = pydantic.Field()
     nagle: Optional[StrictBool] = pydantic.Field(default=False)
     keepalive_enabled: Optional[StrictBool] = pydantic.Field(default=True)
@@ -270,7 +270,7 @@ class TcpOption(FlyncBaseModel):
     keepcount: Optional[int] = pydantic.Field(default=10)
     keepintvl: Optional[int] = pydantic.Field(default=2)
     user_timeout: Optional[int] = pydantic.Field(default=28)
-    congestion_avoidance: Optional[typing.Literal["reno", "cubic", "bbr"]] = (
+    congestion_avoidance: Optional[Literal["reno", "cubic", "bbr"]] = (
         pydantic.Field(default="reno")
     )
     tcp_maxseg: Optional[int] = pydantic.Field(default=1460)
@@ -330,7 +330,7 @@ class SocketTcp(Socket):
         are applied to the socket.
     """
 
-    protocol: typing.Literal["tcp"] = pydantic.Field(default="tcp")
+    protocol: Literal["tcp"] = pydantic.Field(default="tcp")
     tcp_profile: int = pydantic.Field()
 
     @model_validator(mode="after")
@@ -373,5 +373,5 @@ class SocketUdp(Socket):
         The UDP options that can be configured for this socket.
     """
 
-    protocol: typing.Literal["udp"] = pydantic.Field(default="udp")
+    protocol: Literal["udp"] = pydantic.Field(default="udp")
     udp_options: UdpOption = pydantic.Field()
