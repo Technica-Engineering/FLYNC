@@ -2,8 +2,7 @@ import logging
 from pathlib import Path
 from typing import List, Optional
 
-import pydantic
-from pydantic import ValidationError
+from pydantic import ValidationError, Field, model_validator
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import FlyncBaseModel, UniqueName
@@ -52,12 +51,12 @@ class Ecu(FlyncBaseModel, UniqueName):
         Metadata information describing the ECU.
     """
 
-    name: str
-    ports: List["EcuPort"] = pydantic.Field(min_length=1)
-    controllers: List["Controller"] = pydantic.Field()
-    switches: Optional[List["Switch"]] = pydantic.Field(default=[])
-    topology: "InternalTopology" = pydantic.Field()
-    ecu_metadata: "EcuMetadata" = pydantic.Field()
+    name: str = Field()
+    ports: List["EcuPort"] = Field(min_length=1)
+    controllers: List["Controller"] = Field()
+    switches: Optional[List["Switch"]] = Field(default=[])
+    topology: "InternalTopology" = Field()
+    ecu_metadata: "EcuMetadata" = Field()
 
     @staticmethod
     def validate(ecus):
@@ -75,7 +74,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                                 )
                             ip_list.append(address.address)
 
-    @pydantic.model_validator(mode="after")
+    @model_validator(mode="after")
     def post_validation(self):
         """
         allows the children attributes to access ._ecu

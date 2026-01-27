@@ -1,4 +1,4 @@
-from typing import List, Optional, Union, Literal
+from typing import List, Optional, Literal
 
 from pydantic import Field
 
@@ -34,8 +34,8 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
 
     type: Literal["time_transmitter"] = Field(default="time_transmitter")
     log_tx_period: int = Field(..., ge=-7, le=1)
-    two_step: bool = Field(default=True)
-    tlv: Optional[List[str]] = Field([])
+    two_step: Optional[bool] = Field(default=True)
+    tlv: Optional[List[str]] = Field(default=[])
 
 
 class PtpTimeReceiverConfig(FlyncBaseModel):
@@ -57,8 +57,8 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     """
 
     type: Literal["time_receiver"] = Field(default="time_receiver")
-    sync_timeout: int
-    sync_followup_timeout: int
+    sync_timeout: int = Field()
+    sync_followup_timeout: int = Field()
 
 
 class PtpPdelayConfig(FlyncBaseModel):
@@ -107,7 +107,7 @@ class PtpPort(FlyncBaseModel):
 
     domain_id: int = Field(..., ge=0)
     src_port_identity: int = Field(..., ge=0)
-    sync_config: Union[PtpTimeTransmitterConfig, PtpTimeReceiverConfig]
+    sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig = Field()
     pdelay_config: Optional[PtpPdelayConfig] = Field(default=None)
 
 

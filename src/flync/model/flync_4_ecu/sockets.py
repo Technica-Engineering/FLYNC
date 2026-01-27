@@ -1,8 +1,15 @@
 import logging
 from typing import Any, List, Optional, Union, ClassVar, Dict, Literal
 
-import pydantic
-from pydantic import StrictBool, ValidationError, model_validator, parse_obj_as
+from pydantic import (
+    Field,
+    StrictBool,
+    ValidationError,
+    model_validator,
+    parse_obj_as,
+    validator,
+    field_validator,
+)
 
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
@@ -30,7 +37,7 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
         TCP and UDP sockets that are part of this IPv4 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = pydantic.Field(
+    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = Field(
         default=[], exclude=True
     )
 
@@ -56,7 +63,7 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
         TCP and UDP sockets that are part of this IPv6 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = pydantic.Field(
+    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = Field(
         default=[], exclude=True
     )
 
@@ -104,27 +111,28 @@ class Socket(FlyncBaseModel):
         A list of deployment specifications associated with this socket.
     """
 
-    endpoint_address: str = (
-        pydantic.Field()
-    )  # Find a way to deal with socket address as None : ExternalDiagnostic
-    name: str = pydantic.Field()
-    port_no: int = pydantic.Field()
-    deployments: List[
-        Union[
-            SomeIpServiceConsumerDeployment,
-            SomeIpServiceProviderDeployment,
-            VsmConfig,
-            PowerDistributor,
-            VsmMaster,
-            NPduContainerReceiverDeployment,
-            NPduContainerTransmitterDeployment,
+    endpoint_address: str = Field()
+    # Find a way to deal with socket address as None : ExternalDiagnostic
+    name: str = Field()
+    port_no: int = Field()
+    deployments: Optional[
+        List[
+            Union[
+                SomeIpServiceConsumerDeployment,
+                SomeIpServiceProviderDeployment,
+                VsmConfig,
+                PowerDistributor,
+                VsmMaster,
+                NPduContainerReceiverDeployment,
+                NPduContainerTransmitterDeployment,
+            ]
         ]
-    ] = pydantic.Field(default=[])
+    ] = Field(default=[])
 
     # ------------------------------------------------------------------
     # Validation that removes bad deployments
     # ------------------------------------------------------------------
-    @pydantic.validator("deployments", pre=True, each_item=False)
+    @validator("deployments", pre=True, each_item=False)
     def _filter_invalid_deployments(
         cls, raw_list: Any, values: dict, **kwargs
     ) -> List[Any]:
@@ -142,21 +150,21 @@ class Socket(FlyncBaseModel):
             return []
 
         # The Union we want to try against – keep it in a variable for reuse.
-        AllowedUnion = Union[
-            SomeIpServiceConsumerDeployment,
-            SomeIpServiceProviderDeployment,
-            VsmConfig,
-            PowerDistributor,
-            VsmMaster,
-            NPduContainerReceiverDeployment,
-            NPduContainerTransmitterDeployment,
-        ]
+        allowed_deployments = (
+            SomeIpServiceConsumerDeployment
+            | SomeIpServiceProviderDeployment
+            | VsmConfig
+            | PowerDistributor
+            | VsmMaster
+            | NPduContainerReceiverDeployment
+            | NPduContainerTransmitterDeployment
+        )
 
         filtered: List[Any] = []
         for idx, item in enumerate(raw_list):
             try:
                 # ``parse_obj_as`` attempts the Union conversion.
-                parsed = parse_obj_as(AllowedUnion, item)
+                parsed = parse_obj_as(allowed_deployments, item)
                 filtered.append(parsed)
             except ValidationError as e:
                 logger.warning(
@@ -263,19 +271,19 @@ class TcpOption(FlyncBaseModel):
     """
 
     INSTANCES: ClassVar[Dict[Any, "TcpOption"]] = {}
-    tcp_profile_id: int = pydantic.Field()
-    nagle: Optional[StrictBool] = pydantic.Field(default=False)
-    keepalive_enabled: Optional[StrictBool] = pydantic.Field(default=True)
-    keepidle: Optional[int] = pydantic.Field(default=10)
-    keepcount: Optional[int] = pydantic.Field(default=10)
-    keepintvl: Optional[int] = pydantic.Field(default=2)
-    user_timeout: Optional[int] = pydantic.Field(default=28)
-    congestion_avoidance: Optional[Literal["reno", "cubic", "bbr"]] = (
-        pydantic.Field(default="reno")
+    tcp_profile_id: int = Field()
+    nagle: Optional[StrictBool] = Field(default=False)
+    keepalive_enabled: Optional[StrictBool] = Field(default=True)
+    keepidle: Optional[int] = Field(default=10)
+    keepcount: Optional[int] = Field(default=10)
+    keepintvl: Optional[int] = Field(default=2)
+    user_timeout: Optional[int] = Field(default=28)
+    congestion_avoidance: Optional[Literal["reno", "cubic", "bbr"]] = Field(
+        default="reno"
     )
-    tcp_maxseg: Optional[int] = pydantic.Field(default=1460)
-    tcp_quickack: Optional[StrictBool] = pydantic.Field(default=False)
-    tcp_syncnt: Optional[int] = pydantic.Field(default=6)
+    tcp_maxseg: Optional[int] = Field(default=1460)
+    tcp_quickack: Optional[StrictBool] = Field(default=False)
+    tcp_syncnt: Optional[int] = Field(default=6)
 
     def model_post_init(self, __context):
         self.INSTANCES[(self.tcp_profile_id)] = self
@@ -314,7 +322,7 @@ class UdpOption(FlyncBaseModel):
         Enables buffering of UDP messages before they are sent.
     """
 
-    udp_cork: bool = pydantic.Field(default=False)
+    udp_cork: Optional[StrictBool] = Field(default=False)
 
 
 class SocketTcp(Socket):
@@ -330,8 +338,8 @@ class SocketTcp(Socket):
         are applied to the socket.
     """
 
-    protocol: Literal["tcp"] = pydantic.Field(default="tcp")
-    tcp_profile: int = pydantic.Field()
+    protocol: Literal["tcp"] = Field(default="tcp")
+    tcp_profile: int = Field()
 
     @model_validator(mode="after")
     def check_multicast_endpoint(self):
@@ -347,7 +355,7 @@ class SocketTcp(Socket):
                 )
         return self
 
-    @pydantic.field_validator("tcp_profile", mode="after")
+    @field_validator("tcp_profile", mode="after")
     @classmethod
     def _lookup_tcp_profile_from_id(cls, value):
 
@@ -373,5 +381,5 @@ class SocketUdp(Socket):
         The UDP options that can be configured for this socket.
     """
 
-    protocol: Literal["udp"] = pydantic.Field(default="udp")
-    udp_options: UdpOption = pydantic.Field()
+    protocol: Literal["udp"] = Field(default="udp")
+    udp_options: UdpOption = Field()

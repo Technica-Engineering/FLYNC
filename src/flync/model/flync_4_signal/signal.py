@@ -1,5 +1,4 @@
 from pydantic import Field
-import pydantic
 from typing import List, Optional, Union, Literal
 
 from flync.core.base_models import FlyncBaseModel, UniqueName
@@ -51,9 +50,9 @@ class Signal(FlyncBaseModel, UniqueName):
         Optional initial value of the signal at startup.
     """
 
-    name: str
+    name: str = Field()
     description: Optional[str] = Field(default=None)
-    bit_length: int
+    bit_length: int = Field()
     base_data_type: Literal[
         "uint8",
         "uint16",
@@ -74,7 +73,7 @@ class Signal(FlyncBaseModel, UniqueName):
     lower_limit: Optional[float] = Field(default=None)
     upper_limit: Optional[float] = Field(default=None)
     unit: Optional[str] = Field()  # inside compu method
-    compu_methods: str
+    compu_methods: str = Field()
     initial_value: Optional[Union[float, int, bytes, str]] = Field(
         default=None
     )
@@ -97,11 +96,9 @@ class SignalInstance(FlyncBaseModel):
         Optional bit position used to indicate updates.
     """
 
-    signal: Signal
-    bit_position: Optional[int] = pydantic.Field(default=None)
-    update_indication_bit_position: Optional[int] = pydantic.Field(
-        default=None
-    )
+    signal: Signal = Field()
+    bit_position: Optional[int] = Field(default=None)
+    update_indication_bit_position: Optional[int] = Field(default=None)
 
 
 class SignalGroup(FlyncBaseModel, UniqueName):
@@ -126,10 +123,10 @@ class SignalGroup(FlyncBaseModel, UniqueName):
         List of Signal objects contained in the group.
     """
 
-    name: str
+    name: str = Field()
     description: Optional[str] = Field(default=None)
-    e2e_config: Optional[E2EInformation] = pydantic.Field(default=None)
-    signals: List[SignalInstance]
+    e2e_config: Optional[E2EInformation] = Field(default=None)
+    signals: List[SignalInstance] = Field()
 
 
 class SignalGroupInstance(FlyncBaseModel):
@@ -150,8 +147,6 @@ class SignalGroupInstance(FlyncBaseModel):
         Optional bit position used to indicate updates.
     """
 
-    signal_group: SignalGroup
-    bit_position: Optional[int] = pydantic.Field(default=None)
-    update_indication_bit_position: Optional[int] = pydantic.Field(
-        default=None
-    )
+    signal_group: SignalGroup = Field()
+    bit_position: Optional[int] = Field(default=None)
+    update_indication_bit_position: Optional[int] = Field(default=None)

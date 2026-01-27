@@ -1,8 +1,7 @@
 import logging
-import typing
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Dict
 
-import pydantic
+from pydantic import Field, model_validator
 
 from flync.core.utils.constants import Colors as color
 from flync.core.base_models.base_model import FlyncBaseModel
@@ -45,17 +44,17 @@ class FlyncModel(FlyncBaseModel):
         Optional general configuration settings applicable system-wide.
     """
 
-    ecus: List[Ecu]
-    topology: FlyncTopology
-    metadata: SystemMetadata
-    general: Optional[FlyncGeneralConfig] = pydantic.Field(default=None)
+    ecus: List[Ecu] = Field()
+    topology: FlyncTopology = Field()
+    metadata: SystemMetadata = Field()
+    general: Optional[FlyncGeneralConfig] = Field(default=None)
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,
         VlanEntry,
     )
 
-    @pydantic.model_validator(mode="after")
+    @model_validator(mode="after")
     def post_validation(self, info):
         """
         allows the children attributes to access ._ecu
@@ -65,7 +64,7 @@ class FlyncModel(FlyncBaseModel):
             self.topology.multicast_paths.validate(self)
         return self
 
-    @pydantic.model_validator(mode="after")
+    @model_validator(mode="after")
     def validate_vsm(self):
         """
         validates the VSM config for the system
@@ -79,7 +78,7 @@ class FlyncModel(FlyncBaseModel):
         VsmConfig.validate(self.ecus, self.general.states)
         return self
 
-    @pydantic.model_validator(mode="after")
+    @model_validator(mode="after")
     def validate_ips(self):
         """
         validates the VSM config for the system
@@ -117,14 +116,14 @@ class FlyncModel(FlyncBaseModel):
             controllers.extend(ecu.controllers)
         return controllers
 
-    def get_all_ecu_ports(self) -> typing.List["EcuPort"]:
+    def get_all_ecu_ports(self) -> List["EcuPort"]:
         """Return a list of all ECU ports"""
         ecu_ports = []
         for ecu in self.ecus:
             ecu_ports.extend(ecu.get_all_ports())
         return ecu_ports
 
-    def get_all_ecu_ports_by_name(self) -> typing.Dict[str, "EcuPort"]:
+    def get_all_ecu_ports_by_name(self) -> Dict[str, "EcuPort"]:
         return {e.name: e for e in self.get_all_ecu_ports()}
 
     def get_interface_by_name(self, name):

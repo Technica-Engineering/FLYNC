@@ -28,9 +28,9 @@ class Channel(FlyncBaseModel, UniqueName):
         The bus protocol handled by this channel. Currently limited to CAN.
     """
 
-    name: str
+    name: str = Field()
     description: Optional[str] = Field(default=None)
-    protocol: CanBus
+    protocol: CanBus = Field()
 
     @classmethod
     def load_from_folder(cls, channel_file):

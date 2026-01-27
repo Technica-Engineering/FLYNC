@@ -1,4 +1,4 @@
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
@@ -26,9 +26,9 @@ class FirewallRule(FlyncBaseModel):
         The filter pattern used to match frames for this rule.
     """
 
-    name: str
-    action: Literal["reject", "accept", "drop"]
-    pattern: FrameFilter
+    name: str = Field()
+    action: Literal["reject", "accept", "drop"] = Field()
+    pattern: FrameFilter = Field()
 
     @model_validator(mode="after")
     def validate_pattern(self):
@@ -75,12 +75,12 @@ class Firewall(FlyncBaseModel):
         conditions and actions.
     """
 
-    default_action: Literal["reject", "accept", "drop"] = Field(
+    default_action: Optional[Literal["reject", "accept", "drop"]] = Field(
         default="reject"
     )
-    input_rules: List[FirewallRule] = Field([])
-    output_rules: List[FirewallRule] = Field([])
-    forward_rules: List[FirewallRule] = Field([])
+    input_rules: List[FirewallRule] = Field(default=[])
+    output_rules: List[FirewallRule] = Field(default=[])
+    forward_rules: List[FirewallRule] = Field(default=[])
 
     @field_validator("input_rules", "output_rules", "forward_rules")
     @classmethod

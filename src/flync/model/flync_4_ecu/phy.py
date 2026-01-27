@@ -1,6 +1,6 @@
-import typing
+from typing import Optional, Literal
 
-import pydantic
+from pydantic import Field
 
 from flync.core.base_models import FlyncBaseModel
 
@@ -28,11 +28,11 @@ class BaseT1(FlyncBaseModel):
         Indicates whether autonegotiation is enabled.
     """
 
-    mode: typing.Literal["base_t1"] = pydantic.Field(default="base_t1")
-    speed: typing.Literal[100, 1000] = pydantic.Field()
-    duplex: typing.Literal["full"] = pydantic.Field(default="full")
-    role: typing.Literal["master", "slave"] = pydantic.Field()
-    autonegotiation: bool = pydantic.Field(default=False)
+    mode: Literal["base_t1"] = Field(default="base_t1")
+    speed: Literal[100, 1000] = Field()
+    duplex: Literal["full"] = Field(default="full")
+    role: Literal["master", "slave"] = Field()
+    autonegotiation: bool = Field(default=False)
 
 
 class BaseT1S(FlyncBaseModel):
@@ -57,11 +57,11 @@ class BaseT1S(FlyncBaseModel):
         Indicates whether autonegotiation is enabled.
     """
 
-    mode: typing.Literal["base_t1s"] = pydantic.Field(default="base_t1s")
-    speed: typing.Literal[10] = pydantic.Field(default=10)
-    duplex: typing.Literal["half"] = pydantic.Field(default="half")
-    role: typing.Literal["master", "slave"] = pydantic.Field()
-    autonegotiation: bool = pydantic.Field(default=False)
+    mode: Literal["base_t1s"] = Field(default="base_t1s")
+    speed: Literal[10] = Field(default=10)
+    duplex: Literal["half"] = Field(default="half")
+    role: Literal["master", "slave"] = Field()
+    autonegotiation: bool = Field(default=False)
 
 
 class BaseT(FlyncBaseModel):
@@ -84,10 +84,10 @@ class BaseT(FlyncBaseModel):
         Indicates whether autonegotiation is enabled.
     """
 
-    mode: typing.Literal["base_t"] = pydantic.Field(default="base_t")
-    speed: typing.Literal[100, 1000] = pydantic.Field()
-    duplex: typing.Literal["full"] = pydantic.Field(default="full")
-    autonegotiation: bool = pydantic.Field(default=False)
+    mode: Literal["base_t"] = Field(default="base_t")
+    speed: Literal[100, 1000] = Field()
+    duplex: Literal["full"] = Field(default="full")
+    autonegotiation: bool = Field(default=False)
 
 
 class Mii(FlyncBaseModel):
@@ -107,9 +107,9 @@ class Mii(FlyncBaseModel):
         Operating mode, either MAC or PHY.
     """
 
-    type: typing.Literal["mii"] = pydantic.Field(default="mii")
-    speed: typing.Literal[10, 100] = pydantic.Field(default=100)
-    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+    type: Literal["mii"] = Field(default="mii")
+    speed: Optional[Literal[10, 100]] = Field(default=100)
+    mode: Literal["mac", "phy"] = Field()
 
 
 class Rmii(FlyncBaseModel):
@@ -130,9 +130,9 @@ class Rmii(FlyncBaseModel):
         Operating mode, either MAC or PHY.
     """
 
-    type: typing.Literal["rmii"] = pydantic.Field(default="rmii")
-    speed: typing.Literal[10, 100] = pydantic.Field(default=100)
-    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+    type: Literal["rmii"] = Field(default="rmii")
+    speed: Optional[Literal[10, 100]] = Field(default=100)
+    mode: Literal["mac", "phy"] = Field()
 
 
 class Sgmii(FlyncBaseModel):
@@ -153,9 +153,9 @@ class Sgmii(FlyncBaseModel):
         Operating mode, either MAC or PHY.
     """
 
-    type: typing.Literal["sgmii"] = pydantic.Field(default="sgmii")
-    speed: typing.Literal[10, 100, 1000, 2500] = pydantic.Field(default=1000)
-    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+    type: Literal["sgmii"] = Field(default="sgmii")
+    speed: Optional[Literal[10, 100, 1000, 2500]] = Field(default=1000)
+    mode: Literal["mac", "phy"] = Field()
 
 
 class Rgmii(FlyncBaseModel):
@@ -176,9 +176,9 @@ class Rgmii(FlyncBaseModel):
         Operating mode, either MAC or PHY.
     """
 
-    type: typing.Literal["rgmii"] = pydantic.Field(default="rgmii")
-    speed: typing.Literal[10, 100, 1000] = pydantic.Field(default=1000)
-    mode: typing.Literal["mac", "phy"] = pydantic.Field()
+    type: Literal["rgmii"] = Field(default="rgmii")
+    speed: Optional[Literal[10, 100, 1000]] = Field(default=1000)
+    mode: Literal["mac", "phy"] = Field()
 
 
 class Xfi(FlyncBaseModel):
@@ -198,18 +198,6 @@ class Xfi(FlyncBaseModel):
         Operating mode of the interface, either MAC or PHY.
     """
 
-    type: typing.Literal["xfi"] = pydantic.Field(default="xfi")
-    speed: typing.Literal[10000] = pydantic.Field(default=10000)
-    mode: typing.Literal["mac", "phy"] = pydantic.Field()
-
-
-__all__ = [
-    "BaseT1",
-    "BaseT1S",
-    "BaseT",
-    "Mii",
-    "Rmii",
-    "Sgmii",
-    "Rgmii",
-    "Xfi",
-]
+    type: Literal["xfi"] = Field(default="xfi")
+    speed: Optional[Literal[10000]] = Field(default=10000)
+    mode: Literal["mac", "phy"] = Field()

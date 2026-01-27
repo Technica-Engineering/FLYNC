@@ -1,8 +1,7 @@
 import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
-import pydantic
-from pydantic import Field, PrivateAttr, model_validator
+from pydantic import Field, PrivateAttr, model_validator, AfterValidator
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
@@ -56,15 +55,13 @@ class VirtualControllerInterface(FlyncBaseModel):
         Allowed multicast addresses.
     """
 
-    name: str
+    name: str = Field()
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = (
-        pydantic.Field()
-    )
+    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = Field()
     multicast: Annotated[
         Optional[List[Union[IPvAnyAddress, MacAddress]]],
-        pydantic.AfterValidator(common_validators.validate_multicast_list),
-    ] = pydantic.Field([])
+        AfterValidator(common_validators.validate_multicast_list),
+    ] = Field(default=[])
 
 
 @register_flync_model(
@@ -130,18 +127,18 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     )
     name: str
     mac_address: MacAddress
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = pydantic.Field(
+    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = Field(
         default=None, discriminator="type"
     )
-    virtual_interfaces: List[VirtualControllerInterface] = pydantic.Field(
+    virtual_interfaces: List[VirtualControllerInterface] = Field(
         ..., min_length=1
     )
-    ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
-    macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
-    firewall: Optional[Firewall] = pydantic.Field(default=None)
-    htb: Optional[HtbInstance] = pydantic.Field(default=None)
-    ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
-    traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
+    ptp_config: Optional[PtpConfig] = Field(default=None)
+    macsec_config: Optional[MacsecConfig] = Field(default=None)
+    firewall: Optional[Firewall] = Field(default=None)
+    htb: Optional[HtbInstance] = Field(default=None)
+    ingress_streams: Optional[List[Stream]] = Field(default=[])
+    traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
     _vsm_master_config: Optional[List] = PrivateAttr()
 
     def model_post_init(self, __context):
@@ -277,7 +274,7 @@ class Controller(FlyncBaseModel, UniqueName):
                 Field(discriminator="type"),
             ]
         ]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
 
     def model_post_init(self, __context):
         self.INSTANCES.append(self)

@@ -1,9 +1,8 @@
 import logging
-import typing
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, List, Optional, Literal
 
-import pydantic
+from pydantic import Field, PrivateAttr
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import (
@@ -49,15 +48,15 @@ class ExternalConnection(FlyncBaseModel):
         Runtime reference to the second EcuPort object.
     """
 
-    type: typing.Literal["ecu_port_to_ecu_port"] = pydantic.Field(
+    type: Literal["ecu_port_to_ecu_port"] = Field(
         default="ecu_port_to_ecu_port"
     )
-    id: str
-    ecu1_port_name: str = pydantic.Field(alias="ecu1_port")
-    ecu2_port_name: str = pydantic.Field(alias="ecu2_port")
+    id: str = Field()
+    ecu1_port_name: str = Field(alias="ecu1_port")
+    ecu2_port_name: str = Field(alias="ecu2_port")
 
-    _ecu1_port: EcuPort = pydantic.PrivateAttr(default=None)
-    _ecu2_port: EcuPort = pydantic.PrivateAttr(default=None)
+    _ecu1_port: EcuPort = PrivateAttr(default=None)
+    _ecu2_port: EcuPort = PrivateAttr(default=None)
 
     @property
     def ecu1_port(self) -> EcuPort:
@@ -67,7 +66,7 @@ class ExternalConnection(FlyncBaseModel):
     def ecu2_port(self) -> EcuPort:
         return self._ecu2_port
 
-    _system_topology: "SystemTopology" = pydantic.PrivateAttr(default=None)
+    _system_topology: "SystemTopology" = PrivateAttr(default=None)
 
     def validate(
         self, flync_model: "FlyncModel", system_topology: "SystemTopology"
@@ -293,8 +292,8 @@ class SystemTopology(FlyncBaseModel):
         Managed internally and not part of the public API.
     """
 
-    connections: List[ExternalConnection] = pydantic.Field([])
-    _flync_model: "FlyncModel" = pydantic.PrivateAttr(default=None)
+    connections: List[ExternalConnection] = Field()
+    _flync_model: "FlyncModel" = PrivateAttr(default=None)
 
     @property
     def flync_model(self) -> "FlyncModel":
@@ -351,8 +350,8 @@ class FlyncTopology(FlyncBaseModel):
         and destination host pairs for each multicast route.
     """
 
-    system_topology: SystemTopology
-    multicast_paths: Optional[MulticastConfig] = pydantic.Field(default=None)
+    system_topology: SystemTopology = Field()
+    multicast_paths: Optional[MulticastConfig] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, base_dir: Path) -> "SystemTopology":

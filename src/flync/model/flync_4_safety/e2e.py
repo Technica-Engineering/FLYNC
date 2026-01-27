@@ -78,17 +78,17 @@ class E2EInformation(FlyncBaseModel):
     """
 
     bit_offset: Optional[int] = Field(default=None)
-    bits_to_shift: int
-    chl_signal: str
-    counter_signal: str
-    crc_signal: str
-    data_id: int
+    bits_to_shift: int = Field()
+    chl_signal: str = Field()
+    counter_signal: str = Field()
+    crc_signal: str = Field()
+    data_id: int = Field()
     data_id_list: Optional[List[int]] = Field(default=None)
-    data_id_signal: str
-    data_length: int
-    header_length: int
-    length_signal: str
+    data_id_signal: str = Field()
+    data_length: int = Field()
+    header_length: int = Field()
+    length_signal: str = Field()
     max_data_length: Optional[int] = Field(default=None)
     min_data_length: Optional[int] = Field(default=None)
     max_delta_counter: Optional[int] = Field(default=None)
-    profile: Literal["1a", "2", "4", "7"] = Field(default=None)
+    profile: Optional[Literal["1a", "2", "4", "7"]] = Field(default=None)

@@ -1,8 +1,13 @@
 import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
-import pydantic
-from pydantic import Field, PrivateAttr, StrictInt, model_validator
+from pydantic import (
+    Field,
+    PrivateAttr,
+    model_validator,
+    StrictInt,
+    AfterValidator,
+)
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
@@ -88,16 +93,16 @@ class SwitchPort(FlyncBaseModel, UniqueName):
 
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     _type: Literal["switch_port"] = PrivateAttr()
-    name: str
-    silicon_port_no: int
+    name: str = Field()
+    silicon_port_no: int = Field()
     default_vlan_id: int = Field(..., ge=0, le=4095)
-    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = pydantic.Field(
+    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = Field(
         default=None, discriminator="type"
     )
-    ptp_config: Optional[PtpConfig] = pydantic.Field(default=None)
-    ingress_streams: Optional[List[Stream]] = pydantic.Field(default=[])
-    traffic_classes: Optional[List[TrafficClass]] = pydantic.Field(default=[])
-    macsec_config: Optional[MacsecConfig] = pydantic.Field(default=None)
+    ptp_config: Optional[PtpConfig] = Field(default=None)
+    ingress_streams: Optional[List[Stream]] = Field(default=[])
+    traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
+    macsec_config: Optional[MacsecConfig] = Field(default=None)
     _mdi_config: BaseT1 | BaseT1S | BaseT = PrivateAttr()
 
     def get_mdi_config(self):
@@ -216,11 +221,9 @@ class MulticastGroup(FlyncBaseModel):
 
     address: Annotated[
         IPvAnyAddress | MacAddress,
-        pydantic.AfterValidator(
-            common_validators.validate_any_multicast_address
-        ),
-    ]
-    ports: List[str]
+        AfterValidator(common_validators.validate_any_multicast_address),
+    ] = Field()
+    ports: List[str] = Field()
 
 
 class VlanEntry(FlyncBaseModel):
@@ -245,11 +248,11 @@ class VlanEntry(FlyncBaseModel):
         List of multicast group configurations associated with this VLAN.
     """
 
-    name: str
+    name: str = Field()
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
-    ports: List[str]
-    multicast: Optional[List[MulticastGroup]] = pydantic.Field(default=[])
+    ports: List[str] = Field()
+    multicast: Optional[List[MulticastGroup]] = Field(default=[])
 
 
 class Drop(FlyncBaseModel):
@@ -265,9 +268,8 @@ class Drop(FlyncBaseModel):
         Egress ports where the drop action should be applied.
     """
 
-    model_config = {"extra": "forbid"}
-    type: Literal["drop"] = pydantic.Field(default="drop")
-    ports: List[str]
+    type: Literal["drop"] = Field(default="drop")
+    ports: List[str] = Field()
 
 
 class Mirror(FlyncBaseModel):
@@ -283,9 +285,8 @@ class Mirror(FlyncBaseModel):
         Egress ports that will receive the mirrored traffic.
     """
 
-    model_config = {"extra": "forbid"}
-    type: Literal["mirror"] = pydantic.Field(default="mirror")
-    ports: List[str]
+    type: Literal["mirror"] = Field(default="mirror")
+    ports: List[str] = Field()
 
 
 class ForceEgress(FlyncBaseModel):
@@ -302,9 +303,8 @@ class ForceEgress(FlyncBaseModel):
         Egress ports to which the messages are force-forwarded.
     """
 
-    model_config = {"extra": "forbid"}
-    type: Literal["force_egress"] = pydantic.Field(default="force_egress")
-    ports: List[str]
+    type: Literal["force_egress"] = Field(default="force_egress")
+    ports: List[str] = Field()
 
 
 class VlanOverwrite(FlyncBaseModel):
@@ -327,11 +327,10 @@ class VlanOverwrite(FlyncBaseModel):
         Egress ports at which the overwriting should take place.
     """
 
-    model_config = {"extra": "forbid"}
-    type: Literal["vlan_overwrite"] = pydantic.Field(default="vlan_overwrite")
-    overwrite_vlan_id: Optional[int] = pydantic.Field(default=None)
-    overwrite_vlan_pcp: Optional[int] = pydantic.Field(default=None)
-    ports: List[str]
+    type: Literal["vlan_overwrite"] = Field(default="vlan_overwrite")
+    overwrite_vlan_id: Optional[int] = Field(default=None)
+    overwrite_vlan_pcp: Optional[int] = Field(default=None)
+    ports: List[str] = Field()
 
 
 class RemoveVlan(FlyncBaseModel):
@@ -347,9 +346,8 @@ class RemoveVlan(FlyncBaseModel):
         Egress ports where the VLAN tag will be removed.
     """
 
-    model_config = {"extra": "forbid"}
-    type: Literal["remove_vlan"] = pydantic.Field(default="remove_vlan")
-    ports: List[str] = pydantic.Field(default=None)
+    type: Literal["remove_vlan"] = Field(default="remove_vlan")
+    ports: List[str] = Field()
 
 
 class TcamRule(FlyncBaseModel):
@@ -376,14 +374,13 @@ class TcamRule(FlyncBaseModel):
         key for Pydantic.
     """
 
-    model_config = {"extra": "forbid"}
-    name: str
-    id: StrictInt
-    match_filter: FrameFilter
-    match_ports: List[str]
+    name: str = Field()
+    id: StrictInt = Field()
+    match_filter: FrameFilter = Field()
+    match_ports: List[str] = Field()
     action: List[
         (Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)
-    ] = pydantic.Field()
+    ] = Field()
 
     @model_validator(mode="after")
     def validate(self):
@@ -461,13 +458,11 @@ class Switch(FlyncBaseModel, UniqueName):
 
     """
 
-    name: str
-    tcam_rules: Optional[List[TcamRule]] = pydantic.Field(default=[])
-    ports: List[SwitchPort]
-    vlans: List[VlanEntry]
-    host_controller: Optional[ControllerInterface] = pydantic.Field(
-        default=None
-    )
+    name: str = Field()
+    tcam_rules: Optional[List[TcamRule]] = Field(default=[])
+    ports: List[SwitchPort] = Field()
+    vlans: List[VlanEntry] = Field()
+    host_controller: Optional[ControllerInterface] = Field(default=None)
     meta: SwitchMetadata = Field()
 
     @model_validator(mode="after")

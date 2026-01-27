@@ -1,10 +1,8 @@
 import re
-import typing
 from ipaddress import IPv4Address, IPv6Address
 from typing import List, Literal, Optional, Union
 
-import pydantic
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
@@ -38,9 +36,9 @@ class AtsInstance(FlyncBaseModel):
         in microseconds (µs).
     """
 
-    committed_information_rate: int = pydantic.Field(..., ge=0)
-    committed_burst_size: int = pydantic.Field(..., ge=0)
-    max_residence_time: int = pydantic.Field(..., ge=0)
+    committed_information_rate: int = Field(..., ge=0)
+    committed_burst_size: int = Field(..., ge=0)
+    max_residence_time: int = Field(..., ge=0)
 
 
 class AtsShaper(FlyncBaseModel):
@@ -58,7 +56,7 @@ class AtsShaper(FlyncBaseModel):
         Fixed to "ats" for schema identification.
     """
 
-    type: typing.Literal["ats"] = pydantic.Field(default="ats")
+    type: Literal["ats"] = Field(default="ats")
 
 
 class CbsShaper(FlyncBaseModel):
@@ -83,8 +81,8 @@ class CbsShaper(FlyncBaseModel):
         Must be between 0 and 1000000.
     """
 
-    type: typing.Literal["cbs"] = pydantic.Field(default="cbs")
-    idleslope: int = pydantic.Field(..., ge=0, le=1000000)
+    type: Literal["cbs"] = Field(default="cbs")
+    idleslope: int = Field(..., ge=0, le=1000000)
 
 
 class SingleRateTwoColorMarker(FlyncBaseModel):
@@ -123,14 +121,14 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
         Disabled for the two-color model.
     """
 
-    type: typing.Literal["single_rate_two_color"] = pydantic.Field(
+    type: Literal["single_rate_two_color"] = Field(
         default="single_rate_two_color"
     )
-    cir: int = pydantic.Field(..., gt=0)
-    cbs: int = pydantic.Field(..., gt=0)
-    eir: typing.Literal[0] = pydantic.Field(0)
-    ebs: int = pydantic.Field(..., ge=0)
-    coupling: typing.Literal[False] = pydantic.Field(False)
+    cir: int = Field(..., gt=0)
+    cbs: int = Field(..., gt=0)
+    eir: Literal[0] = Field(0)
+    ebs: int = Field(..., ge=0)
+    coupling: Literal[False] = Field(False)
 
 
 class SingleRateThreeColorMarker(FlyncBaseModel):
@@ -169,14 +167,14 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
         Enabled for three-color behavior.
     """
 
-    type: typing.Literal["single_rate_three_color"] = pydantic.Field(
+    type: Literal["single_rate_three_color"] = Field(
         default="single_rate_three_color"
     )
-    cir: int = pydantic.Field(..., gt=0)
-    cbs: int = pydantic.Field(..., gt=0)
-    eir: typing.Literal[0] = pydantic.Field(0)
-    ebs: int = pydantic.Field(..., gt=0)
-    coupling: typing.Literal[True] = pydantic.Field(True)
+    cir: int = Field(..., gt=0)
+    cbs: int = Field(..., gt=0)
+    eir: Literal[0] = Field(0)
+    ebs: int = Field(..., gt=0)
+    coupling: Literal[True] = Field(True)
 
 
 class DoubleRateThreeColorMarker(FlyncBaseModel):
@@ -216,14 +214,14 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
         bucket.
     """
 
-    type: typing.Literal["double_rate_three_color"] = pydantic.Field(
+    type: Literal["double_rate_three_color"] = Field(
         default="double_rate_three_color"
     )
-    cir: int = pydantic.Field(..., gt=0)
-    cbs: int = pydantic.Field(..., gt=0)
-    eir: int = pydantic.Field(..., gt=0)
-    ebs: int = pydantic.Field(..., gt=0)
-    coupling: bool = pydantic.Field(default=True)
+    cir: int = Field(..., gt=0)
+    cbs: int = Field(..., gt=0)
+    eir: int = Field(..., gt=0)
+    ebs: int = Field(..., gt=0)
+    coupling: bool = Field(default=True)
 
 
 class FrameFilter(FlyncBaseModel):
@@ -301,57 +299,52 @@ class FrameFilter(FlyncBaseModel):
         Destination transport layer port(s). Integers must be > 0.
     """
 
-    model_config = {"extra": "forbid"}
     src_mac: Optional[
         Union[str, MacAddressEntry, List[Union[str, MacAddressEntry]]]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
     dst_mac: Optional[
         Union[str, MacAddressEntry, List[Union[str, MacAddressEntry]]]
-    ] = pydantic.Field(default=None)
-    vlan_tagged: Optional[bool] = pydantic.Field(default=None)
+    ] = Field(default=None)
+    vlan_tagged: Optional[bool] = Field(default=None)
     vlanid: Optional[Union[int, ValueRange, List[Union[int, ValueRange]]]] = (
-        pydantic.Field(default=None, ge=0, le=4095)
+        Field(default=None, ge=0, le=4095)
     )
-    pcp: Optional[Union[int, List[int]]] = pydantic.Field(
-        default=None, ge=0, le=7
-    )
+    pcp: Optional[Union[int, List[int]]] = Field(default=None, ge=0, le=7)
     src_ipv4: Optional[
         Union[
             Ipv4AddressEntry,
             IPv4Address,
             List[Union[Ipv4AddressEntry, IPv4Address]],
         ]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
     dst_ipv4: Optional[
         Union[
             Ipv4AddressEntry,
             IPv4Address,
             List[Union[Ipv4AddressEntry, IPv4Address]],
         ]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
     src_ipv6: Optional[
         Union[
             Ipv6AddressEntry,
             IPv6Address,
             List[Union[Ipv6AddressEntry, IPv6Address]],
         ]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
     dst_ipv6: Optional[
         Union[
             Ipv6AddressEntry,
             IPv6Address,
             List[Union[Ipv6AddressEntry, IPv6Address]],
         ]
-    ] = pydantic.Field(default=None)
-    protocol: Optional[Union[Literal["tcp", "udp"]]] = pydantic.Field(
-        default=None
-    )
+    ] = Field(default=None)
+    protocol: Optional[Union[Literal["tcp", "udp"]]] = Field(default=None)
     src_port: Optional[
         Union[int, ValueRange, List[Union[int, ValueRange]]]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
     dst_port: Optional[
         Union[int, ValueRange, List[Union[int, ValueRange]]]
-    ] = pydantic.Field(default=None)
+    ] = Field(default=None)
 
     def mac_validator(value):
         mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
@@ -448,19 +441,19 @@ class Stream(FlyncBaseModel):
         streams.
     """
 
-    name: str = pydantic.Field()
-    stream_identification: List[FrameFilter] = pydantic.Field([])
-    drop_at_ingress: bool = pydantic.Field(default=False)
-    max_sdu_size: int = pydantic.Field(default=1522, ge=0)
+    name: str = Field()
+    stream_identification: List[FrameFilter] = Field([])
+    drop_at_ingress: Optional[bool] = Field(default=False)
+    max_sdu_size: Optional[int] = Field(default=1522, ge=0)
     policer: Optional[
         Union[
             SingleRateTwoColorMarker,
             SingleRateThreeColorMarker,
             DoubleRateThreeColorMarker,
         ]
-    ] = pydantic.Field(discriminator="type")
-    ipv: Optional[int] = pydantic.Field(default=None, ge=0, le=7)
-    ats: Optional[AtsInstance] = pydantic.Field(default=None)
+    ] = Field(default=None, discriminator="type")
+    ipv: Optional[int] = Field(default=None, ge=0, le=7)
+    ats: Optional[AtsInstance] = Field(default=None)
 
 
 @register_flync_model(
@@ -498,12 +491,12 @@ class TrafficClass(FlyncBaseModel):
         The correct subclass is selected using the `type` discriminator.
     """
 
-    name: str
-    priority: int = pydantic.Field(..., ge=0, le=7)
-    frame_priority_values: Optional[List[int]] = pydantic.Field([])
-    internal_priority_values: Optional[List[int]] = pydantic.Field([])
-    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = (
-        pydantic.Field(discriminator="type")
+    name: str = Field()
+    priority: int = Field(..., ge=0, le=7)
+    frame_priority_values: Optional[List[int]] = Field(default=[])
+    internal_priority_values: Optional[List[int]] = Field(default=[])
+    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = Field(
+        default=None, discriminator="type"
     )
 
     @field_validator(
@@ -551,7 +544,7 @@ class HtbFilter(FrameFilter):
         Priority of the filter.
     """
 
-    prio: int = pydantic.Field()
+    prio: int = Field()
 
 
 class ChildClass(FlyncBaseModel):
@@ -578,11 +571,11 @@ class ChildClass(FlyncBaseModel):
         Nested child classes under this HTB class.
     """
 
-    classid: int = pydantic.Field()
-    rate: int = pydantic.Field()
-    ceil: int = pydantic.Field()
-    filter: Optional[List[HtbFilter]] = pydantic.Field(default=[])
-    child_classes: Optional[List["ChildClass"]] = pydantic.Field(default=[])
+    classid: int = Field()
+    rate: int = Field()
+    ceil: int = Field()
+    filter: Optional[List[HtbFilter]] = Field(default=[])
+    child_classes: Optional[List["ChildClass"]] = Field(default=[])
 
 
 @register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
@@ -606,9 +599,9 @@ class HtbInstance(FlyncBaseModel):
         priorities, guaranteed rates, ceilings, and filters.
     """
 
-    root_id: str = pydantic.Field(..., pattern=r"^\d+:$")
-    default_class: Optional[int] = pydantic.Field(default=None)
-    child_classes: list[ChildClass] = pydantic.Field()
+    root_id: str = Field(..., pattern=r"^\d+:$")
+    default_class: Optional[int] = Field(default=None)
+    child_classes: list[ChildClass] = Field()
 
     @field_validator("root_id")
     @classmethod

@@ -32,10 +32,8 @@ sockets:
         service: 257
         instance_id: 1
         someip_timings_profile: 2
-      - name: Container_1
-        id: 3
-        pdu_rx: false
-        pdu_tx: true
-        vlan_id: 40
-        cycle_time: 10
+      - type: transmitter
+        container_id: 3
+        rx_address: 10.0.0.4
+        rx_port: 124
         deployment_type: npdu_ethernet

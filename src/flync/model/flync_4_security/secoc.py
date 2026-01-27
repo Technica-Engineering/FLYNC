@@ -1,6 +1,6 @@
 from typing import Optional
 
-import pydantic
+from pydantic import Field
 
 from flync.core.base_models.base_model import FlyncBaseModel
 from flync.model.datatypes.bitrange import BitRange
@@ -73,16 +73,16 @@ class SecOCConfiguration(FlyncBaseModel):
         False if it is generated through individual Freshness Counters.
     """
 
-    auth_algorithm: str
-    auth_build_attempts: int
-    auth_retries: int
-    auth_signal: BitRange
-    crypto_service_key_length: Optional[int] = pydantic.Field()
-    freshness_length: int
-    freshness_signal: str
-    freshness_sync_attempts: int
-    freshness_timestamp_time_period: int
-    freshness_value_id: int
-    message_link_signal: str
-    use_as_crypto_pdu: bool
-    use_freshness_timestamp: bool
+    auth_algorithm: str = Field()
+    auth_build_attempts: int = Field()
+    auth_retries: int = Field()
+    auth_signal: BitRange = Field()
+    crypto_service_key_length: Optional[int] = Field(default=None)
+    freshness_length: int = Field()
+    freshness_signal: str = Field()
+    freshness_sync_attempts: int = Field()
+    freshness_timestamp_time_period: int = Field()
+    freshness_value_id: int = Field()
+    message_link_signal: str = Field()
+    use_as_crypto_pdu: bool = Field()
+    use_freshness_timestamp: bool = Field()

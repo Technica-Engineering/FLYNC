@@ -1,6 +1,5 @@
 from typing import List, Optional, ClassVar, Dict, Any
 
-import pydantic
 from pydantic import Field
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import FlyncBaseModel, UniqueName
@@ -24,8 +23,8 @@ class EventTiming(FlyncBaseModel):
         Time interval (in seconds) between repetitions.
     """
 
-    final_repetitions: int = pydantic.Field(default=0)
-    repeating_time_range: float = pydantic.Field(default=0.0)
+    final_repetitions: Optional[int] = Field(default=0)
+    repeating_time_range: Optional[float] = Field(default=0.0)
 
 
 class CyclicTiming(FlyncBaseModel):
@@ -48,9 +47,9 @@ class CyclicTiming(FlyncBaseModel):
         Optional minimum allowed cycle time.
     """
 
-    cycle: float
-    max_value: Optional[float] = pydantic.Field(default=None)
-    min_value: Optional[float] = pydantic.Field(default=None)
+    cycle: float = Field()
+    max_value: Optional[float] = Field(default=None)
+    min_value: Optional[float] = Field(default=None)
 
 
 class PduTiming(FlyncBaseModel):
@@ -74,9 +73,9 @@ class PduTiming(FlyncBaseModel):
         List of event-driven timing configurations.
     """
 
-    debounce_time: Optional[float] = pydantic.Field(default=None)
-    cyclic_timings: List[CyclicTiming]
-    event_timings: List[EventTiming]
+    debounce_time: Optional[float] = Field(default=None)
+    cyclic_timings: List[CyclicTiming] = Field()
+    event_timings: List[EventTiming] = Field()
 
 
 class Pdu(FlyncBaseModel, UniqueName):
@@ -112,11 +111,11 @@ class Pdu(FlyncBaseModel, UniqueName):
     """
 
     INSTANCES: ClassVar[Dict[Any, "Pdu"]] = {}
-    name: str
-    id: int = pydantic.Field()
-    length: int
-    description: Optional[str] = pydantic.Field(default=None)
-    timing: Optional[PduTiming] = pydantic.Field(default=None)
+    name: str = Field()
+    id: int = Field()
+    length: int = Field()
+    description: Optional[str] = Field(default=None)
+    timing: Optional[PduTiming] = Field(default=None)
     meta: PduMetadata = Field()
 
     def model_post_init(self, __context):

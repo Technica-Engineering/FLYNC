@@ -52,10 +52,10 @@ class CanFrame(FlyncBaseModel, UniqueName):
         security data carried by the frame.
     """
 
-    name: str
-    id: int
+    name: str = Field()
+    id: int = Field()
     protocol: Literal["can", "can_fd"] = Field()
-    description: str
+    description: str = Field()
     length: Literal[0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64] = (
         Field()
     )
@@ -105,11 +105,11 @@ class CanBus(FlyncBaseModel, UniqueName):
         author, and compatibility information.
     """
 
-    name: str
+    name: str = Field()
     type: Literal["can", "can_fd"] = Field()
     description: Optional[str] = Field(default=None)
-    arbitration_rate: int
-    data_rate: int
+    arbitration_rate: int = Field()
+    data_rate: int = Field()
     nodes: List[str] = Field([])
     messages: List[CanFrame] = Field([])
     meta: CanBusMetadata = Field()

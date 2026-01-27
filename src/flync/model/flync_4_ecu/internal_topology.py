@@ -1,7 +1,7 @@
 import logging
-from typing import TYPE_CHECKING, List, Union, Optional, Literal
+from typing import TYPE_CHECKING, List, Optional, Literal
 
-import pydantic
+from pydantic import Field, PrivateAttr, RootModel
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
@@ -43,11 +43,11 @@ class InternalConnection(FlyncBaseModel):
         Managed internally.
     """
 
-    type: str
-    id: str
-    component1_name: Optional[str] = None
-    component2_name: Optional[str] = None
-    _ecu: "Ecu" = pydantic.PrivateAttr(default=None)
+    type: str = Field()
+    id: str = Field()
+    component1_name: Optional[str] = Field(default=None)
+    component2_name: Optional[str] = Field(default=None)
+    _ecu: "Ecu" = PrivateAttr(default=None)
 
     def validate(self, ecu: "Ecu"):
         self._ecu = ecu
@@ -70,8 +70,8 @@ class EcuPortToXConnection(InternalConnection):
         Managed privately.
     """
 
-    ecu_port_name: str = pydantic.Field(alias="ecu_port")
-    _ecu_port: "EcuPort" = pydantic.PrivateAttr(default=None)
+    ecu_port_name: str = Field(alias="ecu_port")
+    _ecu_port: "EcuPort" = PrivateAttr(default=None)
 
     @property
     def ecu_port(self) -> "EcuPort":
@@ -109,8 +109,8 @@ class SwitchPortToXConnection(InternalConnection):
         Managed privately.
     """
 
-    ecu_switch_port_name: str = pydantic.Field(alias="switch_port")
-    _ecu_switch_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
+    ecu_switch_port_name: str = Field(alias="switch_port")
+    _ecu_switch_port: "SwitchPort" = PrivateAttr()
 
     @property
     def ecu_switch_port(self) -> "SwitchPort":
@@ -153,13 +153,11 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         Managed privately.
     """
 
-    type: Literal["ecu_port_to_switch_port"] = pydantic.Field(
-        "ecu_port_to_switch_port"
-    )
+    type: Literal["ecu_port_to_switch_port"] = Field("ecu_port_to_switch_port")
 
-    switch_port_name: str = pydantic.Field(alias="switch_port")
+    switch_port_name: str = Field(alias="switch_port")
 
-    _switch_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
+    _switch_port: "SwitchPort" = PrivateAttr(default=None)
 
     @property
     def switch_port(self) -> "SwitchPort":
@@ -261,12 +259,12 @@ class EcuPortToControllerInterface(EcuPortToXConnection):
         Managed privately.
     """
 
-    type: Literal["ecu_port_to_controller_interface"] = pydantic.Field(
+    type: Literal["ecu_port_to_controller_interface"] = Field(
         "ecu_port_to_controller_interface"
     )
 
-    _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="controller_interface")
+    _iface: "ControllerInterface" = PrivateAttr(default=None)
+    iface_name: str = Field(alias="controller_interface")
 
     @property
     def iface(self) -> "ControllerInterface":
@@ -365,12 +363,12 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         Managed privately.
     """
 
-    type: Literal["switch_port_to_controller_interface"] = pydantic.Field(
+    type: Literal["switch_port_to_controller_interface"] = Field(
         "switch_port_to_controller_interface"
     )
 
-    _iface: "ControllerInterface" = pydantic.PrivateAttr(default=None)
-    iface_name: str = pydantic.Field(alias="controller_interface")
+    _iface: "ControllerInterface" = PrivateAttr(default=None)
+    iface_name: str = Field(alias="controller_interface")
 
     @property
     def iface(self) -> "ControllerInterface":
@@ -553,12 +551,12 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         Managed privately.
     """
 
-    type: Literal["switch_to_switch_same_ecu"] = pydantic.Field(
+    type: Literal["switch_to_switch_same_ecu"] = Field(
         "switch_to_switch_same_ecu"
     )
 
-    _switch2_port: "SwitchPort" = pydantic.PrivateAttr(default=None)
-    switch2_port_name: str = pydantic.Field(alias="switch2_port")
+    _switch2_port: "SwitchPort" = PrivateAttr(default=None)
+    switch2_port_name: str = Field(alias="switch2_port")
 
     @property
     def switch2_port(self) -> "SwitchPort":
@@ -740,14 +738,14 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         Managed privately.
     """
 
-    type: Literal["controller_interface_to_controller_interface"] = (
-        pydantic.Field("controller_interface_to_controller_interface")
+    type: Literal["controller_interface_to_controller_interface"] = Field(
+        "controller_interface_to_controller_interface"
     )
-    ecu_iface1_name: str = pydantic.Field(alias="controller_interface1")
-    _ecu_iface1: "ControllerInterface" = pydantic.PrivateAttr(default=None)
+    ecu_iface1_name: str = Field(alias="controller_interface1")
+    _ecu_iface1: "ControllerInterface" = PrivateAttr(default=None)
 
-    ecu_iface2_name: str = pydantic.Field(alias="controller_interface2")
-    _ecu_iface2: "ControllerInterface" = pydantic.PrivateAttr(default=None)
+    ecu_iface2_name: str = Field(alias="controller_interface2")
+    _ecu_iface2: "ControllerInterface" = PrivateAttr(default=None)
 
     @property
     def ecu_iface1(self) -> "ControllerInterface":
@@ -948,7 +946,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         self.validate_htb(ecu)
 
 
-class InternalConnectionUnion(pydantic.RootModel):
+class InternalConnectionUnion(RootModel):
     """
     Union type representing a connection between two internal
     ECU components.
@@ -975,13 +973,13 @@ class InternalConnectionUnion(pydantic.RootModel):
         Connection between two controller interfaces.
     """
 
-    root: Union[
-        EcuPortToSwitchPort,
-        EcuPortToControllerInterface,
-        SwitchPortToControllerInterface,
-        SwitchPortToSwitchPort,
-        ControllerInterfaceToControllerInterface,
-    ] = pydantic.Field(discriminator="type")
+    root: (
+        EcuPortToSwitchPort
+        | EcuPortToControllerInterface
+        | SwitchPortToControllerInterface
+        | SwitchPortToSwitchPort
+        | ControllerInterfaceToControllerInterface
+    ) = Field(discriminator="type")
 
 
 @register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
@@ -994,7 +992,7 @@ class InternalTopology(FlyncBaseModel):
         Defaults to an empty list.
     """
 
-    connections: List[InternalConnectionUnion] = pydantic.Field([])
+    connections: List[InternalConnectionUnion] = Field([])
 
     def get_all_connections(self):
         return self.connections

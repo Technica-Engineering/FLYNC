@@ -1,5 +1,6 @@
 from typing import Literal
 from flync.core.base_models.base_model import FlyncBaseModel
+from pydantic import Field
 
 
 class Can2EthGatewayEntry(FlyncBaseModel):
@@ -30,9 +31,9 @@ class Can2EthGatewayEntry(FlyncBaseModel):
     """
 
     type: Literal["can_to_eth"] = "can_to_eth"
-    source_bus: str
-    source_frame_id: int
-    target_container_id: int
+    source_bus: str = Field()
+    source_frame_id: int = Field()
+    target_container_id: int = Field()
 
 
 class Eth2CanGatewayEntry(FlyncBaseModel):
@@ -61,6 +62,6 @@ class Eth2CanGatewayEntry(FlyncBaseModel):
     """
 
     type: Literal["eth_to_can"] = "eth_to_can"
-    source_container_id: int
-    target_frame_id: int
-    target_bus: str
+    source_container_id: int = Field()
+    target_frame_id: int = Field()
+    target_bus: str = Field()

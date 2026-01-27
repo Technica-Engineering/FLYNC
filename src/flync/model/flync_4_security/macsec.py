@@ -1,6 +1,4 @@
-import typing
-from typing import Annotated, List, Union
-
+from typing import Annotated, List, Union, Optional, Literal
 from pydantic import Field
 
 from flync.core.base_models.base_model import (
@@ -27,10 +25,10 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
         Preference for offset timing. Always 0 for this cipher.
     """
 
-    type: typing.Literal["integrity_without_confidentiality"] = Field(
+    type: Literal["integrity_without_confidentiality"] = Field(
         default="integrity_without_confidentiality"
     )
-    offset_preference: typing.Literal[0] = Field(default=0)
+    offset_preference: Literal[0] = Field(default=0)
 
 
 class IntegrityWithConfidentiality(FlyncBaseModel):
@@ -52,10 +50,10 @@ class IntegrityWithConfidentiality(FlyncBaseModel):
         Allows choosing between no offset, 30 ns, or 50 ns.
     """
 
-    type: typing.Literal["integrity_with_confidentiality"] = Field(
+    type: Literal["integrity_with_confidentiality"] = Field(
         default="integrity_with_confidentiality"
     )
-    offset_preference: typing.Literal[0, 30, 50] = Field(default=0)
+    offset_preference: Optional[Literal[0, 30, 50]] = Field(default=0)
 
 
 DiscriminatedCipher = Annotated[
@@ -133,23 +131,21 @@ class MacsecConfig(FlyncBaseModel):
     """
 
     vlan_bypass: List[Annotated[int, Field(ge=1, le=4095)]] = Field()
-    mka_enabled: bool = Field(default=True)
+    mka_enabled: Optional[bool] = Field(default=True)
     hello_time: int = Field()
     bounded_hello_time: int = Field()
     life_time: int = Field()
     sak_retire_time: int = Field()
-    hello_time_rampup: typing.List[int] = Field([])
-    sak_rekey_time: int = Field(default=3, ge=0)
-    macsec_mode: typing.Literal[
+    hello_time_rampup: List[int] = Field([])
+    sak_rekey_time: Optional[int] = Field(default=3, ge=0)
+    macsec_mode: Literal[
         "disabled", "integrity", "integrity_confidentiality"
     ] = Field()
     kay_on: bool = Field()
-    key_role: typing.Literal["key_server", "key_client"] = Field()
+    key_role: Literal["key_server", "key_client"] = Field()
     delay_protect: bool = Field()
-    participant_activation: typing.Literal[
-        "disabled", "onoperup", "always"
-    ] = Field()
-    sci_included: bool = Field(default=False)
+    participant_activation: Literal["disabled", "onoperup", "always"] = Field()
+    sci_included: Optional[bool] = Field(default=False)
     cipher_preference: List[DiscriminatedCipher] = Field(
         default_factory=lambda: [IntegrityWithoutConfidentiality()]
     )

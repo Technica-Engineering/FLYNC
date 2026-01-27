@@ -1,7 +1,6 @@
 import logging
 from typing import List
 
-import pydantic
 from pydantic import Field, PrivateAttr, ValidationError
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
@@ -43,9 +42,9 @@ class MulticastPath(FlyncBaseModel):
     """
 
     vlan: int = Field(..., ge=0, le=4095)  # Optional for untagged, or 0
-    address: IPvAnyAddress | MacAddress = pydantic.Field()
-    src_interface: str = pydantic.Field()
-    dst_interface: List[str] = pydantic.Field()
+    address: IPvAnyAddress | MacAddress = Field()
+    src_interface: str = Field()
+    dst_interface: List[str] = Field()
     _connected_component = PrivateAttr()
 
     def get_components(self):
@@ -86,7 +85,7 @@ class MulticastConfig(FlyncBaseModel):
         Instances representing individual multicast paths in the system.
     """
 
-    paths: list[MulticastPath]
+    paths: list[MulticastPath] = Field()
 
     @classmethod
     def load_from_folder(cls, path_topology):

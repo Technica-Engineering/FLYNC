@@ -1,7 +1,7 @@
 import logging
 from typing import Literal, Optional, Any
 
-import pydantic
+from pydantic import Field
 from pydantic import ValidationError
 
 import flync.core.utils.base_utils as utils
@@ -33,9 +33,9 @@ class PowerDistributor(FlyncBaseModel):
     """
 
     deployment_type: Literal["power_distributor"] = "power_distributor"
-    name: str = pydantic.Field()
-    id: int = pydantic.Field()
-    max_efuses_connected: int = pydantic.Field()
+    name: str = Field()
+    id: int = Field()
+    max_efuses_connected: int = Field()
 
 
 @register_flync_model(pattern="*vsm_states.y*ml")
@@ -138,15 +138,15 @@ class VsmConfig(FlyncBaseModel):
     """
 
     deployment_type: Literal["vsm_consumer"] = "vsm_consumer"
-    efuse_id: int = pydantic.Field()
-    control_bit_position: int = pydantic.Field()
-    global_state_participant: list[str] = pydantic.Field(default=[])
-    functional_state_participant: list[str] = pydantic.Field(default=[])
-    functional_state_requester: bool = pydantic.Field()
-    class_id: Literal["A", "B", "C"] = pydantic.Field()
-    shutdown_time: Optional[int] = pydantic.Field(default=None, ge=0)
-    consumption_group: Optional[int] = pydantic.Field(default=None, ge=0)
-    power_distributor_id: Optional[int] = pydantic.Field(default=None)
+    efuse_id: int = Field()
+    control_bit_position: int = Field()
+    global_state_participant: list[str] = Field(default=[])
+    functional_state_participant: list[str] = Field(default=[])
+    functional_state_requester: bool = Field()
+    class_id: Literal["A", "B", "C"] = Field()
+    shutdown_time: Optional[int] = Field(default=None, ge=0)
+    consumption_group: Optional[int] = Field(default=None, ge=0)
+    power_distributor_id: Optional[int] = Field(default=None)
 
     @staticmethod
     def get_all_addresses_with_context(ecu):

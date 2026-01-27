@@ -1,4 +1,4 @@
-import pydantic
+from pydantic import Field, field_validator
 from typing import Optional
 from flync.core.base_models.base_model import FlyncBaseModel
 from flync.model.flync_4_signal.pdu_types import Pdu
@@ -28,11 +28,11 @@ class PduInstance(FlyncBaseModel):
         Optional bit position for an update bit.
     """
 
-    pdu: int = pydantic.Field()
-    bit_position: Optional[int] = pydantic.Field(default=None)
-    update_bit_position: Optional[int] = pydantic.Field(default=None)
+    pdu: int = Field()
+    bit_position: Optional[int] = Field(default=None)
+    update_bit_position: Optional[int] = Field(default=None)
 
-    @pydantic.field_validator("pdu", mode="after")
+    @field_validator("pdu", mode="after")
     def search_for_pdu(cls, value):
 
         pdu_id = value

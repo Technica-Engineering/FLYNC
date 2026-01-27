@@ -5,15 +5,14 @@ from typing import (
     List,
     Literal,
     Optional,
-    Union,
 )
 
-import pydantic
-import os
-from pydantic import PrivateAttr
+from pydantic import PrivateAttr, Field
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import Ecu
+
+import os
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import UniqueName
@@ -61,16 +60,16 @@ class EcuPort(FlyncBaseModel, UniqueName):
     _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
     _FOLDER_NAME: ClassVar[str] = "Ports"
     _type: Literal["ecu_port"] = PrivateAttr()
-    name: str
-    mdi_config: Union[BaseT1, BaseT1S, BaseT] = pydantic.Field(
+    name: str = Field()
+    mdi_config: BaseT1 | BaseT1S | BaseT = Field(
         default_factory=BaseT1,
         discriminator="mode",
         description="how to use this",
     )
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = pydantic.Field(
+    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = Field(
         default=None, discriminator="type"
     )
-    _ecu: "Ecu" = pydantic.PrivateAttr(default=None)
+    _ecu: "Ecu" = PrivateAttr(default=None)
 
     @property
     def ecu(self) -> "Ecu":

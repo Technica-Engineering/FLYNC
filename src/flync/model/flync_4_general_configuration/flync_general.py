@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional, Union
 
-import pydantic
+from pydantic import Field
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import FlyncBaseModel
@@ -53,23 +53,25 @@ class FlyncGeneralConfig(FlyncBaseModel):
         imported by any ECU.
     """
 
-    tcp_profiles: List[TcpOption] = pydantic.Field(default=[])
-    someip_config: Optional[SomeIPConfig] = pydantic.Field(
+    tcp_profiles: Optional[List[TcpOption]] = Field(default=[])
+    someip_config: Optional[SomeIPConfig] = Field(
         default=None,
         description="contains the SOME/IP config for the entire system.",
     )
-    states: Optional[States] = pydantic.Field(default=None)
+    states: Optional[States] = Field(default=None)
 
-    pdus: List[
-        Union[
-            StandardPdu,
-            E2EPdu,
-            SecuredPdu,
-            MultiplexedPdu,
-            ContainerPdu,
+    pdus: Optional[
+        List[
+            Union[
+                StandardPdu,
+                E2EPdu,
+                SecuredPdu,
+                MultiplexedPdu,
+                ContainerPdu,
+            ]
         ]
-    ] = pydantic.Field(default=[])
-    channels: Optional[List[Channel]] = pydantic.Field(default=None)
+    ] = Field(default=[])
+    channels: Optional[List[Channel]] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, flync_general_path) -> "FlyncGeneralConfig":

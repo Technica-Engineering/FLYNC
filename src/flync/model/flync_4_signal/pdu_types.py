@@ -1,4 +1,4 @@
-import pydantic
+from pydantic import Field
 from typing import Literal, Optional, List
 from flync.core.base_models.base_model import FlyncBaseModel
 from flync.model.flync_4_signal.pdu import Pdu
@@ -34,9 +34,9 @@ class StandardPdu(Pdu):
         List of signal group instances included in the PDU.
     """
 
-    type: Literal["standard"] = pydantic.Field(default="standard")
-    signals: List[SignalInstance] = pydantic.Field([])
-    signal_groups: List[SignalGroupInstance] = pydantic.Field([])
+    type: Literal["standard"] = Field(default="standard")
+    signals: Optional[List[SignalInstance]] = Field(default=[])
+    signal_groups: Optional[List[SignalGroupInstance]] = Field(default=[])
 
 
 class E2EPdu(StandardPdu):
@@ -58,7 +58,7 @@ class E2EPdu(StandardPdu):
         associated E2E-related metadata applied to the PDU.
     """
 
-    type: Literal["signal_e2e"] = pydantic.Field(default="signal_e2e")
+    type: Literal["signal_e2e"] = Field(default="signal_e2e")
     e2e_config: E2EInformation
 
 
@@ -85,9 +85,9 @@ class SecuredPdu(StandardPdu):
         the data whose integrity and authenticity are protected.
     """
 
-    type: Literal["secured"] = pydantic.Field(default="secured")
-    secoc_config: SecOCConfiguration
-    authentic_pdu: str = pydantic.Field()
+    type: Literal["secured"] = Field(default="secured")
+    secoc_config: SecOCConfiguration = Field()
+    authentic_pdu: str = Field()
 
 
 class SwitchedPduInstance(FlyncBaseModel):
@@ -109,9 +109,9 @@ class SwitchedPduInstance(FlyncBaseModel):
         Value of the multiplexer selector that activates this PDU.
     """
 
-    initial_dynamic_part: bool
-    pdu: str = pydantic.Field()
-    selector_field: int = pydantic.Field()
+    initial_dynamic_part: bool = Field()
+    pdu: str = Field()
+    selector_field: int = Field()
 
 
 class SegmentPosition(FlyncBaseModel):
@@ -133,9 +133,9 @@ class SegmentPosition(FlyncBaseModel):
         Endianess used when packing the segment (`"big"` or `"little"`).
     """
 
-    bit_length: int
-    bit_position: int
-    endianess: Literal["big", "little"] = pydantic.Field()
+    bit_length: int = Field()
+    bit_position: int = Field()
+    endianess: Literal["big", "little"] = Field()
 
 
 class MultiplexedPart(FlyncBaseModel):
@@ -157,7 +157,7 @@ class MultiplexedPart(FlyncBaseModel):
         Bit-level layout information for each segment.
     """
 
-    name: Optional[str] = pydantic.Field(default=None)
+    name: Optional[str] = Field(default=None)
     pdus: List[SwitchedPduInstance]
     segment_positions: List[SegmentPosition]
 
@@ -185,12 +185,10 @@ class MultiplexedPdu(Pdu):
         Reference to the signal used to select dynamic parts.
     """
 
-    type: Literal["multiplexed_pdu"] = pydantic.Field(
-        default="multiplexed_pdu"
-    )
-    dynamic_parts: List[MultiplexedPart] = pydantic.Field([])
-    static_parts: List[MultiplexedPart] = pydantic.Field([])
-    multiplexer_selector: str  # Reference to the signal
+    type: Literal["multiplexed_pdu"] = Field(default="multiplexed_pdu")
+    dynamic_parts: List[MultiplexedPart] = Field([])
+    static_parts: List[MultiplexedPart] = Field([])
+    multiplexer_selector: str = Field()  # Reference to the signal
 
 
 class ContainerPduEntry(FlyncBaseModel):
@@ -209,8 +207,8 @@ class ContainerPduEntry(FlyncBaseModel):
         Byte offset at which the PDU begins inside the container.
     """
 
-    pdu: str = pydantic.Field()  # Reference to the PDU
-    offset: int
+    pdu: str = Field()  # Reference to the PDU
+    offset: int = Field()
 
 
 class ContainerPdu(Pdu):
@@ -230,5 +228,5 @@ class ContainerPdu(Pdu):
         List of contained PDU entries and their offsets.
     """
 
-    type: Literal["container_pdu"] = pydantic.Field(default="container_pdu")
-    contained_pdus: List[ContainerPduEntry] = pydantic.Field([])
+    type: Literal["container_pdu"] = Field(default="container_pdu")
+    contained_pdus: List[ContainerPduEntry] = Field([])

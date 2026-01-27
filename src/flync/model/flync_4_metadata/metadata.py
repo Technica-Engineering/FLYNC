@@ -115,9 +115,9 @@ class VersionBaseClass(FlyncBaseModel):
         SW patch version.
     """
 
-    major: Optional[int] = Field()
-    minor: Optional[int] = Field()
-    patch: Optional[int] = Field()
+    major: Optional[int] = Field(default=0)
+    minor: Optional[int] = Field(default=0)
+    patch: Optional[int] = Field(default=0)
 
 
 class ComponentSoftwareMetadata(FlyncBaseModel):

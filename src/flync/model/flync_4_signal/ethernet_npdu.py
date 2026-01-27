@@ -37,9 +37,9 @@ class NPduContainerTransmitterDeployment(FlyncBaseModel):
 
     deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
     type: Literal["transmitter"] = "transmitter"
-    rx_address: IPv4Address | IPv6Address
-    rx_port: int
-    container_id: int
+    rx_address: IPv4Address | IPv6Address = Field()
+    rx_port: int = Field()
+    container_id: int = Field()
 
 
 class NPduContainerReceiverDeployment(FlyncBaseModel):
@@ -74,6 +74,6 @@ class NPduContainerReceiverDeployment(FlyncBaseModel):
 
     deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
     type: Literal["receiver"] = "receiver"
-    tx_address: IPv4Address | IPv6Address
-    tx_port: int
-    container_id: int
+    tx_address: IPv4Address | IPv6Address = Field()
+    tx_port: int = Field()
+    container_id: int = Field()
