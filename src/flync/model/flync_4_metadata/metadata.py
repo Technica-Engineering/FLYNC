@@ -1,12 +1,96 @@
 from logging import getLogger
-from pydantic import Field
+from pydantic import Field, model_validator
 from typing import Optional, Dict, Literal
+from semver import Version as SemVersion
+from packaging.version import Version as Pep440Version, InvalidVersion
+
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
 )
+
+
+class BaseVersion(FlyncBaseModel):
+    """
+    Represents a version descriptor used within the model.
+
+    Parameters
+    ----------
+    version_schema : Literal["semver", "pep440"]
+        Versioning scheme that defines how the version string is interpreted.
+
+    version : str
+        Version value expressed according to the selected ``version_schema``.
+        Must be provided as a raw string.
+
+    """
+
+    version_schema: Literal["semver", "pep440"] = Field()
+    version: str = Field()
+
+    @model_validator(mode="after")
+    def validate_and_parse_version(self):
+        raw_version = self.version
+
+        if self.version_schema == "pep440":
+            try:
+                parsed = (
+                    raw_version
+                    if isinstance(raw_version, Pep440Version)
+                    else Pep440Version(str(raw_version))
+                )
+            except InvalidVersion as e:
+                raise ValueError(
+                    f"Version '{raw_version}' is not valid PEP 440"
+                ) from e
+
+        elif self.version_schema == "semver":
+            try:
+                parsed = (
+                    raw_version
+                    if isinstance(raw_version, SemVersion)
+                    else SemVersion.parse(str(raw_version))
+                )
+            except ValueError as e:
+                raise ValueError(
+                    f"Version '{raw_version}' is not valid Semantic Version"
+                ) from e
+
+        object.__setattr__(self, "version", parsed)
+        return self
+
+
+class SoftwareBaseMetadata(BaseVersion):
+    """
+    Represents software-related metadata.
+
+    This model describes versioning information for
+    software components.
+
+    """
+
+
+class HardwareBaseMetadata(BaseVersion):
+    """
+    Represents hardware-related metadata.
+
+    This model describes supplier and versioning information for
+    hardware components.
+
+    Parameters
+    ----------
+    supplier : str, optional
+        Name of the hardware supplier.
+
+    product_id : str, optional
+        Supplier-specific part identification.
+
+    """
+
+    supplier: Optional[str] = Field(default=None)
+    product_id: Optional[str] = Field(default=None)
 
 
 class BaseMetadata(FlyncBaseModel):
@@ -24,13 +108,11 @@ class BaseMetadata(FlyncBaseModel):
     type : str
         Type identifier of the metadata object.
 
-    version : str
-        Version identifier of the entity.
-
     author : str
         Author or organization responsible for the entity definition.
 
-    compatible_flync_version : str
+    compatible_flync_version : \
+    :class:`~flync.model.flync_4_metadata.metadata.BaseVersion`
         FLYNC version with which this model is compatible.
 
     extensions : dict of str to str, optional
@@ -39,9 +121,8 @@ class BaseMetadata(FlyncBaseModel):
     """
 
     type: str = Field()
-    version: str = Field()
     author: str = Field()
-    compatible_flync_version: str = Field()
+    compatible_flync_version: BaseVersion = Field()
     extensions: Optional[Dict[str, str]] = Field(default=None)
 
 
@@ -55,16 +136,28 @@ class SystemMetadata(BaseMetadata):
 
     Parameters
     ----------
-    oem : str
+    type: Literal["system"].
+        Literal identifier specifying System metadata.
+
+    oem : str, optional
         Original Equipment Manufacturer responsible for the system.
 
     platform : str, optional
         Target platform or system family identifier.
+
+    variant : str, optional
+        System variant of the platform.
+
+    release: :class:`~flync.model.flync_4_metadata.metadata.BaseVersion`
+        Versioning information about the system.
+
     """
 
     type: Literal["system"] = Field("system")
-    oem: str = Field()
+    oem: Optional[str] = Field(default=None)
     platform: Optional[str] = Field(default=None)
+    variant: Optional[str] = Field(default=None)
+    release: BaseVersion = Field()
 
     @classmethod
     def load_from_folder(cls, Base_dir):
@@ -72,72 +165,6 @@ class SystemMetadata(BaseMetadata):
         info = utils.read_yaml(path_yaml)
         info = cls.model_validate(info)
         return info
-
-
-class HardwareMetadata(FlyncBaseModel):
-    """
-    Represents hardware-related metadata.
-
-    This model describes supplier and versioning information for
-    hardware components.
-
-    Parameters
-    ----------
-    supplier : str, optional
-        Name of the hardware supplier.
-
-    part_number : str, optional
-        Supplier-specific part number.
-
-    hw_version : str
-        Hardware version identifier.
-    """
-
-    supplier: Optional[str] = Field(default=None)
-    part_number: Optional[str] = Field(default=None)
-    hw_version: str = Field()
-
-
-class VersionBaseClass(FlyncBaseModel):
-    """
-    Represents the different components of a SW version:
-    major, minor, patch.
-
-    Parameters
-    ----------
-    major: int, optional
-        SW Major version.
-
-    minor: int, optional
-        SW minor version.
-
-    patch: int, optional
-        SW patch version.
-    """
-
-    major: Optional[int] = Field(default=0)
-    minor: Optional[int] = Field(default=0)
-    patch: Optional[int] = Field(default=0)
-
-
-class ComponentSoftwareMetadata(FlyncBaseModel):
-    """
-    Represents software-related metadata.
-
-    This model defines software platform and versioning information associated
-    with an ECU or networked device.
-
-    Parameters
-    -----------
-    os_platform: str | None
-        Operating system or runtime platform.
-
-    sw_version: str
-        Software version identifier.
-    """
-
-    app_version: Optional[VersionBaseClass] = Field(default=None)
-    bootloader_version: Optional[VersionBaseClass] = Field(default=None)
 
 
 @register_flync_model("*ecu_metadata.y*ml")
@@ -155,7 +182,7 @@ class EcuMetadata(BaseMetadata):
         Literal identifier specifying ECU metadata.
 
     hardware : \
-        :class:`~flync.model.flync_4_metadata.metadata.HardwareMetadata`\
+        :class:`~flync.model.flync_4_metadata.metadata.HardwareBaseMetadata`\
         | None
         Optional hardware metadata associated with the ECU.
 
@@ -166,8 +193,8 @@ class EcuMetadata(BaseMetadata):
     """
 
     type: Literal["ecu"] = Field("ecu")
-    hardware: Optional[HardwareMetadata] = Field(default=None)
-    software: Optional[VersionBaseClass] = Field(default=None)
+    hardware: Optional[HardwareBaseMetadata] = Field(default=None)
+    software: Optional[SoftwareBaseMetadata] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, metadata_ecu_file_path):
@@ -180,54 +207,39 @@ class EcuMetadata(BaseMetadata):
         return metadata
 
 
-class ControllerMetadata(BaseMetadata):
+class EmbeddedMetadata(BaseMetadata):
     """
-    Represents metadata for an Ethernet controller.
+    Represents metadata for an embedded platform.
 
     Parameters
     ----------
-    type : Literal["controller"]
-        Literal identifier specifying controller metadata.
+    type : Literal["embedded"]
+        Literal identifier specifying an embedded device.
 
     hardware : \
-        :class:`~flync.model.flync_4_metadata.metadata.HardwareMetadata`\
+        :class:`~flync.model.flync_4_metadata.metadata.HardwareBaseMetadata`\
         | None
-        Optional hardware metadata associated with the ECU.
+        Optional hardware metadata associated with the embedded device.
 
-    software : \
-        :class:`~flync.model.flync_4_metadata.metadata.ComponentSoftwareMetadata`\
+    app : \
+        :class:`~flync.model.flync_4_metadata.metadata.SoftwareBaseMetadata`\
         | None
-        Optional software metadata associated with the ECU.
+        Optional software metadata for the application.
+
+    bootloader : \
+        :class:`~flync.model.flync_4_metadata.metadata.SoftwareBaseMetadata`\
+        | None
+        Optional software metadata for the bootloader.
+
+    target_system : str
+        Name of the Embedded target device.
     """
 
-    type: Literal["controller"] = Field("controller")
-    hardware: Optional[HardwareMetadata] = Field(default=None)
-    software: Optional[ComponentSoftwareMetadata] = Field(default=None)
-
-
-class SwitchMetadata(BaseMetadata):
-    """
-    Represents metadata for an Ethernet network switch.
-
-    Parameters
-    ----------
-    type: Literal["switch"]
-        Literal identifier specifying switch metadata.
-
-    hardware : \
-        :class:`~flync.model.flync_4_metadata.metadata.HardwareMetadata`\
-        | None
-        Optional hardware metadata associated with the ECU.
-
-    software : \
-        :class:`~flync.model.flync_4_metadata.metadata.ComponentSoftwareMetadata`\
-        | None
-        Optional software metadata associated with the ECU.
-    """
-
-    type: Literal["switch"] = Field("switch")
-    hardware: Optional[HardwareMetadata] = Field(default=None)
-    software: Optional[ComponentSoftwareMetadata] = Field(default=None)
+    type: Literal["embedded"] = Field("embedded")
+    hardware: Optional[HardwareBaseMetadata] = Field(default=None)
+    app: Optional[SoftwareBaseMetadata] = Field(default=None)
+    bootloader: Optional[SoftwareBaseMetadata] = Field(default=None)
+    target_system: str = Field()
 
 
 class PduMetadata(BaseMetadata):

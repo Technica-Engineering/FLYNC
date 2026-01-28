@@ -2,7 +2,7 @@ vlan_name: vlan10
 
 meta:
   version: "1.0"
-  author: "Yav Tomar"
+  author: "Dev"
   compatible_flync_version: "1.0"
   
 sockets:

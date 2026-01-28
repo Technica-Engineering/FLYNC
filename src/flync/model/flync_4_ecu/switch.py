@@ -29,7 +29,7 @@ from flync.model.flync_4_ecu.phy import (
     Sgmii,
     Xfi,
 )
-from flync.model.flync_4_metadata import SwitchMetadata
+from flync.model.flync_4_metadata import EmbeddedMetadata
 from flync.model.flync_4_security import MacsecConfig
 from flync.model.flync_4_tsn import (
     FrameFilter,
@@ -398,7 +398,7 @@ class Switch(FlyncBaseModel, UniqueName):
 
     Parameters
     ----------
-    meta : :class:`~flync.model.flync_4_metadata.metadata.SwitchMetadata`
+    meta : :class:`~flync.model.flync_4_metadata.metadata.EmbeddedMetadata`
         Metadata associated with the switch, such as vendor-specific
         or implementation-specific attributes.
 
@@ -429,7 +429,7 @@ class Switch(FlyncBaseModel, UniqueName):
     ports: List[SwitchPort] = Field()
     vlans: List[VlanEntry] = Field()
     host_controller: Optional[ControllerInterface] = Field(default=None)
-    meta: SwitchMetadata = Field()
+    meta: EmbeddedMetadata = Field()
 
     @model_validator(mode="after")
     def validate_unique_port_number(self):

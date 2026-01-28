@@ -18,7 +18,7 @@ from flync.model.flync_4_ecu import (
 )
 
 
-def test_ecu_parsing_from_dicts(metadata_entry, ecu_port: EcuPort, MII_entry):
+def test_ecu_parsing_from_dicts(metadata_entry,embedded_metadata_entry, ecu_port: EcuPort, MII_entry):
     ServiceInterface(meta=metadata_entry, name="s", service_id=1)
     kwargs = dict(
         name="test",
@@ -34,7 +34,7 @@ def test_ecu_parsing_from_dicts(metadata_entry, ecu_port: EcuPort, MII_entry):
         },
         switches=[
             dict(
-                meta=metadata_entry,
+                meta=embedded_metadata_entry,
                 name="a",
                 ports=[
                     dict(

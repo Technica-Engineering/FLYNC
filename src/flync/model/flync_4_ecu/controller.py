@@ -25,7 +25,7 @@ from flync.model.flync_4_tsn import (
     TrafficClass,
     PtpConfig,
 )
-from flync.model.flync_4_metadata import ControllerMetadata
+from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 
 
 @register_flync_model(
@@ -241,8 +241,8 @@ class Controller(FlyncBaseModel, UniqueName):
 
     Parameters
     ----------
-    meta : :class:`~flync.model.flync_4_metadata.metadata.ControllerMetadata`
-        Metadata describing the controller.
+    meta : :class:`~flync.model.flync_4_metadata.metadata.EmbeddedMetadata`
+        Metadata describing the embedded controller.
 
     type : Literal["Controller"]
         Indicates the type of the device. Default is "Controller".
@@ -263,7 +263,7 @@ class Controller(FlyncBaseModel, UniqueName):
     """
 
     INSTANCES: ClassVar[List["Controller"]] = []
-    meta: ControllerMetadata = Field()
+    meta: EmbeddedMetadata = Field()
     type: Literal["Controller"] = "Controller"
     name: str
     interfaces: List[ControllerInterface]

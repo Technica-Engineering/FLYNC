@@ -1,10 +1,9 @@
 from .metadata import (
     SystemMetadata,
-    HardwareMetadata,
-    ComponentSoftwareMetadata,
+    HardwareBaseMetadata,
+    SoftwareBaseMetadata,
     EcuMetadata,
-    ControllerMetadata,
-    SwitchMetadata,
+    EmbeddedMetadata,
     PduMetadata,
     SocketsPerVlanMetadata,
     SomeIpServiceMetadata,
@@ -14,11 +13,10 @@ from .metadata import (
 
 __all__ = [
     "SystemMetadata",
-    "HardwareMetadata",
-    "ComponentSoftwareMetadata",
+    "HardwareBaseMetadata",
+    "SoftwareBaseMetadata",
     "EcuMetadata",
-    "ControllerMetadata",
-    "SwitchMetadata",
+    "EmbeddedMetadata",
     "PduMetadata",
     "SocketsPerVlanMetadata",
     "SomeIpServiceMetadata",

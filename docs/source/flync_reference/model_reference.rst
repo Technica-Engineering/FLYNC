@@ -158,13 +158,13 @@ flync_4_general_configuration
 flync_4_metadata
 ****************
 
+.. autoclass:: flync.model.flync_4_metadata.metadata.BaseVersion
+.. autoclass:: flync.model.flync_4_metadata.metadata.SoftwareBaseMetadata
+.. autoclass:: flync.model.flync_4_metadata.metadata.HardwareBaseMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.BaseMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.SystemMetadata
-.. autoclass:: flync.model.flync_4_metadata.metadata.HardwareMetadata
-.. autoclass:: flync.model.flync_4_metadata.metadata.ComponentSoftwareMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.EcuMetadata
-.. autoclass:: flync.model.flync_4_metadata.metadata.ControllerMetadata
-.. autoclass:: flync.model.flync_4_metadata.metadata.SwitchMetadata
+.. autoclass:: flync.model.flync_4_metadata.metadata.EmbeddedMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.PduMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.SocketsPerVlanMetadata
 .. autoclass:: flync.model.flync_4_metadata.metadata.SomeIpServiceMetadata

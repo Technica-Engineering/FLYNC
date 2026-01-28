@@ -255,7 +255,7 @@ def test_negative_cbs_shaper_idleslope_greater_than_link_speed(
 
 
 def test_positive_hilimit_lolimit_differenece_greater_than_max_frame_size(
-    metadata_entry, vlan_entry, MII_entry
+    embedded_metadata_entry, vlan_entry, MII_entry
 ):
     cbs_shaper_example = {
         "type": "cbs",
@@ -276,7 +276,7 @@ def test_positive_hilimit_lolimit_differenece_greater_than_max_frame_size(
     )
     switch_example = Switch.model_validate(
         {
-            "meta": metadata_entry,
+            "meta": embedded_metadata_entry,
             "name": "switch1",
             "ports": [ports],
             "vlans": [vlan_entry],
@@ -380,7 +380,7 @@ def test_negative_ats_instance_for_traffic_class(vlan_entry, MII_entry):
 
 
 def test_positive_ats_instance_for_traffic_class(
-    metadata_entry, vlan_entry, MII_entry, AtsInstance_entry: AtsInstance
+    embedded_metadata_entry, vlan_entry, MII_entry, AtsInstance_entry: AtsInstance
 ):
     ats_shaper_example = {"type": "ats"}
     traffic_class_example = {
@@ -408,7 +408,7 @@ def test_positive_ats_instance_for_traffic_class(
     )
     switch_example = Switch.model_validate(
         {
-            "meta": metadata_entry,
+            "meta": embedded_metadata_entry,
             "name": "switch1",
             "ports": [ports],
             "vlans": [vlan_entry],
@@ -495,7 +495,7 @@ def test_negative_protocol_for_destination_port_frame_filter(
 
 
 def test_positive_cbs_should_be_greater_than_max_frame_size(
-    metadata_entry, SingleRateTwoColorMarker_entry, vlan_entry
+    embedded_metadata_entry, SingleRateTwoColorMarker_entry, vlan_entry
 ):
 
     stream_example = {
@@ -515,7 +515,7 @@ def test_positive_cbs_should_be_greater_than_max_frame_size(
     )
     switch_example = Switch.model_validate(
         {
-            "meta": metadata_entry,
+            "meta": embedded_metadata_entry,
             "name": "switch1",
             "ports": [ports],
             "vlans": [vlan_entry],
@@ -524,7 +524,7 @@ def test_positive_cbs_should_be_greater_than_max_frame_size(
 
 
 def test_positive_ebs_should_be_greater_than_max_frame_size(
-    metadata_entry, DoubleRateThreeColorMarker_entry, vlan_entry
+    embedded_metadata_entry, DoubleRateThreeColorMarker_entry, vlan_entry
 ):
 
     stream_example = {
@@ -543,7 +543,7 @@ def test_positive_ebs_should_be_greater_than_max_frame_size(
         ingress_streams=[stream_example],
     )
     switch_example = Switch(
-        meta=metadata_entry, name="switch1", ports=[ports], vlans=[vlan_entry]
+        meta=embedded_metadata_entry, name="switch1", ports=[ports], vlans=[vlan_entry]
     )
     Switch.validate(switch_example)
 

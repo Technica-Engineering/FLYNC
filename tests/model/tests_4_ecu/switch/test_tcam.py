@@ -10,11 +10,11 @@ def reset_unique_name_cache():
 
 
 def test_positive_tcam_entries(
-    metadata_entry, vlan_entry, switch_port, two_good_tcam_rules
+    embedded_metadata_entry, vlan_entry, switch_port, two_good_tcam_rules
 ):
     Switch.model_validate(
         {
-            "meta": metadata_entry,
+            "meta": embedded_metadata_entry,
             "name": "switch_example",
             "vlans": [vlan_entry],
             "ports": [switch_port],
@@ -24,12 +24,12 @@ def test_positive_tcam_entries(
 
 
 def test_negative_match_port_not_a_switch_port_tcam(
-    metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_match_port
+    embedded_metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_match_port
 ):
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(
             {
-                "meta": metadata_entry,
+                "meta": embedded_metadata_entry,
                 "name": "switch_example",
                 "vlans": [vlan_entry],
                 "ports": [switch_port],
@@ -40,12 +40,12 @@ def test_negative_match_port_not_a_switch_port_tcam(
 
 
 def test_negative_action_port_not_a_switch_port_tcam(
-    metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_action_port
+    embedded_metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_action_port
 ):
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(
             {
-                "meta": metadata_entry,
+                "meta": embedded_metadata_entry,
                 "name": "switch_example",
                 "vlans": [vlan_entry],
                 "ports": [switch_port],
@@ -56,13 +56,13 @@ def test_negative_action_port_not_a_switch_port_tcam(
 
 
 def test_negative_two_rules_having_same_name(
-    metadata_entry, vlan_entry, switch_port, two_tcam_rules_same_name
+    embedded_metadata_entry, vlan_entry, switch_port, two_tcam_rules_same_name
 ):
 
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(
             {
-                "meta": metadata_entry,
+                "meta": embedded_metadata_entry,
                 "name": "switch_example",
                 "vlans": [vlan_entry],
                 "ports": [switch_port],
@@ -73,13 +73,13 @@ def test_negative_two_rules_having_same_name(
 
 
 def test_negative_two_rules_having_same_id(
-    metadata_entry, vlan_entry, switch_port, two_tcam_rules_same_id
+    embedded_metadata_entry, vlan_entry, switch_port, two_tcam_rules_same_id
 ):
 
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(
             {
-                "meta": metadata_entry,
+                "meta": embedded_metadata_entry,
                 "name": "switch_example",
                 "vlans": [vlan_entry],
                 "ports": [switch_port],

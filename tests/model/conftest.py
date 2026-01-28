@@ -46,10 +46,16 @@ from flync.model.flync_4_metadata.metadata import BaseMetadata
 @pytest.fixture(scope="session")
 def metadata_entry():
     metadata_entry = dict(
-        {"author": "Yav", "version": "1.0", "compatible_flync_version": "1.0"}
+        {"author": "Dev", "compatible_flync_version": {"version_schema": "semver", "version": "1.0.0" }}
     )
     yield metadata_entry
-
+    
+@pytest.fixture(scope="session")
+def embedded_metadata_entry():
+    embedded_metadata_entry = dict(
+        {"author": "Dev", "compatible_flync_version": {"version_schema": "semver", "version": "1.0.0" }, "target_system": "every"}
+    )
+    yield embedded_metadata_entry
 
 @pytest.fixture(scope="session")
 def ipv4_entry():

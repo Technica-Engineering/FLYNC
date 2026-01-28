@@ -10,7 +10,7 @@ from flync.model.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndp
 
 
 def test_positive_controller_interface_config(
-    virtual_controller_interface: VirtualControllerInterface,metadata_entry,
+    virtual_controller_interface: VirtualControllerInterface,embedded_metadata_entry,
 ):
     ctrl_interface = {
         "name": "interface_test",
@@ -20,7 +20,7 @@ def test_positive_controller_interface_config(
     }
     ctrl = Controller.model_validate(
         {
-            "meta": metadata_entry,
+            "meta": embedded_metadata_entry,
             "name": "controller_test",
             "interfaces": [ctrl_interface],
         }

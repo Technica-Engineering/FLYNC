@@ -1,7 +1,9 @@
-meta: 
-  version: "1.0"
-  author: "Yav Tomar"
-  compatible_flync_version: "1.0"
+meta:
+  author: "Dev"
+  compatible_flync_version: 
+    version_schema: semver
+    version: 1.0.0
+  target_system: Every
 
 name: ecu1_controller1
 interfaces:
