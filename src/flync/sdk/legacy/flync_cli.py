@@ -10,7 +10,7 @@ import yaml
 from rich import print as rprint
 from typing_extensions import Annotated
 
-import flync.sdk.legacy as flync_parser
+import flync.sdk.legacy.flync_parser as flync_parser
 import flync.core.utils.base_utils as utils
 from ._templates.generate_template import (
     controller_template,
