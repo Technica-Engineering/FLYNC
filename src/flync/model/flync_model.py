@@ -1,9 +1,7 @@
-import logging
-from typing import List, Optional, Tuple, Dict
+from typing import Dict, List, Optional, Tuple
 
-from pydantic import Field, model_validator
+from pydantic import Field
 
-from flync.core.utils.constants import Colors as color
 from flync.core.base_models.base_model import FlyncBaseModel
 from flync.model.flync_4_ecu import (
     Ecu,
@@ -14,7 +12,6 @@ from flync.model.flync_4_ecu import (
 from flync.model.flync_4_general_configuration import FlyncGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
 from flync.model.flync_4_topology import FlyncTopology
-from flync.model.flync_4_vsm import VsmConfig
 
 
 class FlyncModel(FlyncBaseModel):
@@ -26,21 +23,21 @@ class FlyncModel(FlyncBaseModel):
 
     Parameters
     ----------
-    ecus : list of :class:`~flync.model.flync_4_ecu.ecu.Ecu`
+    ecus : list of :class:`~flync.model.flync_4_ecu.Ecu`
         List of ECU definitions included in the system.
 
     topology : \
-    :class:`~flync.model.flync_4_topology.system_topology.FlyncTopology`
+    :class:`~flync.model.flync_4_topology.FlyncTopology`
         The system-wide topology including external ECU connections
         and optional multicast paths.
 
-    metadata : :class:`~flync.model.flync_4_metadata.metadata.SystemMetadata`
+    metadata : :class:`~flync.model.flync_4_metadata.SystemMetadata`
         System-level metadata including OEM, platform, and hardware/software
         information.
 
     general : \
-    :class:`~flync.model.flync_4_general_configuration.\
-    flync_general.FlyncGeneralConfig`, optional
+    :class:`~flync.model.flync_4_general_configuration.FlyncGeneralConfig`\
+        , optional
         Optional general configuration settings applicable system-wide.
     """
 
@@ -54,38 +51,6 @@ class FlyncModel(FlyncBaseModel):
         VlanEntry,
     )
 
-    @model_validator(mode="after")
-    def post_validation(self, info):
-        """
-        allows the children attributes to access ._ecu
-        """
-        self.topology.system_topology.validate(self)
-        if self.topology.multicast_paths is not None:
-            self.topology.multicast_paths.validate(self)
-        return self
-
-    @model_validator(mode="after")
-    def validate_vsm(self):
-        """
-        validates the VSM config for the system
-        """
-        if not self.general:
-            logging.warning(
-                f"{color.RED.value} General config not defined. "
-                f"Cannot validate the VSM Config {color.RESET.value}"
-            )
-            return self
-        VsmConfig.validate(self.ecus, self.general.states)
-        return self
-
-    @model_validator(mode="after")
-    def validate_ips(self):
-        """
-        validates the VSM config for the system
-        """
-        Ecu.validate(self.ecus)
-        return self
-
     @classmethod
     def build_model(
         cls,
@@ -94,9 +59,10 @@ class FlyncModel(FlyncBaseModel):
         flync_topology: "FlyncTopology",
         info: "SystemMetadata",
     ):
-        return cls(
+        flync = cls(
             general=general, ecus=ecus, topology=flync_topology, metadata=info
         )
+        return cls.model_validate(flync)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""
@@ -107,7 +73,7 @@ class FlyncModel(FlyncBaseModel):
         for ecu in self.ecus:
             if ecu.name == ecu_name:
                 return ecu
-        return None  # Return None if not found
+        return None
 
     def get_all_controllers(self):
         """Return a list of all controllers in all ECUs."""
