@@ -1,5 +1,5 @@
 from typing import Annotated, List, Union, Optional, Literal
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
@@ -28,7 +28,7 @@ class IntegrityWithoutConfidentiality(FlyncBaseModel):
     type: Literal["integrity_without_confidentiality"] = Field(
         default="integrity_without_confidentiality"
     )
-    offset_preference: Literal[0] = Field(default=0)
+    offset_preference: Optional[Literal[0]] = Field(default=0)
 
 
 class IntegrityWithConfidentiality(FlyncBaseModel):
@@ -149,3 +149,17 @@ class MacsecConfig(FlyncBaseModel):
     cipher_preference: List[DiscriminatedCipher] = Field(
         default_factory=lambda: [IntegrityWithoutConfidentiality()]
     )
+
+    @model_validator(mode="after")
+    def validate_mka_macsecmode_disabled(self):
+        if not self.mka_enabled and self.macsec_mode != "disabled":
+            raise ValueError(
+                "If MKA is not enabled, macsec_mode should be disabled."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def validate_life_time_greater_than_hello_time(self):
+        if self.life_time < self.hello_time:
+            raise ValueError("Life time should be greater than hello time.")
+        return self

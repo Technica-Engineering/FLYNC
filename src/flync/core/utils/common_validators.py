@@ -6,7 +6,7 @@ pydantic usage proposes.
 """
 
 from ipaddress import IPv4Address, IPv6Address
-from typing import Any
+from typing import Any, Iterable
 
 import flync.core.utils.base_utils as utils
 
@@ -133,8 +133,11 @@ def validate_list_items_unique(
     return input_list
 
 
-def validate_traffic_classes(traffic_classes: list, port_speed: int) -> list:
-    """Custom Validator for a list of Traffic Classes.
+def validate_cbs_idleslopes_fit_portspeed(
+    traffic_classes: list, port_speed: int
+):
+    """Custom Validator for a list of Traffic Classes to check conformity \
+        to MII/MDI speed.
 
     Args:
         traffic_classes (list): List of element type TrafficClass
@@ -173,4 +176,25 @@ def validate_traffic_classes(traffic_classes: list, port_speed: int) -> list:
                 + " cannot be higher than the link speed!"
             )
         )
-    return traffic_classes
+
+
+def validate_elements_in(
+    subset: Iterable[Any], superset: Iterable[Any], msg: str = None
+) -> Iterable[Any]:
+    """Custom Validator that checks if every element in `subset` \
+    appears at least once in `superset`.
+    E.g. Validate if port_name is in switch_port_names.
+
+    Args:
+        subset (Iterable[Any]): Subset where elements are expected \
+            to be in superset.
+        superset (Iterable[Any]): Reference set.
+
+    Returns:
+        Iterable[Any]: Return subset as received.
+    """
+    if msg:
+        msg += " "
+    if not all(elem in set(superset) for elem in subset):
+        disallowed = set(subset) - set(superset)
+        raise ValueError(f"{msg}Invalid values: {sorted(disallowed)}.")

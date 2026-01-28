@@ -229,7 +229,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
             )
 
         if self.ecu_port.mdi_config and self.switch_port.traffic_classes:
-            common_validators.validate_traffic_classes(
+            common_validators.validate_cbs_idleslopes_fit_portspeed(
                 self.switch_port.traffic_classes,
                 self.ecu_port.mdi_config.speed,
             )

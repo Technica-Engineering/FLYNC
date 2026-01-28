@@ -1,9 +1,8 @@
-import re
 from ipaddress import IPv4Address, IPv6Address
-from typing import List, Literal, Optional, Union
+from typing import List, Literal, Optional, Self
 
-from pydantic import Field, field_validator
-
+from pydantic import Field, field_validator, model_validator
+from pydantic_extra_types.mac_address import MacAddress
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
@@ -231,19 +230,19 @@ class FrameFilter(FlyncBaseModel):
 
     Parameters
     ----------
-    src_mac : str or \
-    :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
+    src_mac : MacAddress or \
+    :class:`~flync.model.datatypes.MacAddressEntry` \
     or list of  \
-    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), \
+    (MacAddress | :class:`~flync.model.datatypes.MacAddressEntry`), \
     optional
         Source MAC address(es) to filter by.
         Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
-        ``xx-xx-xx-xx-xx-xx`` (hexadecimal). Must be unicast.
+        ``xx-xx-xx-xx-xx-xx`` (hexadecimal).
 
-    dst_mac : str or \
-    :class:`~flync.model.datatypes.macaddress.MacAddressEntry` \
+    dst_mac : MacAddress or \
+    :class:`~flync.model.datatypes.MacAddressEntry` \
     or list of \
-    (str | :class:`~flync.model.datatypes.macaddress.MacAddressEntry`), \
+    (MacAddress | :class:`~flync.model.datatypes.MacAddressEntry`), \
     optional
         Destination MAC address(es) to filter by.
         Same format rules as ``src_mac``.
@@ -299,107 +298,58 @@ class FrameFilter(FlyncBaseModel):
         Destination transport layer port(s). Integers must be > 0.
     """
 
-    src_mac: Optional[
-        Union[str, MacAddressEntry, List[Union[str, MacAddressEntry]]]
-    ] = Field(default=None)
-    dst_mac: Optional[
-        Union[str, MacAddressEntry, List[Union[str, MacAddressEntry]]]
-    ] = Field(default=None)
-    vlan_tagged: Optional[bool] = Field(default=None)
-    vlanid: Optional[Union[int, ValueRange, List[Union[int, ValueRange]]]] = (
-        Field(default=None, ge=0, le=4095)
+    src_mac: Optional[str | MacAddressEntry | List[str | MacAddressEntry]] = (
+        Field(default=None)
     )
-    pcp: Optional[Union[int, List[int]]] = Field(default=None, ge=0, le=7)
+    dst_mac: Optional[str | MacAddressEntry | List[str | MacAddressEntry]] = (
+        Field(default=None)
+    )
+    vlan_tagged: Optional[bool] = Field(default=None)
+    vlanid: Optional[int | ValueRange | List[int | ValueRange]] = Field(
+        default=None, ge=0, le=4095
+    )
+    pcp: Optional[int | List[int]] = Field(default=None, ge=0, le=7)
     src_ipv4: Optional[
-        Union[
-            Ipv4AddressEntry,
-            IPv4Address,
-            List[Union[Ipv4AddressEntry, IPv4Address]],
-        ]
+        Ipv4AddressEntry | IPv4Address | List[Ipv4AddressEntry | IPv4Address]
     ] = Field(default=None)
     dst_ipv4: Optional[
-        Union[
-            Ipv4AddressEntry,
-            IPv4Address,
-            List[Union[Ipv4AddressEntry, IPv4Address]],
-        ]
+        Ipv4AddressEntry | IPv4Address | List[Ipv4AddressEntry | IPv4Address]
     ] = Field(default=None)
     src_ipv6: Optional[
-        Union[
-            Ipv6AddressEntry,
-            IPv6Address,
-            List[Union[Ipv6AddressEntry, IPv6Address]],
-        ]
+        Ipv6AddressEntry | IPv6Address | List[Ipv6AddressEntry | IPv6Address]
     ] = Field(default=None)
     dst_ipv6: Optional[
-        Union[
-            Ipv6AddressEntry,
-            IPv6Address,
-            List[Union[Ipv6AddressEntry, IPv6Address]],
-        ]
+        Ipv6AddressEntry | IPv6Address | List[Ipv6AddressEntry | IPv6Address]
     ] = Field(default=None)
-    protocol: Optional[Union[Literal["tcp", "udp"]]] = Field(default=None)
-    src_port: Optional[
-        Union[int, ValueRange, List[Union[int, ValueRange]]]
-    ] = Field(default=None)
-    dst_port: Optional[
-        Union[int, ValueRange, List[Union[int, ValueRange]]]
-    ] = Field(default=None)
-
-    def mac_validator(value):
-        mac_pattern = re.compile(r"^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$")
-        if not mac_pattern.match(value):
-            raise ValueError(
-                "Invalid MAC address format."
-                "It should be xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx."
-            )
-        # Check if the MAC address is unicast
-        # (first byte's least significant bit should be 0)
-        mac_bytes = value.replace(":", "").replace(
-            "-", ""
-        )  # Remove separators
-        # Convert the first byte to an integer
-        first_byte = int(mac_bytes[:2], 16)
-
-        # If the least significant bit is 1, it's multicast
-        if first_byte & 1 != 0:
-            raise ValueError(
-                "MAC address must be unicast."
-                "The first byte's least significant bit should be 0."
-            )
-        return True
+    protocol: Optional[Literal["tcp"] | Literal["udp"]] = Field(default=None)
+    src_port: Optional[int | ValueRange | List[int | ValueRange]] = Field(
+        default=None
+    )
+    dst_port: Optional[int | ValueRange | List[int | ValueRange]] = Field(
+        default=None
+    )
 
     @field_validator("src_mac", "dst_mac", mode="after")
     @classmethod
-    def validate_mac_address(cls, value):
-        # Check if MAC address matches the format
-        # (xx:xx:xx:xx:xx:xx or xx-xx-xx-xx-xx-xx)
-        print(value, "value zaha")
-        if isinstance(value, str):
-            cls.mac_validator(value)
-        elif isinstance(value, MacAddressEntry):
-            print("yaha")
-            cls.mac_validator(value.address)
-        elif isinstance(value, list):
-            for v in value:
-                if isinstance(v, str):
-                    cls.mac_validator(v)
-                elif isinstance(v, MacAddressEntry):
-                    print("yaha")
-                    cls.mac_validator(v.address)
-
+    def validate_port_mac(cls, value):
+        """MAC addresses must be valid."""
+        if isinstance(value, List):
+            for element in value:
+                value = MacAddress.validate_mac_address(element.encode())
+        else:
+            value = MacAddress.validate_mac_address(value.encode())
         return value
 
     @field_validator("src_port", "dst_port", mode="after")
     @classmethod
     def validate_port_assignment(cls, value):
+        """UDP / TCP Ports must be greater than 0."""
+        msg = "Protocol port must be greater than 0."
         if isinstance(value, ValueRange):
             if value.from_value <= 0 or value.to_value <= 0:
-                raise ValueError(
-                    "Transport protocol port must be greater than 0."
-                )
+                raise ValueError(msg)
         if isinstance(value, int) and value <= 0:
-            raise ValueError("Transport protocol port must be greater than 0.")
+            raise ValueError(msg)
         return value
 
 
@@ -446,11 +396,9 @@ class Stream(FlyncBaseModel):
     drop_at_ingress: Optional[bool] = Field(default=False)
     max_sdu_size: Optional[int] = Field(default=1522, ge=0)
     policer: Optional[
-        Union[
-            SingleRateTwoColorMarker,
-            SingleRateThreeColorMarker,
-            DoubleRateThreeColorMarker,
-        ]
+        SingleRateTwoColorMarker
+        | SingleRateThreeColorMarker
+        | DoubleRateThreeColorMarker
     ] = Field(default=None, discriminator="type")
     ipv: Optional[int] = Field(default=None, ge=0, le=7)
     ats: Optional[AtsInstance] = Field(default=None)
@@ -495,42 +443,37 @@ class TrafficClass(FlyncBaseModel):
     priority: int = Field(..., ge=0, le=7)
     frame_priority_values: Optional[List[int]] = Field(default=[])
     internal_priority_values: Optional[List[int]] = Field(default=[])
-    selection_mechanisms: Optional[Union[CbsShaper, AtsShaper]] = Field(
+    selection_mechanisms: Optional[CbsShaper | AtsShaper] = Field(
         default=None, discriminator="type"
     )
 
     @field_validator(
         "frame_priority_values", "internal_priority_values", mode="after"
     )
-    def validate_numbers(cls, v):
-        if v:
-            for num in v:
-                if not 0 <= num <= 7:
-                    raise ValueError(
-                        f"All values must be between 0 and 7. Found: {num}"
-                    )
+    @classmethod
+    def validate_priority_values(cls, v):
+        """Priority values in list must be in range 0 - 7."""
+        if not v:
+            return
+
+        invalid = [num for num in v if not (0 <= num <= 7)]
+        if invalid:
+            raise ValueError(f"Priority value out of range [0..7]: {invalid}")
         return v
 
-    @field_validator("internal_priority_values", mode="after")
-    def validate_at_least_one_list(
-        cls,
-        internal_priority_values: Optional[List[int]],
-        values: dict,  # Contains previously validated fields
-    ) -> Optional[List[int]]:
-        frame_priority_values = values.data.get("frame_priority_values")
-
-        # Check if both are None or empty lists
+    @model_validator(mode="after")
+    def validate_at_least_one_prio_list(self) -> Self:
+        """At least one of frame_priority_values \
+            or internal_priority_values must be set."""
         if (
-            frame_priority_values is None or len(frame_priority_values) == 0
-        ) and (
-            internal_priority_values is None
-            or len(internal_priority_values) == 0
+            not self.frame_priority_values
+            and not self.internal_priority_values
         ):
             raise ValueError(
                 "At least one of frame_priority_values or "
                 "internal_priority_values must be provided and non-empty"
             )
-        return internal_priority_values
+        return self
 
 
 class HtbFilter(FrameFilter):
@@ -614,7 +557,7 @@ class HtbInstance(FlyncBaseModel):
         if child_class.classid == default:
             if child_class.child_classes:
                 raise ValueError(
-                    f"Default class must be a leaf class in HTB comfig of "
+                    f"Default class must be a leaf class in HTB config of "
                     f"{name} interface in controller{controller_name}"
                 )
             return True

@@ -36,7 +36,7 @@ def test_negative_match_port_not_a_switch_port_tcam(
                 "tcam_rules": [tcam_rule_invalid_match_port],
             }
         )
-    assert "in tcam rule" in str(e.value)
+    assert "TCAM Ports must exist on the Switch." in str(e.value)
 
 
 def test_negative_action_port_not_a_switch_port_tcam(
@@ -52,7 +52,7 @@ def test_negative_action_port_not_a_switch_port_tcam(
                 "tcam_rules": [tcam_rule_invalid_action_port],
             }
         )
-    assert "in tcam rule" in str(e.value)
+    assert "TCAM Ports must exist on the Switch." in str(e.value)
 
 
 def test_negative_two_rules_having_same_name(

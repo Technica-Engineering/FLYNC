@@ -1,5 +1,5 @@
 import logging
-from typing import Annotated, ClassVar, Dict, List, Literal, Optional
+from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Self
 
 from pydantic import (
     Field,
@@ -111,32 +111,10 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     def copy_mdi_config_to_switch(self, mdi_config):
         self._mdi_config = mdi_config
 
-    @model_validator(mode="before")
-    @classmethod
-    def validate_macsec_config(cls, value):
-        if "macsec_config" in value and value["macsec_config"] is not None:
-            if (
-                not value["macsec_config"]["mka_enabled"]
-                and value["macsec_config"]["macsec_mode"] != "disabled"
-            ):
-                raise ValueError(
-                    f" If MKA enabled is false, macsec mode should be "
-                    f"disabled.{value['name']}"
-                )
-            if (
-                value["macsec_config"]["life_time"]
-                < value["macsec_config"]["hello_time"]
-            ):
-                raise ValueError(
-                    f" Life time should be greater than hello time. "
-                    f"{value['name']}"
-                )
-        return value
-
     @model_validator(mode="after")
     def validate_traffic_classes(self):
         if self.mii_config and self.traffic_classes:
-            common_validators.validate_traffic_classes(
+            common_validators.validate_cbs_idleslopes_fit_portspeed(
                 self.traffic_classes,
                 self.mii_config.speed,
             )
@@ -177,7 +155,6 @@ class SwitchPort(FlyncBaseModel, UniqueName):
                     return connection.root._ecu_port
                 else:
                     continue
-        # TODO can an interface be there without being connected to anything?
         return None
 
     def get_switch(self, flync):
@@ -360,6 +337,9 @@ class TcamRule(FlyncBaseModel):
     name : str
         Name for the description of the TCAM rule.
 
+    id : StrictInt
+        Unique TCAM rule ID.
+
     match_filter : :class:`~flync.model.flync_4_tsn.qos.FrameFilter`
         Packet-matching filter used to decide whether the rule applies.
 
@@ -383,44 +363,30 @@ class TcamRule(FlyncBaseModel):
     ] = Field()
 
     @model_validator(mode="after")
-    def validate(self):
-        # Check if the lists of ports having drop,
-        # force_egress or mirror are mutually exclusive.
-        drop_ports = []
-        force_egress_ports = []
-        mirror_ports = []
+    def validate_exclusive_drop_force_mirror(self):
+        all_ports = []
         for action in self.action:
-            if action.type == "drop":
-                drop_ports = action.ports
-            if action.type == "force_egress":
-                force_egress_ports = action.ports
-            if action.type == "mirror":
-                mirror_ports = action.ports
-        all_ports = drop_ports + force_egress_ports + mirror_ports
+            if action.type in ["drop", "force_egress", "mirror"]:
+                all_ports += action.ports
 
         if len(all_ports) != len(set(all_ports)):
             raise ValueError(
-                f"list of ports having actions drop, force_egress and mirror "
-                f"are not mutually exclusive for tcam rule "
-                f"with name {self.name} and id {self.id}"
+                "A TCAM Rule can either drop OR force egress OR ",
+                "mirror on one port.",
             )
+        return self
 
-        # Check if the lists of ports where vlans are overwritten and
-        # removed are mutually exclusive
-        remove_vlan_ports = []
-        vlan_overwrite_ports = []
+    @model_validator(mode="after")
+    def validate_exclusive_vlan_action(self):
+        all_ports = []
         for action in self.action:
-            if action.type == "remove_vlan":
-                remove_vlan_ports = action.ports
-            if action.type == "vlan_overwrite":
-                vlan_overwrite_ports = action.ports
-        all_ports = remove_vlan_ports + vlan_overwrite_ports
+            if action.type in ["remove_vlan", "vlan_overwrite"]:
+                all_ports += action.ports
 
         if len(all_ports) != len(set(all_ports)):
             raise ValueError(
-                f"list of ports where vlans are overwritten and vlans are "
-                f"removed are not mutually exclusive for tcam rule "
-                f"with name {self.name} and id {self.id}"
+                "A TCAM Rule can either remove OR ",
+                "overwrite a vlan on one port.",
             )
         return self
 
@@ -466,16 +432,15 @@ class Switch(FlyncBaseModel, UniqueName):
     meta: SwitchMetadata = Field()
 
     @model_validator(mode="after")
-    def validate(self):
+    def validate_ipv_mapping(self) -> Self:
         """
-        Validate the QOS services defined on the switch port.
+        Check if internal priority value of traffic classes
+        is defined in ingress streams
         """
         for port in self.ports:
             if port.traffic_classes:
                 for tr in port.traffic_classes:
 
-                    # Check if internal priority value of traffic classes
-                    # is defined in ingress streams
                     if tr.internal_priority_values:
                         for iv in tr.internal_priority_values:
                             found_stream = False
@@ -490,8 +455,22 @@ class Switch(FlyncBaseModel, UniqueName):
                                     f"internal priority values {iv}. "
                                     f"Traffic class {tr.name}"
                                 )
-                    # Check if the shaper is ATS, the instance is defined
-                    # on some port on ingress
+        return self
+
+    @model_validator(mode="after")
+    def validate_ats_instances(self) -> Self:
+        """Check if the shaper is ATS, the instance is defined
+        # on some port on ingress
+
+        Raises:
+            ValueError: No ATS Instance found for traffic class
+
+        Returns:
+            _type_: Self
+        """
+        for port in self.ports:
+            if port.traffic_classes:
+                for tr in port.traffic_classes:
                     if (
                         tr.selection_mechanisms
                         and tr.selection_mechanisms.type == "ats"
@@ -508,93 +487,34 @@ class Switch(FlyncBaseModel, UniqueName):
                                 f"{tr.name}"
                             )
 
-        # Verify frame filters in streams are valid.
-        for port in self.ports:
-            if port.ingress_streams:
-                for ing in port.ingress_streams:
-                    for str in ing.stream_identification:
-                        if (
-                            str.src_mac is None
-                            and str.dst_mac is None
-                            and str.vlan_tagged is None
-                            and str.vlanid is None
-                            and str.pcp is None
-                            and str.src_ipv4 is None
-                            and str.src_ipv6 is None
-                            and str.dst_ipv4 is None
-                            and str.dst_ipv6 is None
-                            and str.protocol is None
-                            and str.src_port is None
-                            and str.dst_port is None
-                        ):
-                            raise ValueError(
-                                f"At least one of the field in Frame filter "
-                                f"should be present. "
-                                f"Stream {ing.name} Port {port.name}"
-                            )
-                        # if not str.protocol and  str.src_port:
-                        #     raise ValueError(f"if source port is set,
-                        #     then protocol should also be set.Stream
-                        #     {ing.name} Port {port.name}")
-                        # if not str.protocol and  str.dst_port:
-                        #     raise ValueError(f"if destination port is set,
-                        #     then protocol should also be set.Stream
-                        #     {ing.name} Port {port.name}")
+        return self
 
-                    # Verify that the policer configuration is valid
-                    if ing.policer:
-                        if ing.policer.cbs < ing.max_sdu_size:
-                            raise ValueError(
-                                f" CBS should be greater than max frame size. "
-                                f"Ingress stream {ing.name}"
-                            )
-                        if (
-                            ing.policer.type == "single_rate_three_color"
-                            or ing.policer.type == "double_rate_three_color"
-                        ):
-                            if ing.policer.ebs < ing.max_sdu_size:
-                                raise ValueError(
-                                    f" EBS should be greater than max frame "
-                                    f"size. Ingress stream {ing.name}"
-                                )
-                            if ing.policer.ebs < ing.policer.cbs:
-                                raise ValueError(
-                                    f" EBS should be greater than CBS. "
-                                    f"Ingress stream {ing.name}"
-                                )
+    @model_validator(mode="after")
+    def validate_ports_in_tcam_exist(self):
+        if not self.tcam_rules:
+            return self
+        switch_port_names = [port.name for port in self.ports]
+        tcam_ports = []
+        for tcam_rule in self.tcam_rules:
+            tcam_ports += tcam_rule.match_ports
+            for action in tcam_rule.action:
+                tcam_ports += action.ports
 
-        # TCAM validaton rules
-        # Check if each port in match_ports/action lists exist on the switch.
-        switch_ports = []
-        for port in self.ports:
-            switch_ports.append(port.name)
-        if self.tcam_rules is not None:
-            for tcam_rule in self.tcam_rules:
-                if tcam_rule is not None:
-                    port_list = []
-                    port_list = tcam_rule.match_ports
-                    for port in port_list:
-                        if port not in switch_ports:
-                            raise ValueError(
-                                f"{port} in tcam rule with "
-                                f"name {tcam_rule.name} does not exist "
-                                f"on the switch {self.name}"
-                            )
-                    for action in tcam_rule.action:
-                        port_list = []
-                        port_list = action.ports
-                        for port in port_list:
-                            if port not in switch_ports:
-                                raise ValueError(
-                                    f"{port} in tcam rule "
-                                    f"action {action.type} "
-                                    f"with name {tcam_rule.name} "
-                                    f"does not exist on the switch {self.name}"
-                                )
+        common_validators.validate_elements_in(
+            tcam_ports,
+            switch_port_names,
+            "TCAM Ports must exist on the Switch.",
+        )
+        return self
 
+    @model_validator(mode="after")
+    def validate_tcam_ids_unique(self):
         ids = [tcam.id for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(ids, "tcam_rules (id)")
+        return self
 
+    @model_validator(mode="after")
+    def validate_tcam_name_unique(self):
         names = [tcam.name for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(
             names, "tcam_rules (name)"

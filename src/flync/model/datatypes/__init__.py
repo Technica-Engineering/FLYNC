@@ -23,7 +23,11 @@ from .struct import Struct
 from .union import Union
 from .bitfield import Bitfield
 from .ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
-from .macaddress import MacAddressEntry
+from .macaddress import (
+    MacAddressEntry,
+    UnicastMacAddressEntry,
+    MulticastMacAddressEntry,
+)
 from .value_range import ValueRange
 
 SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
@@ -77,5 +81,7 @@ __all__ = [
     "Ipv4AddressEntry",
     "Ipv6AddressEntry",
     "MacAddressEntry",
+    "UnicastMacAddressEntry",
+    "MulticastMacAddressEntry",
     "ValueRange",
 ]
