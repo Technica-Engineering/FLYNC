@@ -94,7 +94,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
     _type: Literal["switch_port"] = PrivateAttr()
     name: str = Field()
-    silicon_port_no: int = Field()
+    silicon_port_no: int = Field(ge=0)
     default_vlan_id: int = Field(..., ge=0, le=4095)
     mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = Field(
         default=None, discriminator="type"
@@ -430,6 +430,17 @@ class Switch(FlyncBaseModel, UniqueName):
     vlans: List[VlanEntry] = Field()
     host_controller: Optional[ControllerInterface] = Field(default=None)
     meta: SwitchMetadata = Field()
+
+    @model_validator(mode="after")
+    def validate_unique_port_number(self):
+        silicon_port_numbers = []
+        for port in self.ports:
+            silicon_port_numbers.append(port.silicon_port_no)
+        common_validators.validate_list_items_unique(
+            silicon_port_numbers,
+            "Switch Ports (silicon_port_number)",
+        )
+        return self
 
     @model_validator(mode="after")
     def validate_ipv_mapping(self) -> Self:

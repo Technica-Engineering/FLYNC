@@ -43,7 +43,7 @@ def test_ecu_parsing_from_dicts(metadata_entry, ecu_port: EcuPort, MII_entry):
                         default_vlan_id=1,
                         mii_config=Mii(mode="mac"),
                     ),
-                    dict(name="c", silicon_port_no=1, default_vlan_id=1),
+                    dict(name="c", silicon_port_no=2, default_vlan_id=1),
                 ],
                 vlans=[
                     VlanEntry(

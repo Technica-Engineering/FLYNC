@@ -226,9 +226,20 @@ def virtual_controller_interface(ipv4_addressendpoint, ipv6_address_endpoint):
 @pytest.fixture(scope="session")
 def switch_port():
     switch_port = SwitchPort(
-        name="valid_switch_port", default_vlan_id=1, silicon_port_no=-1
+        name="valid_switch_port", default_vlan_id=1, silicon_port_no=1
     )
     yield switch_port
+
+
+@pytest.fixture(scope="session")
+def switch_host_controller_example(virtual_controller_interface):
+    host_ctrl = {
+        "name": "iface1",
+        "mac_address": "10:10:10:22:22:22",
+        "virtual_interfaces": [virtual_controller_interface],
+    }
+
+    yield host_ctrl
 
 
 @pytest.fixture(scope="session")
