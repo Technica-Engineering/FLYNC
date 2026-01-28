@@ -306,9 +306,9 @@ class FrameFilter(FlyncBaseModel):
     )
     vlan_tagged: Optional[bool] = Field(default=None)
     vlanid: Optional[int | ValueRange | List[int | ValueRange]] = Field(
-        default=None, ge=0, le=4095
+        default=None
     )
-    pcp: Optional[int | List[int]] = Field(default=None, ge=0, le=7)
+    pcp: Optional[int | List[int]] = Field(default=None)
     src_ipv4: Optional[
         Ipv4AddressEntry | IPv4Address | List[Ipv4AddressEntry | IPv4Address]
     ] = Field(default=None)
@@ -328,6 +328,47 @@ class FrameFilter(FlyncBaseModel):
     dst_port: Optional[int | ValueRange | List[int | ValueRange]] = Field(
         default=None
     )
+
+    @staticmethod
+    def vlan_validator(value):
+        if value < 0 or value > 4095:
+            raise ValueError(
+                "vlan id must be greater than or equal to 0 "
+                "and less than or equal to 4095"
+            )
+
+    @staticmethod
+    def pcp_validator(value):
+        if value < 0 or value > 7:
+            raise ValueError(
+                "pcp value must be greater than or equal to 0 "
+                "and less than or equal to 7"
+            )
+
+    @field_validator("vlanid", mode="after")
+    @classmethod
+    def validate_vlanids(cls, value):
+        if isinstance(value, int):
+            cls.vlan_validator(value)
+        elif isinstance(value, ValueRange):
+            cls.vlan_validator(value.from_value)
+            cls.vlan_validator(value.to_value)
+        elif isinstance(value, list):
+            for v in value:
+                if isinstance(v, int):
+                    cls.vlan_validator(v)
+                if isinstance(v, ValueRange):
+                    cls.vlan_validator(v.from_value)
+                    cls.vlan_validator(v.to_value)
+
+    @field_validator("pcp", mode="after")
+    @classmethod
+    def validate_pcps(cls, value):
+        if isinstance(value, int):
+            cls.pcp_validator(value)
+        if isinstance(value, list):
+            for v in value:
+                cls.pcp_validator(v)
 
     @field_validator("src_mac", "dst_mac", mode="after")
     @classmethod
