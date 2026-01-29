@@ -1,6 +1,11 @@
 name: channel_2
 description: "Speed CAN Bus"
 protocol:
+  meta:
+    author: "Dev"
+    compatible_flync_version: 
+      version_schema: semver
+      version: 1.0.0
   name: can_bus_2
   type: can
   description: "speed bus of can"

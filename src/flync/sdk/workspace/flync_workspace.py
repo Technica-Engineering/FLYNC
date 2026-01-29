@@ -259,6 +259,7 @@ class FlyncWorkspace:
                         item_info,
                         item_dir,
                     )
+                    list_item_value.append(item_info[field_name])
                 else:
                     list_item_value.append(
                         self.__load_from_path(sub_item_path, list_element_type)

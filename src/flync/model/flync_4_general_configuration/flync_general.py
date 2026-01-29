@@ -75,14 +75,21 @@ class FlyncGeneralConfig(FlyncBaseModel):
         ),
     ] = Field(default=None)
 
-    pdus: List[
-        Union[
-            StandardPdu,
-            E2EPdu,
-            SecuredPdu,
-            MultiplexedPdu,
-            ContainerPdu,
-        ]
+    pdus: Annotated[
+        List[
+            Union[
+                StandardPdu,
+                E2EPdu,
+                SecuredPdu,
+                MultiplexedPdu,
+                ContainerPdu,
+            ]
+        ],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="channels/pdus",
+        ),
     ] = Field(default=[])
     channels: Annotated[
         Optional[List[Channel]],

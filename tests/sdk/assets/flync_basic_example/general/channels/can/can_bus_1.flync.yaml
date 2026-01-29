@@ -1,6 +1,12 @@
+
 name: channel_1
 description: "Temperature CAN Bus"
 protocol:
+  meta:
+    author: "Dev"
+    compatible_flync_version: 
+      version_schema: semver
+      version: 1.0.0
   name: can_bus_1
   type: can
   description: "temperature bus of can"
