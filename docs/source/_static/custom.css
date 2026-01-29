@@ -53,6 +53,7 @@ div[style*="overflow-x"] img {
   }
 
   .content {
+    font-family: "Inter";
     width: 65% !important;           /* Use 75% of full page width */
     max-width: 80rem !important;      /* Remove default width limit */
     margin-left: 1rem !important;    /* Keep a fixed left margin */
@@ -62,6 +63,9 @@ div[style*="overflow-x"] img {
 /* Optional: reduce the width of the sidebar */
 .sidebar-drawer, .sidebar {
     max-width: 18rem;
+}
+.sidebar-container {
+    font-family: "Inter", monospace;
 }
 
 /* Hide second and third level TOC entries in the right sidebar */

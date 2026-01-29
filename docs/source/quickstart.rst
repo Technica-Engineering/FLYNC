@@ -1,132 +1,49 @@
 .. _quickstart:
 
-	
-
 ######################
 Quickstart to FLYNC
 ######################
 
-************
-First Steps
-************
-
-Welcome to ``flync``, a Python package for modeling automotive configurations using layered, strongly-typed data models built with pydantic.
-
-This quickstart guide helps you get you started in the library, explore the basic structure, and run your first commands.
+This guide helps you get up and running with **FLYNC** quickly. In just a few steps, you will install the main packages, create your first configuration model, and validate it using the FLYNC SDK.
 
 .. warning:: If you haven't set up your environment yet, head over to the :doc:`installation`  first.
 
+----------
 
-Verify Installation
+Where to Find FLYNC
 -------------------
-After installing the package, you should be able to access the ``flync`` CLI from your terminal.
 
-.. code-block:: bash
+FLYNC is distributed as an open-source project and can be accessed via its official repository and package distribution channels.
 
-   flync --help
+This public project contains the latest:
 
-You should see:
+- **FLYNC configuration models**.
+- **FLYNC SDK**
+- **Documentation and reference materials**
 
-.. code-block:: none
+For more information about the project, refer to #here URL
 
-    Usage: flync [OPTIONS] COMMAND [ARGS]...                                                                                                                                       
-                                                                                                                                                                                
-    FLYNC CLI tool for generation of configuration templates and configuration validation.
+----------
 
-    ╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-    │ --install-completion          Install completion for the current shell.                                            │
-    │ --show-completion             Show completion for the current shell, to copy it or customize the installation.     │
-    │ --help                        Show this message and exit.                                                          │
-    ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Installation
+------------
 
-    ╭─ Commands ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-    │ validate-ecu        Validate a single ECU configuration from its directory.                                        │
-    │ validate-topology   Validate the system topology configuration.                                                    │
-    │ validate-all        Validate all ECUs, topology, service interfaces, and metadata in the configuration directory.  │
-    │ list-ecus           List all ECUs in the configuration directory.                                                  │
-    │ generate-template   Generate a sample YAML template for an entity.                                                 │
-    │ generate-ecu        Generate a sample ECU configuration directory                                                  │
-    ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+To install **FLYNC** and its **SDK**, follow the standard installation procedure for your environment.
 
-.. tip::
+.. note:: For detailed platform-specific instructions, dependency information, and advanced setup options, please refer to the :doc:`Installation Guide <installation>`.
 
-   Use the following command to verify the installed version:
-
-   .. code-block:: bash
-
-      flync --version
-
-You are now ready to start playing around with the tool!
-
-    
-Understand the Project Layout 
-******************************
-
-To understand the project layout browse the :doc:`flync_reference`.
-
-
-Create your First FLYNC Configuration
--------------------------------------
-
-Let's create some configurations with the FLYNC CLI to get in touch with the format.
-
-You can check the different templates we can create with the following command:
-
-.. code-block:: bash
-
-   flync generate-template --help
-
-Output:
-
-.. code-block:: none
-
-   Usage: flync generate-template [OPTIONS] ENTITY                                                                                                                          
-                                                                                                                                                                          
-   Generate a sample YAML template for an entity.
-
-   ╭─ Arguments ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   │ *    entity      TEXT  Entity to generate template for (controller, ecu_ports, switch, internal_topology, someip_deployment, system_topology, someip) [default: None]  │
-   │                        [required]                                                                                                                                      │
-   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-   ╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   │ --output  -o      TEXT  Output file path [default: exports/generated_templates/template.yaml]                                                                          │
-   │ --help                  Show this message and exit.                                                                                                                    │
-   ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-
-Add the entity that you want to create after the command:
-
-.. code-block:: bash
-
-   flync generate-template controller -o <output_directory>
-
-
-A template for a controller will be created. You just need to fill in the generated file with the configuration that you need.
-
-To create an ECU object directory with the minimal amount of configuration files needed, run:
-
-.. code-block:: bash
-
-   flync generate-ecu <ecu_name> -o <output_directory>
-
-
-.. warning::
-
-   Make sure the YAML file matches the expected structure of the `ECU` model. Otherwise, validation will fail.
-
-
-To validate an existing FLYNC configuration file/system, try out the following commands:
-
-.. code-block:: bash
-
-   flync validate-ecu <ecu_name> --config-dir <configuration_dir>
-   flync validate-topology --config-dir <configuration_dir>
-   flync validate-all --config-dir <configuration_dir>
+------------
 
 Next Steps
 ----------
 
-Now that you've seen FLYNC in action, here's where to go next:
+Now that you have created and validated your first configuration, you can explore more advanced topics:
 
-- :doc:`language_reference` - Dive into each layer of the model.
-- :doc:`examples` - Learn how to define your own ECUs, services, and topology configs.
-- :doc:`flync_reference/model_reference` - model reference, auto-generated from Pydantic classes.
+- :doc:`Examples <examples>` — Realistic configuration samples for common SDV scenarios  
+- :doc:`FLYNC Reference <flync_reference>` — Complete language and model specification  
+
+These resources will help you model more complex architectures, services, and communication patterns.
+
+-------
+
+You are now ready to start building **Configuration-as-Code workflows** with FLYNC.

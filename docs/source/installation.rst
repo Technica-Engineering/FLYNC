@@ -3,123 +3,169 @@
 Installation Guide
 ==================
 
-Welcome to the installation guide for the ``flync`` package! This document will walk you through the steps to get started, whether you're a user or developer.
+This guide explains how to install **FLYNC** and its SDK in different environments.  
+FLYNC is a Python-based tool distributed as a package and built using **Poetry**.
 
-.. note::
+-------
 
-   This package requires **Python 3.11 or higher**.
+Prerequisites
+-------------
 
-----
+Before installing FLYNC, ensure your system meets the following requirements.
 
-------------------
-Basic Installation
-------------------
+System Requirements
+''''''''''''''''''''''
 
-To install the latest release of ``flync``, simply run:
+- **Python** – 3.11 or newer
 
-.. code-block:: bash
-
-   pip install .
-
-.. hint::
-
-   Make sure you're in the root directory of the project (where ``pyproject.toml`` is located) before running this command.
-
-This will install:
-
-- The `flync` package itself
-- All runtime dependencies (e.g., ``click``, ``pydantic``, ``jinja2``, etc.)
-
-.. attention::
-
-   The package depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
-
-----
-
-------------------------
-Development Installation 
-------------------------
-
-If you want to contribute to ``flync`` or run the test suite, use the **editable install** mode with extras:
+Check your Python version:
 
 .. code-block:: bash
 
-   pip install -e ".[test,docs]"
+   python --version
 
-.. tip::
+.. hint:: If Python 3.11+ is not installed, download it from the official Python website or use your system package manager.
 
-   The ``-e`` flag ("editable") allows changes to your local source code to reflect immediately in your environment without reinstallation.
+Recommended Tools
+''''''''''''''''''''
 
-This command will install:
+While not strictly required for end users, the following tools are recommended:
 
-- The main package
-- All test dependencies (pytest, coverage, etc.)
-- All documentation tools (Sphinx, themes, plugins, etc.)
+- **Git** – for cloning the repository and version control
+- **Poetry** – for managing dependencies and development environments
 
-.. warning::
-
-   If you're using **zsh** or **fish**, remember to quote the extras like this: ``"flync[test,docs]"``. Otherwise, the shell may misinterpret the brackets!
-
-----
-
-----------------------
-Building Documentation
-----------------------
-
-To build the Sphinx documentation locally:
+Install Poetry (if not already installed) and verify installation:
 
 .. code-block:: bash
 
-   cd docs/
+   poetry --version
+
+--------------
+
+Installation Options
+--------------------
+
+FLYNC can be installed in different ways depending on whether you are a user, contributor, or documentation builder. 
+
+All installation methods use **Poetry** as the dependency and environment manager.
+
+
+.. warning:: The FLYNC model depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
+
+
+
+Option 1 — Standard Installation (Recommended for Most Users)
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+**Use this if:** You want to use the FLYNC SDK to create and validate configurations.
+
+**What it installs:** Core FLYNC library and all required runtime dependencies.
+
+Clone the repository:
+
+.. code-block:: bash
+
+   git clone https://public_repo.git
+   cd flync-library
+
+Install dependencies using Poetry:
+
+.. code-block:: bash
+
+   poetry install --only main
+
+
+.. hint:: It is recommended to install the FLYNC dependencies within a virtual environment.
+
+.. attention:: Make sure you're in the root directory of the project (where ``pyproject.toml`` is located) before running the installation command.
+
+Verify the installation:
+
+.. code-block:: bash
+
+   poetry show
+
+If successful, you should see the list of FLYNC runtime dependencies with their installed version.
+
+-------
+
+Option 2 — Full Developer Installation
+''''''''''''''''''''''''''''''''''''''''''''
+
+**Use this if:** You plan to contribute to FLYNC, modify the SDK, or run tests and linters.
+
+**What it installs:** Runtime + development + testing + documentation + static analysis tools.
+
+.. code-block:: bash
+
+   git clone https://public_repo.git
+   cd flync-library
+   poetry install --with dev,test,docs,static-analysis
+
+Optional but recommended:
+
+.. code-block:: bash
+
+   poetry run pre-commit install
+
+------
+
+Option 3 — Documentation-Only Environment
+''''''''''''''''''''''''''''''''''''''''''''
+
+**Use this if:** You only want to build or edit the documentation.
+
+**What it installs:** FLYNC + Sphinx + themes + diagram and documentation tooling.
+
+.. code-block:: bash
+
+   git clone https://git.technica-engineering.net/flync/flync-library.git
+   cd flync-library
+   poetry install --with docs
+
+Build docs — Linux users:
+
+.. code-block:: bash
+
+   cd docs
    make html
 
-The generated site will be in ``_build/html`` — open ``index.html`` in your browser to view it.
-
-.. note::
-
-   If you installed the ``sphinx-autobuild`` extra, you can serve the docs locally with live reload using:
-
-   .. code-block:: bash
-
-      make livehtml
-
-----
-
----------------
-Running the CLI
----------------
-
-The package includes a CLI script: ``flync``
-
-Once installed, you can run:
+Build docs — Windows users:
 
 .. code-block:: bash
 
-   flync --help
+   cd docs
+   .\make.bat html
 
-This will invoke the CLI defined at:
+-------
 
-``src/flync_cli.py``
+Option 4 — Testing Environment
+''''''''''''''''''''''''''''''''''''''''''''
 
-.. hint::
+**Use this if:** You only want to run the test suite.
 
-   Use this entrypoint to chain commands, set up tooling, or build integrations.
+**What it installs:** FLYNC + pytest + coverage tools.
 
-----
+.. code-block:: bash
 
---------------------
+   git clone https://git.technica-engineering.net/flync/flync-library.git
+   cd flync-library
+   poetry install --with test
+
+Run tests:
+
+.. code-block:: bash
+
+   pytest
+
+--------
+
 Python Compatibility 
 --------------------
 
 .. important::
 
    ``flync`` requires **Python 3.11+** due to newer typing features and package requirements.
-
-Check your version with:
-
-.. code-block:: bash
-
-   python --version
 
 If you have multiple Python versions, use ``python3.11`` or create a virtual environment with:
 
@@ -129,7 +175,6 @@ If you have multiple Python versions, use ``python3.11`` or create a virtual env
 
    python3.11 -m venv .venv
    source .venv/bin/activate
-   pip install -e ".[test,docs]"
 
 **For Windows**
 
@@ -137,55 +182,7 @@ If you have multiple Python versions, use ``python3.11`` or create a virtual env
 
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
-   pip install -e ".[test,docs]"
 
-----
-
----------------
-Optional Extras
----------------
-
-The following extras are available:
-
-- ``docs`` — all tools needed for documentation and diagrams.
-- ``test`` — pytest, coverage, and related testing tools.
-
-.. note::
-
-   Extras can be combined as: ``pip install -e ".[test,docs]"``
-
-----
-
--------
-Summary
--------
-
-**For users:**
-
-.. code-block:: bash
-
-   pip install .
-
-**For developers:**
-
-.. code-block:: bash
-
-   pip install -e ".[test,docs]"
-
-**Build docs:**
-
-.. code-block:: bash
-
-   cd docs/
-   make html
-
-**Run the CLI:**
-
-.. code-block:: bash
-
-   flync --help
-
----
 
 Happy coding! For issues, contributions, or questions, reach out to the authors listed in the project metadata.
 

@@ -3,9 +3,6 @@
 License
 =======
 
-Overview
---------
-
 The FLYNC project, developed by Technica Engieering GmbH, is licensed under the **GNU General Public License version 2 (GPLv2)**. This open-source license ensures that the software remains free to use, modify, and distribute, provided all derivative works are also licensed under GPLv2.
 
 License Details
@@ -23,6 +20,8 @@ The full text of the GNU General Public License version 2 is included in the ``L
 
 The full GPLv2 license text can be found at: `<https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>`_.
 
+-------------
+
 Contributing Under GPLv2
 -----------------------
 
@@ -31,7 +30,4 @@ All contributions to the FLYNC project must be licensed under GPLv2. By submitti
 .. note::
    Ensure you understand the implications of the GPLv2 license before contributing. All derivative works must also be licensed under GPLv2.
 
-Contact
--------
-
-.. include:: contact.rst
+---------------

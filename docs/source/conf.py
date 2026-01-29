@@ -7,9 +7,9 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "FLYNC"
-copyright = "2025, Iago Alvarez"
+copyright = "2026, Iago Alvarez"
 author = "Iago Alvarez"
-release = "0.1"
+release = "1.0.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -36,17 +36,30 @@ python_use_unqualified_type_names = (
 # -- Options for HTML output -------------------------------------------------
 
 add_module_names = False  # Omit module names in class signatures (optional)
+html_static_path = ["_static"]
 html_theme = "furo"
 html_theme_options = {
+    "light_logo": "images/flync_light_mode.svg",
+    "dark_logo": "images/flync_dark_mode.svg",
     "sidebar_hide_name": True,
+    "dark_css_variables": {
+        "font-stack": "Open Sans, Helvetica, Arial, sans-serif",
+        "font-stack--monospace": "Fira Code, Menlo, monospace",
+        "color-brand-primary": "#8EFFAA",
+        "color-brand-content": "#8EFFAA",
+    },
+    "light_css_variables": {
+        "font-stack": "Open Sans, Helvetica, Arial, sans-serif",
+        "font-stack--monospace": "Fira Code, Menlo, monospace",
+        "color-brand-primary": "#287C5F",
+        "color-brand-content": "#287C5F",
+    },
 }
-html_logo = (
-    "_static/images/flync_logo.svg"  # Path is relative to the docs source dir
-)
-html_static_path = ["_static"]
 html_title = "FLYNC Documentation"
 html_favicon = "_static/images/flync_logo.svg"  # or favicon.png
-html_css_files = ["custom.css"]
+html_css_files = [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+]
 
 
 # -- Autodoc settings  -------------------------------------------------
