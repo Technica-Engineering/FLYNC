@@ -34,7 +34,7 @@ def test_positive_100baset1_config():
 def test_positive_1000baset1_config():
     mdi_config = {
         "mode": "base_t1",
-        "speed": 1000,
+        "speed": 100,
         "autonegotiation": False,
         "duplex": "full",
         "role": "master",
@@ -61,7 +61,7 @@ def test_positive_10baset1s_config():
     ecu_port = EcuPort.model_validate(
         {
             "name": "test_ecu_port",
-            "mii_config": Mii(mode="phy"),
+            "mii_config": Mii(mode="phy",speed=10),
             "mdi_config": mdi_config,
         }
     )

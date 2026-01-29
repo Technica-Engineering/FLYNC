@@ -194,7 +194,7 @@ class MulticastConfig(FlyncBaseModel):
                             and conn not in new_connected_components
                         ):
                             new_list.append(conn)
-                        all_interfaces = comp.get_other_interfaces(flync)
+                        all_interfaces = comp.get_other_interfaces()
                         for iface in all_interfaces:
                             if (
                                 iface not in connected_components

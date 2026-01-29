@@ -108,6 +108,9 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     def get_mdi_config(self):
         return self._mdi_config
 
+    def get_type(self):
+        return self._type
+
     def copy_mdi_config_to_switch(self, mdi_config):
         self._mdi_config = mdi_config
 
@@ -129,33 +132,34 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         """
         Return the component connected  to the controller interface.
         """
+        comp = None
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
                     connection.root.type
                     == "switch_port_to_controller_interface"
-                    and connection.root.ecu_switch_port_name == self.name
+                    and connection.root.switch_port_name == self.name
                 ):
-                    return connection.root._iface
+                    comp = connection.root._iface
                 elif (
                     connection.root.type == "switch_to_switch_same_ecu"
                     and connection.root.switch2_port_name == self.name
                 ):
-                    return connection.root._ecu_switch_port
+                    comp = connection.root.switch_port
                 elif (
                     connection.root.type == "switch_to_switch_same_ecu"
-                    and connection.root.ecu_switch_port_name == self.name
+                    and connection.root.switch_port_name == self.name
                 ):
-                    return connection.root._switch2_port
+                    comp = connection.root._switch2_port
 
                 elif (
                     connection.root.type == "ecu_port_to_switch_port"
                     and connection.root.switch_port_name == self.name
                 ):
-                    return connection.root._ecu_port
+                    comp = connection.root._ecu_port
                 else:
                     continue
-        return None
+        return comp
 
     def get_switch(self, flync):
 

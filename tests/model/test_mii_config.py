@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 from flync.model.flync_4_ecu.phy import Mii, Rmii, Sgmii, Rgmii, BaseT1, Xfi
-from flync.model.flync_4_ecu.switch import SwitchPort
+from flync.model.flync_4_ecu.switch import SwitchPort,ControllerInterface
 from flync.model.flync_4_ecu.port import EcuPort
 
 # Positive Tests for MII Config in ECU Ports
@@ -67,7 +67,7 @@ def test_positive_sgmii_config_ecu_port():
         {
             "name": "test_ecu_port1",
             "mii_config": mii_config1,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "mdi_config": BaseT1(speed=1000, role="master"),
         }
     )
 
@@ -75,7 +75,7 @@ def test_positive_sgmii_config_ecu_port():
         {
             "name": "test_ecu_port2",
             "mii_config": mii_config2,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "mdi_config": BaseT1(speed=1000, role="master"),
         }
     )
     assert isinstance(ecu_port1.mii_config, Sgmii)
@@ -90,7 +90,7 @@ def test_positive_rgmii_config_ecu_port():
         {
             "name": "test_ecu_port1",
             "mii_config": mii_config1,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "mdi_config": BaseT1(speed=1000, role="master"),
         }
     )
 
@@ -98,34 +98,36 @@ def test_positive_rgmii_config_ecu_port():
         {
             "name": "test_ecu_port2",
             "mii_config": mii_config2,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "mdi_config": BaseT1(speed=1000, role="master"),
         }
     )
     assert isinstance(ecu_port1.mii_config, Rgmii)
     assert isinstance(ecu_port2.mii_config, Rgmii)
 
 
-def test_positive_xfi_config_ecu_port():
+def test_positive_xfi_config_ecu_port(virtual_controller_interface):
     mii_config1 = {"type": "xfi", "mode": "mac", "speed": 10000}
     mii_config2 = {"type": "xfi", "mode": "phy", "speed": 10000}
 
-    ecu_port1 = EcuPort.model_validate(
+    switch_port_1 = SwitchPort.model_validate(
         {
-            "name": "test_ecu_port1",
+            "name": "test_port_1",
             "mii_config": mii_config1,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "default_vlan_id": 1,
+            "silicon_port_no": 2
         }
     )
 
-    ecu_port2 = EcuPort.model_validate(
+    ctrl_iface_1 = ControllerInterface.model_validate(
         {
             "name": "test_ecu_port2",
             "mii_config": mii_config2,
-            "mdi_config": BaseT1(speed=100, role="master"),
+            "mac_address": "10:10:10:22:22:22",
+            "virtual_interfaces": [virtual_controller_interface]
         }
     )
-    assert isinstance(ecu_port1.mii_config, Xfi)
-    assert isinstance(ecu_port2.mii_config, Xfi)
+    assert isinstance(switch_port_1.mii_config, Xfi)
+    assert isinstance(ctrl_iface_1.mii_config, Xfi)
 
 
 # Negative Tests for MII Config in ECU Ports

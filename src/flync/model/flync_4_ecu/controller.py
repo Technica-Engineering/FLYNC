@@ -1,7 +1,13 @@
 import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
 
-from pydantic import Field, PrivateAttr, model_validator, AfterValidator
+from pydantic import (
+    Field,
+    PrivateAttr,
+    model_validator,
+    AfterValidator,
+    field_validator,
+)
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
@@ -146,46 +152,68 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
         self._type = "controller_interface"
         return super().model_post_init(__context)
 
-    @model_validator(mode="before")
-    @classmethod
-    def validate_macsec_config(cls, value):
-        if "macsec_config" in value and value["macsec_config"] is not None:
+    @field_validator("ingress_streams", mode="after")
+    def validate_ingress_streams(cls, value):
+        """
+        Validate the ``ingress_streams`` field of an Interface model.
 
-            if (
-                not value["macsec_config"]["mka_enabled"]
-                and value["macsec_config"]["macsec_mode"] != "disabled"
-            ):
+        The validator checks each ``IngressStream`` object attached to an
+        interface and ensures that no IPv or ATS values are present
+
+        Parameters
+        ----------
+        cls : type
+            The model class on which the validator is defined (automatically
+            supplied by *pydantic*).
+
+        value : list of class:`~flync.flync_4_ecu.ingress_stream.IngressStream`
+
+        Returns
+        -------
+        list
+            A list containing the validated ``IngressStream`` objects.  If an
+            invalid IPv or ATS attribute is detected the function raises a
+            value error.
+        """
+        ingress_streams = value
+        for ingress_stream in ingress_streams:
+            if ingress_stream.ipv is not None:
+
                 raise ValueError(
-                    f"If MKA enabled is false, "
-                    f"macsec mode should be disabled.{value['name']}"
+                    f"Validation Error in Ingress Streams. "
+                    f"Removing config from the interface. "
+                    f"Ingress stream {ingress_stream.name} "
+                    f"at the controller interface "
+                    f"should not have "
+                    f"an ipv value."
                 )
-            if (
-                value["macsec_config"]["life_time"]
-                < value["macsec_config"]["hello_time"]
-            ):
+            if ingress_stream.ats is not None:
                 raise ValueError(
-                    f"Life time should be greater than hello time. "
-                    f"{value['name']}"
+                    f"Validation Error in Ingress Streams. "
+                    f"Removing config from the interface. "
+                    f"Ingress stream {ingress_stream.name} at the "
+                    f"controller interface "
+                    f"should not have an ats value"
                 )
         return value
 
-    def validate_htb(self, controller_name):
-        """
-        Validates the htb config.
+    @model_validator(mode="after")
+    def validate_vlans(self):
 
-        Raises:
-            ValueError: If the config is wrong or inconsistent.
-        """
-        if self.htb is not None:
-            htb = self.htb
-            htb.validate(self.name, controller_name)
+        all_vlans = [vi.vlanid for vi in self.virtual_interfaces]
+        list_label = (
+            f"VLAN IDs of virtual Controller Interface in"
+            f"interface {self.name}"
+        )
+        common_validators.validate_list_items_unique(all_vlans, list_label)
         return self
 
-    def get_controller(self, flync):
+    def get_controller(self):
         """
         Returns the controller that the interface is a part of
         """
-        for ctrl in flync.get_all_controllers():
+
+        for ctrl in Controller.INSTANCES:
             for interface in ctrl.interfaces:
                 if interface.name == self.name:
                     return ctrl
@@ -193,43 +221,47 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
             "Fatal Error: " "The interface is not a part of any controller"
         )
 
+    def get_type(self):
+        return self._type
+
     def get_connected_components(self, flync):
         """
         Return the component connected  to the controller interface.
         """
+        comp = None
         for ecu in flync.ecus:
             for connection in ecu.topology.connections:
                 if (
                     connection.root.type == "ecu_port_to_controller_interface"
                     and connection.root.iface_name == self.name
                 ):
-                    return connection.root._ecu_port
+                    comp = connection.root._ecu_port
                 elif (
                     connection.root.type
                     == "switch_port_to_controller_interface"
                     and connection.root.iface_name == self.name
                 ):
-                    return connection.root._ecu_switch_port
+                    comp = connection.root.switch_port
                 elif (
                     connection.root.type
                     == "controller_interface_to_controller_interface"
                     and connection.root.ecu_iface1_name == self.name
                 ):
-                    return connection.root._ecu_iface2
+                    comp = connection.root._ecu_iface2
                 elif (
                     connection.root.type
                     == "controller_interface_to_controller_interface"
                     and connection.root.ecu_iface2_name == self.name
                 ):
-                    return connection.root._ecu_iface1
+                    comp = connection.root._ecu_iface1
                 else:
                     continue
         # TODO can an interface be there without being connected to anything?
-        return None
+        return comp
 
-    def get_other_interfaces(self, flync):
+    def get_other_interfaces(self):
 
-        for controller in flync.get_all_controllers():
+        for controller in Controller._INSTANCES:
             for interface in controller.interfaces:
                 if interface.name == self.name:
                     return controller.interfaces
@@ -262,7 +294,7 @@ class Controller(FlyncBaseModel, UniqueName):
         Uses `type` as a discriminator for correct parsing.
     """
 
-    INSTANCES: ClassVar[List["Controller"]] = []
+    _INSTANCES: ClassVar[List["Controller"]] = []
     meta: EmbeddedMetadata = Field()
     type: Literal["Controller"] = "Controller"
     name: str
@@ -277,7 +309,7 @@ class Controller(FlyncBaseModel, UniqueName):
     ] = Field(default=None)
 
     def model_post_init(self, __context):
-        self.INSTANCES.append(self)
+        self._INSTANCES.append(self)
         return super().model_post_init(__context)
 
     def get_all_ips(self):
@@ -287,54 +319,6 @@ class Controller(FlyncBaseModel, UniqueName):
                 for address in vi.addresses:
                     all_ips.append(address.address)
         return all_ips
-
-    @model_validator(mode="after")
-    def validate_vlans(self):
-        if self.interfaces is not None:
-            for interface in self.interfaces:
-                all_vlans = []
-                for virtual_interface in interface.virtual_interfaces:
-                    if virtual_interface.vlanid in all_vlans:
-                        raise ValueError(
-                            f"VLAN with ID {virtual_interface.vlanid} "
-                            f"already exists"
-                        )
-                    all_vlans.append(virtual_interface.vlanid)
-        return self
-
-    @model_validator(mode="after")
-    def validate_htb(self):
-        """
-        validate the htb config for each interfaces
-        """
-        for iface in self.interfaces:
-            iface.validate_htb(self.name)
-        return self
-
-    @model_validator(mode="after")
-    def validate_ingress_streams(self):
-        if self.interfaces is not None:
-            for interface in self.interfaces:
-                for ingress_stream in interface.ingress_streams:
-                    if ingress_stream is not None:
-                        if hasattr(ingress_stream, "ipv"):
-                            value = getattr(ingress_stream, "ipv")
-                            if value is not None:
-                                raise ValueError(
-                                    f"ingress stream {ingress_stream.name} "
-                                    f"at the controller interface "
-                                    f"{interface.name} should not have "
-                                    f"an ipv value."
-                                )
-                        if hasattr(ingress_stream, "ats"):
-                            value = getattr(ingress_stream, "ipv")
-                            if value is not None:
-                                raise ValueError(
-                                    f"ingress stream {ingress_stream} at the "
-                                    f"controller interface {interface.name} "
-                                    f"should not have an ats value"
-                                )
-        return self
 
     @classmethod
     def load_from_folder(cls, controller_file_path):

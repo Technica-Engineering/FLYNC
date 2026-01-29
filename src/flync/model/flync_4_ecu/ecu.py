@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 from typing import List, Optional
 
-from pydantic import ValidationError, Field, model_validator
+from pydantic import Field, model_validator
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import FlyncBaseModel, UniqueName
@@ -79,13 +79,108 @@ class Ecu(FlyncBaseModel, UniqueName):
         """
         allows the children attributes to access ._ecu
         """
+
         [setattr(p, "_ecu", self) for p in self.ports]
-        [c.root.validate(self) for c in self.topology.connections]
+        [setattr(c, "_ecu", self) for c in self.topology.connections]
         return self
+
+    @classmethod
+    def load_ports(cls, ecu_ports_path, ecu_path):
+        try:
+            ecu_ports = EcuPort.load_from_folder(ecu_ports_path)
+        except ValueError as e:
+            raise ValueError(
+                f"{color.YELLOW.value} Validation error in ECU Ports of "
+                f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
+                f"{color.RESET.value}"
+            )
+        return ecu_ports
+
+    @classmethod
+    def load_switches(cls, switches_path):
+        yaml_files = utils.get_yaml_paths(switches_path)
+        switches = []
+        if yaml_files:
+            for f in yaml_files:
+                try:
+                    switches.append(Switch.load_from_folder(f))
+                except ValueError as e:
+                    raise ValueError(
+                        f"{color.YELLOW.value} "
+                        f"Validation error in Switches of {Path(f).name}. "
+                        f"Cannot Parse the ECU further: {e} "
+                        f"{color.RESET.value}"
+                    )
+        return switches
+
+    @classmethod
+    def load_controllers(cls, controllers_path, ecu_path):
+        yaml_files = utils.get_yaml_paths(controllers_path)
+        controllers = []
+        if yaml_files:
+            for f in yaml_files:
+                try:
+                    controllers.append(Controller.load_from_folder(f))
+                except ValueError as e:
+                    raise ValueError(
+                        f"{color.YELLOW.value} "
+                        f"Validation error in Controller {Path(f).name} "
+                        f"of {ecu_path.name}. "
+                        f"Cannot Parse the ECU further: {e} "
+                        f"{color.RESET.value}"
+                    )
+        return controllers
+
+    @classmethod
+    def load_int_topology(cls, int_topology_path, ecu_path):
+
+        yaml_files = utils.get_yaml_paths(int_topology_path)
+        try:
+            int_topology = InternalTopology.load_from_folder(yaml_files)
+        except ValueError as e:
+            raise ValueError(
+                f"{color.YELLOW.value} "
+                f"Validation error in internal topology of "
+                f"{ecu_path.name}."
+                f"Cannot Parse the ECU further: {e} "
+                f"{color.RESET.value}"
+            )
+        return int_topology
+
+    @classmethod
+    def load_sockets(cls, path_sockets, ecu_path):
+        yaml_files = utils.get_yaml_paths(path_sockets)
+
+        if yaml_files:
+            try:
+                Socket.load_from_folder(yaml_files)
+            except ValueError as e:
+                raise ValueError(
+                    f"{color.YELLOW.value} "
+                    f"Validation error in the sockets of {ecu_path.name}. "
+                    f"Cannot Parse the ECU further: {e} "
+                    f"{color.RESET.value}"
+                )
+
+    @classmethod
+    def load_metadata(cls, metadata_path, ecu_path):
+        yaml_files = list(metadata_path.glob("*.yaml")) + list(
+            metadata_path.glob("*.yml")
+        )
+        try:
+            metadata = EcuMetadata.load_from_folder(yaml_files)
+        except ValueError as e:
+            raise ValueError(
+                f"{color.YELLOW.value} Validation error in Metadata of "
+                f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
+                f"{color.RESET.value}"
+            )
+        return metadata
 
     @classmethod
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
         """Load ECU data from its folder."""
+        print(base_dir)
         RESET_unique_name_cache()
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         ecu_path = base_dir / "ecus" / ecu_name
@@ -126,97 +221,34 @@ class Ecu(FlyncBaseModel, UniqueName):
         # Parse ECU Ports (Single File Expected)
         ecu_ports = []
         if ecu_ports_path.exists():
-            try:
-                ecu_ports = EcuPort.load_from_folder(ecu_ports_path)
-            except (ValueError, ValidationError) as e:
-                # FIXME should be raised in component validation
-                raise ValueError(
-                    f"{color.YELLOW.value} Validation error in ECU Ports of "
-                    f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
-                    f"{color.RESET.value}"
-                )
+            ecu_ports = cls.load_ports(ecu_ports_path, ecu_path)
 
         switches = []
         if switches_path.exists():
-            yaml_files = utils.get_yaml_paths(switches_path)
-
-            if yaml_files:
-                for f in yaml_files:
-                    try:
-                        switches.append(Switch.load_from_folder(f))
-                    except (ValueError, ValidationError) as e:
-                        # FIXME should be raised in component validation
-                        raise ValueError(
-                            f"{color.YELLOW.value} "
-                            f"Validation error in Switches of {Path(f).name}. "
-                            f"Cannot Parse the ECU further: {e} "
-                            f"{color.RESET.value}"
-                        )
+            switches.extend(cls.load_switches(switches_path))
 
         # FIXME Why is this a comment and not a validation rule??
+        # Parse Controllers (Multiple Files Possible)
+
+        controllers = []
+        if controllers_path.exists():
+            controllers.extend(
+                cls.load_controllers(controllers_path, ecu_path)
+            )
+
         # Parse Internal Topology (Single File Expected)
         int_topology = None
         if int_topology_path.exists():
-            yaml_files = utils.get_yaml_paths(int_topology_path)
-            try:
-                int_topology = InternalTopology.load_from_folder(yaml_files)
-            except (ValueError, ValidationError) as e:
-                raise ValueError(
-                    f"{color.YELLOW.value} "
-                    f"Validation error in internal topology of "
-                    f"{ecu_path.name}."
-                    f"Cannot Parse the ECU further: {e} "
-                    f"{color.RESET.value}"
-                )
+            int_topology = cls.load_int_topology(int_topology_path, ecu_path)
 
-        # Parse Controllers (Multiple Files Possible)
-        controllers = []
-        if controllers_path.exists():
-            yaml_files = utils.get_yaml_paths(controllers_path)
-
-            if yaml_files:
-                for f in yaml_files:
-                    try:
-                        controllers.append(Controller.load_from_folder(f))
-                    except (ValueError, ValidationError) as e:
-                        # FIXME should be raised in component validation
-                        raise ValueError(
-                            f"{color.YELLOW.value} "
-                            f"Validation error in Controller {Path(f).name} "
-                            f"of {ecu_path.name}. "
-                            f"Cannot Parse the ECU further: {e} "
-                            f"{color.RESET.value}"
-                        )
         # Parse Sockets (Multiple Files Possible)
         if path_sockets.exists():
-            yaml_files = utils.get_yaml_paths(path_sockets)
-
-            if yaml_files:
-                try:
-                    Socket.load_from_folder(yaml_files)
-                except (ValueError, ValidationError) as e:
-                    # FIXME should be raised in component validation
-                    raise ValueError(
-                        f"{color.YELLOW.value} "
-                        f"Validation error in the sockets of {ecu_path.name}. "
-                        f"Cannot Parse the ECU further: {e} "
-                        f"{color.RESET.value}"
-                    )
+            cls.load_sockets(path_sockets, ecu_path)
 
         # Parse metadata
         metadata = None
         if metadata_path.exists():
-            yaml_files = list(metadata_path.glob("*.yaml")) + list(
-                metadata_path.glob("*.yml")
-            )
-            try:
-                metadata = EcuMetadata.load_from_folder(yaml_files)
-            except (ValueError, ValidationError) as e:
-                raise ValueError(
-                    f"{color.YELLOW.value} Validation error in Metadata of "
-                    f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
-                    f"{color.RESET.value}"
-                )
+            metadata = cls.load_metadata(metadata_path, ecu_path)
 
         ecu = cls.model_validate(
             dict(
@@ -228,6 +260,7 @@ class Ecu(FlyncBaseModel, UniqueName):
                 ecu_metadata=metadata,
             )
         )
+
         logger.info(f"Finished Parsing ECU: {ecu_name}")
 
         return ecu

@@ -11,6 +11,7 @@ from flync.model.flync_4_tsn.qos import (
     SingleRateTwoColorMarker,
     Stream,
     TrafficClass,
+    HtbInstance
 )
 from flync.model.datatypes import ValueRange
 
@@ -703,3 +704,34 @@ def test_negative_ebs_greater_than_cbs(vlan_entry):
         switch_example = Switch.model_validate(
             {"name": "switch1", "ports": [ports], "vlans": [vlan_entry]}
         )
+def test_htb():
+    htb_instance = {
+        "root_id": "1:",
+        "default_class": 13,
+        "child_classes": [
+            {
+                "classid": 11,
+                "rate": 5,
+                "ceil": 10,
+                "filter": [
+                    {"src_ipv4": "19.2.2.2", "prio": 0}
+                ],
+                "child_classes": [
+                    {"classid": 13, "rate": 2, "ceil": 5},
+                    {"classid": 2,  "rate": 2, "ceil": 5},
+                ],
+            },
+            {
+                "classid": 12,
+                "rate": 5,
+                "ceil": 10,
+                "filter": [
+                    {"src_ipv4": "19.2.2.1", "prio": 1}
+                ],
+                # No child classes for this entry – keep an empty list
+                "child_classes": [],
+            },
+        ],
+    }
+  
+    assert HtbInstance.model_validate(htb_instance)

@@ -587,131 +587,260 @@ class HtbInstance(FlyncBaseModel):
     default_class: Optional[int] = Field(default=None)
     child_classes: list[ChildClass] = Field()
 
-    @field_validator("root_id")
-    @classmethod
-    def must_start_with(cls, value):
-        if not value.startswith("1:"):
-            raise ValueError("path must start with '..'")
-        return value
-
-    def check_default(self, child_class, default, name, controller_name):
-        if child_class.classid == default:
-            if child_class.child_classes:
-                raise ValueError(
-                    f"Default class must be a leaf class in HTB config of "
-                    f"{name} interface in controller{controller_name}"
-                )
-            return True
-        exists = False
-        if child_class.child_classes:
-
-            for child in child_class.child_classes:
-                if self.check_default(child, default, name, controller_name):
-                    exists = True
-        return exists
-
-    def check_ceil_greater_than_rate(self, child, name, controller_name):
-        if child.ceil < child.rate:
-            raise ValueError(
-                f"Incompatible HTB config.Ceil cannot be less than  rate. "
-                f"Class {child.classid} of interface {name} in "
-                f"controller {controller_name}"
-            )
-        else:
-            if child.child_classes:
-                for child_class in child.child_classes:
-                    self.check_ceil_greater_than_rate(
-                        child_class, name, controller_name
-                    )
-        return
-
-    def check_all_classes_unique(
-        self, child_classes, name, controller_name, names
-    ):
-        for child in child_classes:
-            if child.classid in names:
-                raise ValueError(
-                    f"All classids must be unique, classid {child.classid} of "
-                    f"interface {name} in controller {controller_name}"
-                )
-            else:
-                names.append(child.classid)
-                if child.child_classes:
-                    self.check_all_classes_unique(
-                        child.child_classes, name, controller_name, names
-                    )
-        return
-
-    def check_rate_consistency(self, child_classes, name, controller_name):
-
-        rate = 0
-        for child in child_classes:
-            if child.child_classes:
-                rate_sum_child = self.check_rate_consistency(
-                    child.child_classes, name, controller_name
-                )
-                if rate_sum_child > child.rate:
-                    raise ValueError(
-                        f"Incompatible HTB config. "
-                        f"Sum of rate of child classes is greater than the "
-                        f"rate of parent class. Class {child.classid} of "
-                        f"interface {name} in controller {controller_name}"
-                    )
-            rate = rate + child.rate
-
-        return rate
-
-    def check_ceil_consistency(self, child_classes, name, controller_name):
-
-        ceil = 0
-        for child in child_classes:
-            if child.child_classes:
-                ceil_child = self.check_ceil_consistency(
-                    child.child_classes, name, controller_name
-                )
-                if ceil_child > child.ceil:
-                    raise ValueError(
-                        f"Incompatible HTB config. Ceil of child class should "
-                        f"be less than parent's class. Class {child.classid} "
-                        f"of interface {name} in controller {controller_name}"
-                    )
-            ceil = max(ceil, child.ceil)
-        return ceil
-
-    def validate(self, name, controller_name):
+    @model_validator(mode="after")
+    def validate_htb_config(self):
         """
-        Validate the HTB config
-        """
+        Validate the HTB (Hierarchical Token Bucket) configuration
+        attached to the model instance.
 
+        Parameters
+        ----------
+        self : :class:`HTBInstance` The model instance being validated.
+
+        Returns
+        -------
+        self
+            The same model instance, returned to satisfy the Pydantic
+            ``model_validator`` contract after successful validation.
+
+        Raises
+        ------
+        ValueError
+            If any of the validation rules fail (missing default class,
+            duplicate class IDs, rate/ceil inconsistencies, etc.).
+        """
         # Default class should exist if specified and must be a leaf class.
 
         if self.default_class is not None:
             default = self.default_class
             exists = False
             for child in self.child_classes:
-                if self.check_default(child, default, name, controller_name):
+                if self.check_default(child, default):
                     exists = True
                     break
             if not exists:
                 raise ValueError(
-                    f"Default class {default} should exist in the HTB config "
-                    f"of interface {name} in controller {controller_name}"
+                    f"Validation Error in HTB Config. Removing"
+                    f"config from the interface. "
+                    f"Default class {default} should exist in"
+                    f"the HTB config."
                 )
 
         # Ceil must be greater than rate for every child class.
 
         for child in self.child_classes:
-            self.check_ceil_greater_than_rate(child, name, controller_name)
+            self.check_ceil_greater_than_rate(child)
 
         # Each classid must be unique
-        self.check_all_classes_unique(
-            self.child_classes, name, controller_name, []
-        )
+        self.check_all_classes_unique(self.child_classes, [])
 
         # Check that sum of child's rate should be less than parent's rate
 
-        self.check_rate_consistency(self.child_classes, name, controller_name)
+        self.check_rate_consistency(self.child_classes)
 
         # Check if child's ceil is lower than parent's ceil
 
-        self.check_ceil_consistency(self.child_classes, name, controller_name)
+        self.check_ceil_consistency(self.child_classes)
+        return self
+
+    def check_default(self, child_class, default):
+        """
+        Verify that the ``default`` class identifier
+        refers to a leaf class within the HTB hierarchy.
+
+        Parameters
+        ----------
+        self : :class:`HTBInstance`
+            The model instance being validated.
+        child_class : :class:`HTBClass`
+            A class (or subtree) from the HTB configuration to be
+            inspected.
+        default : int
+            The class identifier that should correspond
+            to a leaf class.
+
+        Returns
+        -------
+        bool
+            ``True`` if the ``default`` identifier is
+            found and is a leaf class;``False`` otherwise.
+
+        Raises
+        ------
+        ValueError
+            If the ``default`` identifier is found but the
+            corresponding class has child classes
+            (i.e., it is not a leaf).
+        """
+        if child_class.classid == default:
+            if child_class.child_classes:
+                raise ValueError(
+                    f"Validation Error in HTB Config. "
+                    f"Removing config from the interface. "
+                    f"Default class {default} must be a"
+                    f"leaf class in HTB config."
+                )
+            return True
+        exists = False
+        if child_class.child_classes:
+
+            for child in child_class.child_classes:
+                if self.check_default(child, default):
+                    exists = True
+        return exists
+
+    def check_ceil_greater_than_rate(self, child):
+        """
+        Ensure that the ``ceil`` value of an HTB class is not smaller
+        than its ``rate`` value, and apply the same check recursively
+        to any nested child classes.
+
+        Parameters
+        ----------
+        self : :class:`HTBInstance`
+            The model instance that owns the HTB configuration.
+        child : :class:`HTBClass`
+            The HTB class (or subtree) whose ``ceil`` and ``rate``
+            values are being validated.
+
+        Returns
+        -------
+        None
+            The function completes silently when validation passes.
+
+        Raises
+        ------
+        ValueError
+            If ``child.ceil`` is less than ``child.rate``.
+            The error message also identifies the offending
+            class via its ``classid``.
+        """
+        if child.ceil < child.rate:
+            raise ValueError(
+                f"Validation Error in HTB Config. Removing config"
+                f"from the interface. Incompatible "
+                f" HTB config.Ceil cannot be less than  rate. "
+                f"Class {child.classid}."
+            )
+        else:
+            if child.child_classes:
+                for child_class in child.child_classes:
+                    self.check_ceil_greater_than_rate(child_class)
+
+    def check_all_classes_unique(self, child_classes, names):
+        """
+        Walk the HTB tree and verify that every ``classid``
+        appears only once.
+
+        Parameters
+        ----------
+        self : :class:`HTBInstance` The model instance being validated.
+        child_classes : list[:class:`HTBClass`]
+            The current collection of HTB classes to inspect.
+        names : list[int]
+            Accumulator of class IDs that have already been seen during
+            the walk.
+
+        Returns
+        -------
+        None
+            The function returns silently when all IDs are unique.
+
+        Raises
+        ------
+        ValueError
+            If a duplicate ``classid`` is encountered. The error message
+            identifies the offending ID.
+        """
+        for child in child_classes:
+            if child.classid in names:
+                raise ValueError(
+                    f"Validation Error in HTB Config. Removing config"
+                    f"from the interface. "
+                    f"All classids must be unique, classid {child.classid}."
+                )
+            else:
+                names.append(child.classid)
+                if child.child_classes:
+                    self.check_all_classes_unique(child.child_classes, names)
+
+    def check_rate_consistency(self, child_classes):
+        """
+        Verify that, for every parent class, the sum of the ``rate`` values
+        of its direct child classes does not exceed the parent’s own ````.
+
+        Parameters
+        ----------
+        self : :class:`HTBInstance` The model instance being validated.
+        child_classes : list[:class:`HTBClass`]
+            List of HTB classes (or a subtree) to be inspected.
+
+        Returns
+        -------
+        int
+            The total ``rate`` of the supplied ``child_classes``.
+            This value ispropagated upward so that parent levels
+             can compare their own ``rate`` against the cumulative child rate.
+
+        Raises
+        ------
+        ValueError
+            If the summed ``rate`` of a parent’s children is greater than the
+            parent’s ``rate``.  The error message includes the offending
+            ``classid``.
+        """
+        rate = 0
+        for child in child_classes:
+            if child.child_classes:
+                rate_sum_child = self.check_rate_consistency(
+                    child.child_classes
+                )
+                if rate_sum_child > child.rate:
+                    raise ValueError(
+                        f"Validation Error in HTB Config. Removing "
+                        f"config from the interface. "
+                        f"Incompatible HTB config. "
+                        f"Sum of rate of child classes is greater than the "
+                        f"rate of parent class. Class {child.classid}."
+                    )
+            rate = rate + child.rate
+
+        return rate
+
+    def check_ceil_consistency(self, child_classes):
+        """
+        Ensure that each child class’s ``ceil`` does not exceed its parent’s
+        ``ceil`` value.
+
+        Parameters
+        ----------
+        self : :class:`HTBInstance` The model instance being validated.
+        child_classes : list[:class:`HTBClass`]
+            List of HTB classes (or a subtree) to be inspected.
+
+        Returns
+        -------
+        int
+            The maximum ``ceil`` value found among the supplied
+            ``child_classes``.This value is returned so that
+            higher‑level parents can compare their ``ceil`` against it.
+
+        Raises
+        ------
+        ValueError
+            If any child’s ``ceil`` is larger than the parent’s ``ceil``.The
+            message identifies the offending ``classid``.
+        """
+        ceil = 0
+        for child in child_classes:
+            if child.child_classes:
+                ceil_child = self.check_ceil_consistency(child.child_classes)
+                if ceil_child > child.ceil:
+                    raise ValueError(
+                        f"Validation Error in HTB Config. Removing config from"
+                        f"the interface."
+                        f"Incompatible HTB config. Ceil of child class should "
+                        f"be less than parent's class. Class {child.classid}."
+                    )
+            ceil = max(ceil, child.ceil)
+        return ceil

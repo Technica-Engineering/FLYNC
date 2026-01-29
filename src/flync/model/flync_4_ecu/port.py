@@ -7,7 +7,7 @@ from typing import (
     Optional,
 )
 
-from pydantic import PrivateAttr, Field
+from pydantic import PrivateAttr, Field, model_validator
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import Ecu
@@ -71,12 +71,12 @@ class EcuPort(FlyncBaseModel, UniqueName):
     )
     _ecu: "Ecu" = PrivateAttr(default=None)
 
+    def get_type(self):
+        return self._type
+
     @property
     def ecu(self) -> "Ecu":
         return self._ecu
-
-    def validate(self, ecu: "Ecu"):
-        self._ecu = ecu
 
     def model_post_init(self, __context):
         EcuPort._INSTANCES[self.name] = self
@@ -87,26 +87,51 @@ class EcuPort(FlyncBaseModel, UniqueName):
     def parse_folder(cls, root):
         os.path.join(root, cls._FOLDER_NAME)
 
-    def get_connected_components(self, flync):
+    @model_validator(mode="after")
+    def verify_mdi_and_mii_config_have_same_speed(self):
+        """
+        Ensure that, when both MII and MDI configurations
+        are present, their ``speed`` fields match.
+
+        """
+
+        if (
+            self.mii_config is not None
+            and self.mii_config.speed != self.mdi_config.speed
+        ):
+            raise ValueError(
+                f"MII and MDI config should have the same speed "
+                f"in ECU Ports. Port {self.name}"
+            )
+        return self
+
+    def get_internal_connected_component(self, ecus):
         """
         Return the component connected  to the controller interface.
         """
-        comp_list = []
-        for ecu in flync.ecus:
+        comp = None
+        for ecu in ecus:
             for connection in ecu.topology.connections:
                 if (
                     connection.root.type == "ecu_port_to_controller_interface"
                     and connection.root.ecu_port_name == self.name
                 ):
-                    comp_list.append(connection.root._iface)
+                    comp = connection.root._iface
                 elif (
                     connection.root.type == "ecu_port_to_switch_port"
                     and connection.root.ecu_port_name == self.name
                 ):
-                    comp_list.append(connection.root._switch_port)
+                    comp = connection.root._switch_port
                 else:
                     continue
-        # TODO: can an ECU port be there without being connected to anything?
+        return comp
+
+    def get_connected_components(self, flync):
+        """
+        Return the component connected  to the controller interface.
+        """
+        comp_list = []
+        comp_list.append(self.get_internal_connected_component(flync.ecus))
         for connection in flync.topology.system_topology.connections:
             if connection.ecu1_port_name == self.name:
                 comp_list.append(connection._ecu2_port)

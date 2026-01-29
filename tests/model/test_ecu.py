@@ -1,9 +1,9 @@
 import pytest
-
 from flync.model.flync_4_someip import (
     ServiceInterface,
     SomeIpServiceDeployment,
 )
+from pathlib import Path
 from flync.model.flync_4_ecu import (
     BaseT1,
     Controller,
@@ -81,3 +81,7 @@ def test_ecu_parsing_from_dicts(metadata_entry,embedded_metadata_entry, ecu_port
     #             ]
     #         )
     #     )
+def test_ecu_loding_without_general():
+    file_path = Path("examples/flync_basic_example")
+    with pytest.raises(ValueError):
+        ecu = Ecu.load_from_folder(ecu_name="ecu1", base_dir=file_path)

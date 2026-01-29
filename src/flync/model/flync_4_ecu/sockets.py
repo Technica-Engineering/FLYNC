@@ -181,7 +181,7 @@ class Socket(FlyncBaseModel):
 
         from flync.model.flync_4_ecu.controller import Controller
 
-        controllers = Controller.INSTANCES
+        controllers = Controller._INSTANCES
         for vlans in sockets:
             for socket in vlans["sockets"]:
                 exists_ok = False
