@@ -236,7 +236,7 @@ class FlyncWorkspace:
     def __handle_generic_types_list(
         self,
         base_type_args: tuple,
-        external,
+        external: External,
         external_path: str,
         field_name: str,
         module_load_info: dict,
@@ -246,10 +246,23 @@ class FlyncWorkspace:
         list_element_type = base_type_args[0]
         if external.output_structure == OutputStrategy.FOLDER:
             item_dir = path / external_path
+            base_type = get_origin(list_element_type)
+            base_type_args = get_args(list_element_type)
             for sub_item_path in item_dir.iterdir():
-                list_item_value.append(
-                    self.__load_from_path(sub_item_path, list_element_type)
-                )
+                item_info = {}
+                if base_type is Union:
+                    self.__handle_generic_types_union(
+                        base_type_args,
+                        external,
+                        sub_item_path.name,
+                        field_name,
+                        item_info,
+                        item_dir,
+                    )
+                else:
+                    list_item_value.append(
+                        self.__load_from_path(sub_item_path, list_element_type)
+                    )
             module_load_info[field_name] = list_item_value
             return True
 

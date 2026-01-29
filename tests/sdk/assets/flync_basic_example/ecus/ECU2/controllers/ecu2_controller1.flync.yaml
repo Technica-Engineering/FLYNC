@@ -1,10 +1,16 @@
+meta:
+  author: "Dev"
+  compatible_flync_version: 
+    version_schema: semver
+    version: 1.0.0
+  target_system: Every
 name: ecu2_controller1
 interfaces:
   - name: ecu2_controller1_iface1
     mac_address: 00:11:22:33:44:66
     mii_config:
       type: rgmii
-      speed: 1000
+      speed: 100
       mode: mac
     virtual_interfaces:
       - name: vlan10
@@ -18,7 +24,7 @@ interfaces:
       cmlds_linkport_enabled: false
       ptp_ports:
         - domain_id: 0
-          src_port_identity: 0x001122FFFFFF3344,1
+          src_port_identity: 0x001122FFFFFF3344
           sync_config:
             type: time_receiver
             sync_timeout: 3
@@ -42,16 +48,3 @@ interfaces:
       cipher_preference: 
         - type: integrity_without_confidentiality
           offset_preference: 0
-    # vsm_consumer_config:
-    #   efuse_id: 101
-    #   control_bit_position: 11
-    #   global_state_participant:
-    #     - parking
-    #   functional_state_participant:
-    #     - entertainment_system
-    #     - int_lights
-    #   functional_state_requester: True
-    #   class_id: B
-    #   shutdown_time: 100
-    #   consumption_group: 1
-    #   power_distributor_id: 100

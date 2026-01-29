@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Annotated
 
 from pydantic import Field
 
@@ -12,6 +12,8 @@ from flync.model.flync_4_ecu import (
 from flync.model.flync_4_general_configuration import FlyncGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
 from flync.model.flync_4_topology import FlyncTopology
+
+from flync.core.annotations import External, OutputStrategy, NamingStrategy
 
 
 class FlyncModel(FlyncBaseModel):
@@ -45,6 +47,36 @@ class FlyncModel(FlyncBaseModel):
     topology: FlyncTopology = Field()
     metadata: SystemMetadata = Field()
     general: Optional[FlyncGeneralConfig] = Field(default=None)
+    ecus: Annotated[
+        List[Ecu],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ]
+    topology: Annotated[
+        FlyncTopology,
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ]
+    metadata: Annotated[
+        SystemMetadata,
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="flync_metadata",
+        ),
+    ]
+    general: Annotated[
+        Optional[FlyncGeneralConfig],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default=None)
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,

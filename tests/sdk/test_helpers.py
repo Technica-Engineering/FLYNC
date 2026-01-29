@@ -18,7 +18,6 @@ def test_generate_workspace_from_flync_object(static_flync_object):
     )
 
 
-@pytest.mark.skip("Not implemented yet")
 @pytest.mark.parametrize("load_name", ["flync_basic_example"])
 def test_load_workspace_from_flync_object(load_name):
     workspace_name_object = "flync_workspace_from_folder"

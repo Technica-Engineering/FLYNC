@@ -1,6 +1,6 @@
 tcp_profiles:
   - tcp_profile_id: 2
-    no_delay: 1
+    nagle: True
     keepalive_enabled: True
     keepidle: 10
     keepcount: 10
@@ -10,7 +10,7 @@ tcp_profiles:
     tcp_maxseg: False
     tcp_syncnt: 6
   - tcp_profile_id: 2
-    no_delay: 1
+    nagle: True
     keepalive_enabled: True
     keepidle: 10
     keepcount: 10

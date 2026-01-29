@@ -1,11 +1,15 @@
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional, Literal
-import flync.core.utils.common_validators as common_validators
+from typing import TYPE_CHECKING, Annotated, List, Literal, Optional
 
 from pydantic import Field, PrivateAttr
 
 import flync.core.utils.base_utils as utils
+import flync.core.utils.common_validators as common_validators
+from flync.core.annotations.external import (
+    External,
+    OutputStrategy,
+)
 from flync.core.base_models.base_model import (
     FlyncBaseModel,
     register_flync_model,
@@ -243,8 +247,20 @@ class FlyncTopology(FlyncBaseModel):
         and destination host pairs for each multicast route.
     """
 
-    system_topology: SystemTopology = Field()
-    multicast_paths: Optional[MulticastConfig] = Field(default=None)
+    system_topology: Annotated[
+        SystemTopology,
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT
+        ),
+    ]
+    multicast_paths: Annotated[
+        Optional[MulticastConfig],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT
+        ),
+    ] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, base_dir: Path) -> "SystemTopology":

@@ -1,4 +1,10 @@
 vlan_name: vlan10
+
+meta:
+  version: "1.0"
+  author: "Yav Tomar"
+  compatible_flync_version: "1.0"
+  
 sockets:
   - endpoint_address: 10.0.0.1
     name: my_cool_socket
@@ -26,3 +32,10 @@ sockets:
         service: 257
         instance_id: 1
         someip_timings_profile: 2
+      - name: Container_1
+        id: 3
+        pdu_rx: false
+        pdu_tx: true
+        vlan_id: 40
+        cycle_time: 10
+        deployment_type: npdu_ethernet

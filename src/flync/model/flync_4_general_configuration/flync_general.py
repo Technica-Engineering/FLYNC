@@ -1,9 +1,14 @@
 import logging
-from typing import List, Optional, Union
+from typing import Annotated, List, Optional, Union
 
 from pydantic import Field
 
 import flync.core.utils.base_utils as utils
+from flync.core.annotations.external import (
+    External,
+    NamingStrategy,
+    OutputStrategy,
+)
 from flync.core.base_models import FlyncBaseModel
 from flync.model.flync_4_ecu import TcpOption
 from flync.model.flync_4_signal import (
@@ -53,25 +58,40 @@ class FlyncGeneralConfig(FlyncBaseModel):
         imported by any ECU.
     """
 
-    tcp_profiles: Optional[List[TcpOption]] = Field(default=[])
+    tcp_profiles: Annotated[
+        List[TcpOption], External(output_structure=OutputStrategy.SINGLE_FILE)
+    ] = Field(default=[])
     someip_config: Optional[SomeIPConfig] = Field(
         default=None,
         description="contains the SOME/IP config for the entire system.",
     )
-    states: Optional[States] = Field(default=None)
+    states: Annotated[
+        Optional[States],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="vsm_states",
+        ),
+    ] = Field(default=None)
 
-    pdus: Optional[
-        List[
-            Union[
-                StandardPdu,
-                E2EPdu,
-                SecuredPdu,
-                MultiplexedPdu,
-                ContainerPdu,
-            ]
+    pdus: List[
+        Union[
+            StandardPdu,
+            E2EPdu,
+            SecuredPdu,
+            MultiplexedPdu,
+            ContainerPdu,
         ]
     ] = Field(default=[])
-    channels: Optional[List[Channel]] = Field(default=None)
+    channels: Annotated[
+        Optional[List[Channel]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="channels/can",
+        ),
+    ] = Field(default=None)
 
     @classmethod
     def load_from_folder(cls, flync_general_path) -> "FlyncGeneralConfig":

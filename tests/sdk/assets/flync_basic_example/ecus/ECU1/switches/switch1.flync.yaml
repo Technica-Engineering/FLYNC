@@ -1,3 +1,9 @@
+meta:
+  author: "Dev"
+  compatible_flync_version: 
+    version_schema: semver
+    version: 1.0.0
+  target_system: Every
 name: switch1
 ports:
 - name: couplingPort_from_ecu1_to_ecu2
@@ -11,7 +17,7 @@ ports:
     cmlds_linkport_enabled: false
     ptp_ports:
       - domain_id: 0
-        src_port_identity: 0x001122FFFFFF3344,1
+        src_port_identity: 0x001122FFFFFF3344
         sync_config:
           type: time_transmitter
           log_tx_period: -3
@@ -84,7 +90,7 @@ ports:
     cmlds_linkport_enabled: false
     ptp_ports:
       - domain_id: 0
-        src_port_identity: 0x001122FFFFFF3344,1
+        src_port_identity: 0x001122FFFFFF3344
         sync_config:
           type: time_receiver
           sync_timeout: 3
@@ -147,7 +153,36 @@ ports:
       cipher_preference: 
         - type: integrity_without_confidentiality
           offset_preference: 0
-      
+
+tcam_rules:
+  - name: tcam_rule_1
+    id: 1
+    match_filter: 
+      vlanid: 10
+      src_ipv4: "10.10.5.5"
+      src_port: 40
+      dst_port: 
+        from_value: 4
+        to_value: 10  
+    match_ports: [couplingPort_from_ecu1_to_ecu2]
+    action:
+      - type: drop
+        ports: [couplingPort_from_switch1_to_switch2]
+  - name: tcam_rule_2
+    id: 2
+    match_filter: 
+      vlanid: 10
+      src_ipv4: "10.10.5.5"
+      src_port: 40
+      dst_port: 
+        from_value: 4
+        to_value: 10  
+    match_ports: [couplingPort_from_ecu1_to_ecu2]
+    action:
+      - type: mirror
+        ports: [couplingPort_from_switch1_to_switch2]
+
+
 vlans:
 - name: VLAN10
   id: 10

@@ -1,3 +1,9 @@
+meta:
+  author: "Dev"
+  compatible_flync_version: 
+    version_schema: semver
+    version: 1.0.0
+  target_system: Every
 name: ecu1_controller3
 interfaces:
   - name: ecu1_controller3_iface1
@@ -18,7 +24,7 @@ interfaces:
       cmlds_linkport_enabled: false
       ptp_ports:
         - domain_id: 0
-          src_port_identity: 0x001122FFFFFF3344,0
+          src_port_identity: 0x001122FFFFFF3344
           sync_config:
             type: time_transmitter
             log_tx_period: -2

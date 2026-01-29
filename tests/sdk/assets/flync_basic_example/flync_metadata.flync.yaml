@@ -1,4 +1,9 @@
-name: Flync_Basic_example
-date: 26th August 2025
-model_version: "1.0"
-required_flync_version: "1.1"
+release: 
+  version_schema: semver
+  version: 1.0.0
+author: "Dev"
+compatible_flync_version: 
+  version_schema: semver
+  version: 1.0.0
+oem: Tier_1
+platform: Linux

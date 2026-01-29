@@ -1,10 +1,17 @@
 import logging
 from pathlib import Path
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
 from pydantic import Field, model_validator
 
 import flync.core.utils.base_utils as utils
+from flync.core.annotations import (
+    External,
+    Implied,
+    ImpliedStrategy,
+    NamingStrategy,
+    OutputStrategy,
+)
 from flync.core.base_models import FlyncBaseModel, UniqueName
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
@@ -51,12 +58,48 @@ class Ecu(FlyncBaseModel, UniqueName):
         Metadata information describing the ECU.
     """
 
-    name: str = Field()
-    ports: List["EcuPort"] = Field(min_length=1)
-    controllers: List["Controller"] = Field()
-    switches: Optional[List["Switch"]] = Field(default=[])
-    topology: "InternalTopology" = Field()
-    ecu_metadata: "EcuMetadata" = Field()
+    name: Annotated[
+        str,
+        Implied(
+            strategy=ImpliedStrategy.FOLDER_NAME,
+        ),
+    ] = Field()
+    ports: Annotated[
+        List["EcuPort"],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(min_length=1, default_factory=list)
+    controllers: Annotated[
+        List["Controller"],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field()
+    switches: Annotated[
+        Optional[List["Switch"]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default_factory=list)
+    topology: Annotated[
+        "InternalTopology",
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field()
+    ecu_metadata: Annotated[
+        "EcuMetadata",
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT
+        ),
+    ] = Field()
 
     @staticmethod
     def validate(ecus):
