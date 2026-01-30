@@ -7,10 +7,10 @@ import threading
 # {{service.name}}
 class {{service_class_name}}(threading.Thread):
 
-    SERVICE_ID: typing.ClassVar[int] = {{ "0x%0x" | format(service.service_id) }}
+    ID: typing.ClassVar[int] = {{ "0x%0x" | format(service.id) }}
     _registered_handlers: typing.Dict[str, typing.List[typing.Callable]] = {
         {%- for method in service.methods %}
-        {{ "0x%0x" | format(method.method_id)}}: []{{ ", " if not loop.last else "" }} # {{method.name}}
+        {{ "0x%0x" | format(method.id)}}: []{{ ", " if not loop.last else "" }} # {{method.name}}
         {%- endfor %}
     }
     _evt: threading.Event
@@ -30,16 +30,16 @@ class {{service_class_name}}(threading.Thread):
         registers the provided handler which will be called 
         everytime "{{method.name}}" is called via SOME/IP
         """
-        self._registered_handlers.setdefault({{ "0x%0x" | format(method.method_id)}}, []).append(handler)
+        self._registered_handlers.setdefault({{ "0x%0x" | format(method.id)}}, []).append(handler)
         return lambda *args, **kwargs: self._registered_handlers.get("{{method.name}}").remove(handler)
     {% endfor %}
-    def __call_method_handlers(self, method_id, *args, **kwargs):
+    def __call_method_handlers(self, id, *args, **kwargs):
         """
         tries to find and call a registered method-handler
         """
-        handlers = self._registered_handlers.get(method_id, [])
+        handlers = self._registered_handlers.get(id, [])
         if not handlers:
-            self.logger.warning(f'no handler registered for method "0x{method_id:02x}"')
+            self.logger.warning(f'no handler registered for method "0x{id:02x}"')
         for handler in handlers:
             try:
                 return_value = handler(*args, **kwargs)
@@ -49,7 +49,7 @@ class {{service_class_name}}(threading.Thread):
                 break
             except Exception as e:
                 # TODO: add handling
-                self.logger.error(f'an error occured when trying to call handler ({handler}) for "0x{method_id: 02x}"')
+                self.logger.error(f'an error occured when trying to call handler ({handler}) for "0x{id: 02x}"')
                 self.logger.exception(e)
     {% for method in service.methods %}
     def __on_{{camel_case_to_snake_case(method.name)}}_called(self, message: pyvsomeip.Message):
@@ -58,7 +58,7 @@ class {{service_class_name}}(threading.Thread):
         which is called by vsomeip.
         """
         {%- if method.input_parameters %}
-        method_logger = self.logger.getChild('{{method.name}}({{"0x%0x" | format(method.method_id)}}})')
+        method_logger = self.logger.getChild('{{method.name}}({{"0x%0x" | format(method.id)}}})')
         method_logger.debug(f'message: {message}')
         # extract the payload from the message
         payload: bytes = message.get_payload()
@@ -78,14 +78,14 @@ class {{service_class_name}}(threading.Thread):
         {% else %}
         # method does not take input params
         {% endif -%}
-        self.__call_method_handlers({{ "0x%0x" | format(method.method_id)}}{% if method.input_parameters %}, {% for name in method.input_parameters.keys() %}{{name}}=input_params["{{name}}"]{{ ", " if not loop.last else "" }}{% endfor %}{% endif %})
+        self.__call_method_handlers({{ "0x%0x" | format(method.id)}}{% if method.input_parameters %}, {% for name in method.input_parameters.keys() %}{{name}}=input_params["{{name}}"]{{ ", " if not loop.last else "" }}{% endfor %}{% endif %})
     {% endfor %}
 {%- endif %}
 
 {% if len(service.eventgroups) > 0 -%} # Eventgroups {% endif -%}
     # Events
     {%- for eventgroup in service.eventgroups %}
-    # {{eventgroup.name}} {{ "0x%0x" | format(eventgroup.eventgroup_id) }}
+    # {{eventgroup.name}} {{ "0x%0x" | format(eventgroup.id) }}
     def on_subscribe_{{camel_case_to_snake_case(eventgroup.name)}}(self, *args):
         # a client subscribed to this eventgroup
         self.logger.info("received subscription")
@@ -100,24 +100,24 @@ class {{service_class_name}}(threading.Thread):
     def start_offering(self):
         self.logger.info(f"starting offering {{service.name}}, {self.instance_id}")
         {%- for event in service.events %}
-        self.app.offer_event({{ "0x%0x" | format(service.service_id) }}, self.instance_id, {{ "0x%0x" | format(event.event_id)}}, {1}, pyvsomeip.EventType.ET_EVENT)
+        self.app.offer_event({{ "0x%0x" | format(service.id) }}, self.instance_id, {{ "0x%0x" | format(event.id)}}, {1}, pyvsomeip.EventType.ET_EVENT)
         {%- endfor %}
         {% for eg in service.eventgroups %}
-        self.app.register_subscription_handler({{ "0x%0x" | format(service.service_id) }}, self.instance_id, {{ "0x%0x" | format(eg.eventgroup_id) }}, self.on_subscribe_{{camel_case_to_snake_case(eg.name)}})
+        self.app.register_subscription_handler({{ "0x%0x" | format(service.id) }}, self.instance_id, {{ "0x%0x" | format(eg.id) }}, self.on_subscribe_{{camel_case_to_snake_case(eg.name)}})
         {%- endfor %}
         # this triggers the SD to actually start offering our service instance
-        self.app.offer_service({{ "0x%0x" | format(service.service_id) }}, self.instance_id)
+        self.app.offer_service({{ "0x%0x" | format(service.id) }}, self.instance_id)
 
     def stop_offering(self):
         self.logger.info(f"stopping offering {{service.name}}, {self.instance_id}")
         {%- for event in service.events %}
-        self.app.stop_offer_event({{ "0x%0x" | format(service.service_id) }}, self.instance_id, {{ "0x%0x" | format(event.event_id)}})
+        self.app.stop_offer_event({{ "0x%0x" | format(service.id) }}, self.instance_id, {{ "0x%0x" | format(event.id)}})
         {%- endfor %}
         {% for eg in service.eventgroups %}
-        self.app.unregister_subscription_handler({{ "0x%0x" | format(service.service_id) }}, self.instance_id, {{ "0x%0x" | format(eg.eventgroup_id) }})
+        self.app.unregister_subscription_handler({{ "0x%0x" | format(service.id) }}, self.instance_id, {{ "0x%0x" | format(eg.id) }})
         {%- endfor %}
         # stops sending new offers and makes SD send a stop-offer
-        self.app.stop_offer_service({{ "0x%0x" | format(service.service_id) }}, self.instance_id)
+        self.app.stop_offer_service({{ "0x%0x" | format(service.id) }}, self.instance_id)
     
     def state_change_handler(self, new_state):
         self.logger.info(f'application state has changed to {new_state}')

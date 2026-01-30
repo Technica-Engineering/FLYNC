@@ -1,172 +1,268 @@
 """Main module."""
 
 import abc
-import ipaddress
 import logging
-import typing
+from typing import (
+    Annotated,
+    Union,
+    Literal,
+    Optional,
+    ClassVar,
+    Dict,
+    List,
+    Callable,
+    Any,
+    Iterable,
+)
 import warnings
 from pathlib import Path
-
-import pydantic
-import yaml
-from pydantic import ValidationError
-
+from pydantic import (
+    Field as PydField,
+    ValidationError,
+    ConfigDict,
+    field_validator,
+    model_validator,
+    AfterValidator,
+    IPvAnyAddress,
+    conset,
+)
 from flync.model.datatypes import AllTypes
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata.metadata import SomeIpServiceMetadata
 import flync.core.utils.base_utils as utils
+import flync.core.utils.common_validators as common_validators
 
-from .base import FlyncDocument
+from flync.core.base_models import FlyncBaseModel
 
 
-class Field(FlyncDocument):
+class Field(FlyncBaseModel):
     """
     base datastructure to design a SOME/IP Field
     """
 
-    model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
-    name: str = pydantic.Field(description="name of the field")
-    parameters: list[AllTypes]  # type: ignore
-    description: typing.Optional[str] = pydantic.Field(default="")
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = PydField(description="name of the field")
+    parameters: list["AllTypes"]  # type: ignore
+    description: Optional[str] = PydField(default="")
 
-    field_notifier_id: typing.Annotated[
-        int, pydantic.Field(gt=0, strict=True)
-    ] = pydantic.Field(description="identifies the field notifier", default=1)
-    field_setter_id: typing.Optional[
-        typing.Annotated[int, pydantic.Field(gt=0, strict=True)]
-    ] = pydantic.Field(description="identifies the field setter", default=None)
-    field_getter_id: typing.Optional[
-        typing.Annotated[int, pydantic.Field(gt=0, strict=True)]
-    ] = pydantic.Field(description="identifies the field getter", default=None)
+    notifier_id: Annotated[int, PydField(gt=0, strict=True)] = PydField(
+        description="identifies the field notifier", default=1
+    )
+
+    setter_id: Optional[Annotated[int, PydField(gt=0, strict=True)]] = (
+        PydField(description="identifies the field setter", default=None)
+    )
+    getter_id: Optional[Annotated[int, PydField(gt=0, strict=True)]] = (
+        PydField(description="identifies the field getter", default=None)
+    )
 
     @property
-    def event_id(self):
-        return self.field_notifier_id
+    def id(self):
+        return self.notifier_id
 
 
-class Event(FlyncDocument):
-    """Class to create a SOME/IP event definition
+class Parameters(FlyncBaseModel):
+    name: str = PydField(description="identifies the parameter")
+    type: Annotated[
+        "AllTypes", PydField(description="datatype of the parameter")
+    ]
 
-    Usage
-    ^^^^^
+    @field_validator("type", mode="before")
+    def wrap_type(cls, v):
+        if isinstance(v, str):
+            return {"type": v}
+        return v
 
-    .. code-block:: python
 
-        service = Event(name="test-event",
-                        event_id=0x123,
-                        parameters=flync.model.flync_4_someip.UInt8())
+class Event(FlyncBaseModel):
+    """
+    Defines a SOME/IP event definition.
+
+    This model is used to describe a SOME/IP event, including its identifier,
+    reliability settings, optional E2E protection configuration, and the list
+    of parameters that the event transports.
+
+    Parameters:
+        - name (str): Name of the event.
+        - description (str, optional): Human-readable description of the event.
+        - id (int): Unique identifier of the event (must be > 0).
+        - reliable (bool): Indicates whether the event is transmitted reliably.
+        - e2e (E2EConfig, optional): End-to-end protection configuration.
+        - parameters (List[Parameters]): List of parameters.
     """
 
-    INSTANCES_BY_NAME: typing.ClassVar[typing.Dict[str, "Event"]] = {}
-    model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
-    name: str = pydantic.Field(description="name of the event")
-    description: typing.Optional[str] = pydantic.Field(default="")
-    event_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] = (
-        pydantic.Field(description="identifies the event")
+    INSTANCES_BY_NAME: ClassVar[Dict[str, "Event"]] = {}
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = PydField(description="name of the event")
+    description: Optional[str] = PydField(default="")
+    id: Annotated[int, PydField(gt=0, strict=True)] = PydField(
+        description="identifies the event"
     )
-    parameters: list[AllTypes] = pydantic.Field()  # type: ignore
+    reliable: bool = PydField(default=False)
+    # e2e: Optional[E2EConfig]
+    parameters: Annotated[
+        List["Parameters"], PydField(description="name of the event")
+    ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.INSTANCES_BY_NAME[self.name] = self
 
 
-def events_unique(events: typing.List[typing.Union[Event, Field]]):
-    """
-    makes sure that there are no duplicate event-/field-notifier-ids
-    """
-    unique_events: typing.Dict[
-        typing.Tuple[int], typing.List[typing.Union[Event, Field]]
-    ] = {}
-    [
-        unique_events.setdefault((getattr(e, "event_id")), []).append(e)
-        for e in events
-    ]  # type: ignore
-    duplicates = [(k, len(v)) for k, v in unique_events.items() if len(v) > 1]
-    assert (
-        len(duplicates) == 0
-    ), f'detected duplicates: {", ".join([f"ID: 0x{d[0]: 02X} appeared {d[1]} times" for d in duplicates])}'  # noqa: E501
+def events_unique_id(events: list[Event | Field]) -> list[Event | Field]:
+    ensure_unique(
+        events, key=lambda e: e.id, label="id", fmt=lambda x: f"0x{x:04X}"
+    )
     return events
 
 
-class Eventgroup(FlyncDocument):
+def events_unique_e2e_data_id(
+    events: list[Event | Field],
+) -> list[Event | Field]:
+    only_events = [
+        e
+        for e in events
+        if hasattr(e, "e2e") and getattr(e, "e2e") is not None
+    ]
+    ensure_unique(
+        only_events,
+        key=lambda e: int(e.e2e.data_id),
+        label="e2e.data_id",
+        fmt=lambda x: f"0x{x:08X}",
+    )
+    return events
+
+
+def ensure_unique(
+    items: Iterable[Any],
+    key: Callable[[Any], Any],
+    label: str = "key",
+    fmt: Callable[[Any], str] | None = None,
+) -> None:
+    """
+    Check, if key(item) is unique for all items.
+    - label: Name of the field in error messages (e.g. 'data_id' or 'id').
+    - fmt: optional formatter (e.g. hex format for numbers).
+    Raises ValueError on duplicates.
+    """
+    from collections import defaultdict
+
+    buckets = defaultdict(list)
+    for it in items:
+        k = key(it)
+        buckets[k].append(it)
+
+    dups = {k: v for k, v in buckets.items() if len(v) > 1}
+    if dups:
+        lines = []
+        for k, vs in dups.items():
+            k_str = fmt(k) if fmt else str(k)
+            names = []
+            for it in vs:
+                nm = (
+                    getattr(it, "name", None)
+                    if hasattr(it, "name")
+                    else (it.get("name") if isinstance(it, dict) else None)
+                )
+                names.append(nm or "<unnamed>")
+            lines.append(
+                f"{label}={k_str} appears {len(vs)} times: {', '.join(names)}"
+            )
+        raise ValueError("Duplicates found:\n  " + "\n  ".join(lines))
+
+
+class Eventgroup(FlyncBaseModel):
     """
     main datastructure to model a SOME/IP Eventgroup
     """
 
-    model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
-    name: str = pydantic.Field(description="name of the eventgroup")
-    description: typing.Optional[str] = pydantic.Field(default="")
-    eventgroup_id: typing.Annotated[int, pydantic.Field(gt=0, strict=True)] = (
-        pydantic.Field(description="identifies the eventgroup")
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = PydField(description="name of the eventgroup")
+    description: Optional[str] = PydField(default="")
+    id: Annotated[int, PydField(gt=0, strict=True)] = PydField(
+        description="identifies the eventgroup"
     )
-
-    events: typing.Annotated[
-        typing.List[Event | Field | str],
-        pydantic.conset(item_type=Event | Field, min_length=1),
-        pydantic.AfterValidator(events_unique),
-    ] = pydantic.Field(description="the events this eventgroup contains")
+    multicast_threshold: Optional[int] = PydField(
+        default=0,
+        gt=0,
+        strict=True,
+        description="identifies the multicast threshold",
+    )
+    events: Annotated[
+        List[Event | Field],
+        conset(item_type=Event | Field, min_length=1),
+        AfterValidator(events_unique_id),
+        AfterValidator(events_unique_e2e_data_id),
+    ] = PydField(description="the events this eventgroup contains")
 
     @classmethod
-    def __lookup_event_by_name(cls, value: Event | Field | str):
+    def __lookup_event_by_name(cls, value: Event | Field):
         """looks up a single event if just the name was provided"""
         if type(value) is not str:
             return value
-        lookup_event: typing.Optional[Event] = Event.INSTANCES_BY_NAME.get(
-            value
-        )
+        lookup_event: Optional[Event] = Event.INSTANCES_BY_NAME.get(value)
         if not lookup_event:
             logging.info(f"!!!!did not find event by name {value}")
         return lookup_event
 
-    @pydantic.field_validator("events", mode="before")
+    @field_validator("events", mode="before")
     @classmethod
-    def _lookup_events_by_name(cls, value: typing.List[Event | Field | str]):
+    def _lookup_events_by_name(cls, value: List[Event | Field]):
         """_lookup_events_by_name Look up events by name .
 
         [extended_summary]
 
         :param value: [description]
-        :type value: typing.List[Event | Field | Str]
+        :type value: List[Event | Field | Str]
         """
         new_value = list(map(cls.__lookup_event_by_name, value))
         return new_value
 
     @property
-    def fields(self) -> typing.List[Field]:
+    def fields(self) -> List[Field]:
         """fields Returns the list of fields that this eventgroup contains .
 
         [extended_summary]
 
         :return: [description]
-        :rtype: typing.List[Field]
+        :rtype: List[Field]
         """
         return [e for e in self.events if isinstance(e, Field)]
 
 
-class Method(FlyncDocument):
+class SOMEIPTP(FlyncBaseModel):
+    enabled: bool = PydField(default=False)
+    max_segment_length: int = PydField(
+        default=0, description="maximum segment length"
+    )
+
+
+class Method(FlyncBaseModel):
     """
     datastructure to model SOME/IP methods
     """
 
-    model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
-    name: str = pydantic.Field(description="name of the method")
-    description: typing.Optional[str] = pydantic.Field(
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = PydField(description="name of the method")
+    description: Optional[str] = PydField(
         description="a short description on what this method does", default=""
     )
-    type: str
-    method_id: typing.Annotated[
-        int,
-        pydantic.BeforeValidator(
-            lambda v: int(v, 16) if isinstance(v, str) else v
-        ),
-        pydantic.PlainSerializer(hex, return_type=str),
-    ] = pydantic.Field(
+    type: Literal["request_response", "fire_and_forget"]
+    id: Annotated[int, PydField(gt=0, strict=True)] = PydField(
         gt=0,
         strict=True,
         description="method identifier unique for the service interface",
     )
-    input_parameters: list[AllTypes] = pydantic.Field(default=[])
+    reliable: bool = PydField(default=False)
+    # e2e: Optional[E2EConfig] = PydField(
+    #     description="E2E configuration for this event", default=None
+    # )
+    someip_tp: Optional[SOMEIPTP] = PydField(
+        description="SOME/IP Transport Protocol configuration for this method",
+        default=None,
+    )
+
+    input_parameters: list["AllTypes"] = PydField(default=[])
 
     @abc.abstractmethod
     def __init__(self, *args, **kwargs):
@@ -178,8 +274,8 @@ class RequestResponseMethod(Method):
     allows to model SOME/IP methods which will return a response
     """
 
-    type: typing.Literal["request_response"] = "request_response"
-    output_parameters: list[AllTypes] = pydantic.Field(
+    type: Literal["request_response"] = "request_response"
+    output_parameters: list["AllTypes"] = PydField(
         description="Describe the datatype of the response", default=[]
     )
 
@@ -192,13 +288,13 @@ class FireAndForgetMethod(Method):
     allows to model SOME/IP methods which will not return a response
     """
 
-    type: typing.Literal["fire_and_forget"] = "fire_and_forget"
+    type: Literal["fire_and_forget"] = "fire_and_forget"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
 
-class ServiceInterface(FlyncDocument):
+class ServiceInterface(FlyncBaseModel):
     """Class to create a SOME/IP service interface definition
 
     Usage
@@ -209,45 +305,39 @@ class ServiceInterface(FlyncDocument):
         service = Service(name="test", service_id=0x123, major_version=1)
     """
 
-    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "ServiceInterface"]] = (
-        {}
+    INSTANCES: ClassVar[Dict[Any, "ServiceInterface"]] = {}
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = PydField(description="name of the service")
+    description: Optional[str] = PydField(default="")
+    id: Annotated[int, PydField(gt=0, strict=True)] = PydField(
+        description="identifies the service"
     )
-    model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
-    name: str = pydantic.Field(description="name of the service")
-    description: typing.Optional[str] = pydantic.Field(default="")
-    service_id: typing.Annotated[
-        int,
-        pydantic.BeforeValidator(
-            lambda v: int(v, 16) if isinstance(v, str) else v
-        ),
-        pydantic.Field(gt=0, strict=True),
-        pydantic.PlainSerializer(hex, return_type=str),
-    ] = pydantic.Field(description="identifies the service")
-    major_version: typing.Annotated[int, pydantic.Field(ge=0, strict=True)] = (
-        pydantic.Field(
-            description="the major version of this service interface",
-            default=0,
-        )
+
+    major_version: Annotated[int, PydField(ge=0, strict=True)] = PydField(
+        description="the major version of this service interface", default=0
     )
-    fields: typing.List[Field] = pydantic.Field(
+    minor_version: Annotated[int, PydField(ge=0, strict=True)] = PydField(
+        description="the minor version of this service interface", default=0
+    )
+    fields: List[Field] = PydField(
         default=[], description="fields of the service"
     )
-    events: typing.List[Event] = pydantic.Field(
+    events: List[Event] = PydField(
         default=[], description="events of the service"
     )
-    eventgroups: typing.List[Eventgroup] = pydantic.Field(
+    eventgroups: List[Eventgroup] = PydField(
         default=[], description="eventgroups of the service"
     )
-    methods: typing.List[
-        typing.Union[FireAndForgetMethod, RequestResponseMethod]
-    ] = pydantic.Field(default=[], description="methods of the service")
-    meta: SomeIpServiceMetadata = pydantic.Field()
+    methods: List[Union[FireAndForgetMethod, RequestResponseMethod]] = (
+        PydField(default=[], description="methods of the service")
+    )
+    meta: SomeIpServiceMetadata = PydField()
 
     def model_post_init(self, __context):
-        self.INSTANCES[(self.service_id)] = self
+        self.INSTANCES[(self.id)] = self
         return super().model_post_init(__context)
 
-    @pydantic.model_validator(mode="after")
+    @model_validator(mode="after")
     def check_for_fields_without_eventgroup(self):
         all_fields_in_eg = []
         for eg in self.eventgroups:
@@ -264,179 +354,204 @@ class ServiceInterface(FlyncDocument):
         cls, service_interface_path: Path
     ) -> "ServiceInterface":
         """Load ECU data from its folder."""
-        # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        # if service_interface_path.exists():
-        #     with open(service_interface_path, "r", encoding="utf-8") as file:
         data = utils.read_yaml(service_interface_path)
         service_interface = cls.model_validate(data)
         return service_interface
 
 
-def is_multicast(v):
-    """returns True if a provided ip address is multicast"""
-    if not ipaddress.ip_address(v).is_multicast:
-        raise ValueError("provided ip is not a multicast address")
-    return v
-
-
-class SDTimings(FlyncDocument):
+class SDTimings(FlyncBaseModel):
     """
     SOME/IP-SD timings configuration
     """
 
-    initial_delay: int = pydantic.Field(
+    INSTANCES: ClassVar[Dict[Any, "SDTimings"]] = {}
+    profile_id: str = PydField(
+        description="A unique ID for the SOME/IP-SD timings profile"
+    )
+
+    initial_delay_min: float = PydField(
         ge=0,
         le=10,
-        description="Initial delay in milliseconds: "
-        "This parameter keeps back service offers to "
-        "pack more entries together.",
+        description="Initial delay in milliseconds: This parameter keeps \
+            back service offers to pack more entries together.",
         default=10,
     )
-    repetitions_base_delay: int = pydantic.Field(
+
+    initial_delay_max: float = PydField(
+        ge=0,
+        le=10,
+        description="Initial delay in milliseconds: This parameter keeps \
+            back service offers to pack more entries together.",
+        default=10,
+    )
+
+    repetitions_base_delay: float = PydField(
         ge=0,
         le=30,
-        description="Repetitions Base delay in milliseconds: "
-        "This parameter helps in fast startup and to make startup "
-        "more robust. "
-        "Loss of the first offer results in this delay.",
+        description="Repetitions Base delay in milliseconds: This \
+            parameter helps in fast startup and to make startup more \
+                robust.Loss of the first offer results in this delay.",
         default=30,
     )
-    repetitions_max: int = pydantic.Field(
+    repetitions_max: float = PydField(
         ge=0,
         le=3,
         description="Number of repetitions while doubling delay",
         default=3,
     )
-    offer_cyclic_delay: int = pydantic.Field(
+
+    request_response_delay_min: float = PydField(
+        ge=0,
+        le=10,
+        description="Request response delay in milliseconds: This \
+            parameter keeps back subscribes to pack more entries together.",
+        default=10.0,
+    )
+
+    request_response_delay_max: float = PydField(
+        ge=0,
+        le=10,
+        description="Request response delay in milliseconds: This \
+            parameter keeps back subscribes to pack more entries together.",
+        default=10,
+    )
+
+    offer_cyclic_delay: Optional[float] = PydField(
         ge=0,
         le=1000,
-        description="Offer cyclic delay in milliseconds: "
-        "This parameter keeps system alive with cyclic offer.",
+        description="Offer cyclic delay in milliseconds: This parameter \
+            keeps system alive with cyclic offer.",
         default=1000,
     )
-    ttl: int = pydantic.Field(
+
+    offer_ttl: Optional[float] = PydField(
         ge=0,
         le=3000,
-        description="Time to live in milliseconds: "
-        "This parameter determines how fast to age out state.",
-        default=3000,
-    )
-    request_response_delay: int = pydantic.Field(
-        ge=0,
-        le=10,
-        description="Request response delay in milliseconds: "
-        "This parameter keeps back subscribes to pack "
-        "more entries together.",
-        default=10,
+        description="Time to live in milliseconds: This parameter \
+            determines how fast to age out state.",
+        default=3,
     )
 
+    find_ttl: Optional[float] = PydField(
+        ge=0,
+        le=1000,
+        description="Offer cyclic delay in milliseconds: This parameter \
+            keeps system alive with cyclic offer.",
+        default=1000,
+    )
 
-class SomeIPTimings(FlyncDocument):
-    """
-    SOME/IP timings configuration
-    """
-
-    INSTANCES: typing.ClassVar[typing.Dict[typing.Any, "SomeIPTimings"]] = {}
-    time_domain: int = pydantic.Field(
+    subscribe_ttl: Optional[float] = PydField(
         ge=0,
-        description="A unique ID for the SOMEIP/timings domain so that "
-        "it can be imported in the services easily",
-    )
-    debounce_time: int = pydantic.Field(
-        ge=0,
-        description="Debounce time in milliseconds: "
-        "This time is applicable for all SOME/IP Messages like "
-        "events, field notifiers, Method Request/Response, etc. ",
-        default=0,
-    )
-    max_occupancy_time: int = pydantic.Field(
-        ge=0,
-        description="Maximum occupancy time in milliseconds: "
-        "This time is applicable for aggregation all "
-        "SOME/IP Messages like events, field notifiers, "
-        "Method Request/Response, etc.",
-        default=0,
-    )
-    request_response_delay: typing.Optional[int] = pydantic.Field(
-        ge=0,
-        le=10,
-        description="Request response delay in milliseconds: "
-        "This parameter defines the minimum and "
-        "maximum allowed timing to answer a request.",
-        default=10,
-    )
-    sd_timings: SDTimings = pydantic.Field(
-        description="SOME/IP-SD timings configuration"
+        le=3000,
+        description="Time to live in milliseconds: This parameter \
+            determines how fast to age out state.",
+        default=3,
     )
 
     @classmethod
-    def load_from_folder(cls, someip_time_files):
+    def load_from_folder(cls, someip_sd_time_files):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading SOME/IP timings profile")
-        timings = []
-        with open(someip_time_files, "r", encoding="utf-8") as file:
-            someip_times = yaml.load(file, yaml.SafeLoader)
-            timings.extend(someip_times["someip_timings_profiles"])
-        logger.info("Successfully loaded SOME/IP timings")
+        logger.info("Loading SOME/IP SD timings profile")
+        data = utils.read_yaml(someip_sd_time_files)
+        timings = data.get("someip_sd_timings_profiles", [])
+        timings = [cls.model_validate(t) for t in timings]
         return timings
 
     def model_post_init(self, __context):
-        self.INSTANCES[(self.time_domain)] = self
+        self.INSTANCES[(self.profile_id)] = self
         return super().model_post_init(__context)
 
 
-class SDConfig(FlyncDocument):
-    """allows to configure the SOME/IP Service-Discovery."""
+# class SomeIPTimings(FlyncBaseModel):
+#     """
+#     SOME/IP timings configuration
+#     """
 
-    ip_address: typing.Annotated[
-        pydantic.IPvAnyAddress, pydantic.BeforeValidator(is_multicast)
-    ] = pydantic.Field(
-        description="IP on which the service discovery operates"
+#     INSTANCES: ClassVar[Dict[Any, "SomeIPTimings"]] = {}
+#     time_domain: int = PydField(
+#         ge=0,
+#         description="A unique ID for the SOMEIP/timings domain so that it \
+#             can be imported in the services easily",
+#     )
+#     debounce_time: int = PydField(
+#         ge=0,
+#         description="Debounce time in milliseconds: This time is applicable \
+#             for all SOME/IP Messages like events, field notifiers, Method \
+#                 Request/Response, etc. ",
+#         default=0,
+#     )
+#     max_occupancy_time: int = PydField(
+#         ge=0,
+#         description="Maximum occupancy time in milliseconds: This time is \
+#             applicable for aggregation all SOME/IP Messages like events, \
+#                 field notifiers, Method Request/Response, etc.",
+#         default=0,
+#     )
+#     request_response_delay: Optional[int] = PydField(
+#         ge=0,
+#         le=10,
+#         description="Request response delay in milliseconds: \
+#             This parameter defines the minimum and maximum allowed \
+#                 timing to answer a request.",
+#         default=10,
+#     )
+
+#     @classmethod
+#     def load_from_folder(cls, someip_time_files):
+#         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+#         logger.info("Loading SOME/IP timings profile")
+#         timings = []
+#         with open(someip_time_files, "r", encoding="utf-8") as file:
+#             someip_times = yaml.load(file, yaml.SafeLoader)
+#             timings.extend(someip_times["someip_sd_timings_profiles"])
+#         logger.info("Successfully loaded SOME/IP timings")
+#         return timings
+
+#     def model_post_init(self, __context):
+#         self.INSTANCES[(self.time_domain)] = self
+#         return super().model_post_init(__context)
+
+
+class SDConfig(FlyncBaseModel):
+    """allows to configure the SOME/IP Service-Discovery.
+    Represent from the Chapter SD, the Endpoint and SD Endpoint
+    """
+
+    ip_address: Annotated[
+        IPvAnyAddress, AfterValidator(common_validators.validate_ip_multicast)
+    ] = PydField(description="IP on which the service discovery operates")
+    port: Annotated[int, PydField(gt=0, lt=65535)] = PydField(
+        default=30490,
+        description="port which the service discovery operates on",
     )
-    port: typing.Annotated[int, pydantic.Field(gt=0, lt=65535)] = (
-        pydantic.Field(
-            default=30490,
-            description="port which the service discovery operates on",
-        )
-    )
+    sd_timings: List[SDTimings] = PydField()
 
 
-class SomeIPConfig(FlyncDocument):
-    """Basic document used to define the SOME/IP configuration of a
-    target system"""
+class SomeIPConfig(FlyncBaseModel):
+    """Basic document used to define the SOME/IP
+    configuration of a target system"""
 
-    version: typing.Literal["1.0"] = pydantic.Field(
+    version: Literal["1.0"] = PydField(
         default="1.0", description="the version of this config"
     )
-    services: typing.List[ServiceInterface] = pydantic.Field(
-        description="list of services"
-    )
-    sd_config: SDConfig = pydantic.Field(
+    services: List[ServiceInterface] = PydField(description="list of services")
+    sd_config: SDConfig = PydField(
         description="configuration of the service discovery"
-    )
-    someip_timings_profiles: typing.List[SomeIPTimings] = pydantic.Field(
-        default=[],
-        description="List of SOME/IP timings that can be imported for "
-        "deployment in ecu",
     )
 
     @classmethod
-    def load_from_folder(cls, path_someip_config) -> "SomeIPConfig":
+    def load_from_folder(cls, path_someip_config: Path) -> "SomeIPConfig":
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info("Loading SOME/IP Config")
         someip_config = None
-        someip_timings_profiles = []
-        if path_someip_config:
-            yaml_files = list(path_someip_config.glob("*.yaml")) + list(
-                path_someip_config.glob("*.yml")
-            )
-            if yaml_files:
-                for f in yaml_files:
-                    someip_timings_profiles.extend(
-                        SomeIPTimings.load_from_folder(f)
-                    )
+        # if path_someip_config:
+        #     yaml_files = [
+        #         p
+        #         for p in path_someip_config.iterdir()
+        #         if p.name.endswith((".yml", ".yaml"))
+        #     ]
 
-        interface_dir = path_someip_config / "services"
+        interface_dir = Path(path_someip_config, "services")
         service_interfaces = []
 
         for service_interface_path in interface_dir.iterdir():
@@ -447,23 +562,26 @@ class SomeIPConfig(FlyncDocument):
                 )
                 service_interfaces.append(service_interface)
                 logger.info(
-                    f"Successfully loaded service interface "
-                    f"{service_interface.name}"
+                    f"Successfully loaded service \
+                        interface {service_interface.name}"
                 )
 
             except (ValueError, ValidationError) as e:
                 logger.warning(
-                    f"{color.ORANGE.value} "
-                    f"Validation error in service interface: "
-                    f"{service_interface_path.name}. "
-                    f"Not added to  {e} {color.RESET.value}"
+                    f"{color.ORANGE.value} Validation error in service \
+                        interface: {service_interface_path.name}. Not \
+                            added to  {e} {color.RESET.value}"
                 )
-        someipdiscovery = SDConfig(ip_address="224.224.224.255")
+
+        sd_timings_path = Path(path_someip_config, "sd_timings.flync.yaml")
+        sd_timings = SDTimings.load_from_folder(sd_timings_path)
+        sd_config = SDConfig(
+            ip_address="224.224.224.255", sd_timings=sd_timings
+        )
         someip_config = cls.model_validate(
             dict(
-                someip_timings_profiles=someip_timings_profiles,
                 services=service_interfaces,
-                sd_config=someipdiscovery,
+                sd_config=sd_config,
             )
         )
         return someip_config

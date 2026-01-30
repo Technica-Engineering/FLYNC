@@ -153,7 +153,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
                 f"creating service-interface-definition for "
-                f"{depl.service.name}[0x{depl.service.service_id:02x}:"
+                f"{depl.service.name}[0x{depl.service.id:02x}:"
                 f"{depl.service.major_version}]"
             )
             service = depl.service
@@ -221,7 +221,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
                 f"creating service-interface-definition for "
-                f"{depl.service.name}[0x{depl.service.service_id:02x}:"
+                f"{depl.service.name}[0x{depl.service.id:02x}:"
                 f"{depl.service.major_version}]"
             )
             service = depl.service

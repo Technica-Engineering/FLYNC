@@ -8,6 +8,7 @@ from .base import PrimitiveDatatype
 class Boolean(PrimitiveDatatype):
     """allows true or false"""
 
+    name: str = pydantic.Field(default="BOOLEAN")
     type: typing.Literal["boolean"] = "boolean"
 
 
@@ -74,7 +75,6 @@ class UInt64(BaseInt):
     """a 64 bit unsigned integer"""
 
     name: str = pydantic.Field(default="UINT_64")
-
     type: typing.Literal["uint64"] = "uint64"  # type: ignore
     signed: typing.Literal[False] = False
     bit_size: typing.Annotated[int, pydantic.Field(gt=32, le=64, default=64)]
@@ -145,6 +145,7 @@ class SInt64(BaseInt):
 class Float32(PrimitiveDatatype):
     """a 32 bit floating point number"""
 
+    name: str = pydantic.Field(default="FLOAT_32")
     type: typing.Literal["float32"] = "float32"  # type: ignore
     max_applicative_value: typing.Annotated[
         float, pydantic.Field(ge=-3.4028235e38, le=3.4028235e38)
@@ -156,6 +157,7 @@ class Float32(PrimitiveDatatype):
 class Float64(BaseFloat):
     """a 64 bit floating point number"""
 
+    name: str = pydantic.Field(default="FLOAT_64")
     type: typing.Literal["float64"] = "float64"  # type: ignore
     bit_size: typing.Annotated[int, pydantic.Field(ge=33, le=64, default=64)]
     max_applicative_value: typing.Annotated[

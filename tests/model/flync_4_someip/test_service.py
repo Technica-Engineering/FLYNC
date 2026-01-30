@@ -1,35 +1,37 @@
 """test service class"""
 
-import ipaddress
-
 import pytest
-
+import ipaddress
 from flync.model.flync_4_someip import (
-    Event,
-    Eventgroup,
-    Field,
     ServiceInterface,
+    Eventgroup,
+    Event,
+    Field,
     UInt8,
-    is_multicast,
+    Parameters
 )
-
+from flync.core.utils.base_utils import is_ip_multicast
 
 def test_service_check_for_fields_without_eg(metadata_entry):
     f = Field(name="a", parameters=[UInt8()])
-    e = Event(name="e", parameters=[UInt8()], event_id=1)
+    e = Event(
+        name="t",
+        id=0x0001,
+        parameters=[Parameters(name="p1", type="uint8")],
+    )
+    
     s = ServiceInterface(
         meta = metadata_entry,
         name="a",
-        service_id=0x1,
+        id=0x1,
         fields=[f],
-        eventgroups=[Eventgroup(name="eg", eventgroup_id=1, events=[e])],
+        eventgroups=[Eventgroup(name="eg", id=1, events=[e], multicast_threshold=10)],
     )
     s.check_for_fields_without_eventgroup()
 
 
 def test_is_multicast():
     unicast_ipv4 = ipaddress.ip_address("127.0.0.1")
-    with pytest.raises(ValueError):
-        is_multicast(ipaddress.ip_address(unicast_ipv4))
+    assert is_ip_multicast(unicast_ipv4)[0] == False
     multicast_address = ipaddress.ip_address("224.245.1.1")
-    assert is_multicast(multicast_address) == multicast_address
+    assert is_ip_multicast(multicast_address)[0] == True

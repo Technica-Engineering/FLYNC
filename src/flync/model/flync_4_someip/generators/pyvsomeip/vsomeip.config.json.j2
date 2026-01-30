@@ -14,7 +14,7 @@
     "services": [
         {% for deployment in deployments -%}
         {
-            "service": "{{hex(deployment.service.service_id)}}",
+            "service": "{{hex(deployment.service.id)}}",
             "instance": "{{hex(deployment.instance_id)}}",
             {% if deployment.udp_endpoint -%}
             "unreliable": "{{deployment.udp_endpoint.port}}"{%- if deployment.tcp_endpoint -%},{% else %}{% endif %}
@@ -33,13 +33,13 @@
             "events": [
                 {% for event in service.events -%}
                 {
-                    "event": "{{ "0x%0x" | format(event.event_id)}}",
+                    "event": "{{ "0x%0x" | format(event.id)}}",
                     "is_field": "false"
                 }{% if not loop.last or service.events and service.fields %},{% endif %}
                 {% endfor -%}
                 {% for field in service.fields -%}
                 {
-                    "event": "{{ "0x%0x" | format(field.field_notifier_id)}}",
+                    "event": "{{ "0x%0x" | format(field.notifier_id)}}",
                     "is_field": "true"
                 }{% if not loop.last %},{% endif %}
                 {% endfor %}
@@ -50,14 +50,14 @@
             "eventgroups": [
                 {% for eventgroup in service.eventgroups %}
                 {
-                    "eventgroup": "{{ "0x%0x" | format(eventgroup.eventgroup_id)}}",
+                    "eventgroup": "{{ "0x%0x" | format(eventgroup.id)}}",
                     "events": [
                         {%- for event in eventgroup.events -%}
-                        "{{ "0x%0x" | format(event.event_id)}}"{% if not loop.last %},{% endif -%}
+                        "{{ "0x%0x" | format(event.id)}}"{% if not loop.last %},{% endif -%}
                         {%- endfor -%}
                         {% if eventgroup.events and eventgroup.fields %},{% endif -%}
                         {%- for field in eventgroup.fields -%}
-                        "{{ "0x%0x" | format(field.field_notifier_id)}}"{% if not loop.last %},{% endif -%}
+                        "{{ "0x%0x" | format(field.notifier_id)}}"{% if not loop.last %},{% endif -%}
                         {%- endfor -%}
                     ]
                 }{% if not loop.last %},{% endif %}

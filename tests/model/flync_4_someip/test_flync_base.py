@@ -1,9 +1,9 @@
-import os
-import unittest.mock
+# import os
+# import unittest.mock
 
-import pydantic_yaml
+# import pydantic_yaml
 
-from flync.model.flync_4_someip import FlyncImport, ServiceInterface
+# from flync.model.flync_4_someip import FlyncImport, ServiceInterface
 
 # Commenting test for now because Semver class in metadata has no in built serializer
 

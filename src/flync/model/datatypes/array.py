@@ -1,86 +1,55 @@
 """contains definition types for arrays"""
 
-import typing
-import pydantic
+from pydantic import Field
 from .base import ComplexDatatype
+from typing import Literal, Optional, List, TYPE_CHECKING
+from flync.core.base_models import FlyncBaseModel
 
-if typing.TYPE_CHECKING:
+if TYPE_CHECKING:
     from . import AllTypes
 
 
-class BaseArray(ComplexDatatype):
-    """the base class to define an array"""
-
-    type: typing.Literal["base_array"] = "base_array"
-    element_type: "AllTypes" = pydantic.Field(
-        description="the definition type of the elements this array contains"
-    )  # type: ignore
-
-
-class DynamicLengthArray(BaseArray):
+class ArrayType(ComplexDatatype):
     """
-    datastructure used to describe arrays containing a dynamic amount of
-    elements
-
-    .. needlist::
-        :tags: dynamic_length_array
+    Generic multidimensional array type.
+    Supports:
+    - N-dimensional arrays
+    - Dynamic and fixed dimensions
+    - Recursive element types (array, struct, union, etc.)
     """
 
-    type: typing.Literal["dynamic_length_array"] = "dynamic_length_array"
-    length_of_length_field: typing.Literal[8, 16, 32] = pydantic.Field(
-        default=32,
-        description="defines the length of the length-field in bits of the "
-        'dynamic array\
-            .. needextract::\
-            \t:filter: id in ["SIP_RPC_254","SIP_RPC_621","SIP_RPC_257"]',
+    type: Literal["array"] = "array"
+    dimensions: List["ArrayDimension"] = Field(
+        min_length=1,
+        description="Ordered list of array dimensions (outer → inner)",
     )
-    upper_limit: typing.Annotated[int, pydantic.Field(gt=0, default=None)] = (
-        pydantic.Field(
-            description=" the upper limit of allowed array elements"
-        )
+    element_type: "AllTypes" = Field(
+        description="Datatype of the innermost array element"
     )
-    lower_limit: typing.Annotated[int, pydantic.Field(ge=0, default=None)] = (
-        pydantic.Field(description="the lower limit of allowed array elements")
-    )
-    bit_alignment: typing.Literal[8, 16, 32, 64, 128, 256] = pydantic.Field(
-        default=8,
-        description="defines the optional alignment padding that can be added "
-        "after the dynamic length array to fix the alignment of "
-        "the next parameter to 8, 16, 32, 64, 128, or 256 bits.",
-    )
-    # @pydantic.field_validator("min_size", "max_size", mode="after")
-    # @classmethod
-    # def _validate_min_size_smaller_or_equal_max_size(cls, min_size,
-    #                                                  max_size):
-    #     """
-    #     make sure that the configured minimum size does not exeed the
-    #     maximum size
-    #     """
-    #     if not min_size or not max_size or type(min_size) != int or
-    #         type(max_size) != int:
-    #         return min_size, max_size
-    #     assert min_size <= max_size, f"configured minimum size {min_size}"
-    #            f"exceeds configured maximum size {max_size}"
 
 
-class FixedLengthArray(BaseArray):
-    """
-    datastructure used to describe arrays containing a dynamic amount of
-    elements
+class ArrayDimension(FlyncBaseModel):
+    """Describes a single array dimension"""
 
-    .. needlist::
-        :tags: fixed_length_array
-    """
-
-    type: typing.Literal["fixed_length_array"] = "fixed_length_array"
-    length: typing.Annotated[
-        typing.Optional[int], pydantic.Field(gt=0, default=None)
-    ] = pydantic.Field(
-        description='\n.. needextract::\n\t:filter: id in ["SIP_RPC_241"]'
+    kind: Literal["fixed", "dynamic"]
+    # Fixed-length dimension
+    length: Optional[int] = Field(
+        default=None,
+        gt=0,
+        description="Number of elements for fixed-length dimension",
     )
-    length_of_length_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
-        default=0,
-        description="defines the length of the length-field in bits of the "
-        "fixed length array where 0 indicates that there is no "
-        "length field present.",
+    # Dynamic-length dimension
+    length_of_length_field: Optional[Literal[0, 8, 16, 32]] = Field(
+        default=None,
+        description="Length of length-field in bits for dynamic dimension",
+    )  # TODO: Validator for dynamic array > 0 and fixed array can be 0
+    upper_limit: Optional[int] = Field(
+        default=None, gt=0, description="Upper bound of elements"
+    )
+    lower_limit: Optional[int] = Field(
+        default=None, ge=0, description="Lower bound of elements"
+    )
+    bit_alignment: Optional[Literal[8, 16, 32, 64, 128, 256]] = Field(
+        default=None,
+        description="Optional padding alignment after this dimension",
     )

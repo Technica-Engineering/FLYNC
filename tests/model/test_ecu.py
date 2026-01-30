@@ -18,8 +18,8 @@ from flync.model.flync_4_ecu import (
 )
 
 
-def test_ecu_parsing_from_dicts(metadata_entry,embedded_metadata_entry, ecu_port: EcuPort, MII_entry):
-    ServiceInterface(meta=metadata_entry, name="s", service_id=1)
+def test_ecu_parsing_from_dicts(metadata_entry, embedded_metadata_entry, ecu_port: EcuPort, MII_entry):
+    ServiceInterface(meta=metadata_entry, name="s", id=1)
     kwargs = dict(
         name="test",
         topology={

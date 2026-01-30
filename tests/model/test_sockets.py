@@ -435,7 +435,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         pytest.param(
             lambda: [
                 SomeIpServiceConsumerDeployment(
-                    service=1, someip_timings_profile=1, instance_id=1
+                    service=1, someip_sd_timings_profile="client_default", instance_id=1
                 )
             ],
             id="SOME/IP consumer deployment on socket",
@@ -443,7 +443,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         pytest.param(
             lambda: [
                 SomeIpServiceProviderDeployment(
-                    service=1, someip_timings_profile=1, instance_id=1
+                    service=1, someip_sd_timings_profile="server_default", instance_id=1
                 )
             ],
             id="SOME/IP provider deployment on socket",
@@ -472,7 +472,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         pytest.param(
             lambda: [
                 SomeIpServiceConsumerDeployment(
-                    service=1, someip_timings_profile=1, instance_id=1
+                    service=1, someip_sd_timings_profile="client_default", instance_id=1
                 ),
                 VsmMaster(),
             ],
@@ -481,9 +481,9 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
     ],
 )
 def test_sockets_deployments(
-    metadata_entry, deployments, someip_timings_profile_entry
+    metadata_entry, deployments, someip_sd_server_timings_profile_entry,someip_sd_client_timings_profile_entry
 ):
-    s = ServiceInterface(meta=metadata_entry, name="s", service_id=1)
+    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
     deploy = deployments()
     udp_socket = {
         "endpoint_address": "10.0.0.1",
@@ -497,7 +497,7 @@ def test_sockets_deployments(
     assert isinstance(udp_example, Socket)
 
 
-def test_tcp_socket_with_multicast_deployment():
+def test_tcp_socket_with_multicast_deployment(someip_sd_client_timings_profile_entry):
     tcp_options = TcpOption(tcp_profile_id=1)
 
     with pytest.raises(ValidationError) as e:
@@ -510,7 +510,7 @@ def test_tcp_socket_with_multicast_deployment():
             deployments=[
                 SomeIpServiceConsumerDeployment(
                     service=1,
-                    someip_timings_profile=1,
+                    someip_sd_timings_profile="client_default",
                     instance_id=1,
                     find_service_multicast=MulticastEndpoint(
                         ip_address="224.0.0.1", port=4444

@@ -1,7 +1,7 @@
 from typing import List, Literal, Optional
 
 from pydantic import Field
-
+from flync.core.utils.constants import AUTOSARProfiles
 from flync.core.base_models.base_model import FlyncBaseModel
 
 
@@ -92,3 +92,12 @@ class E2EInformation(FlyncBaseModel):
     min_data_length: Optional[int] = Field(default=None)
     max_delta_counter: Optional[int] = Field(default=None)
     profile: Optional[Literal["1a", "2", "4", "7"]] = Field(default=None)
+
+
+class E2EConfig(FlyncBaseModel):
+    profile: AUTOSARProfiles = Field(description="AUTOSAR E2E profile name")
+    data_id: int = Field(
+        gt=0,
+        strict=True,
+        description="method identifier unique for the service interface",
+    )

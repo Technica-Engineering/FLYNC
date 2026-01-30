@@ -8,7 +8,6 @@ from flync.model.flync_4_ecu.controller import (
 
 from flync import *
 from flync.model.flync_4_someip.service_interface import (
-    SomeIPTimings,
     SDTimings,
 )
 from flync.model.flync_4_ecu.switch import (
@@ -46,16 +45,31 @@ from flync.model.flync_4_metadata.metadata import BaseMetadata
 @pytest.fixture(scope="session")
 def metadata_entry():
     metadata_entry = dict(
-        {"author": "Dev", "compatible_flync_version": {"version_schema": "semver", "version": "1.0.0" }}
+        {
+            "author": "Dev",
+            "compatible_flync_version": {
+                "version_schema": "semver",
+                "version": "1.0.0",
+            },
+        }
     )
     yield metadata_entry
-    
+
+
 @pytest.fixture(scope="session")
 def embedded_metadata_entry():
     embedded_metadata_entry = dict(
-        {"author": "Dev", "compatible_flync_version": {"version_schema": "semver", "version": "1.0.0" }, "target_system": "every"}
+        {
+            "author": "Dev",
+            "compatible_flync_version": {
+                "version_schema": "semver",
+                "version": "1.0.0",
+            },
+            "target_system": "every",
+        }
     )
     yield embedded_metadata_entry
+
 
 @pytest.fixture(scope="session")
 def ipv4_entry():
@@ -86,15 +100,6 @@ def ipv6_address_endpoint():
 def CBSShaper_entry():
     CBSShaper_entry = CbsShaper(type="cbs", idleslope=200000)
     yield CBSShaper_entry
-
-
-@pytest.fixture(scope="session")
-def someip_timings_profile_entry():
-
-    someip_timings_profile_entry = SomeIPTimings(
-        time_domain=1, sd_timings=SDTimings()
-    )
-    yield someip_timings_profile_entry
 
 
 @pytest.fixture(scope="session")
@@ -312,6 +317,46 @@ def udp_socket_entry_ipv6():
         protocol="udp",
     )
     yield udp_socket_entry_ipv6
+
+
+# @pytest.fixture(scope="session")
+# def someip_timings_profile_entry():
+#     someip_timings_profile_entry = SomeIPTimings(
+#         time_domain=1, sd_timings=SDTimings()
+#     )
+#     yield someip_timings_profile_entry
+
+
+@pytest.fixture(scope="session")
+def someip_sd_server_timings_profile_entry():
+    someip_sd_timings_profile_entry = SDTimings(
+        profile_id="server_default",
+        initial_delay_min=0.050,
+        initial_delay_max=0.100,
+        repetitions_base_delay=0.300,
+        repetitions_max=3,
+        request_response_delay_min=0.050,
+        request_response_delay_max=0.100,
+        offer_cyclic_delay=1,
+        offer_ttl=3,
+    )
+    yield someip_sd_timings_profile_entry
+
+
+@pytest.fixture(scope="session")
+def someip_sd_client_timings_profile_entry():
+    someip_sd_timings_profile_entry = SDTimings(
+        profile_id="client_default",
+        initial_delay_min=0.050,
+        initial_delay_max=0.100,
+        repetitions_base_delay=0.300,
+        repetitions_max=3,
+        request_response_delay_min=0.050,
+        request_response_delay_max=0.100,
+        find_ttl=3,
+        subscribe_ttl=3,
+    )
+    yield someip_sd_timings_profile_entry
 
 
 @pytest.fixture(scope="session")

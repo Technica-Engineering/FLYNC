@@ -17,7 +17,7 @@ from .primitive import (
 )
 from .base import ComplexDatatype, PrimitiveDatatype, Datatype
 from .enum import Enum
-from .array import FixedLengthArray, DynamicLengthArray
+from .array import ArrayType
 from .string import DynamicLengthString, FixedLengthString
 from .struct import Struct
 from .union import Union
@@ -43,8 +43,7 @@ AllTypes = typing.Annotated[
         Boolean,
         Struct,
         Union,
-        FixedLengthArray,
-        DynamicLengthArray,
+        ArrayType,
         DynamicLengthString,
         FixedLengthString,
         Bitfield,
@@ -71,8 +70,7 @@ __all__ = [
     "Boolean",
     "Enum",
     "Struct",
-    "FixedLengthArray",
-    "DynamicLengthArray",
+    "ArrayType",
     "Floats",
     "Float32",
     "Float64",

@@ -382,4 +382,4 @@ class SocketUdp(Socket):
     """
 
     protocol: Literal["udp"] = Field(default="udp")
-    udp_options: UdpOption = Field()
+    udp_options: Optional[UdpOption] = Field(default=UdpOption(udp_cork=False))

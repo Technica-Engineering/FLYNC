@@ -1,21 +1,13 @@
-import pydantic_yaml
 import pytest
-
-from flync.model.datatypes.base import Datatype
+import pydantic_yaml
+from  pydantic import ValidationError
 from flync.model.flync_4_someip import (
-    DynamicLengthArray,
-    FireAndForgetMethod,
-    FixedLengthArray,
     Method,
     RequestResponseMethod,
-    SInt8,
-    SInt16,
-    SInt32,
-    Struct,
-    UInt8,
-    UInt16,
-    UInt32,
+    FireAndForgetMethod,
 )
+
+from flync.model.datatypes import *
 
 
 @pytest.fixture(autouse=True)
@@ -27,7 +19,7 @@ def reset_unique_name_cache():
 def test_simple_method():
     # Method is a abstractclass, so we should not be able to instantiate it
     with pytest.raises(TypeError, match="Can't instantiate abstract class Method.*"):
-        m = Method(type="request_response", method_id=0x123, name="this shall not work")
+        m = Method(type="request_response", id=0x123, name="this shall not work")
 
 
 @pytest.mark.parametrize(
@@ -49,12 +41,14 @@ def test_simple_method():
         pytest.param(
             [Struct(name="STRUCT", members=[UInt8(name="UINT8")])], id="Struct"
         ),
-        pytest.param(
-            [
-                FixedLengthArray(
-                    name="ARRAY", element_type=UInt8(name="UINT8"), length=2
-                )
-            ],
+        pytest.param(            
+                [ArrayType(
+                    name="ARRAY", type="array", dimensions=[{"kind": "dynamic","length_of_length_field": 32}], element_type=UInt32(name="UINT32")
+                ),
+                ArrayType(
+                    name="ARRAY", type="array", dimensions=[{"kind": "fixed","length": 8}], element_type=UInt8(name="UINT8")
+                )]
+            ,
             id="Array",
         ),
         pytest.param(
@@ -66,11 +60,11 @@ def test_simple_method():
 class TestFireForgetMethod:
     def test_fire_forget_method_input_params(self, input_params):
         """we just try to parse the Method to see how it handles our input"""
-        FireAndForgetMethod(name="r&r", method_id=0x123, input_parameters=input_params)
+        FireAndForgetMethod(name="f&f", type="fire_and_forget",id=0x123, input_parameters=input_params)
 
     def test_fire_forget_method_from_yaml_matches_constructed(self, input_params):
         f = FireAndForgetMethod(
-            name="r&r", method_id=0x123, input_parameters=input_params
+            name="f&f", type="fire_and_forget", id=0x123, input_parameters=input_params
         )
         yaml_representation = pydantic_yaml.to_yaml_str(f)
         print(yaml_representation)
@@ -78,7 +72,16 @@ class TestFireForgetMethod:
             FireAndForgetMethod, yaml_representation
         )
         assert from_yaml.model_dump() == f.model_dump()
-
+    
+    def test_fire_forget_missing_type_raises(self, input_params):
+        """We expect a ValidationError when type is missing."""
+        with pytest.raises(ValidationError):
+            FireAndForgetMethod(
+                name="f&f",
+                id=0x123,
+                type=None,
+                input_parameters=input_params,
+            )
 
 @pytest.mark.parametrize(
     "input_params,output_params",
@@ -120,16 +123,12 @@ class TestFireForgetMethod:
             id="Struct",
         ),
         pytest.param(
-            [
-                FixedLengthArray(
-                    name="ARRAY", element_type=UInt8(name="UINT8"), length=2
-                )
-            ],
-            [
-                FixedLengthArray(
-                    name="ARRAY", element_type=UInt8(name="UINT8"), length=2
-                )
-            ],
+            [ArrayType(
+                    name="ARRAY", type="array", dimensions=[{"kind": "dynamic","length_of_length_field": 32}], element_type=UInt8(name="UINT8")
+                )],
+            [ArrayType(
+                name="ARRAY", type="array", dimensions=[{"kind": "fixed","length": 32}], element_type=UInt8(name="UINT8")
+            )],
             id="Array",
         ),
         pytest.param(
@@ -138,27 +137,54 @@ class TestFireForgetMethod:
         pytest.param(10, None, id="Invalid input int", marks=pytest.mark.xfail),
     ],
 )
+
 class TestRequestAndResponseMethod:
-    def test_fire_forget_method_input_params(self, input_params, output_params):
+    def test_request_response_method_input_params(self, input_params, output_params):
         """we just try to parse the Method to see how it handles our input"""
         RequestResponseMethod(
             name="r&r",
-            method_id=0x123,
+            id=0x123,
+            type="request_response",
             input_parameters=input_params,
             output_parameters=output_params,
         )
-
-    def test_fire_forget_method_from_yaml_matches_constructed(
+    
+    def test_request_response_method_from_yaml_matches_constructed(
         self, input_params, output_params
     ):
         f = RequestResponseMethod(
             name="r&r",
-            method_id=0x123,
+            id=0x123,
+            type="request_response",
             input_parameters=input_params,
             output_parameters=output_params,
         )
         yaml_representation = pydantic_yaml.to_yaml_str(f)
+
         from_yaml = pydantic_yaml.parse_yaml_raw_as(
             RequestResponseMethod, yaml_representation
         )
         assert from_yaml.model_dump() == f.model_dump()
+
+    def test_request_response_method_no_output_params_raises(self, input_params, output_params):
+        """Extra test to ensure ValidationError is raised when output_parameters is empty."""
+        if not output_params:
+            with pytest.raises(ValidationError):
+                RequestResponseMethod(
+                    name="r&r",
+                    id=0x123,
+                    type="request_response",
+                    input_parameters=input_params,
+                    output_parameters=output_params,
+                )
+    
+    def test_request_response_missing_type_raises(self, input_params, output_params):
+        """We expect a ValidationError when type is missing."""
+        with pytest.raises(ValidationError):
+            RequestResponseMethod(
+                name="r&r",
+                id=0x123,
+                type=None,
+                input_parameters=input_params,
+                output_parameters=output_params,
+            )

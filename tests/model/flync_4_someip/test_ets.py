@@ -8,4 +8,4 @@ def test_ets():
         ServiceInterface,
         "./examples/flync_basic_example/general/someip/services/ets.flync.yml",
     )
-    assert ets_high.service_id == 0x101
+    assert ets_high.id == 0x101
