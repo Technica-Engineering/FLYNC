@@ -1,18 +1,18 @@
 import pathlib
 
 from flync.core.annotations.external import External
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.sdk.core.utils import get_metadata
 
 
 def dump_flync_object(
-    flync_object: FlyncBaseModel, output_path: str | pathlib.Path
+    flync_object: FLYNCBaseModel, output_path: str | pathlib.Path
 ) -> None:
-    """Generate a Flync workspace from a Flync object.
+    """Generate a FLYNC workspace from a FLYNC object.
 
     Args:
-        flync_object (FlyncModel):
-            The Flync object to generate the workspace from.
+        flync_object (FLYNCModel):
+            The FLYNC object to generate the workspace from.
         output_path (str | pathlib.Path):
             The path where the workspace will be created.
 

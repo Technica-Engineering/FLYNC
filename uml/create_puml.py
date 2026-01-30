@@ -12,7 +12,7 @@ from py2puml.parsing.astvisitors import shorten_compound_type_annotation
 from py2puml.parsing.moduleresolver import ModuleResolver
 from py2puml.parsing.parseclassconstructor import parse_class_constructor
 from py2puml.parsing import compoundtypesplitter
-from flync.model.flync_4_ecu import Ecu
+from flync.model.flync_4_ecu import ECU
 
 
 def inspect_static_attributes(
@@ -94,8 +94,8 @@ inspectclass.inspect_static_attributes = inspect_static_attributes
 
 
 def remove_forward_references(fr, mod):
-    if "Ecu" in fr:
-        return Ecu.__module__ + ".Ecu"
+    if "ECU" in fr:
+        return ECU.__module__ + ".ECU"
 
 
 # compoundtypesplitter.remove_forward_references = remove_forward_references

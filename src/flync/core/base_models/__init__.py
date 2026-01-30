@@ -1,4 +1,4 @@
 from .unique_name import UniqueName
-from .base_model import FlyncBaseModel
+from .base_model import FLYNCBaseModel
 
-__all__ = ["FlyncBaseModel", "UniqueName"]
+__all__ = ["FLYNCBaseModel", "UniqueName"]

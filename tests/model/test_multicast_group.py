@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from flync.model.flync_4_ecu.switch import MulticastGroup, VlanEntry
+from flync.model.flync_4_ecu.switch import MulticastGroup, VLANEntry
 
 
 def test_positive_multicast_ipv4_group():
     mcast_group = {"address": "224.0.0.1", "ports": ["port1", "port2"]}
-    vlan_entry = VlanEntry.model_validate(
+    vlan_entry = VLANEntry.model_validate(
         {
             "name": "vlan_entry1",
             "id": 10,
@@ -22,7 +22,7 @@ def test_positive_multicast_ipv4_group():
 def test_negative_multicast_ipv4_group():
     mcast_group = {"address": "10.0.0.1", "ports": ["port1", "port2"]}
     with pytest.raises(ValidationError) as err:
-        vlan_entry = VlanEntry.model_validate(
+        vlan_entry = VLANEntry.model_validate(
             {
                 "name": "vlan_entry1",
                 "id": 10,
@@ -35,7 +35,7 @@ def test_negative_multicast_ipv4_group():
 
 def test_positive_multicast_ipv6_group():
     mcast_group = {"address": "FF02::1", "ports": ["port1", "port2"]}
-    vlan_entry = VlanEntry.model_validate(
+    vlan_entry = VLANEntry.model_validate(
         {
             "name": "vlan_entry1",
             "id": 10,
@@ -54,7 +54,7 @@ def test_negative_multicast_ipv6_group():
         "ports": ["port1", "port2"],
     }
     with pytest.raises(ValidationError) as err:
-        vlan_entry = VlanEntry.model_validate(
+        vlan_entry = VLANEntry.model_validate(
             {
                 "name": "vlan_entry1",
                 "id": 10,

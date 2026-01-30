@@ -1,13 +1,13 @@
 from .vsm import (
     PowerDistributor,
     States,
-    VsmMaster,
-    VsmConfig,
+    VSMMaster,
+    VSMConfig,
 )
 
 __all__ = [
     "PowerDistributor",
     "States",
-    "VsmMaster",
-    "VsmConfig",
+    "VSMMaster",
+    "VSMConfig",
 ]

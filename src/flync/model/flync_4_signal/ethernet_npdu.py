@@ -1,10 +1,10 @@
 from pydantic import Field
-from flync.model.flync_model import FlyncBaseModel
+from flync.model.flync_model import FLYNCBaseModel
 from typing import Literal
 from flync.model.datatypes.ipaddress import IPv4Address, IPv6Address
 
 
-class NPduContainerTransmitterDeployment(FlyncBaseModel):
+class NPDUContainerTransmitterDeployment(FLYNCBaseModel):
     """
     Represents an Ethernet N-PDU container transmitter deployment for an
     ECU socket.
@@ -42,7 +42,7 @@ class NPduContainerTransmitterDeployment(FlyncBaseModel):
     container_id: int = Field()
 
 
-class NPduContainerReceiverDeployment(FlyncBaseModel):
+class NPDUContainerReceiverDeployment(FLYNCBaseModel):
     """
     Represents an Ethernet N-PDU container receiver deployment for an
     ECU socket.

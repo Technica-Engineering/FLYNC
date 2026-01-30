@@ -3,13 +3,13 @@ from typing import List, Literal, Optional
 from pydantic import Field, field_validator, model_validator
 
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 from flync.model.flync_4_tsn.qos import FrameFilter
 
 
-class FirewallRule(FlyncBaseModel):
+class FirewallRule(FLYNCBaseModel):
     """
     Defines a single firewall rule for matching and handling frames.
 
@@ -60,7 +60,7 @@ class FirewallRule(FlyncBaseModel):
 @register_flync_model(
     pattern="*ecus/*/controllers/*", multiple=True, yaml_key="firewall"
 )
-class Firewall(FlyncBaseModel):
+class Firewall(FLYNCBaseModel):
     """
     Represents a set of firewall rules with a default action.
 

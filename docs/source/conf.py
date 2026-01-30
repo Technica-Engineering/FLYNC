@@ -67,7 +67,7 @@ html_css_files = [
 autosummary_generate = True
 autodoc_typehints = "signature"  # Forces types to appear in signatures (may help with resolving)
 autodoc_typehints_format = (
-    "short"  # Shortens paths (e.g., `phy.BaseT1` instead of full module path)
+    "short"  # Shortens paths (e.g., `phy.BASET1` instead of full module path)
 )
 autodoc_default_options = {
     "show-inheritance": True,

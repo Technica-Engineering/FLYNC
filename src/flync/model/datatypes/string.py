@@ -1,15 +1,25 @@
 """defines string datatypes"""
 
-import typing
-import pydantic
+from typing import Literal, Annotated
+from pydantic import Field
 from .base import Datatype
 
 
 class BaseString(Datatype):
-    """the base class for all SOME/IP strings"""
+    """
+    Base class for all string datatypes.
 
-    type: str
-    encoding: typing.Literal["UTF-8", "UTF-16BE", "UTF-16LE"] = pydantic.Field(
+    Parameters
+    ----------
+    type : str
+        Discriminator identifying the concrete string type.
+
+    encoding : Literal["UTF-8", "UTF-16BE", "UTF-16LE"]
+        Character encoding used for the string payload.
+    """
+
+    type: str = Field()
+    encoding: Literal["UTF-8", "UTF-16BE", "UTF-16LE"] = Field(
         description="the encoding of the string\n\n"
         ".. needextract::\n"
         '\t:filter: id in ["SIP_RPC_234","SIP_RPC_235"]\n\n',
@@ -19,35 +29,34 @@ class BaseString(Datatype):
 
 class FixedLengthString(BaseString):
     """
-    Used to define a fixed length string
-    as specified in https://some-ip.com Open SOME/IP 2025-12
+    Fixed-length string datatype.
 
-    Example
-    -------
+    This string occupies a fixed number of bytes on the wire. If the
+    actual content is shorter than the configured length, it is padded
+    with zero bytes.
 
-    "test" encoded as FixedLengthString with length=10 becomes:
+    Parameters
+    ----------
+    type : Literal["fixed_length_string"]
+        Discriminator used to identify this datatype.
 
-    .. code-block::
+    length : int
+        Total length of the string in bytes, including zero-termination
+        and any padding.
 
-        # 4 chars + padding of 6 * '\\0'-Character
-        'test\\x00\\x00\\x00\\x00\\x00\\x00'
-
-    Requirements
-    ------------
-
-    .. needlist::
-        :tags: fixed_length_string
-
+    length_of_length_field : Literal[0, 8, 16, 32]
+        Size of the optional length field in bits. A value of 0 indicates
+        that no length field is present.
     """
 
-    type: typing.Literal["fixed_length_string"] = "fixed_length_string"
-    length: typing.Annotated[int, pydantic.Field(ge=1)] = pydantic.Field(
+    type: Literal["fixed_length_string"] = Field("fixed_length_string")
+    length: Annotated[int, Field(ge=1)] = Field(
         description="the length of the string (including zero-termination!)\n"
         "\n"
         ".. needextract::\n"
         '\t:filter: id in ["SIP_RPC_234"]\n\n'
     )
-    length_of_length_field: typing.Literal[0, 8, 16, 32] = pydantic.Field(
+    length_of_length_field: Literal[0, 8, 16, 32] = Field(
         default=0,
         description="defines the length of the length-field in bits of the"
         "fixed length string where 0 indicates that there is"
@@ -57,40 +66,37 @@ class FixedLengthString(BaseString):
 
 class DynamicLengthString(BaseString):
     """
-    Defines a dynamic string
-    as specified in https://some-ip.com Open SOME/IP 2025-12
+    Dynamic-length string datatype.
 
-    Example
-    -------
+    The encoded representation starts with a length field, followed by
+    the string content and a zero-termination character.
 
-    "test" encoded as Dynamic String with a 32bit length-field becomes:
+    Parameters
+    ----------
+    type : Literal["dynamic_length_string"]
+        Discriminator used to identify this datatype.
 
-    .. code-block::
+    length_of_length_field : Literal[8, 16, 32]
+        Size of the length field in bits that precedes the string data.
 
-        # 4 bytes of length-field + 4 chars + zero-termination
-        \\x00\\x00\\x00\\x05test\\x00
-
-    Requirements
-    ------------
-
-    .. needlist::
-        :tags: dynamic_string
-
+    bit_alignment : Literal[8, 16, 32, 64, 128, 256]
+        Optional padding alignment applied after the string so that the
+        next parameter starts at the specified bit boundary.
     """
 
-    type: typing.Literal["dynamic_length_string"] = pydantic.Field(
+    type: Literal["dynamic_length_string"] = Field(
         default="dynamic_length_string",
         description="used internally by flync to efficiently determine the "
         "constructor to use from yaml",
     )
-    length_of_length_field: typing.Literal[8, 16, 32] = pydantic.Field(
+    length_of_length_field: Literal[8, 16, 32] = Field(
         description="the length of the length field of the string\n\n"
         ".. needextract::\n"
         '\t:filter: id in ["SIP_RPC_237", "SIP_RPC_582", '
         '"SIP_RPC_581"]\n\n',
         default=32,
     )
-    bit_alignment: typing.Literal[8, 16, 32, 64, 128, 256] = pydantic.Field(
+    bit_alignment: Literal[8, 16, 32, 64, 128, 256] = Field(
         default=8,
         description="defines the optional alignment padding that can be added "
         "after the dynamic length string to fix the alignment of "

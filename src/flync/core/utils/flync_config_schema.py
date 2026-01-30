@@ -17,7 +17,7 @@ class BaseSchemaEntry(BaseModel):
         pattern (str):
             define a pattern to match the path against (e.g. *ecus/*).
         model:
-            Flync class to map.
+            FLYNC class to map.
         multiple (bool, optional):
             True if the folder could contain multiple files for the same class.
         mandatory (bool, optional):
@@ -47,7 +47,7 @@ FLYNC_CONFIG_SCHEMA = SchemaRegistry()
 def register_flync_model(
     pattern: Any, multiple=False, yaml_key=None, mandatory=False
 ):
-    """This method can be used as a decorator for Flync classes.
+    """This method can be used as a decorator for FLYNC classes.
 
     Args:
         pattern (str):

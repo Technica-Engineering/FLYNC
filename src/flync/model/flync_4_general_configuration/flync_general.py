@@ -9,22 +9,22 @@ from flync.core.annotations.external import (
     NamingStrategy,
     OutputStrategy,
 )
-from flync.core.base_models import FlyncBaseModel
-from flync.model.flync_4_ecu import TcpOption
+from flync.core.base_models import FLYNCBaseModel
+from flync.model.flync_4_ecu import TCPOption
 from flync.model.flync_4_signal import (
     Channel,
-    ContainerPdu,
-    E2EPdu,
-    MultiplexedPdu,
-    Pdu,
-    SecuredPdu,
-    StandardPdu,
+    ContainerPDU,
+    E2EPDU,
+    MultiplexedPDU,
+    PDU,
+    SecuredPDU,
+    StandardPDU,
 )
-from flync.model.flync_4_someip import SomeIPConfig
+from flync.model.flync_4_someip import SOMEIPConfig
 from flync.model.flync_4_vsm import States
 
 
-class FlyncGeneralConfig(FlyncBaseModel):
+class FLYNCGeneralConfig(FLYNCBaseModel):
     """
     The top-level configuration object that aggregates all reusable
     FLYNC settings for the whole system.
@@ -32,11 +32,11 @@ class FlyncGeneralConfig(FlyncBaseModel):
     Parameters
     ----------
     tcp_profiles : list of \
-    :class:`~flync.model.flync_4_ecu.sockets.TcpOption`
+    :class:`~flync.model.flync_4_ecu.sockets.TCPOption`
         List of TCP profiles that define the selectable
         TCP socket options.
 
-    someip_config : :class:`SomeIPConfig`
+    someip_config : :class:`SOMEIPConfig`
         Configuration block that holds the global SOME/IP service
         interface definition, SOME/IP timings, and SD timings profiles
         used by every ECU in the system.
@@ -45,11 +45,11 @@ class FlyncGeneralConfig(FlyncBaseModel):
         Optional collection of global and functional VSM states.
 
     pdus : list of \
-    :class:`~flync.model.flync_4_signal.pdu_types.StandardPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.E2EPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.SecuredPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.MultiplexedPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.ContainerPdu`
+    :class:`~flync.model.flync_4_signal.pdu_types.StandardPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.E2EPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.SecuredPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.MultiplexedPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.ContainerPDU`
         List of all PDU definitions that can be referenced by ECUs.
 
     channels : list of :class:`~flync.flync_4_signal.channels.Channel`, \
@@ -59,9 +59,9 @@ class FlyncGeneralConfig(FlyncBaseModel):
     """
 
     tcp_profiles: Annotated[
-        List[TcpOption], External(output_structure=OutputStrategy.SINGLE_FILE)
+        List[TCPOption], External(output_structure=OutputStrategy.SINGLE_FILE)
     ] = Field(default=[])
-    someip_config: Optional[SomeIPConfig] = Field(
+    someip_config: Optional[SOMEIPConfig] = Field(
         default=None,
         description="contains the SOME/IP config for the entire system.",
     )
@@ -78,11 +78,11 @@ class FlyncGeneralConfig(FlyncBaseModel):
     pdus: Annotated[
         List[
             Union[
-                StandardPdu,
-                E2EPdu,
-                SecuredPdu,
-                MultiplexedPdu,
-                ContainerPdu,
+                StandardPDU,
+                E2EPDU,
+                SecuredPDU,
+                MultiplexedPDU,
+                ContainerPDU,
             ]
         ],
         External(
@@ -101,7 +101,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
     ] = Field(default=None)
 
     @classmethod
-    def load_from_folder(cls, flync_general_path) -> "FlyncGeneralConfig":
+    def load_from_folder(cls, flync_general_path) -> "FLYNCGeneralConfig":
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info("Loading general Config")
 
@@ -116,7 +116,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
                 flync_general_path / "general" / "tcp_profiles.flync.yaml"
             )
             if path_tcp_profiles.exists():
-                tcp_profiles = TcpOption.load_from_folder(path_tcp_profiles)
+                tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
 
         # Load VSM states
 
@@ -142,7 +142,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
 
             if yaml_files:
                 for f in yaml_files:
-                    pdus.append(Pdu.load_from_folder(f))
+                    pdus.append(PDU.load_from_folder(f))
 
         path_channels = flync_general_path / "general" / "channels" / "can"
         channels = []
@@ -157,7 +157,7 @@ class FlyncGeneralConfig(FlyncBaseModel):
         someip_config = None
         path_someip = flync_general_path / "general" / "someip"
         if path_someip.exists():
-            someip_config = SomeIPConfig.load_from_folder(path_someip)
+            someip_config = SOMEIPConfig.load_from_folder(path_someip)
 
         general_config = None
         general_config = cls.model_validate(

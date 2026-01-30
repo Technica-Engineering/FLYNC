@@ -13,23 +13,23 @@ from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models import FlyncBaseModel, UniqueName
+from flync.core.base_models import FLYNCBaseModel, UniqueName
 from flync.core.utils.flync_config_schema import register_flync_model
-from flync.model.flync_4_ecu.phy import Mii, Rgmii, Rmii, Sgmii, Xfi
+from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
-    Ipv4AddressEndpoint,
-    Ipv6AddressEndpoint,
+    IPv4AddressEndpoint,
+    IPv6AddressEndpoint,
 )
 from flync.model.flync_4_fdn.comm_gateway import (
-    Can2EthGatewayEntry,
-    Eth2CanGatewayEntry,
+    CAN2EthGatewayEntry,
+    Eth2CANGatewayEntry,
 )
-from flync.model.flync_4_security import Firewall, MacsecConfig
+from flync.model.flync_4_security import Firewall, MACsecConfig
 from flync.model.flync_4_tsn import (
-    HtbInstance,
+    HTBInstance,
     Stream,
     TrafficClass,
-    PtpConfig,
+    PTPConfig,
 )
 from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 
@@ -39,7 +39,7 @@ from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
     multiple=True,
     yaml_key="virtual_interfaces",
 )
-class VirtualControllerInterface(FlyncBaseModel):
+class VirtualControllerInterface(FLYNCBaseModel):
     """
     Represents a virtual interface on a controller.
 
@@ -52,18 +52,18 @@ class VirtualControllerInterface(FlyncBaseModel):
         VLAN identifier in the range 0-4095.
 
     addresses : list of \
-    :class:`~flync.model.flync_4_ecu.sockets.Ipv4AddressEndpoint` or \
-    :class:`~flync.model.flync_4_ecu.sockets.Ipv6AddressEndpoint`
+    :class:`~flync.model.flync_4_ecu.sockets.IPv4AddressEndpoint` or \
+    :class:`~flync.model.flync_4_ecu.sockets.IPv6AddressEndpoint`
         Assigned IPv4 and IPv6 address endpoints.
 
-    multicast : list of :class:`IPv4Address` or :class:`Ipv6Address` \
+    multicast : list of :class:`IPv4Address` or :class:`IPv6Address` \
     or str, optional
         Allowed multicast addresses.
     """
 
     name: str = Field()
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[Ipv6AddressEndpoint, Ipv4AddressEndpoint]] = Field()
+    addresses: List[Union[IPv6AddressEndpoint, IPv4AddressEndpoint]] = Field()
     multicast: Annotated[
         Optional[List[Union[IPvAnyAddress, MacAddress]]],
         AfterValidator(common_validators.validate_multicast_list),
@@ -73,7 +73,7 @@ class VirtualControllerInterface(FlyncBaseModel):
 @register_flync_model(
     pattern="*ecus/*/controllers/*", multiple=True, yaml_key="interfaces"
 )
-class ControllerInterface(FlyncBaseModel, UniqueName):
+class ControllerInterface(FLYNCBaseModel, UniqueName):
     """
     Represents a physical controller interface including virtual
     interfaces and optional PTP configuration.
@@ -86,29 +86,29 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     mac_address : str
         MAC address in standard notation.
 
-    mii_config : :class:`~flync.model.flync_4_ecu.phy.Mii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Sgmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rgmii`, optional
+    mii_config : :class:`~flync.model.flync_4_ecu.phy.MII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.SGMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RGMII`, optional
         Media-independent interface configuration.
 
     virtual_interfaces : list of :class:`VirtualControllerInterface`
         Virtual interfaces configured on top of the physical controller
         interface.
 
-    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PtpConfig`, \
+    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PTPConfig`, \
     optional
         Precision Time Protocol configuration.
 
     macsec_config : \
-    :class:`~flync.model.flync_4_security.macsec.MacsecConfig`, optional
+    :class:`~flync.model.flync_4_security.macsec.MACsecConfig`, optional
         MACsec configuration.
 
     firewall : :class:`~flync.model.flync_4_security.firewall.Firewall`, \
     optional
         Firewall configuration for the interface.
 
-    htb : :class:`~flync.model.flync_4_qos.HtbInstance`, optional
+    htb : :class:`~flync.model.flync_4_qos.HTBInstance`, optional
         Hierarchical Token Bucket (HTB) configuration.
 
     ingress_streams : list of :class:`~flync.model.flync_4_tsn.qos.Stream`, \
@@ -133,16 +133,16 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
     )
     name: str
     mac_address: MacAddress
-    mii_config: Optional[Union[Mii, Rmii, Sgmii, Rgmii, Xfi]] = Field(
+    mii_config: Optional[Union[MII, RMII, SGMII, RGMII, XFI]] = Field(
         default=None, discriminator="type"
     )
     virtual_interfaces: List[VirtualControllerInterface] = Field(
         ..., min_length=1
     )
-    ptp_config: Optional[PtpConfig] = Field(default=None)
-    macsec_config: Optional[MacsecConfig] = Field(default=None)
+    ptp_config: Optional[PTPConfig] = Field(default=None)
+    macsec_config: Optional[MACsecConfig] = Field(default=None)
     firewall: Optional[Firewall] = Field(default=None)
-    htb: Optional[HtbInstance] = Field(default=None)
+    htb: Optional[HTBInstance] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
     _vsm_master_config: Optional[List] = PrivateAttr()
@@ -267,7 +267,7 @@ class ControllerInterface(FlyncBaseModel, UniqueName):
                     return controller.interfaces
 
 
-class Controller(FlyncBaseModel, UniqueName):
+class Controller(FLYNCBaseModel, UniqueName):
     """
     Represents a controller device that contains multiple interfaces.
 
@@ -286,8 +286,8 @@ class Controller(FlyncBaseModel, UniqueName):
         Physical interfaces of the controller.
 
     gateway : list of \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.Can2EthGatewayEntry` or \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CanGatewayEntry`], \
+    :class:`~flync.model.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry` or \
+    :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry`], \
     optional
         Optional gateway entries, either CAN-to-Ethernet or
         Ethernet-to-CAN.
@@ -302,7 +302,7 @@ class Controller(FlyncBaseModel, UniqueName):
     gateway: Optional[
         List[
             Annotated[
-                Can2EthGatewayEntry | Eth2CanGatewayEntry,
+                CAN2EthGatewayEntry | Eth2CANGatewayEntry,
                 Field(discriminator="type"),
             ]
         ]

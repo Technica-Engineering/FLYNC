@@ -4,46 +4,46 @@ from .controller import (
     VirtualControllerInterface,
 )
 from .sockets import (
-    Ipv4AddressEndpoint,
-    Ipv6AddressEndpoint,
+    IPv4AddressEndpoint,
+    IPv6AddressEndpoint,
     Socket,
-    TcpOption,
-    UdpOption,
-    SocketTcp,
-    SocketUdp,
+    TCPOption,
+    UDPOption,
+    SocketTCP,
+    SocketUDP,
 )
-from .ecu import Ecu
+from .ecu import ECU
 from .internal_topology import (
     InternalTopology,
 )
-from .phy import BaseT1, BaseT1S, BaseT, Mii, Rgmii, Rmii, Sgmii, Xfi
-from .port import EcuPort
-from .switch import MulticastGroup, Switch, SwitchPort, VlanEntry
+from .phy import BASET1, BASET1S, BASET, MII, RGMII, RMII, SGMII, XFI
+from .port import ECUPort
+from .switch import MulticastGroup, Switch, SwitchPort, VLANEntry
 
 __all__ = [
     "Controller",
     "ControllerInterface",
     "VirtualControllerInterface",
-    "Ipv4AddressEndpoint",
-    "Ipv6AddressEndpoint",
+    "IPv4AddressEndpoint",
+    "IPv6AddressEndpoint",
     "Socket",
-    "TcpOption",
-    "UdpOption",
-    "SocketTcp",
-    "SocketUdp",
-    "Ecu",
+    "TCPOption",
+    "UDPOption",
+    "SocketTCP",
+    "SocketUDP",
+    "ECU",
     "InternalTopology",
-    "Mii",
-    "Rmii",
-    "Rgmii",
-    "Sgmii",
-    "Xfi",
-    "BaseT",
-    "BaseT1",
-    "BaseT1S",
-    "EcuPort",
+    "MII",
+    "RMII",
+    "RGMII",
+    "SGMII",
+    "XFI",
+    "BASET",
+    "BASET1",
+    "BASET1S",
+    "ECUPort",
     "Switch",
     "SwitchPort",
-    "VlanEntry",
+    "VLANEntry",
     "MulticastGroup",
 ]

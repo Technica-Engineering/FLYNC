@@ -6,7 +6,7 @@ from flync.model.flync_4_ecu.switch import SwitchPort
 from flync.model.flync_4_security.macsec import (
     IntegrityWithConfidentiality,
     IntegrityWithoutConfidentiality,
-    MacsecConfig,
+    MACsecConfig,
 )
 
 
@@ -41,7 +41,7 @@ def test_macsec_positive_vlan_bypass_entry(virtual_controller_interface):
         }
     )
 
-    assert isinstance(controller_iface.macsec_config, MacsecConfig)
+    assert isinstance(controller_iface.macsec_config, MACsecConfig)
 
 
 def test_negative_vlan_bypass_entry(virtual_controller_interface):
@@ -96,7 +96,7 @@ def test_positive_cipher_preference_integrity_without_confidentiality(
             "macsec_config": macsec_example,
         }
     )
-    assert isinstance(controller_iface.macsec_config, MacsecConfig)
+    assert isinstance(controller_iface.macsec_config, MACsecConfig)
 
 
 def test_positive_cipher_preference_integrity_with_confidentiality(
@@ -126,7 +126,7 @@ def test_positive_cipher_preference_integrity_with_confidentiality(
             "macsec_config": macsec_example,
         }
     )
-    assert isinstance(controller_iface.macsec_config, MacsecConfig)
+    assert isinstance(controller_iface.macsec_config, MACsecConfig)
 
 
 def test_positive_cipher_preference_mix(
@@ -161,7 +161,7 @@ def test_positive_cipher_preference_mix(
             "macsec_config": macsec_example,
         }
     )
-    assert isinstance(controller_iface.macsec_config, MacsecConfig)
+    assert isinstance(controller_iface.macsec_config, MACsecConfig)
 
 
 def test_positive_integrity_with_confidentiality():
@@ -169,7 +169,7 @@ def test_positive_integrity_with_confidentiality():
         "type": "integrity_with_confidentiality",
         "offset_preference": 30,
     }
-    macsec_example = MacsecConfig.model_validate(
+    macsec_example = MACsecConfig.model_validate(
         {
             "vlan_bypass": [1, 2, 3],
             "mka_enabled": True,
@@ -185,7 +185,9 @@ def test_positive_integrity_with_confidentiality():
             "cipher_preference": [integrity_with_confidentiality],
         }
     )
-    assert isinstance(macsec_example.cipher_preference[0], IntegrityWithConfidentiality)
+    assert isinstance(
+        macsec_example.cipher_preference[0], IntegrityWithConfidentiality
+    )
 
 
 def test_negative_integrity_with_confidentiality():
@@ -194,7 +196,7 @@ def test_negative_integrity_with_confidentiality():
         "offset_preference": 40,
     }
     with pytest.raises(ValidationError) as e:
-        macsec_example = MacsecConfig.model_validate(
+        macsec_example = MACsecConfig.model_validate(
             {
                 "vlan_bypass": [1, 2, 3],
                 "mka_enabled": True,
@@ -217,7 +219,7 @@ def test_positive_integrity_without_confidentiality():
         "type": "integrity_without_confidentiality",
         "offset_preference": 0,
     }
-    macsec_example = MacsecConfig.model_validate(
+    macsec_example = MACsecConfig.model_validate(
         {
             "vlan_bypass": [1, 2, 3],
             "mka_enabled": True,
@@ -244,7 +246,7 @@ def test_negative_integrity_with_confidentiality():
         "offset_preference": 30,
     }
     with pytest.raises(ValidationError) as e:
-        macsec_example = MacsecConfig.model_validate(
+        macsec_example = MACsecConfig.model_validate(
             {
                 "vlan_bypass": [1, 2, 3],
                 "mka_enabled": True,

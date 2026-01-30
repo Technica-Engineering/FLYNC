@@ -4,16 +4,16 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from flync.model.flync_4_ecu.ecu import Ecu
+from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_general_configuration.flync_general import (
-    FlyncGeneralConfig,
+    FLYNCGeneralConfig,
 )
 from flync.model.flync_4_metadata.metadata import SystemMetadata
 from flync.model.flync_4_topology.system_topology import (
-    FlyncTopology,
+    FLYNCTopology,
     SystemTopology,
 )
-from flync.model.flync_model import FlyncModel
+from flync.model.flync_model import FLYNCModel
 from flync.core.utils.constants import Colors as color
 
 logging.basicConfig(level=logging.INFO)
@@ -22,7 +22,7 @@ logging.basicConfig(level=logging.INFO)
 # TODO work on console outputs for validation.
 
 
-def load_ecus(base_dir) -> list[Ecu]:
+def load_ecus(base_dir) -> list[ECU]:
     """Load all ECU configurations from their respective directories."""
     if not isinstance(
         base_dir, Path
@@ -39,7 +39,7 @@ def load_ecus(base_dir) -> list[Ecu]:
     for ecu_path in ecu_dir.iterdir():
         if ecu_path.is_dir():
             try:
-                ecu = Ecu.load_from_folder(ecu_path.name, base_dir)
+                ecu = ECU.load_from_folder(ecu_path.name, base_dir)
                 ecus.append(ecu)
                 logging.info(f"Successfully loaded ECU: {ecu.name}")
             except (ValueError, ValidationError) as e:
@@ -59,8 +59,8 @@ def load_flync_topology(base_dir) -> SystemTopology:
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
     try:
-        flync_topology = FlyncTopology.load_from_folder(base_dir)
-        logging.info("Successfully loaded Flync Topology")
+        flync_topology = FLYNCTopology.load_from_folder(base_dir)
+        logging.info("Successfully loaded FLYNC Topology")
     except Exception as e:
         raise ValueError(
             f"{color.RED.value}"
@@ -92,7 +92,7 @@ def load_general_config(base_dir):
         base_dir = Path(base_dir)
     general_config = None
     try:
-        general_config = FlyncGeneralConfig.load_from_folder(base_dir)
+        general_config = FLYNCGeneralConfig.load_from_folder(base_dir)
         logging.info("Successfully loaded General config")
     except (ValueError, ValidationError) as e:
         logging.warning(
@@ -221,7 +221,7 @@ def load_model(base_dir=None, args=None):
     info = load_flync_metadata(base_dir=base_dir)
 
     # Fifth step: Make the FLYNC model
-    conf_model = FlyncModel.build_model(general, ecus, topology, info)
+    conf_model = FLYNCModel.build_model(general, ecus, topology, info)
     return conf_model
 
 

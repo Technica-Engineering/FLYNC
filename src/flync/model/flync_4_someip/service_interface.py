@@ -28,14 +28,14 @@ from pydantic import (
 )
 from flync.model.datatypes import AllTypes
 from flync.core.utils.constants import Colors as color
-from flync.model.flync_4_metadata.metadata import SomeIpServiceMetadata
+from flync.model.flync_4_metadata.metadata import SOMEIPServiceMetadata
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 
-from flync.core.base_models import FlyncBaseModel
+from flync.core.base_models import FLYNCBaseModel
 
 
-class Field(FlyncBaseModel):
+class Field(FLYNCBaseModel):
     """
     base datastructure to design a SOME/IP Field
     """
@@ -61,7 +61,7 @@ class Field(FlyncBaseModel):
         return self.notifier_id
 
 
-class Parameters(FlyncBaseModel):
+class Parameters(FLYNCBaseModel):
     name: str = PydField(description="identifies the parameter")
     type: Annotated[
         "AllTypes", PydField(description="datatype of the parameter")
@@ -74,7 +74,7 @@ class Parameters(FlyncBaseModel):
         return v
 
 
-class Event(FlyncBaseModel):
+class Event(FLYNCBaseModel):
     """
     Defines a SOME/IP event definition.
 
@@ -171,7 +171,7 @@ def ensure_unique(
         raise ValueError("Duplicates found:\n  " + "\n  ".join(lines))
 
 
-class Eventgroup(FlyncBaseModel):
+class Eventgroup(FLYNCBaseModel):
     """
     main datastructure to model a SOME/IP Eventgroup
     """
@@ -230,14 +230,14 @@ class Eventgroup(FlyncBaseModel):
         return [e for e in self.events if isinstance(e, Field)]
 
 
-class SOMEIPTP(FlyncBaseModel):
+class SOMEIPTP(FLYNCBaseModel):
     enabled: bool = PydField(default=False)
     max_segment_length: int = PydField(
         default=0, description="maximum segment length"
     )
 
 
-class Method(FlyncBaseModel):
+class Method(FLYNCBaseModel):
     """
     datastructure to model SOME/IP methods
     """
@@ -294,7 +294,7 @@ class FireAndForgetMethod(Method):
         super().__init__(*args, **kwargs)
 
 
-class ServiceInterface(FlyncBaseModel):
+class ServiceInterface(FLYNCBaseModel):
     """Class to create a SOME/IP service interface definition
 
     Usage
@@ -331,7 +331,7 @@ class ServiceInterface(FlyncBaseModel):
     methods: List[Union[FireAndForgetMethod, RequestResponseMethod]] = (
         PydField(default=[], description="methods of the service")
     )
-    meta: SomeIpServiceMetadata = PydField()
+    meta: SOMEIPServiceMetadata = PydField()
 
     def model_post_init(self, __context):
         self.INSTANCES[(self.id)] = self
@@ -359,7 +359,7 @@ class ServiceInterface(FlyncBaseModel):
         return service_interface
 
 
-class SDTimings(FlyncBaseModel):
+class SDTimings(FLYNCBaseModel):
     """
     SOME/IP-SD timings configuration
     """
@@ -462,12 +462,12 @@ class SDTimings(FlyncBaseModel):
         return super().model_post_init(__context)
 
 
-# class SomeIPTimings(FlyncBaseModel):
+# class SOMEIPTimings(FLYNCBaseModel):
 #     """
 #     SOME/IP timings configuration
 #     """
 
-#     INSTANCES: ClassVar[Dict[Any, "SomeIPTimings"]] = {}
+#     INSTANCES: ClassVar[Dict[Any, "SOMEIPTimings"]] = {}
 #     time_domain: int = PydField(
 #         ge=0,
 #         description="A unique ID for the SOMEIP/timings domain so that it \
@@ -512,7 +512,7 @@ class SDTimings(FlyncBaseModel):
 #         return super().model_post_init(__context)
 
 
-class SDConfig(FlyncBaseModel):
+class SDConfig(FLYNCBaseModel):
     """allows to configure the SOME/IP Service-Discovery.
     Represent from the Chapter SD, the Endpoint and SD Endpoint
     """
@@ -527,7 +527,7 @@ class SDConfig(FlyncBaseModel):
     sd_timings: List[SDTimings] = PydField()
 
 
-class SomeIPConfig(FlyncBaseModel):
+class SOMEIPConfig(FLYNCBaseModel):
     """Basic document used to define the SOME/IP
     configuration of a target system"""
 
@@ -540,7 +540,7 @@ class SomeIPConfig(FlyncBaseModel):
     )
 
     @classmethod
-    def load_from_folder(cls, path_someip_config: Path) -> "SomeIPConfig":
+    def load_from_folder(cls, path_someip_config: Path) -> "SOMEIPConfig":
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         logger.info("Loading SOME/IP Config")
         someip_config = None

@@ -4,11 +4,11 @@ from pydantic import ValidationError
 from flync.model.flync_4_ecu.sockets import *
 from flync.model.flync_4_someip.deployment import (
     MulticastEndpoint,
-    SomeIpServiceConsumerDeployment,
-    SomeIpServiceProviderDeployment,
+    SOMEIPServiceConsumerDeployment,
+    SOMEIPServiceProviderDeployment,
 )
 from flync.model.flync_4_someip.service_interface import ServiceInterface
-from flync.model.flync_4_vsm.vsm import PowerDistributor, VsmConfig, VsmMaster
+from flync.model.flync_4_vsm.vsm import PowerDistributor, VSMConfig, VSMMaster
 
 
 def test_positive_udp_socket():
@@ -19,8 +19,8 @@ def test_positive_udp_socket():
         "udp_options": {"udp_cork": False},
         "protocol": "udp",
     }
-    udp_example = SocketUdp.model_validate(udp_socket)
-    assert isinstance(udp_example, SocketUdp)
+    udp_example = SocketUDP.model_validate(udp_socket)
+    assert isinstance(udp_example, SocketUDP)
 
 
 @pytest.mark.parametrize(
@@ -102,11 +102,11 @@ def test_negative_udp_socket_parameters(udp_socket):
 
     print(udp_socket)
     with pytest.raises(ValidationError) as e:
-        udp_example = SocketUdp.model_validate(udp_socket)
+        udp_example = SocketUDP.model_validate(udp_socket)
 
 
 def test_positive_tcp_socket():
-    tcp_options = TcpOption(tcp_profile_id=1)
+    tcp_options = TCPOption(tcp_profile_id=1)
     tcp_socket = {
         "endpoint_address": "10.0.0.1",
         "name": "my_socket",
@@ -114,8 +114,8 @@ def test_positive_tcp_socket():
         "tcp_profile": 1,
         "protocol": "tcp",
     }
-    tcp_example = SocketTcp.model_validate(tcp_socket)
-    assert isinstance(tcp_example, SocketTcp)
+    tcp_example = SocketTCP.model_validate(tcp_socket)
+    assert isinstance(tcp_example, SocketTCP)
 
 
 @pytest.mark.parametrize(
@@ -194,10 +194,10 @@ def test_positive_tcp_socket():
     ],
 )
 def test_negative_tcp_socket_parameters(tcp_socket):
-    tcp_options = TcpOption(tcp_profile_id=1)
+    tcp_options = TCPOption(tcp_profile_id=1)
     print(tcp_socket)
     with pytest.raises(ValidationError) as e:
-        tcp_example = SocketTcp.model_validate(tcp_socket)
+        tcp_example = SocketTCP.model_validate(tcp_socket)
 
 
 @pytest.mark.parametrize(
@@ -277,8 +277,8 @@ def test_negative_tcp_socket_parameters(tcp_socket):
 )
 def test_positive_tcp_options(tcp_options):
 
-    tcp_options_example = TcpOption.model_validate(tcp_options)
-    assert isinstance(tcp_options_example, TcpOption)
+    tcp_options_example = TCPOption.model_validate(tcp_options)
+    assert isinstance(tcp_options_example, TCPOption)
 
 
 @pytest.mark.parametrize(
@@ -370,7 +370,7 @@ def test_positive_tcp_options(tcp_options):
 def test_negative_tcp_options(tcp_options):
 
     with pytest.raises(ValidationError) as e:
-        tcp_option_example = TcpOption.model_validate(tcp_options)
+        tcp_option_example = TCPOption.model_validate(tcp_options)
 
 
 def test_tcp_socket_is_instance_of_socket(tcp_socket_entry_ipv4):
@@ -389,8 +389,8 @@ def test_ipv4_address_endpoint_with_tcp_and_udp_sockets(
         "ipv4netmask": "224.0.0.1",
         "sockets": [tcp_socket_entry_ipv4, udp_socket_entry_ipv4],
     }
-    ip_obj = Ipv4AddressEndpoint.model_validate(ip_obj)
-    assert isinstance(ip_obj, Ipv4AddressEndpoint)
+    ip_obj = IPv4AddressEndpoint.model_validate(ip_obj)
+    assert isinstance(ip_obj, IPv4AddressEndpoint)
 
 
 def test_ipv6_address_endpoint_with_tcp_and_udp_sockets(
@@ -401,8 +401,8 @@ def test_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         "ipv6prefix": 64,
         "sockets": [tcp_socket_entry_ipv6, udp_socket_entry_ipv6],
     }
-    ip_obj = Ipv6AddressEndpoint.model_validate(ip_obj)
-    assert isinstance(ip_obj, Ipv6AddressEndpoint)
+    ip_obj = IPv6AddressEndpoint.model_validate(ip_obj)
+    assert isinstance(ip_obj, IPv6AddressEndpoint)
 
 
 def test_negative_ipv4_address_endpoint_with_tcp_and_udp_sockets(
@@ -414,7 +414,7 @@ def test_negative_ipv4_address_endpoint_with_tcp_and_udp_sockets(
         "sockets": [tcp_socket_entry_ipv6, udp_socket_entry_ipv6],
     }
     with pytest.raises(ValidationError) as e:
-        ip_obj = Ipv4AddressEndpoint.model_validate(ip_obj)
+        ip_obj = IPv4AddressEndpoint.model_validate(ip_obj)
 
 
 def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
@@ -426,7 +426,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         "sockets": [tcp_socket_entry_ipv4, udp_socket_entry_ipv4],
     }
     with pytest.raises(ValidationError) as e:
-        ip_obj = Ipv6AddressEndpoint.model_validate(ip_obj)
+        ip_obj = IPv6AddressEndpoint.model_validate(ip_obj)
 
 
 @pytest.mark.parametrize(
@@ -434,23 +434,27 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
     [
         pytest.param(
             lambda: [
-                SomeIpServiceConsumerDeployment(
-                    service=1, someip_sd_timings_profile="client_default", instance_id=1
+                SOMEIPServiceConsumerDeployment(
+                    service=1,
+                    someip_sd_timings_profile="client_default",
+                    instance_id=1,
                 )
             ],
             id="SOME/IP consumer deployment on socket",
         ),
         pytest.param(
             lambda: [
-                SomeIpServiceProviderDeployment(
-                    service=1, someip_sd_timings_profile="server_default", instance_id=1
+                SOMEIPServiceProviderDeployment(
+                    service=1,
+                    someip_sd_timings_profile="server_default",
+                    instance_id=1,
                 )
             ],
             id="SOME/IP provider deployment on socket",
         ),
         pytest.param(
             lambda: [
-                VsmConfig(
+                VSMConfig(
                     efuse_id=101,
                     control_bit_position=11,
                     functional_state_requester=False,
@@ -466,22 +470,27 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
             id="Power distributor deployment",
         ),
         pytest.param(
-            lambda: [VsmMaster()],
+            lambda: [VSMMaster()],
             id="VSM Master deployment",
         ),
         pytest.param(
             lambda: [
-                SomeIpServiceConsumerDeployment(
-                    service=1, someip_sd_timings_profile="client_default", instance_id=1
+                SOMEIPServiceConsumerDeployment(
+                    service=1,
+                    someip_sd_timings_profile="client_default",
+                    instance_id=1,
                 ),
-                VsmMaster(),
+                VSMMaster(),
             ],
             id="Two or more deployments",
         ),
     ],
 )
 def test_sockets_deployments(
-    metadata_entry, deployments, someip_sd_server_timings_profile_entry,someip_sd_client_timings_profile_entry
+    metadata_entry,
+    deployments,
+    someip_sd_server_timings_profile_entry,
+    someip_sd_client_timings_profile_entry,
 ):
     s = ServiceInterface(meta=metadata_entry, name="s", id=1)
     deploy = deployments()
@@ -493,22 +502,24 @@ def test_sockets_deployments(
         "protocol": "udp",
         "deployments": deploy,
     }
-    udp_example = SocketUdp.model_validate(udp_socket)
+    udp_example = SocketUDP.model_validate(udp_socket)
     assert isinstance(udp_example, Socket)
 
 
-def test_tcp_socket_with_multicast_deployment(someip_sd_client_timings_profile_entry):
-    tcp_options = TcpOption(tcp_profile_id=1)
+def test_tcp_socket_with_multicast_deployment(
+    someip_sd_client_timings_profile_entry,
+):
+    tcp_options = TCPOption(tcp_profile_id=1)
 
     with pytest.raises(ValidationError) as e:
-        tcp_socket_entry_ipv6 = SocketTcp(
+        tcp_socket_entry_ipv6 = SocketTCP(
             endpoint_address="2001:0db8:85a3:0000:0000:8a2e:0370:7334",
             name="my_socket",
             port_no=4400,
             tcp_profile=1,
             protocol="tcp",
             deployments=[
-                SomeIpServiceConsumerDeployment(
+                SOMEIPServiceConsumerDeployment(
                     service=1,
                     someip_sd_timings_profile="client_default",
                     instance_id=1,

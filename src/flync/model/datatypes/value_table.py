@@ -1,6 +1,19 @@
 from .base import ComplexDatatype
+from pydantic import Field
 
 
 class ValueTable(ComplexDatatype):
-    num_value: int
-    description: str
+    """
+    Represents a table of values with an associated description.
+
+    Parameters
+    ----------
+    num_value : int
+        The numeric value associated with this table entry.
+
+    description : str
+        Human-readable description of the table entry.
+    """
+
+    num_value: int = Field()
+    description: str = Field()

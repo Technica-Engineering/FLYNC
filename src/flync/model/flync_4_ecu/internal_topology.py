@@ -6,19 +6,19 @@ from pydantic import Field, PrivateAttr, RootModel, model_validator
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 
-from flync.model.flync_4_ecu.port import EcuPort
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu.switch import SwitchPort
 
 if TYPE_CHECKING:
-    from flync.model.flync_4_ecu.ecu import Ecu
+    from flync.model.flync_4_ecu.ecu import ECU
 
 
-class InternalConnection(FlyncBaseModel):
+class InternalConnection(FLYNCBaseModel):
     """
     Represents a base internal connection between two
     ECU components.
@@ -39,21 +39,21 @@ class InternalConnection(FlyncBaseModel):
 
     Private Attributes
     ------------------
-    _ecu : :class:`~flync.model.flync_4_ecu.ecu.Ecu`
+    _ecu : :class:`~flync.model.flync_4_ecu.ecu.ECU`
         The ECU object to which this connection belongs.
         Managed internally.
     """
 
     type: str = Field()
     id: str = Field()
-    _ecu: "Ecu" = PrivateAttr(default=None)
+    _ecu: "ECU" = PrivateAttr(default=None)
 
     @property
-    def ecu(self) -> "Ecu":
+    def ecu(self) -> "ECU":
         return self._ecu
 
 
-class EcuPortToXConnection(InternalConnection):
+class ECUPortToXConnection(InternalConnection):
     """
     Base class for connections from an ECU port to another
     ECU component.
@@ -65,13 +65,13 @@ class EcuPortToXConnection(InternalConnection):
 
     Private Attributes
     ------------------
-    _ecu_port : :class:`~flync.model.flync_4_ecu.port.EcuPort`
+    _ecu_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
         Internal reference to the actual ECU port object.
         Managed privately.
     """
 
     ecu_port_name: str = Field(alias="ecu_port")
-    _ecu_port: "EcuPort" = PrivateAttr(default=None)
+    _ecu_port: "ECUPort" = PrivateAttr(default=None)
 
     @model_validator(mode="after")
     def validate_ecu_port_exists(self):
@@ -80,16 +80,16 @@ class EcuPortToXConnection(InternalConnection):
         Raises:
             ValueError: No matching ECU port found for the connection.
         """
-        if self.ecu_port_name not in EcuPort._INSTANCES.keys():
+        if self.ecu_port_name not in ECUPort._INSTANCES.keys():
             raise ValueError(
                 f"ECU port name {self.ecu_port_name} in connection"
                 f" {self.id} does not exist"
             )
-        self._ecu_port = EcuPort._INSTANCES[self.ecu_port_name]
+        self._ecu_port = ECUPort._INSTANCES[self.ecu_port_name]
         return self
 
     @property
-    def ecu_port(self) -> "EcuPort":
+    def ecu_port(self) -> "ECUPort":
         return self._ecu_port
 
 
@@ -132,7 +132,7 @@ class SwitchPortToXConnection(InternalConnection):
         return self._switch_port
 
 
-class EcuPortToSwitchPort(EcuPortToXConnection):
+class ECUPortToSwitchPort(ECUPortToXConnection):
     """
     Represents a connection from an ECU port to a switch port.
 
@@ -196,7 +196,7 @@ class EcuPortToSwitchPort(EcuPortToXConnection):
         return self._switch_port
 
 
-class EcuPortToControllerInterface(EcuPortToXConnection):
+class ECUPortToControllerInterface(ECUPortToXConnection):
     """
     Represents a connection from an ECU port to a controller interface.
 
@@ -533,10 +533,10 @@ class InternalConnectionUnion(RootModel):
 
     Possible types
     --------------
-    :class:`~flync.model.flync_4_ecu.internal_topology.EcuPortToSwitchPort`
+    :class:`~flync.model.flync_4_ecu.internal_topology.ECUPortToSwitchPort`
         Connection from an ECU port to a switch port.
 
-    :class:`~flync.model.flync_4_ecu.internal_topology.EcuPortToControllerInterface`
+    :class:`~flync.model.flync_4_ecu.internal_topology.ECUPortToControllerInterface`
         Connection from an ECU port to a controller interface.
 
     :class:`~flync.model.flync_4_ecu.internal_topology.SwitchPortToControllerInterface`
@@ -550,8 +550,8 @@ class InternalConnectionUnion(RootModel):
     """
 
     root: (
-        EcuPortToSwitchPort
-        | EcuPortToControllerInterface
+        ECUPortToSwitchPort
+        | ECUPortToControllerInterface
         | SwitchPortToControllerInterface
         | SwitchPortToSwitchPort
         | ControllerInterfaceToControllerInterface
@@ -559,7 +559,7 @@ class InternalConnectionUnion(RootModel):
 
 
 @register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
-class InternalTopology(FlyncBaseModel):
+class InternalTopology(FLYNCBaseModel):
     """
     Parameters
     ----------
@@ -570,8 +570,8 @@ class InternalTopology(FlyncBaseModel):
 
     connections: List[InternalConnectionUnion] = Field([])
 
-    # connections: List[EcuPortToSwitchPort
-    #     | EcuPortToControllerInterface
+    # connections: List[ECUPortToSwitchPort
+    #     | ECUPortToControllerInterface
     #     | SwitchPortToControllerInterface
     #     | SwitchPortToSwitchPort
     #     | ControllerInterfaceToControllerInterface] = Field()

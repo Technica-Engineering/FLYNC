@@ -7,7 +7,7 @@ from flync.core.utils.flync_config_schema import (  # noqa F401
 )
 
 
-class FlyncBaseModel(BaseModel):
+class FLYNCBaseModel(BaseModel):
     _logger: logging.Logger = pydantic.PrivateAttr(default=None)
     model_config = {"extra": "forbid"}
 

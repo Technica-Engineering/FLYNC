@@ -1,60 +1,60 @@
 from .can import (
-    CanBus,
-    CanFrame,
+    CANBus,
+    CANFrame,
 )
 
 from .channels import Channel
 
 from .ethernet_npdu import (
-    NPduContainerReceiverDeployment,
-    NPduContainerTransmitterDeployment,
+    NPDUContainerReceiverDeployment,
+    NPDUContainerTransmitterDeployment,
 )
 
 from .pdu_instance import (
-    PduInstance,
+    PDUInstance,
 )
 
 from .pdu_types import (
-    StandardPdu,
-    E2EPdu,
-    SecuredPdu,
-    SwitchedPduInstance,
+    StandardPDU,
+    E2EPDU,
+    SecuredPDU,
+    SwitchedPDUInstance,
     SegmentPosition,
     MultiplexedPart,
-    MultiplexedPdu,
-    ContainerPduEntry,
-    ContainerPdu,
+    MultiplexedPDU,
+    ContainerPDUEntry,
+    ContainerPDU,
 )
 
 from .pdu import (
     EventTiming,
     CyclicTiming,
-    PduTiming,
-    Pdu,
+    PDUTiming,
+    PDU,
 )
 
 from .signal import Signal, SignalInstance, SignalGroup, SignalGroupInstance
 
 __all__ = [
-    "CanBus",
-    "CanFrame",
+    "CANBus",
+    "CANFrame",
     "Channel",
-    "NPduContainerReceiverDeployment",
-    "NPduContainerTransmitterDeployment",
-    "PduInstance",
-    "StandardPdu",
-    "E2EPdu",
-    "SecuredPdu",
-    "SwitchedPduInstance",
+    "NPDUContainerReceiverDeployment",
+    "NPDUContainerTransmitterDeployment",
+    "PDUInstance",
+    "StandardPDU",
+    "E2EPDU",
+    "SecuredPDU",
+    "SwitchedPDUInstance",
     "SegmentPosition",
     "MultiplexedPart",
-    "MultiplexedPdu",
-    "ContainerPduEntry",
-    "ContainerPdu",
+    "MultiplexedPDU",
+    "ContainerPDUEntry",
+    "ContainerPDU",
     "EventTiming",
     "CyclicTiming",
-    "PduTiming",
-    "Pdu",
+    "PDUTiming",
+    "PDU",
     "Signal",
     "SignalInstance",
     "SignalGroup",

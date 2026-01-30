@@ -1,45 +1,97 @@
 """defines a SOME/IP BitField"""
 
-import typing
-import pydantic
+from typing import Optional, Literal, List
+from pydantic import Field, BaseModel
 from .base import Datatype
 
 
-class BitfieldEntryValue(pydantic.BaseModel):
-    value: int
-    name: str
-    description: typing.Optional[str] = pydantic.Field(
-        "", description="Optional description"
-    )
+class BitfieldEntryValue(BaseModel):
+    """
+    Represents a named value within a bitfield entry.
+
+    Parameters
+    ----------
+    value : int
+        Numeric value represented by this bitfield entry value.
+
+    name : str
+        Symbolic name associated with the value.
+
+    description : str, optional
+        Human-readable description of the value.
+    """
+
+    value: int = Field()
+    name: str = Field()
+    description: Optional[str] = Field("", description="Optional description")
 
 
-class BitfieldEntry(pydantic.BaseModel):
-    name: str = pydantic.Field(
-        ..., description="Name of the individual bitfield"
-    )
-    bitposition: int = pydantic.Field(
+class BitfieldEntry(BaseModel):
+    """
+    Describes a single field within a bitfield.
+
+    Parameters
+    ----------
+    name : str
+        Name of the individual bitfield.
+
+    bitposition : int
+        Bit position of the individual bitfield within the enclosing
+        bitfield datatype.
+
+    description : str, optional
+        Human-readable description of the field.
+
+    values : list of :class:`BitfieldEntryValue`, optional
+        Optional enumeration of named values defined for this bitfield
+        entry.
+    """
+
+    name: str = Field(..., description="Name of the individual bitfield")
+    bitposition: int = Field(
         ..., description="Bitposition for the individual bitfield"
     )
-    description: typing.Optional[str] = pydantic.Field(
+    description: Optional[str] = Field(
         "", description="Optional description of the field"
     )
-    values: typing.Optional[typing.List[BitfieldEntryValue]] = pydantic.Field(
+    values: Optional[List[BitfieldEntryValue]] = Field(
         "", description="Optional values defined for the entry"
     )
 
 
 class Bitfield(Datatype):
     """
-    Allows to model SOME/IP bitfields
+    Allows modeling of SOME/IP bitfields.
+
+    Parameters
+    ----------
+    name : str
+        Unique name of the datatype.
+
+    description : str, optional
+        Human-readable description of the datatype.
+
+    type : Literal["bitfield"]
+        Discriminator identifying this datatype as a bitfield.
+
+    endianness : Literal["BE", "LE"], optional
+        Byte order used for encoding multi-byte values. Defaults to
+        big-endian ("BE").
+
+    length : Literal[8, 16, 32, 64], optional
+        Size of the bitfield in bits.
+
+    fields : list of :class:`BitfieldEntry`
+        List of bitfield entries that define the individual bit ranges.
     """
 
-    type: typing.Literal["bitfield"] = "bitfield"
+    type: Literal["bitfield"] = Field("bitfield")
 
-    length: typing.Literal[8, 16, 32, 64] = pydantic.Field(
+    length: Literal[8, 16, 32, 64] = Field(
         default=8,
         description="defines the possible length of the bitfield",
     )
 
-    fields: typing.List[BitfieldEntry] = pydantic.Field(
+    fields: List[BitfieldEntry] = Field(
         ..., description="List of bitfield entries"
     )

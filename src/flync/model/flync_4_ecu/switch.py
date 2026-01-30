@@ -15,34 +15,34 @@ import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu.phy import (
-    BaseT,
-    BaseT1,
-    BaseT1S,
-    Mii,
-    Rgmii,
-    Rmii,
-    Sgmii,
-    Xfi,
+    BASET,
+    BASET1,
+    BASET1S,
+    MII,
+    RGMII,
+    RMII,
+    SGMII,
+    XFI,
 )
 from flync.model.flync_4_metadata import EmbeddedMetadata
-from flync.model.flync_4_security import MacsecConfig
+from flync.model.flync_4_security import MACsecConfig
 from flync.model.flync_4_tsn import (
     FrameFilter,
     Stream,
     TrafficClass,
-    PtpConfig,
+    PTPConfig,
 )
 
 
 @register_flync_model(
     pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports"
 )
-class SwitchPort(FlyncBaseModel, UniqueName):
+class SwitchPort(FLYNCBaseModel, UniqueName):
     """
     Represents a Switch Port and its configuration.
 
@@ -57,13 +57,13 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     default_vlan_id : int
         VLAN ID to be added to an untagged frame ingressing on the port.
 
-    mii_config : :class:`~flync.model.flync_4_ecu.phy.Mii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Sgmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rgmii`, optional
+    mii_config : :class:`~flync.model.flync_4_ecu.phy.MII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.SGMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RGMII`, optional
         Media-independent interface configuration (e.g., MII or RMII).
 
-    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PtpConfig`, \
+    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PTPConfig`, \
     optional
         Precision Time Protocol configuration.
 
@@ -77,7 +77,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         applied to egress port queues.
 
     macsec_config : \
-    :class:`~flync.model.flync_4_security.macsec.MacsecConfig`, \
+    :class:`~flync.model.flync_4_security.macsec.MACsecConfig`, \
     optional
         MACsec configuration for the port.
 
@@ -85,9 +85,9 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     ------------------
     _type : Literal["switch_port"]
 
-    _mdi_config : :class:`~flync.model.flync_4_ecu.phy.BaseT1` or \
-    :class:`~flync.model.flync_4_ecu.phy.BaseT1S` or \
-    :class:`~flync.model.flync_4_ecu.phy.BaseT`
+    _mdi_config : :class:`~flync.model.flync_4_ecu.phy.BASET1` or \
+    :class:`~flync.model.flync_4_ecu.phy.BASET1S` or \
+    :class:`~flync.model.flync_4_ecu.phy.BASET`
 
     """
 
@@ -96,14 +96,14 @@ class SwitchPort(FlyncBaseModel, UniqueName):
     name: str = Field()
     silicon_port_no: int = Field(ge=0)
     default_vlan_id: int = Field(..., ge=0, le=4095)
-    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = Field(
+    mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = Field(
         default=None, discriminator="type"
     )
-    ptp_config: Optional[PtpConfig] = Field(default=None)
+    ptp_config: Optional[PTPConfig] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
-    macsec_config: Optional[MacsecConfig] = Field(default=None)
-    _mdi_config: BaseT1 | BaseT1S | BaseT = PrivateAttr()
+    macsec_config: Optional[MACsecConfig] = Field(default=None)
+    _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr()
 
     def get_mdi_config(self):
         return self._mdi_config
@@ -182,7 +182,7 @@ class SwitchPort(FlyncBaseModel, UniqueName):
         return []
 
 
-class MulticastGroup(FlyncBaseModel):
+class MulticastGroup(FLYNCBaseModel):
     """
     Represents a multicast group configuration.
 
@@ -207,7 +207,7 @@ class MulticastGroup(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class VlanEntry(FlyncBaseModel):
+class VLANEntry(FLYNCBaseModel):
     """
     Represents a VLAN entry for a switch.
 
@@ -236,7 +236,7 @@ class VlanEntry(FlyncBaseModel):
     multicast: Optional[List[MulticastGroup]] = Field(default=[])
 
 
-class Drop(FlyncBaseModel):
+class Drop(FLYNCBaseModel):
     """
     Action that discards traffic on the selected egress ports.
 
@@ -253,7 +253,7 @@ class Drop(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class Mirror(FlyncBaseModel):
+class Mirror(FLYNCBaseModel):
     """
     Action that mirrors incoming traffic to additional egress ports.
 
@@ -270,7 +270,7 @@ class Mirror(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class ForceEgress(FlyncBaseModel):
+class ForceEgress(FLYNCBaseModel):
     """
     Action that forces a packet to leave through a given set of ports,
     bypassing the normal forwarding decision.
@@ -288,7 +288,7 @@ class ForceEgress(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class VlanOverwrite(FlyncBaseModel):
+class VLANOverwrite(FLYNCBaseModel):
     """
     Action that overwrites VLAN ID and/or PCP values on selected ports.
 
@@ -314,7 +314,7 @@ class VlanOverwrite(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class RemoveVlan(FlyncBaseModel):
+class RemoveVLAN(FLYNCBaseModel):
     """
     Action that removes the VLAN tag from packets on the given ports.
 
@@ -331,7 +331,7 @@ class RemoveVlan(FlyncBaseModel):
     ports: List[str] = Field()
 
 
-class TcamRule(FlyncBaseModel):
+class TCAMRule(FLYNCBaseModel):
     """
     Definition of a TCAM (ternary content-addressable memory) rule for a
     switch.
@@ -351,8 +351,8 @@ class TcamRule(FlyncBaseModel):
         Ports to which the rule is bound.
 
     action : list of :class:`Drop` or :class:`Mirror` or \
-    :class:`ForceEgress` or :class:`VlanOverwrite` or \
-    :class:`RemoveVlan`
+    :class:`ForceEgress` or :class:`VLANOverwrite` or \
+    :class:`RemoveVLAN`
         One or more actions performed when the rule matches.
         The ``type`` field of each action class acts as the discriminating
         key for Pydantic.
@@ -363,7 +363,7 @@ class TcamRule(FlyncBaseModel):
     match_filter: FrameFilter = Field()
     match_ports: List[str] = Field()
     action: List[
-        (Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan)
+        (Drop | Mirror | VLANOverwrite | ForceEgress | RemoveVLAN)
     ] = Field()
 
     @model_validator(mode="after")
@@ -396,7 +396,7 @@ class TcamRule(FlyncBaseModel):
 
 
 @register_flync_model(pattern="*ecus/*/switches/*", multiple=True)
-class Switch(FlyncBaseModel, UniqueName):
+class Switch(FLYNCBaseModel, UniqueName):
     """
     Represents an automotive Ethernet network switch configuration.
 
@@ -413,7 +413,7 @@ class Switch(FlyncBaseModel, UniqueName):
         List of external (connected to ECU ports) or internal
         (connected to internal ECU interfaces) switch ports.
 
-    vlans : list of :class:`VlanEntry`
+    vlans : list of :class:`VLANEntry`
         List of VLAN entries configured on the switch.
 
     host_controller : \
@@ -421,7 +421,7 @@ class Switch(FlyncBaseModel, UniqueName):
         Switch host controller configuration, if the switch is managed
         by an internal controller.
 
-    tcam_rules : list of :class:`TcamRule`, optional
+    tcam_rules : list of :class:`TCAMRule`, optional
         List of TCAM rules configured on the switch. These rules define
         packet-matching conditions and associated actions applied to
         ingress or egress traffic.
@@ -429,9 +429,9 @@ class Switch(FlyncBaseModel, UniqueName):
     """
 
     name: str = Field()
-    tcam_rules: Optional[List[TcamRule]] = Field(default=[])
+    tcam_rules: Optional[List[TCAMRule]] = Field(default=[])
     ports: List[SwitchPort] = Field()
-    vlans: List[VlanEntry] = Field()
+    vlans: List[VLANEntry] = Field()
     host_controller: Optional[ControllerInterface] = Field(default=None)
     meta: EmbeddedMetadata = Field()
 

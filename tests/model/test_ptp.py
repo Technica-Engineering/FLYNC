@@ -5,8 +5,8 @@ from flync.model.flync_4_ecu.controller import (
     ControllerInterface,
     VirtualControllerInterface,
 )
-from flync.model.flync_4_tsn.timesync import PtpPort
-from flync.model.flync_4_tsn.timesync import PtpConfig
+from flync.model.flync_4_tsn.timesync import PTPPort
+from flync.model.flync_4_tsn.timesync import PTPConfig
 from flync.model.flync_4_ecu.switch import SwitchPort
 
 
@@ -44,8 +44,8 @@ def test_positive_ptp_config_controller_time_transmitter(
         }
     )
 
-    assert isinstance(controller_iface.ptp_config, PtpConfig)
-    assert isinstance(controller_iface.ptp_config.ptp_ports[0], PtpPort)
+    assert isinstance(controller_iface.ptp_config, PTPConfig)
+    assert isinstance(controller_iface.ptp_config.ptp_ports[0], PTPPort)
 
 
 def test_positive_ptp_config_controller_time_receiver(
@@ -75,8 +75,8 @@ def test_positive_ptp_config_controller_time_receiver(
         }
     )
 
-    assert isinstance(controller_iface.ptp_config, PtpConfig)
-    assert isinstance(controller_iface.ptp_config.ptp_ports[0], PtpPort)
+    assert isinstance(controller_iface.ptp_config, PTPConfig)
+    assert isinstance(controller_iface.ptp_config.ptp_ports[0], PTPPort)
 
 
 def test_positive_two_domain_different_roles(
@@ -120,7 +120,7 @@ def test_positive_two_domain_different_roles(
     all_domains_valid = False
     if controller_iface.ptp_config is not None:
         for port in controller_iface.ptp_config.ptp_ports:
-            if isinstance(port, PtpPort):
+            if isinstance(port, PTPPort):
                 all_domains_valid = True
 
     assert all_domains_valid
@@ -386,8 +386,8 @@ def test_positive_ptp_config_switch_time_transmitter():
         }
     )
 
-    assert isinstance(switch_port.ptp_config, PtpConfig)
-    assert isinstance(switch_port.ptp_config.ptp_ports[0], PtpPort)
+    assert isinstance(switch_port.ptp_config, PTPConfig)
+    assert isinstance(switch_port.ptp_config.ptp_ports[0], PTPPort)
 
 
 def test_positive_ptp_config_switch_time_receiver():
@@ -415,8 +415,8 @@ def test_positive_ptp_config_switch_time_receiver():
         }
     )
 
-    assert isinstance(switch_port.ptp_config, PtpConfig)
-    assert isinstance(switch_port.ptp_config.ptp_ports[0], PtpPort)
+    assert isinstance(switch_port.ptp_config, PTPConfig)
+    assert isinstance(switch_port.ptp_config.ptp_ports[0], PTPPort)
 
 
 def test_positive_two_domain_switch_different_roles():
@@ -459,7 +459,7 @@ def test_positive_two_domain_switch_different_roles():
 
     if switch_port.ptp_config is not None:
         for port in switch_port.ptp_config.ptp_ports:
-            if isinstance(port, PtpPort):
+            if isinstance(port, PTPPort):
                 all_domains_valid = True
 
     assert all_domains_valid
@@ -705,7 +705,7 @@ def test_positive_ptp_config_with_cmlds_enabled():
         }
     )
 
-    assert isinstance(switch_port.ptp_config.ptp_ports[0], PtpPort)
+    assert isinstance(switch_port.ptp_config.ptp_ports[0], PTPPort)
     assert switch_port.ptp_config.cmlds_linkport_enabled is True
 
 

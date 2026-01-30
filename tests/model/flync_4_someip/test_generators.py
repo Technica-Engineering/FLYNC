@@ -1,12 +1,12 @@
 import os
 from flync.model.flync_4_someip import (
-    SomeIpServiceProviderDeployment,
+    SOMEIPServiceProviderDeployment,
     ServiceInterface,
     Event,
     Eventgroup,
     Parameters,
 )
-from flync.model.flync_4_someip.generators import FlyncToPyVSomeipGenerator
+from flync.model.flync_4_someip.generators import FLYNCToPyVSOMEIPGenerator
 
 
 def test_pyvsomeip_generator(
@@ -28,10 +28,10 @@ def test_pyvsomeip_generator(
             Eventgroup(name="eg1", id=1, events=["a"], multicast_threshold=10)
         ],
     )
-    depl = SomeIpServiceProviderDeployment(
+    depl = SOMEIPServiceProviderDeployment(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
-    flync_to_pyvsomeip = FlyncToPyVSomeipGenerator()
+    flync_to_pyvsomeip = FLYNCToPyVSOMEIPGenerator()
     flync_to_pyvsomeip.generate(deployments=[depl], dest_path=tmp_path)
     generated_file = os.path.join(tmp_path, "test.py")
     assert os.path.exists(generated_file)

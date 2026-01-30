@@ -7,12 +7,12 @@ from packaging.version import Version as Pep440Version, InvalidVersion
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 
 
-class BaseVersion(FlyncBaseModel):
+class BaseVersion(FLYNCBaseModel):
     """
     Represents a version descriptor used within the model.
 
@@ -93,7 +93,7 @@ class HardwareBaseMetadata(BaseVersion):
     product_id: Optional[str] = Field(default=None)
 
 
-class BaseMetadata(FlyncBaseModel):
+class BaseMetadata(FLYNCBaseModel):
     """
     Base class for model and system metadata definitions.
 
@@ -168,7 +168,7 @@ class SystemMetadata(BaseMetadata):
 
 
 @register_flync_model("*ecu_metadata.y*ml")
-class EcuMetadata(BaseMetadata):
+class ECUMetadata(BaseMetadata):
     """
     Represents metadata for an Electronic Control Unit (ECU).
 
@@ -242,7 +242,7 @@ class EmbeddedMetadata(BaseMetadata):
     target_system: str = Field()
 
 
-class PduMetadata(BaseMetadata):
+class PDUMetadata(BaseMetadata):
     """
     Represents metadata for a PDU definition.
 
@@ -255,7 +255,7 @@ class PduMetadata(BaseMetadata):
     type: Literal["pdu"] = Field("pdu")
 
 
-class SocketsPerVlanMetadata(BaseMetadata):
+class SocketsPerVLANMetadata(BaseMetadata):
     """
     Represents metadata for sockets-per-VLAN configuration.
 
@@ -268,7 +268,7 @@ class SocketsPerVlanMetadata(BaseMetadata):
     type: Literal["sockets_per_vlan"] = Field("sockets_per_vlan")
 
 
-class SomeIpServiceMetadata(BaseMetadata):
+class SOMEIPServiceMetadata(BaseMetadata):
     """
     Represents metadata for a SOME/IP service interface.
 
@@ -281,7 +281,7 @@ class SomeIpServiceMetadata(BaseMetadata):
     type: Literal["someip_service"] = Field("someip_service")
 
 
-class CanBusMetadata(BaseMetadata):
+class CANBusMetadata(BaseMetadata):
     """
     Represents metadata for a CAN bus definition.
 

@@ -2,13 +2,13 @@ from pydantic import Field
 
 # import logging
 from typing import Optional
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.base_models import UniqueName
-from flync.model.flync_4_signal.can import CanBus
+from flync.model.flync_4_signal.can import CANBus
 import flync.core.utils.base_utils as utils
 
 
-class Channel(FlyncBaseModel, UniqueName):
+class Channel(FLYNCBaseModel, UniqueName):
     """
     Represents a communication channel used to transport messages over a
     specific automotive bus protocol (e.g., CAN, LIN, nPDU-based Ethernet).
@@ -24,13 +24,13 @@ class Channel(FlyncBaseModel, UniqueName):
         Optional description of the channel's purpose, topology, or usage
         context.
 
-    protocol : :class:`~flync.model.flync_4_signal.can.CanBus`
+    protocol : :class:`~flync.model.flync_4_signal.can.CANBus`
         The bus protocol handled by this channel. Currently limited to CAN.
     """
 
     name: str = Field()
     description: Optional[str] = Field(default=None)
-    protocol: CanBus = Field()
+    protocol: CANBus = Field()
 
     @classmethod
     def load_from_folder(cls, channel_file):

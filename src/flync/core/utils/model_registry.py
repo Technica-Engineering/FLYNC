@@ -1,10 +1,10 @@
 """
-The model registry discovers all classes of Flync that inherit the
-FlyncBaseModel.
+The model registry discovers all classes of FLYNC that inherit the
+FLYNCBaseModel.
 The registry can be used as an import:
 'from flync.core.utils.model_registry import MODEL_REGISTRY'
 
-MODEL_REGISTRY -> Dict[str, Type[FlyncBaseModel]]
+MODEL_REGISTRY -> Dict[str, Type[FLYNCBaseModel]]
 UNIQUE_REGISTRY -> Dict[str, Type[UniqueName]]
 
 """
@@ -18,7 +18,7 @@ from typing import Dict, List, Set, Type
 
 from rich import print as rprint
 
-from flync.model.flync_model import FlyncBaseModel
+from flync.model.flync_model import FLYNCBaseModel
 from flync.core.base_models import UniqueName
 
 
@@ -86,18 +86,18 @@ def _collect_models_by_parentclass(
 
 def _discover_flync_models(
     package_name: str = "flync",
-) -> Dict[str, Type[FlyncBaseModel]]:
-    """Method to discover all available Flync Models.
+) -> Dict[str, Type[FLYNCBaseModel]]:
+    """Method to discover all available FLYNC Models.
 
     Returns:
-        Dict [ str, Type [FlyncBaseModel] ]:
+        Dict [ str, Type [FLYNCBaseModel] ]:
             Dictionary of Names andFLYNC-Models (FLYNC Model Registry)
     """
     package_name = package_name
     package_path = os.path.abspath(
         os.path.join("src", package_name)
     )  # path to flync model directory
-    parent_classes = [FlyncBaseModel, UniqueName]
+    parent_classes = [FLYNCBaseModel, UniqueName]
     registries: Dict[Type, List[Type]] = {pc: [] for pc in parent_classes}
 
     for module in _get_modules(package_path):
@@ -125,7 +125,7 @@ def _discover_flync_models(
     return registries
 
 
-MODEL_REGISTRY = _discover_flync_models()[FlyncBaseModel]
+MODEL_REGISTRY = _discover_flync_models()[FLYNCBaseModel]
 UNIQUE_REGISTRY = _discover_flync_models()[
     UniqueName
 ]  # TODO: improve unique registry to be part of model registry

@@ -5,7 +5,7 @@ from .firewall import (
 from .macsec import (
     IntegrityWithConfidentiality,
     IntegrityWithoutConfidentiality,
-    MacsecConfig,
+    MACsecConfig,
 )
 from .secoc import (
     SecOCConfiguration,
@@ -17,6 +17,6 @@ __all__ = [
     "FirewallRule",
     "IntegrityWithConfidentiality",
     "IntegrityWithoutConfidentiality",
-    "MacsecConfig",
+    "MACsecConfig",
     "SecOCConfiguration",
 ]

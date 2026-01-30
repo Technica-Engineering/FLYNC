@@ -6,11 +6,11 @@ from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.utils.constants import Colors as color
 
 
-class MulticastPath(FlyncBaseModel):
+class MulticastPath(FLYNCBaseModel):
     """
     Represents a single multicast path in detail.
 
@@ -72,7 +72,7 @@ class MulticastPath(FlyncBaseModel):
         return ecu_port_list
 
 
-class MulticastConfig(FlyncBaseModel):
+class MulticastConfig(FLYNCBaseModel):
     """
     Represents the system-wide multicast paths.
 

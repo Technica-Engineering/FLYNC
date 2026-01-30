@@ -1,5 +1,5 @@
 """
-Workspace module for Flync SDK.
+Workspace module for FLYNC SDK.
 
 Provides classes and functions to manage workspace operations.
 """
@@ -16,8 +16,8 @@ from flync.core.annotations import (
     NamingStrategy,
     OutputStrategy,
 )
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_model import FlyncModel
+from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.model.flync_model import FLYNCModel
 from flync.sdk.context.workspace_config import WorkspaceConfiguration
 from flync.sdk.core.utils import get_metadata, get_name
 
@@ -29,7 +29,7 @@ from .objects import SemanticObject
 from .source import SourceRef
 
 
-class FlyncWorkspace:
+class FLYNCWorkspace:
     """Workspace class managing documents, objects, and diagnostics.
 
     This class provides methods to ingest documents, run analysis, and expose
@@ -74,7 +74,7 @@ class FlyncWorkspace:
         self.dependencies: Dict[ObjectId, Set[ObjectId]] = {}
         self.reverse_deps: Dict[ObjectId, Set[ObjectId]] = {}
         # root information (if any)
-        self.flync_model: FlyncModel = None
+        self.flync_model: FLYNCModel = None
         if isinstance(workspace_path, str) and workspace_path:
             workspace_path = Path(workspace_path)
         self.workspace_root: Path = workspace_path
@@ -93,11 +93,11 @@ class FlyncWorkspace:
     @classmethod
     def load_from_model(
         cls,
-        flync_model: FlyncBaseModel,
+        flync_model: FLYNCBaseModel,
         workspace_name: str = "generated_workspace",
         file_path: Path | str = "",
-    ) -> "FlyncWorkspace":
-        output = FlyncWorkspace(name=workspace_name, workspace_path=file_path)
+    ) -> "FLYNCWorkspace":
+        output = FLYNCWorkspace(name=workspace_name, workspace_path=file_path)
 
         # assign this to the workspace if it's the root object
         output.flync_model = flync_model
@@ -107,8 +107,8 @@ class FlyncWorkspace:
     @classmethod
     def load_from_path(
         cls, workspace_name: str, workspace_path: Path | str
-    ) -> "FlyncWorkspace":
-        output = FlyncWorkspace(
+    ) -> "FLYNCWorkspace":
+        output = FLYNCWorkspace(
             name=workspace_name, workspace_path=workspace_path
         )
         model = output.__load_from_path(workspace_path)
@@ -148,9 +148,9 @@ class FlyncWorkspace:
         self.apply_document(doc)
 
     def __load_flync_model(
-        self, flync_model: FlyncBaseModel, file_path: Path | str = ""
+        self, flync_model: FLYNCBaseModel, file_path: Path | str = ""
     ):
-        """Load a FlyncModel into the workspace.
+        """Load a FLYNCModel into the workspace.
 
         This is a placeholder implementation that stores the model for later
         use.
@@ -171,7 +171,7 @@ class FlyncWorkspace:
         self.apply_document(doc)
         self.save_to_disk(uri)
 
-    def __get_model_content(self, flync_model: FlyncBaseModel, file_path):
+    def __get_model_content(self, flync_model: FLYNCBaseModel, file_path):
         exclude = set()
         for field_name, field_info in flync_model.model_fields.items():
             external: External | None = get_metadata(
@@ -226,7 +226,7 @@ class FlyncWorkspace:
                     )
                 else:
                     self.__load_flync_model(attr_value, next_path / attr_name)
-        elif isinstance(flync_attribute, FlyncBaseModel):
+        elif isinstance(flync_attribute, FLYNCBaseModel):
             self.__load_flync_model(flync_attribute, next_path)
         else:
             raise ValueError(
@@ -307,7 +307,7 @@ class FlyncWorkspace:
                     continue
                 possible_base_type = get_origin(possible_type)
                 if issubclass(
-                    possible_base_type or possible_type, FlyncBaseModel
+                    possible_base_type or possible_type, FLYNCBaseModel
                 ):
                     module_load_info[field_name] = self.__load_from_path(
                         path / external_path, possible_type
@@ -388,7 +388,7 @@ class FlyncWorkspace:
             return
 
         if not issubclass(
-            get_origin(attribute_type) or attribute_type, FlyncBaseModel
+            get_origin(attribute_type) or attribute_type, FLYNCBaseModel
         ):
             raise ValueError(
                 "externally annotated field {} cannot be loaded", field_name
@@ -398,11 +398,11 @@ class FlyncWorkspace:
         )
 
     def __load_from_path(
-        self, path: Path | str, current_type: type[FlyncBaseModel] = None
-    ) -> FlyncBaseModel:
+        self, path: Path | str, current_type: type[FLYNCBaseModel] = None
+    ) -> FLYNCBaseModel:
         # if no type is passed, then this is the starting point
         if current_type is None:
-            current_type = FlyncModel
+            current_type = FLYNCModel
         if isinstance(path, str):
             path = Path(path)
         module_load_info = {}
@@ -476,7 +476,7 @@ class FlyncWorkspace:
         """Save the workspace to the given path.
 
         Creates the output directory (if it does not exist) and writes a simple
-        representation of the workspace. If a FlyncModel has been loaded via
+        representation of the workspace. If a FLYNCModel has been loaded via
         ``load_flync_model``, it attempts to serialize the model to JSON.
         """
         if uri is not None:

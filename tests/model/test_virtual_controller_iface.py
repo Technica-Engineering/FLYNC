@@ -5,7 +5,10 @@ from flync.model.flync_4_ecu.controller import (
     ControllerInterface,
     VirtualControllerInterface,
 )
-from flync.model.flync_4_ecu.sockets import Ipv4AddressEndpoint, Ipv6AddressEndpoint
+from flync.model.flync_4_ecu.sockets import (
+    IPv4AddressEndpoint,
+    IPv6AddressEndpoint,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -14,7 +17,7 @@ def reset_unique_name_cache():
 
 
 def test_positive_controller_viface_single_ipv4(
-    ipv4_addressendpoint: Ipv4AddressEndpoint,
+    ipv4_addressendpoint: IPv4AddressEndpoint,
 ):
     virtual_iface = {
         "name": "viface_test",
@@ -35,7 +38,7 @@ def test_positive_controller_viface_single_ipv4(
 
 
 def test_positive_controller_viface_single_ipv6(
-    ipv6_address_endpoint: Ipv6AddressEndpoint,
+    ipv6_address_endpoint: IPv6AddressEndpoint,
 ):
     virtual_iface = {
         "name": "viface_test",
@@ -56,8 +59,8 @@ def test_positive_controller_viface_single_ipv6(
 
 
 def test_positive_controller_viface_mixed_ipv4_ipv6(
-    ipv4_addressendpoint: Ipv4AddressEndpoint,
-    ipv6_address_endpoint: Ipv6AddressEndpoint,
+    ipv4_addressendpoint: IPv4AddressEndpoint,
+    ipv6_address_endpoint: IPv6AddressEndpoint,
 ):
     virtual_iface = {
         "name": "viface_test",
@@ -76,11 +79,13 @@ def test_positive_controller_viface_mixed_ipv4_ipv6(
         assert isinstance(viface, VirtualControllerInterface)
 
 
-def test_negative_controller_viface_wrong_vlanid(ipv4_entry: Ipv4AddressEndpoint):
+def test_negative_controller_viface_wrong_vlanid(
+    ipv4_entry: IPv4AddressEndpoint,
+):
     virtual_iface = {
         "name": "viface_test",
         "vlanid": 4096,
-        "addresses": [Ipv4AddressEndpoint],
+        "addresses": [IPv4AddressEndpoint],
         "multicast": ["224.0.0.1"],
     }
     with pytest.raises(ValidationError) as e:
@@ -111,7 +116,11 @@ def test_positive_controller_viface_empty_addresses():
 
 
 def test_negative_controller_viface_missing_addresses():
-    virtual_iface = {"name": "viface_test", "vlanid": 20, "multicast": ["224.0.0.1"]}
+    virtual_iface = {
+        "name": "viface_test",
+        "vlanid": 20,
+        "multicast": ["224.0.0.1"],
+    }
     with pytest.raises(ValidationError) as e:
         controller_iface = ControllerInterface.model_validate(
             {
@@ -123,7 +132,7 @@ def test_negative_controller_viface_missing_addresses():
 
 
 def test_negative_controller_viface_unicast_as_multicast(
-    ipv4_addressendpoint: Ipv4AddressEndpoint,
+    ipv4_addressendpoint: IPv4AddressEndpoint,
 ):
     virtual_iface = {
         "name": "viface_test",

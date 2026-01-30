@@ -1,11 +1,11 @@
 from pydantic import Field
 from typing import List, Optional, Union, Literal
 
-from flync.core.base_models import FlyncBaseModel, UniqueName
+from flync.core.base_models import FLYNCBaseModel, UniqueName
 from flync.model.flync_4_safety import E2EInformation
 
 
-class Signal(FlyncBaseModel, UniqueName):
+class Signal(FLYNCBaseModel, UniqueName):
     """
     Logical or physical data element transmitted within a
     communication message.
@@ -79,7 +79,7 @@ class Signal(FlyncBaseModel, UniqueName):
     )
 
 
-class SignalInstance(FlyncBaseModel):
+class SignalInstance(FLYNCBaseModel):
     """
     Instance-level mapping of a signal within a PDU.
 
@@ -101,7 +101,7 @@ class SignalInstance(FlyncBaseModel):
     update_indication_bit_position: Optional[int] = Field(default=None)
 
 
-class SignalGroup(FlyncBaseModel, UniqueName):
+class SignalGroup(FLYNCBaseModel, UniqueName):
     """
     AUTOSAR signal group definition.
 
@@ -129,7 +129,7 @@ class SignalGroup(FlyncBaseModel, UniqueName):
     signals: List[SignalInstance] = Field()
 
 
-class SignalGroupInstance(FlyncBaseModel):
+class SignalGroupInstance(FLYNCBaseModel):
     """
     Instance-level mapping of a signal group within a PDU.
 

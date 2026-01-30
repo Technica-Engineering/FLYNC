@@ -11,26 +11,26 @@ from pathlib import Path
 
 from rich import print as rprint
 
-from flync.model.flync_model import FlyncModel
+from flync.model.flync_model import FLYNCModel
 from flync.core.utils.base_utils import get_yaml_paths, read_yaml
 from flync.core.utils.flync_config_schema import FLYNC_CONFIG_SCHEMA
 
 DEBUG = False
 
 
-def _get_matches(files: list, pattern: str) -> dict[str, FlyncModel]:
+def _get_matches(files: list, pattern: str) -> dict[str, FLYNCModel]:
     return [f for f in files if fnmatch.fnmatch(f, pattern)]
 
 
 def load_flync_config(base_path: str):
-    """Load the Flync Configuration YAML from a path.
+    """Load the FLYNC Configuration YAML from a path.
 
     Args:
         base_path (str):
             path to a directory of FLYNC configurations or to one FLYNC file.
 
     Returns:
-        dict[str, FlyncModel]: Dictionary of name + Flync Object.
+        dict[str, FLYNCModel]: Dictionary of name + FLYNC Object.
     """
     rprint(f"Loading flync config from {base_path} ...")
     base_path = Path(base_path)
@@ -57,7 +57,7 @@ def load_flync_config(base_path: str):
         if yaml_key:
             if DEBUG:
                 rprint(f"key: {yaml_key}")
-            # TODO: Add logic to map Flync class to yaml key
+            # TODO: Add logic to map FLYNC class to yaml key
             # if its a list, break it down. If not map directly
             continue
 

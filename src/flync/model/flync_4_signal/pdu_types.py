@@ -1,7 +1,7 @@
 from pydantic import Field
 from typing import Literal, Optional, List
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_signal.pdu import Pdu
+from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.model.flync_4_signal.pdu import PDU
 from flync.model.flync_4_signal.signal import (
     SignalInstance,
     SignalGroupInstance,
@@ -10,7 +10,7 @@ from flync.model.flync_4_safety.e2e import E2EInformation
 from flync.model.flync_4_security.secoc import SecOCConfiguration
 
 
-class StandardPdu(Pdu):
+class StandardPDU(PDU):
     """
     Represents a standard (non-secured, non-multiplexed)
     AUTOSAR signal PDU.
@@ -39,7 +39,7 @@ class StandardPdu(Pdu):
     signal_groups: Optional[List[SignalGroupInstance]] = Field(default=[])
 
 
-class E2EPdu(StandardPdu):
+class E2EPDU(StandardPDU):
     """
     Represents an AUTOSAR End-to-End (E2E) protected signal PDU.
 
@@ -62,7 +62,7 @@ class E2EPdu(StandardPdu):
     e2e_config: E2EInformation
 
 
-class SecuredPdu(StandardPdu):
+class SecuredPDU(StandardPDU):
     """
     Represents an AUTOSAR SecOC-secured PDU.
 
@@ -90,7 +90,7 @@ class SecuredPdu(StandardPdu):
     authentic_pdu: str = Field()
 
 
-class SwitchedPduInstance(FlyncBaseModel):
+class SwitchedPDUInstance(FLYNCBaseModel):
     """
     Instance of a dynamically selected PDU used in multiplexed communication.
 
@@ -114,7 +114,7 @@ class SwitchedPduInstance(FlyncBaseModel):
     selector_field: int = Field()
 
 
-class SegmentPosition(FlyncBaseModel):
+class SegmentPosition(FLYNCBaseModel):
     """
     Defines bit-level placement of a PDU segment within a multiplexed layout.
 
@@ -138,7 +138,7 @@ class SegmentPosition(FlyncBaseModel):
     endianess: Literal["big", "little"] = Field()
 
 
-class MultiplexedPart(FlyncBaseModel):
+class MultiplexedPart(FLYNCBaseModel):
     """
     Represents one part of a multiplexed PDU layout.
 
@@ -150,7 +150,7 @@ class MultiplexedPart(FlyncBaseModel):
     name : str, optional
         Optional label for this multiplexed part.
 
-    pdus : list of :class:`SwitchedPduInstance`
+    pdus : list of :class:`SwitchedPDUInstance`
         List of switched PDU instances mapped to this part.
 
     segment_positions : list of :class:`SegmentPosition`
@@ -158,11 +158,11 @@ class MultiplexedPart(FlyncBaseModel):
     """
 
     name: Optional[str] = Field(default=None)
-    pdus: List[SwitchedPduInstance]
+    pdus: List[SwitchedPDUInstance]
     segment_positions: List[SegmentPosition]
 
 
-class MultiplexedPdu(Pdu):
+class MultiplexedPDU(PDU):
     """
     AUTOSAR multiplexed signal PDU.
 
@@ -191,9 +191,9 @@ class MultiplexedPdu(Pdu):
     multiplexer_selector: str = Field()  # Reference to the signal
 
 
-class ContainerPduEntry(FlyncBaseModel):
+class ContainerPDUEntry(FLYNCBaseModel):
     """
-    Entry describing a PDU contained within a ContainerPdu.
+    Entry describing a PDU contained within a ContainerPDU.
 
     Specifies a reference to another PDU and the byte offset at which
     that PDU is placed inside the larger container.
@@ -211,7 +211,7 @@ class ContainerPduEntry(FlyncBaseModel):
     offset: int = Field()
 
 
-class ContainerPdu(Pdu):
+class ContainerPDU(PDU):
     """
     AUTOSAR container PDU.
 
@@ -224,9 +224,9 @@ class ContainerPdu(Pdu):
     type : Literal["container_pdu"]
         Literal identifier specifying that this is a container PDU.
 
-    contained_pdus : list of :class:`ContainerPduEntry`
+    contained_pdus : list of :class:`ContainerPDUEntry`
         List of contained PDU entries and their offsets.
     """
 
     type: Literal["container_pdu"] = Field(default="container_pdu")
-    contained_pdus: List[ContainerPduEntry] = Field([])
+    contained_pdus: List[ContainerPDUEntry] = Field([])

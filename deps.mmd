@@ -9,40 +9,40 @@ classDiagram
         iface_name: str
     }
 
-    class Ecu {
+    class ECU {
         name: str
-        ports: list[EcuPort]
+        ports: list[ECUPort]
         controllers: list[Controller]
         switches: list[Switch] | None = []
         topology: InternalTopology
-        ecu_metadata: EcuMetadata
+        ecu_metadata: ECUMetadata
     }
 
     class UniqueName {
         name: str
     }
 
-    class FlyncGeneralConfig {
+    class FLYNCGeneralConfig {
         tcp_profiles: list[TCPOption] = []
-        someip_config: SomeIPConfig | None = None
+        someip_config: SOMEIPConfig | None = None
         states: States | None = None
-        pdus: list[StandardPdu | E2EPdu | SecuredPdu | MultiplexedPdu | ContainerPdu] = []
+        pdus: list[StandardPDU | E2EPDU | SecuredPDU | MultiplexedPDU | ContainerPDU] = []
         channels: list[Channel] | None = None
     }
 
-    class FlyncModel {
-        ecus: list[Ecu]
-        topology: FlyncTopology
+    class FLYNCModel {
+        ecus: list[ECU]
+        topology: FLYNCTopology
         metadata: SystemMetadata
-        general: FlyncGeneralConfig | None = None
+        general: FLYNCGeneralConfig | None = None
     }
 
-    class PtpConfig {
+    class PTPConfig {
         cmlds_linkport_enabled: bool = False
-        ptp_ports: list[PtpPort] = []
+        ptp_ports: list[PTPPort] = []
     }
 
-    class PtpTimeTransmitterConfig {
+    class PTPTimeTransmitterConfig {
         type: Literal['time_transmitter'] = 'time_transmitter'
         log_tx_period: int
         two_step: bool = True
@@ -62,11 +62,11 @@ classDiagram
         power_distributor_id: int | None = None
     }
 
-    class AtsShaper {
+    class ATSShaper {
         type: Literal['ats'] = 'ats'
     }
 
-    class MacsecConfig {
+    class MACsecConfig {
         vlan_bypass: list[int]
         mka_enabled: bool = True
         hello_time: int
@@ -84,13 +84,13 @@ classDiagram
         cipher_preference: list[IntegrityWithoutConfidentiality | IntegrityWithConfidentiality] = <lambda>
     }
 
-    class Rmii {
+    class RMII {
         type: Literal['rmii'] = 'rmii'
         speed: Literal[10, 100] = 100
         mode: Literal['mac', 'phy']
     }
 
-    class EcuPortToXConnection {
+    class ECUPortToXConnection {
         type: str
         id: str
         component1_name: str | None = None
@@ -115,7 +115,7 @@ classDiagram
         coupling: bool = True
     }
 
-    class BaseT {
+    class BASET {
         mode: Literal['base_t'] = 'base_t'
         speed: Literal[100, 1000]
         duplex: Literal['full'] = 'full'
@@ -132,33 +132,33 @@ classDiagram
         platform: str | None = None
     }
 
-    class PtpPdelayConfig {
+    class PTPPdelayConfig {
         log_tx_period: int
     }
 
-    class MacAddressEntry {
+    class MACAddressEntry {
         address: str
         macmask: str
     }
 
-    class PtpTimeReceiverConfig {
+    class PTPTimeReceiverConfig {
         type: Literal['time_receiver'] = 'time_receiver'
         sync_timeout: int
         sync_followup_timeout: int
     }
 
-    class CbsShaper {
+    class CBSShaper {
         type: Literal['cbs'] = 'cbs'
         idleslope: int
     }
 
-    class AtsInstance {
+    class ATSInstance {
         committed_information_rate: int
         committed_burst_size: int
         max_residence_time: int
     }
 
-    class Ipv4AddressEntry {
+    class IPv4AddressEntry {
         address: IPv4Address
         ipv4netmask: IPv4Address
     }
@@ -172,7 +172,7 @@ classDiagram
         switch2_port_name: str
     }
 
-    class EcuPortToSwitchPort {
+    class ECUPortToSwitchPort {
         type: Literal['ecu_port_to_switch_port'] = 'ecu_port_to_switch_port'
         id: str
         component1_name: str | None = None
@@ -186,16 +186,16 @@ classDiagram
         ports: list[str]
     }
 
-    class FlyncBaseModel {
+    class FLYNCBaseModel {
     }
 
-    class Ipv6AddressEndpoint {
+    class IPv6AddressEndpoint {
         address: IPv6Address
         ipv6prefix: int
         sockets: list[SocketTCP | SocketUDP] | None = []
     }
 
-    class Ipv4AddressEndpoint {
+    class IPv4AddressEndpoint {
         address: IPv4Address
         ipv4netmask: IPv4Address
         sockets: list[SocketTCP | SocketUDP] | None = []
@@ -206,7 +206,7 @@ classDiagram
         ports: list[str]
     }
 
-    class Rgmii {
+    class RGMII {
         type: Literal['rgmii'] = 'rgmii'
         speed: Literal[10, 100, 1000] = 1000
         mode: Literal['mac', 'phy']
@@ -221,7 +221,7 @@ classDiagram
         ecu_iface2_name: str
     }
 
-    class BaseT1S {
+    class BASET1S {
         mode: Literal['base_t1s'] = 'base_t1s'
         speed: Literal[10] = 10
         duplex: Literal['half'] = 'half'
@@ -232,10 +232,10 @@ classDiagram
     class ControllerInterface {
         name: str
         mac_address: MacAddress
-        mii_config: Mii | Rmii | Sgmii | Rgmii | Xfi | None = None
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
         virtual_interfaces: list[VirtualControllerInterface]
-        ptp_config: PtpConfig | None = None
-        macsec_config: MacsecConfig | None = None
+        ptp_config: PTPConfig | None = None
+        macsec_config: MACsecConfig | None = None
         firewall: Firewall | None = None
         htb: HTBInstance | None = None
         ingress_streams: list[Stream] | None = []
@@ -249,7 +249,7 @@ classDiagram
         target_bus: str
     }
 
-    class VlanOverwrite {
+    class VLANOverwrite {
         type: Literal['vlan_overwrite'] = 'vlan_overwrite'
         overwrite_vlan_id: int | None = None
         overwrite_vlan_pcp: int | None = None
@@ -282,12 +282,12 @@ classDiagram
         name: str
         tcam_rules: list[TCAMRule] | None = []
         ports: list[SwitchPort]
-        vlans: list[VlanEntry]
+        vlans: list[VLANEntry]
         host_controller: ControllerInterface | None = None
         meta: SwitchMetadata
     }
 
-    class Ipv6AddressEntry {
+    class IPv6AddressEntry {
         address: IPv6Address
         ipv6prefix: int
     }
@@ -297,10 +297,10 @@ classDiagram
         priority: int
         frame_priority_values: list[int] | None = []
         internal_priority_values: list[int] | None = []
-        selection_mechanisms: CbsShaper | AtsShaper | None
+        selection_mechanisms: CBSShaper | ATSShaper | None
     }
 
-    class BaseT1 {
+    class BASET1 {
         mode: Literal['base_t1'] = 'base_t1'
         speed: Literal[100, 1000]
         duplex: Literal['full'] = 'full'
@@ -313,7 +313,7 @@ classDiagram
         to_value: int
     }
 
-    class VlanEntry {
+    class VLANEntry {
         name: str
         id: int
         default_priority: int
@@ -332,13 +332,13 @@ classDiagram
         ports: list[str]
     }
 
-    class FlyncTopology {
+    class FLYNCTopology {
         system_topology: SystemTopology
         multicast_paths: MulticastConfig | None = None
     }
 
     class InternalConnectionUnion {
-        root: EcuPortToSwitchPort | EcuPortToControllerInterface | SwitchPortToControllerInterface | SwitchPortToSwitchPort | ControllerInterfaceToControllerInterface
+        root: ECUPortToSwitchPort | ECUPortToControllerInterface | SwitchPortToControllerInterface | SwitchPortToSwitchPort | ControllerInterfaceToControllerInterface
     }
 
     class ControllerMetadata {
@@ -374,7 +374,7 @@ classDiagram
         software: ComponentSoftwareMetadata | None = None
     }
 
-    class RemoveVlan {
+    class RemoveVLAN {
         type: Literal['remove_vlan'] = 'remove_vlan'
         ports: list[str] = None
     }
@@ -382,11 +382,11 @@ classDiagram
     class VirtualControllerInterface {
         name: str
         vlanid: int
-        addresses: list[Ipv6AddressEndpoint | Ipv4AddressEndpoint]
+        addresses: list[IPv6AddressEndpoint | IPv4AddressEndpoint]
         multicast: list[IPvAnyAddress | MacAddress] | None = []
     }
 
-    class EcuPortToControllerInterface {
+    class ECUPortToControllerInterface {
         type: Literal['ecu_port_to_controller_interface'] = 'ecu_port_to_controller_interface'
         id: str
         component1_name: str | None = None
@@ -396,28 +396,28 @@ classDiagram
     }
 
     class HTBFilter {
-        src_mac: str | MacAddressEntry | list[str | MacAddressEntry] | None = None
-        dst_mac: str | MacAddressEntry | list[str | MacAddressEntry] | None = None
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
         vlan_tagged: bool | None = None
         vlanid: int | ValueRange | list[int | ValueRange] | None = None
         pcp: int | list[int] | None = None
-        src_ipv4: Ipv4AddressEntry | IPv4Address | list[Ipv4AddressEntry | IPv4Address] | None = None
-        dst_ipv4: Ipv4AddressEntry | IPv4Address | list[Ipv4AddressEntry | IPv4Address] | None = None
-        src_ipv6: Ipv6AddressEntry | IPv6Address | list[Ipv6AddressEntry | IPv6Address] | None = None
-        dst_ipv6: Ipv6AddressEntry | IPv6Address | list[Ipv6AddressEntry | IPv6Address] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
         protocol: Literal['tcp', 'udp'] | None = None
         src_port: int | ValueRange | list[int | ValueRange] | None = None
         dst_port: int | ValueRange | list[int | ValueRange] | None = None
         prio: int
     }
 
-    class Mii {
-        type: Literal['mii'] = 'mii'
+    class MII {
+        type: Literal['MII'] = 'MII'
         speed: Literal[10, 100] = 100
         mode: Literal['mac', 'phy']
     }
 
-    class Xfi {
+    class XFI {
         type: Literal['xfi'] = 'xfi'
         speed: Literal[10000] = 10000
         mode: Literal['mac', 'phy']
@@ -432,11 +432,11 @@ classDiagram
         coupling: Literal[True] = True
     }
 
-    class PtpPort {
+    class PTPPort {
         domain_id: int
         src_port_identity: int
-        sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig
-        pdelay_config: PtpPdelayConfig | None = None
+        sync_config: PTPTimeTransmitterConfig | PTPTimeReceiverConfig
+        pdelay_config: PTPPdelayConfig | None = None
     }
 
     class Stream {
@@ -446,7 +446,7 @@ classDiagram
         max_sdu_size: int = 1522
         policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None
         ipv: int | None = None
-        ats: AtsInstance | None = None
+        ats: ATSInstance | None = None
     }
 
     class Drop {
@@ -466,30 +466,30 @@ classDiagram
         name: str
         match_filter: FrameFilter
         match_ports: list[str]
-        action: list[Drop | Mirror | VlanOverwrite | ForceEgress | RemoveVlan]
+        action: list[Drop | Mirror | VLANOverwrite | ForceEgress | RemoveVLAN]
     }
 
     class SwitchPort {
         name: str
         silicon_port_no: int
         default_vlan_id: int
-        mii_config: Mii | Rmii | Sgmii | Rgmii | Xfi | None = None
-        ptp_config: PtpConfig | None = None
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        ptp_config: PTPConfig | None = None
         ingress_streams: list[Stream] | None = []
         traffic_classes: list[TrafficClass] | None = []
-        macsec_config: MacsecConfig | None = None
+        macsec_config: MACsecConfig | None = None
     }
 
     class FrameFilter {
-        src_mac: str | MacAddressEntry | list[str | MacAddressEntry] | None = None
-        dst_mac: str | MacAddressEntry | list[str | MacAddressEntry] | None = None
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
         vlan_tagged: bool | None = None
         vlanid: int | ValueRange | list[int | ValueRange] | None = None
         pcp: int | list[int] | None = None
-        src_ipv4: Ipv4AddressEntry | IPv4Address | list[Ipv4AddressEntry | IPv4Address] | None = None
-        dst_ipv4: Ipv4AddressEntry | IPv4Address | list[Ipv4AddressEntry | IPv4Address] | None = None
-        src_ipv6: Ipv6AddressEntry | IPv6Address | list[Ipv6AddressEntry | IPv6Address] | None = None
-        dst_ipv6: Ipv6AddressEntry | IPv6Address | list[Ipv6AddressEntry | IPv6Address] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
         protocol: Literal['tcp', 'udp'] | None = None
         src_port: int | ValueRange | list[int | ValueRange] | None = None
         dst_port: int | ValueRange | list[int | ValueRange] | None = None
@@ -504,7 +504,7 @@ classDiagram
         coupling: Literal[False] = False
     }
 
-    class Sgmii {
+    class SGMII {
         type: Literal['sgmii'] = 'sgmii'
         speed: Literal[10, 100, 1000, 2500] = 1000
         mode: Literal['mac', 'phy']
@@ -517,129 +517,129 @@ classDiagram
         target_container_id: int
     }
 
-    class EcuPort {
+    class ECUPort {
         name: str
-        mdi_config: BaseT1 | BaseT1S | BaseT = BaseT1
-        mii_config: Mii | Rmii | Sgmii | Rgmii | Xfi | None = None
+        mdi_config: BASET1 | BASET1S | BASET = BASET1
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
     }
 
-    Ipv4AddressEndpoint ..> IPv4Address
-    Ipv4AddressEndpoint ..> SocketTCP
-    Ipv4AddressEndpoint ..> SocketUDP
-    Ipv6AddressEndpoint ..> SocketTCP
-    Ipv6AddressEndpoint ..> SocketUDP
-    Ipv6AddressEndpoint ..> IPv6Address
+    IPv4AddressEndpoint ..> IPv4Address
+    IPv4AddressEndpoint ..> SocketTCP
+    IPv4AddressEndpoint ..> SocketUDP
+    IPv6AddressEndpoint ..> SocketTCP
+    IPv6AddressEndpoint ..> SocketUDP
+    IPv6AddressEndpoint ..> IPv6Address
     Firewall ..> FirewallRule
-    MacsecConfig ..> IntegrityWithoutConfidentiality
-    MacsecConfig ..> IntegrityWithConfidentiality
+    MACsecConfig ..> IntegrityWithoutConfidentiality
+    MACsecConfig ..> IntegrityWithConfidentiality
     HTBInstance ..> ChildClass
     Stream ..> SingleRateTwoColorMarker
     Stream ..> FrameFilter
     Stream ..> SingleRateThreeColorMarker
-    Stream ..> AtsInstance
+    Stream ..> ATSInstance
     Stream ..> DoubleRateThreeColorMarker
-    TrafficClass ..> CbsShaper
-    TrafficClass ..> AtsShaper
-    PtpConfig ..> PtpPort
+    TrafficClass ..> CBSShaper
+    TrafficClass ..> ATSShaper
+    PTPConfig ..> PTPPort
     ControllerMetadata ..> ComponentSoftwareMetadata
     ControllerMetadata ..> HardwareMetadata
     VirtualControllerInterface ..> IPvAnyAddress
-    VirtualControllerInterface ..> Ipv6AddressEndpoint
-    VirtualControllerInterface ..> Ipv4AddressEndpoint
+    VirtualControllerInterface ..> IPv6AddressEndpoint
+    VirtualControllerInterface ..> IPv4AddressEndpoint
     VirtualControllerInterface ..> MacAddress
-    ControllerInterface ..> Xfi
+    ControllerInterface ..> XFI
     ControllerInterface ..> Firewall
-    ControllerInterface ..> PtpConfig
+    ControllerInterface ..> PTPConfig
     ControllerInterface ..> Stream
     ControllerInterface ..> MacAddress
-    ControllerInterface ..> Rgmii
-    ControllerInterface ..> MacsecConfig
-    ControllerInterface ..> Rmii
+    ControllerInterface ..> RGMII
+    ControllerInterface ..> MACsecConfig
+    ControllerInterface ..> RMII
     ControllerInterface ..> TrafficClass
     ControllerInterface ..> VirtualControllerInterface
     ControllerInterface ..> HTBInstance
-    ControllerInterface ..> Sgmii
-    ControllerInterface ..> Mii
+    ControllerInterface ..> SGMII
+    ControllerInterface ..> MII
     Controller ..> CAN2EthGatewayEntry
     Controller ..> Eth2CANGatewayEntry
     Controller ..> ControllerInterface
     Controller ..> ControllerMetadata
-    Ecu ..> Switch
-    Ecu ..> Controller
-    Ecu ..> EcuMetadata
-    Ecu ..> EcuPort
-    Ecu ..> InternalTopology
+    ECU ..> Switch
+    ECU ..> Controller
+    ECU ..> ECUMetadata
+    ECU ..> ECUPort
+    ECU ..> InternalTopology
     InternalConnectionUnion ..> SwitchPortToControllerInterface
-    InternalConnectionUnion ..> EcuPortToControllerInterface
-    InternalConnectionUnion ..> EcuPortToSwitchPort
+    InternalConnectionUnion ..> ECUPortToControllerInterface
+    InternalConnectionUnion ..> ECUPortToSwitchPort
     InternalConnectionUnion ..> ControllerInterfaceToControllerInterface
     InternalConnectionUnion ..> SwitchPortToSwitchPort
     InternalTopology ..> InternalConnectionUnion
-    EcuPort ..> Xfi
-    EcuPort ..> Rgmii
-    EcuPort ..> BaseT1S
-    EcuPort ..> Rmii
-    EcuPort ..> BaseT1
-    EcuPort ..> Sgmii
-    EcuPort ..> Mii
-    EcuPort ..> BaseT
+    ECUPort ..> XFI
+    ECUPort ..> RGMII
+    ECUPort ..> BASET1S
+    ECUPort ..> RMII
+    ECUPort ..> BASET1
+    ECUPort ..> SGMII
+    ECUPort ..> MII
+    ECUPort ..> BASET
     SwitchMetadata ..> ComponentSoftwareMetadata
     SwitchMetadata ..> HardwareMetadata
     FrameFilter ..> IPv6Address
     FrameFilter ..> IPv4Address
-    FrameFilter ..> Ipv6AddressEntry
-    FrameFilter ..> MacAddressEntry
-    FrameFilter ..> Ipv4AddressEntry
+    FrameFilter ..> IPv6AddressEntry
+    FrameFilter ..> MACAddressEntry
+    FrameFilter ..> IPv4AddressEntry
     FrameFilter ..> ValueRange
-    SwitchPort ..> Xfi
-    SwitchPort ..> PtpConfig
+    SwitchPort ..> XFI
+    SwitchPort ..> PTPConfig
     SwitchPort ..> Stream
-    SwitchPort ..> Rgmii
-    SwitchPort ..> MacsecConfig
-    SwitchPort ..> Rmii
+    SwitchPort ..> RGMII
+    SwitchPort ..> MACsecConfig
+    SwitchPort ..> RMII
     SwitchPort ..> TrafficClass
-    SwitchPort ..> Sgmii
-    SwitchPort ..> Mii
+    SwitchPort ..> SGMII
+    SwitchPort ..> MII
     MulticastGroup ..> IPvAnyAddress
     MulticastGroup ..> MacAddress
-    VlanEntry ..> MulticastGroup
-    TCAMRule ..> RemoveVlan
+    VLANEntry ..> MulticastGroup
+    TCAMRule ..> RemoveVLAN
     TCAMRule ..> FrameFilter
     TCAMRule ..> ForceEgress
-    TCAMRule ..> VlanOverwrite
+    TCAMRule ..> VLANOverwrite
     TCAMRule ..> Mirror
     TCAMRule ..> Drop
     Switch ..> SwitchMetadata
-    Switch ..> VlanEntry
+    Switch ..> VLANEntry
     Switch ..> SwitchPort
     Switch ..> TCAMRule
     Switch ..> ControllerInterface
-    FlyncGeneralConfig ..> E2EPdu
-    FlyncGeneralConfig ..> StandardPdu
-    FlyncGeneralConfig ..> States
-    FlyncGeneralConfig ..> MultiplexedPdu
-    FlyncGeneralConfig ..> TCPOption
-    FlyncGeneralConfig ..> SecuredPdu
-    FlyncGeneralConfig ..> ContainerPdu
-    FlyncGeneralConfig ..> Channel
-    FlyncGeneralConfig ..> SomeIPConfig
-    FlyncTopology ..> MulticastConfig
-    FlyncTopology ..> SystemTopology
-    Ipv4AddressEntry ..> IPv4Address
-    Ipv6AddressEntry ..> IPv6Address
+    FLYNCGeneralConfig ..> E2EPDU
+    FLYNCGeneralConfig ..> StandardPDU
+    FLYNCGeneralConfig ..> States
+    FLYNCGeneralConfig ..> MultiplexedPDU
+    FLYNCGeneralConfig ..> TCPOption
+    FLYNCGeneralConfig ..> SecuredPDU
+    FLYNCGeneralConfig ..> ContainerPDU
+    FLYNCGeneralConfig ..> Channel
+    FLYNCGeneralConfig ..> SOMEIPConfig
+    FLYNCTopology ..> MulticastConfig
+    FLYNCTopology ..> SystemTopology
+    IPv4AddressEntry ..> IPv4Address
+    IPv6AddressEntry ..> IPv6Address
     HTBFilter ..> IPv6Address
     HTBFilter ..> IPv4Address
-    HTBFilter ..> Ipv6AddressEntry
-    HTBFilter ..> MacAddressEntry
-    HTBFilter ..> Ipv4AddressEntry
+    HTBFilter ..> IPv6AddressEntry
+    HTBFilter ..> MACAddressEntry
+    HTBFilter ..> IPv4AddressEntry
     HTBFilter ..> ValueRange
     ChildClass ..> ChildClass
     ChildClass ..> HTBFilter
-    PtpPort ..> PtpPdelayConfig
-    PtpPort ..> PtpTimeReceiverConfig
-    PtpPort ..> PtpTimeTransmitterConfig
-    FlyncModel ..> FlyncTopology
-    FlyncModel ..> SystemMetadata
-    FlyncModel ..> FlyncGeneralConfig
-    FlyncModel ..> Ecu
+    PTPPort ..> PTPPdelayConfig
+    PTPPort ..> PTPTimeReceiverConfig
+    PTPPort ..> PTPTimeTransmitterConfig
+    FLYNCModel ..> FLYNCTopology
+    FLYNCModel ..> SystemMetadata
+    FLYNCModel ..> FLYNCGeneralConfig
+    FLYNCModel ..> ECU
 

@@ -84,7 +84,7 @@ interfaces:
         - name: allow_someip_vlan_multicast
           action: accept
           pattern: #{FrameFilter}
-            src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
+            src_ipv4: # possible subnet syntax for IPs (IPv4AddressEntry)
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
             dst_ipv4: 
@@ -98,7 +98,7 @@ interfaces:
         - name: forward_someip_vlan_multicast
           action: accept
           pattern: #{FrameFilter}
-            src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
+            src_ipv4: # possible subnet syntax for IPs (IPv4AddressEntry)
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
 
@@ -113,7 +113,7 @@ interfaces:
         - name: allow_someip_vlan_multicast
           action: drop
           pattern: #{FrameFilter}
-            src_ipv4: # possible subnet syntax for IPs (Ipv4AddressEntry)
+            src_ipv4: # possible subnet syntax for IPs (IPv4AddressEntry)
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
 

@@ -3,15 +3,15 @@ from pydantic import ValidationError
 
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_4_tsn.qos import (
-    AtsInstance,
-    AtsShaper,
-    CbsShaper,
+    ATSInstance,
+    ATSShaper,
+    CBSShaper,
     DoubleRateThreeColorMarker,
     SingleRateThreeColorMarker,
     SingleRateTwoColorMarker,
     Stream,
     TrafficClass,
-    HtbInstance
+    HTBInstance,
 )
 from flync.model.datatypes import ValueRange
 
@@ -23,7 +23,7 @@ def reset_unique_name_cache():
 
 
 def test_positive_traffic_class_definition_cbs_shaper(
-    CBSShaper_entry: CbsShaper,
+    CBSShaper_entry: CBSShaper,
 ):
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
@@ -40,14 +40,14 @@ def test_positive_traffic_class_definition_cbs_shaper(
     assert isinstance(switch_port.traffic_classes[0], TrafficClass)
 
 
-def test_positive_traffic_class_definition_AtsShaper(
-    AtsShaper_entry: AtsShaper,
+def test_positive_traffic_class_definition_ATSShaper(
+    ATSShaper_entry: ATSShaper,
 ):
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
         "priority": 1,
         "internal_priority_values": [0, 1],
-        "selection_mechanisms": AtsShaper_entry,
+        "selection_mechanisms": ATSShaper_entry,
     }
     switch_port = SwitchPort(
         name="Ingress_port_A",
@@ -58,7 +58,7 @@ def test_positive_traffic_class_definition_AtsShaper(
     assert isinstance(switch_port.traffic_classes[0], TrafficClass)
 
 
-def test_negative_traffic_class_priority(CBSShaper_entry: CbsShaper):
+def test_negative_traffic_class_priority(CBSShaper_entry: CBSShaper):
     traffic_class_example = {
         "name": "Low_Priority_Traffic",
         "priority": 10,
@@ -168,7 +168,7 @@ def test_negative_cbs_shaper_lo_limit():
 
 def test_positive_SingleRateTwoColorMarker(
     SingleRateTwoColorMarker_entry: SingleRateTwoColorMarker,
-    AtsInstance_entry: AtsInstance,
+    ATSInstance_entry: ATSInstance,
 ):
     stream_example = {
         "name": "Stream1",
@@ -177,7 +177,7 @@ def test_positive_SingleRateTwoColorMarker(
         "max_sdu_size": 1400,
         "policer": SingleRateTwoColorMarker_entry,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
     }
     switch_port = SwitchPort(
         name="Ingress_port_A",
@@ -190,7 +190,7 @@ def test_positive_SingleRateTwoColorMarker(
 
 def test_positive_SingleRateThreeColorMarker(
     SingleRateThreeColorMarker_entry: SingleRateThreeColorMarker,
-    AtsInstance_entry: AtsInstance,
+    ATSInstance_entry: ATSInstance,
 ):
     stream_example = {
         "name": "Stream1",
@@ -199,7 +199,7 @@ def test_positive_SingleRateThreeColorMarker(
         "max_sdu_size": 1400,
         "policer": SingleRateThreeColorMarker_entry,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
     }
     switch_port = SwitchPort(
         name="Ingress_port_A",
@@ -212,7 +212,7 @@ def test_positive_SingleRateThreeColorMarker(
 
 def test_positive_DoubleRateThreeColorMarker(
     DoubleRateThreeColorMarker_entry: DoubleRateThreeColorMarker,
-    AtsInstance_entry: AtsInstance,
+    ATSInstance_entry: ATSInstance,
 ):
     stream_example = {
         "name": "Stream1",
@@ -221,7 +221,7 @@ def test_positive_DoubleRateThreeColorMarker(
         "max_sdu_size": 1400,
         "policer": DoubleRateThreeColorMarker_entry,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
     }
     switch_port = SwitchPort(
         name="Ingress_port_A",
@@ -382,7 +382,10 @@ def test_negative_ats_instance_for_traffic_class(vlan_entry, MII_entry):
 
 
 def test_positive_ats_instance_for_traffic_class(
-    embedded_metadata_entry, vlan_entry, MII_entry, AtsInstance_entry: AtsInstance
+    embedded_metadata_entry,
+    vlan_entry,
+    MII_entry,
+    ATSInstance_entry: ATSInstance,
 ):
     ats_shaper_example = {"type": "ats"}
     traffic_class_example = {
@@ -397,7 +400,7 @@ def test_positive_ats_instance_for_traffic_class(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     ports = SwitchPort(
@@ -419,7 +422,7 @@ def test_positive_ats_instance_for_traffic_class(
 
 
 def test_negative_frame_filter_has_atleast_one_field(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
     stream_example = {
         "name": "Stream1",
@@ -427,7 +430,7 @@ def test_negative_frame_filter_has_atleast_one_field(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     ports = SwitchPort(
@@ -445,7 +448,7 @@ def test_negative_frame_filter_has_atleast_one_field(
 
 
 def test_negative_protocol_for_source_port_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
@@ -454,7 +457,7 @@ def test_negative_protocol_for_source_port_frame_filter(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -471,7 +474,7 @@ def test_negative_protocol_for_source_port_frame_filter(
 
 
 def test_negative_protocol_for_destination_port_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
@@ -480,7 +483,7 @@ def test_negative_protocol_for_destination_port_frame_filter(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -495,8 +498,9 @@ def test_negative_protocol_for_destination_port_frame_filter(
             }
         )
 
+
 def test_negative_pcp_for_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
@@ -505,7 +509,7 @@ def test_negative_pcp_for_frame_filter(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -522,7 +526,7 @@ def test_negative_pcp_for_frame_filter(
 
 
 def test_negative_pcp_list_for_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
@@ -531,7 +535,7 @@ def test_negative_pcp_list_for_frame_filter(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -546,8 +550,9 @@ def test_negative_pcp_list_for_frame_filter(
             }
         )
 
+
 def test_negative_vlanid_int_for_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
@@ -556,7 +561,7 @@ def test_negative_vlanid_int_for_frame_filter(
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -570,18 +575,21 @@ def test_negative_vlanid_int_for_frame_filter(
                 "ingress_streams": [stream_example],
             }
         )
+
 
 def test_negative_vlanid_valuerange_for_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
         "name": "Stream1",
-        "stream_identification": [{"vlanid": ValueRange(from_value= 4095, to_value= 4097)}],
+        "stream_identification": [
+            {"vlanid": ValueRange(from_value=4095, to_value=4097)}
+        ],
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -595,18 +603,21 @@ def test_negative_vlanid_valuerange_for_frame_filter(
                 "ingress_streams": [stream_example],
             }
         )
+
 
 def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
-    AtsInstance_entry, vlan_entry, MII_entry
+    ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
         "name": "Stream1",
-        "stream_identification": [{"vlanid": [1, ValueRange(from_value= 4095, to_value= 4097)]}],
+        "stream_identification": [
+            {"vlanid": [1, ValueRange(from_value=4095, to_value=4097)]}
+        ],
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
-        "ats": AtsInstance_entry,
+        "ats": ATSInstance_entry,
         "policer": None,
     }
     with pytest.raises(ValidationError) as e:
@@ -620,6 +631,7 @@ def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
                 "ingress_streams": [stream_example],
             }
         )
+
 
 def test_positive_cbs_should_be_greater_than_max_frame_size(
     embedded_metadata_entry, SingleRateTwoColorMarker_entry, vlan_entry
@@ -670,7 +682,10 @@ def test_positive_ebs_should_be_greater_than_max_frame_size(
         ingress_streams=[stream_example],
     )
     switch_example = Switch(
-        meta=embedded_metadata_entry, name="switch1", ports=[ports], vlans=[vlan_entry]
+        meta=embedded_metadata_entry,
+        name="switch1",
+        ports=[ports],
+        vlans=[vlan_entry],
     )
     Switch.validate(switch_example)
 
@@ -704,6 +719,8 @@ def test_negative_ebs_greater_than_cbs(vlan_entry):
         switch_example = Switch.model_validate(
             {"name": "switch1", "ports": [ports], "vlans": [vlan_entry]}
         )
+
+
 def test_htb():
     htb_instance = {
         "root_id": "1:",
@@ -713,25 +730,21 @@ def test_htb():
                 "classid": 11,
                 "rate": 5,
                 "ceil": 10,
-                "filter": [
-                    {"src_ipv4": "19.2.2.2", "prio": 0}
-                ],
+                "filter": [{"src_ipv4": "19.2.2.2", "prio": 0}],
                 "child_classes": [
                     {"classid": 13, "rate": 2, "ceil": 5},
-                    {"classid": 2,  "rate": 2, "ceil": 5},
+                    {"classid": 2, "rate": 2, "ceil": 5},
                 ],
             },
             {
                 "classid": 12,
                 "rate": 5,
                 "ceil": 10,
-                "filter": [
-                    {"src_ipv4": "19.2.2.1", "prio": 1}
-                ],
+                "filter": [{"src_ipv4": "19.2.2.1", "prio": 1}],
                 # No child classes for this entry – keep an empty list
                 "child_classes": [],
             },
         ],
     }
-  
-    assert HtbInstance.model_validate(htb_instance)
+
+    assert HTBInstance.model_validate(htb_instance)

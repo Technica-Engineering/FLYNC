@@ -161,7 +161,7 @@ Key guidelines include:
 
     .. code-block:: python
 
-        class VirtualControllerInterface(FlyncBaseModel):
+        class VirtualControllerInterface(FLYNCBaseModel):
         """
         Represents a virtual interface on a controller.
 
@@ -174,11 +174,11 @@ Key guidelines include:
             VLAN identifier in the range 0-4095.
 
         addresses : list of \
-        :class:`~flync.model.flync_4_ecu.sockets.Ipv4AddressEndpoint` or \
-        :class:`~flync.model.flync_4_ecu.sockets.Ipv6AddressEndpoint`
+        :class:`~flync.model.flync_4_ecu.sockets.IPv4AddressEndpoint` or \
+        :class:`~flync.model.flync_4_ecu.sockets.IPv6AddressEndpoint`
             Assigned IPv4 and IPv6 address endpoints.
 
-        multicast : list of :class:`IPv4Address` or :class:`Ipv6Address` \
+        multicast : list of :class:`IPv4Address` or :class:`IPv6Address` \
         or str, optional
             Allowed multicast addresses.
         """
@@ -191,20 +191,20 @@ FLYNC relies heavily on `Pydantic <https://docs.pydantic.dev/latest/>`_ for data
 When introducing new parts to the model (e.g., new classes or fields), adhere to the following standards:
 
 - **Class Definition**:
-    - Inherit from ``FlyncBaseModel`` (a project-specific base class) to ensure consistent validation and configuration.
-    - Use **PascalCase** for class names (e.g., ``SwitchPort``, ``VlanEntry``).
+    - Inherit from ``FLYNCBaseModel`` (a project-specific base class) to ensure consistent validation and configuration.
+    - Use **PascalCase** for class names (e.g., ``SwitchPort``, ``VLANEntry``).
     - Include ``UniqueName`` as a mixin if the model requires unique naming within its scope:
 
     .. code-block:: python
 
-        class SwitchPort(FlyncBaseModel, UniqueName):
+        class SwitchPort(FLYNCBaseModel, UniqueName):
             name: str
             # ... other fields
 
 - **Model Configuration**:
-    - Set ``model_config`` as desired. Some defaults are already set in ``FlyncBaseModel``:
+    - Set ``model_config`` as desired. Some defaults are already set in ``FLYNCBaseModel``:
 
-    .. autoattribute:: flync.core.base_models.base_model.FlyncBaseModel.model_config
+    .. autoattribute:: flync.core.base_models.base_model.FLYNCBaseModel.model_config
 
 - **Fields**:
     - Use type hints for all fields, leveraging ``typing`` module types (e.g., ``List``, ``Optional``).
@@ -218,13 +218,13 @@ When introducing new parts to the model (e.g., new classes or fields), adhere to
 
     .. code-block:: python
 
-        mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = pydantic.Field(default=None, discriminator="type")
+        mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = pydantic.Field(default=None, discriminator="type")
 
     - For private attributes, use Pydantic's ``PrivateAttr``:
 
     .. code-block:: python
 
-        _mdi_config: BaseT1 | BaseT1S | BaseT = PrivateAttr()
+        _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr()
 
     - The field defines how the workspace will look like for this model (read/write). So make sure you're using the correct types and annotations.
       Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
@@ -258,7 +258,7 @@ When introducing new parts to the model (e.g., new classes or fields), adhere to
 
 - **Documentation**:
     - Provide detailed docstrings for all models, including parameters, constraints, and usage notes.
-    - Reference related classes using RST-style links (e.g., ``mii_config (:class:`~flync.model.flync_4_ecu.phy.Mii`)``).
+    - Reference related classes using RST-style links (e.g., ``mii_config (:class:`~flync.model.flync_4_ecu.phy.MII`)``).
 
 
 Error Handling and Logging
@@ -313,7 +313,7 @@ Update documentation for any changes that affect usage or contribution guideline
 
 - **Code Documentation**:
     - Provide comprehensive docstrings for all classes, methods, and functions.
-    - Use RST-style references for cross-linking to other classes or modules (e.g., ``:class:`~flync.model.flync_4_ecu.phy.Mii```).
+    - Use RST-style references for cross-linking to other classes or modules (e.g., ``:class:`~flync.model.flync_4_ecu.phy.MII```).
     - Include usage notes for complex configurations (e.g., conditions for optional fields).
 
 - **Project Documentation**:

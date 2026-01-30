@@ -7,12 +7,12 @@ from pydantic import ValidationError
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 
 
-class PowerDistributor(FlyncBaseModel):
+class PowerDistributor(FLYNCBaseModel):
     """
     Represents the attributes of a power distributor if present in the
     VSM consumer configuration.
@@ -39,7 +39,7 @@ class PowerDistributor(FlyncBaseModel):
 
 
 @register_flync_model(pattern="*vsm_states.y*ml")
-class States(FlyncBaseModel):
+class States(FLYNCBaseModel):
     """
     Represents the global and functional states supported in the system.
 
@@ -75,7 +75,7 @@ class States(FlyncBaseModel):
         return vsm_states
 
 
-class VsmMaster(FlyncBaseModel):
+class VSMMaster(FLYNCBaseModel):
     """
     Represents a VSM (Vehicle State Manager) Master deployed on a
     specific socket.
@@ -90,7 +90,7 @@ class VsmMaster(FlyncBaseModel):
     deployment_type: Literal["vsm_master"] = "vsm_master"
 
 
-class VsmConfig(FlyncBaseModel):
+class VSMConfig(FLYNCBaseModel):
     """
     Represents a VSM (Vehicle State Manager) consumer configuration
     on a controller interface.
@@ -186,7 +186,7 @@ class VsmConfig(FlyncBaseModel):
 
         ret = []
 
-        tmp = VsmConfig.get_all_addresses_with_context(ecu)
+        tmp = VSMConfig.get_all_addresses_with_context(ecu)
         for ecu, ctrl, interface, v_int, address in tmp:
             for socket in address.sockets:
                 for deploy in socket.deployments:
@@ -207,7 +207,7 @@ class VsmConfig(FlyncBaseModel):
         deployments = []
 
         for ecu in ecus:
-            tmp = VsmConfig.get_all_sockets_deployments_with_context(ecu)
+            tmp = VSMConfig.get_all_sockets_deployments_with_context(ecu)
             deployments += tmp
 
         deployments_vsm_master = []
@@ -227,29 +227,29 @@ class VsmConfig(FlyncBaseModel):
                 "We cannot have more than one vsm master in the system"
             )
 
-        VsmConfig.check_power_dist_id_b_c(deployments_vsm_consumer)
+        VSMConfig.check_power_dist_id_b_c(deployments_vsm_consumer)
 
-        VsmConfig.check_only_one_consumer_per_iface(deployments_vsm_consumer)
+        VSMConfig.check_only_one_consumer_per_iface(deployments_vsm_consumer)
 
-        VsmConfig.check_ctrl_efuse_id_vs_control_bit(ecus)
+        VSMConfig.check_ctrl_efuse_id_vs_control_bit(ecus)
 
-        VsmConfig.check_distr_ids_flat_100_base(deployments_vsm_consumer)
+        VSMConfig.check_distr_ids_flat_100_base(deployments_vsm_consumer)
 
-        power_distributor_ids = VsmConfig.check_power_distr_name_unique(
+        power_distributor_ids = VSMConfig.check_power_distr_name_unique(
             deployments_power_distributor
         )
 
-        VsmConfig.check_power_distr_already_exists(
+        VSMConfig.check_power_distr_already_exists(
             deployments_vsm_consumer, power_distributor_ids
         )
 
-        VsmConfig.check_efuse_id_valid_range(
+        VSMConfig.check_efuse_id_valid_range(
             deployments_power_distributor, deployments_vsm_consumer
         )
 
-        VsmConfig.check_single_power_distr_per_ecu(ecus)
+        VSMConfig.check_single_power_distr_per_ecu(ecus)
 
-        VsmConfig.check_global_and_functional_states(
+        VSMConfig.check_global_and_functional_states(
             all_states, deployments_vsm_consumer
         )
 
@@ -287,7 +287,7 @@ class VsmConfig(FlyncBaseModel):
         # Zonal
         for ecu in ecus:
             power_distributors = 0
-            for d in VsmConfig.get_all_sockets_deployments_with_context(ecu):
+            for d in VSMConfig.get_all_sockets_deployments_with_context(ecu):
                 deployment = d["deployment"]
 
                 if deployment.deployment_type == "power_distributor":
@@ -313,7 +313,7 @@ class VsmConfig(FlyncBaseModel):
         deployments_vsm_consumer: list[Any],
     ):
         # Check if eFuse IDs are inside Power Distribution Range
-        pd_ids = VsmConfig.get_pd_ids_from_deployments(
+        pd_ids = VSMConfig.get_pd_ids_from_deployments(
             deployments_power_distributor
         )
 
@@ -400,11 +400,11 @@ class VsmConfig(FlyncBaseModel):
         for ecu in ecus:
             efuseids = dict()
 
-            VsmConfig.get_all_sockets_deployments_with_context(ecu)
+            VSMConfig.get_all_sockets_deployments_with_context(ecu)
 
-            VsmConfig.check_ctrl_efuse_id_for_conflict(ecu, efuseids)
+            VSMConfig.check_ctrl_efuse_id_for_conflict(ecu, efuseids)
 
-            VsmConfig.check_efuse_ids_and_control_bits_access_ecus(
+            VSMConfig.check_efuse_ids_and_control_bits_access_ecus(
                 all_ecu_ids, ecu, efuseids
             )
 
@@ -436,7 +436,7 @@ class VsmConfig(FlyncBaseModel):
 
     @staticmethod
     def check_ctrl_efuse_id_for_conflict(ecu, efuseids: dict[Any, Any]):
-        for d in VsmConfig.get_all_sockets_deployments_with_context(ecu):
+        for d in VSMConfig.get_all_sockets_deployments_with_context(ecu):
             deployment = d["deployment"]
 
             if (

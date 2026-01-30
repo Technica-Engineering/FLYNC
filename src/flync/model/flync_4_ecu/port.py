@@ -10,30 +10,30 @@ from typing import (
 from pydantic import PrivateAttr, Field, model_validator
 
 if TYPE_CHECKING:
-    from flync.model.flync_4_ecu.ecu import Ecu
+    from flync.model.flync_4_ecu.ecu import ECU
 
 import os
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 from flync.model.flync_4_ecu.phy import (
-    BaseT,
-    BaseT1,
-    BaseT1S,
-    Mii,
-    Rgmii,
-    Rmii,
-    Sgmii,
-    Xfi,
+    BASET,
+    BASET1,
+    BASET1S,
+    MII,
+    RGMII,
+    RMII,
+    SGMII,
+    XFI,
 )
 
 
 @register_flync_model(pattern="*ecus/*/ports", mandatory=True)
-class EcuPort(FlyncBaseModel, UniqueName):
+class ECUPort(FLYNCBaseModel, UniqueName):
     """
     Represents an ECU port and its configuration.
 
@@ -45,41 +45,41 @@ class EcuPort(FlyncBaseModel, UniqueName):
     name : str
         Name of the ECU port.
 
-    mdi_config : :class:`~flync.model.flync_4_ecu.phy.BaseT1` or \
-    :class:`~flync.model.flync_4_ecu.phy.BaseT1S`
+    mdi_config : :class:`~flync.model.flync_4_ecu.phy.BASET1` or \
+    :class:`~flync.model.flync_4_ecu.phy.BASET1S`
         Media-dependent interface configuration, such as BASE-T1 or
         BASE-T1S.
 
-    mii_config : :class:`~flync.model.flync_4_ecu.phy.Mii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Sgmii` or \
-    :class:`~flync.model.flync_4_ecu.phy.Rgmii`, optional
+    mii_config : :class:`~flync.model.flync_4_ecu.phy.MII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.SGMII` or \
+    :class:`~flync.model.flync_4_ecu.phy.RGMII`, optional
         Media-independent interface configuration, such as MII or RMII.
     """
 
-    _INSTANCES: ClassVar[Dict[str, "EcuPort"]] = PrivateAttr(default={})
+    _INSTANCES: ClassVar[Dict[str, "ECUPort"]] = PrivateAttr(default={})
     _FOLDER_NAME: ClassVar[str] = "Ports"
     _type: Literal["ecu_port"] = PrivateAttr()
     name: str = Field()
-    mdi_config: BaseT1 | BaseT1S | BaseT = Field(
-        default_factory=BaseT1,
+    mdi_config: BASET1 | BASET1S | BASET = Field(
+        default_factory=BASET1,
         discriminator="mode",
         description="how to use this",
     )
-    mii_config: Optional[Mii | Rmii | Sgmii | Rgmii | Xfi] = Field(
+    mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = Field(
         default=None, discriminator="type"
     )
-    _ecu: "Ecu" = PrivateAttr(default=None)
+    _ecu: "ECU" = PrivateAttr(default=None)
 
     def get_type(self):
         return self._type
 
     @property
-    def ecu(self) -> "Ecu":
+    def ecu(self) -> "ECU":
         return self._ecu
 
     def model_post_init(self, __context):
-        EcuPort._INSTANCES[self.name] = self
+        ECUPort._INSTANCES[self.name] = self
         self._type = "ecu_port"
         return super().model_post_init(__context)
 
@@ -140,7 +140,7 @@ class EcuPort(FlyncBaseModel, UniqueName):
         return comp_list
 
     @classmethod
-    def load_from_folder(cls, ecu_ports_path) -> List["EcuPort"]:
+    def load_from_folder(cls, ecu_ports_path) -> List["ECUPort"]:
 
         # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
 

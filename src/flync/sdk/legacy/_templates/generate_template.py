@@ -45,7 +45,7 @@ macsec_template = {
 }
 
 mii_config_template = {
-    "type": "mii | rmii | sgmii | rgmii",
+    "type": "MII | rmii | sgmii | rgmii",
     "speed": "100 | 1000",
     "mode": "phy | mac",
 }

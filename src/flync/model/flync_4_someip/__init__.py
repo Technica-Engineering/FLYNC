@@ -27,9 +27,9 @@ from flync.model.datatypes import (
 )
 
 from flync.model.flync_4_someip.deployment import (
-    SomeIpServiceDeployment,
-    SomeIpServiceConsumerDeployment,
-    SomeIpServiceProviderDeployment,
+    SOMEIPServiceDeployment,
+    SOMEIPServiceConsumerDeployment,
+    SOMEIPServiceProviderDeployment,
     UDPDeployment,
     TCPDeployment,
     MulticastEndpoint,
@@ -43,13 +43,13 @@ from flync.model.flync_4_someip.service_interface import (
     RequestResponseMethod,
     Parameters,
     ServiceInterface,
-    SomeIPConfig,
+    SOMEIPConfig,
     SDConfig,
     SDTimings,
 )
 
 Method.model_rebuild()
-SomeIPConfig.model_rebuild()
+SOMEIPConfig.model_rebuild()
 
 __all__ = [
     "Boolean",
@@ -72,9 +72,9 @@ __all__ = [
     "DynamicLengthString",
     "FixedLengthString",
     "Bitfield",
-    "SomeIpServiceDeployment",
-    "SomeIpServiceConsumerDeployment",
-    "SomeIpServiceProviderDeployment",
+    "SOMEIPServiceDeployment",
+    "SOMEIPServiceConsumerDeployment",
+    "SOMEIPServiceProviderDeployment",
     "UDPDeployment",
     "TCPDeployment",
     "MulticastEndpoint",
@@ -86,7 +86,7 @@ __all__ = [
     "RequestResponseMethod",
     "Parameters",
     "ServiceInterface",
-    "SomeIPConfig",
+    "SOMEIPConfig",
     "SDConfig",
     "SDTimings",
     "AllTypes",

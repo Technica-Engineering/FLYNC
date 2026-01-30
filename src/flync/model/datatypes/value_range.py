@@ -1,18 +1,22 @@
-import pydantic
-from flync.core.base_models.base_model import FlyncBaseModel
+from pydantic import Field
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
-class ValueRange(FlyncBaseModel):
+class ValueRange(FLYNCBaseModel):
     """
     Defines an inclusive range of integer values.
 
-    This model is typically used to specify valid ranges for parameters or
-    signal values.
+    This datatype is typically used to express valid numeric intervals for
+    parameters, identifiers, or signal values.
 
-    Parameters:
-        - from_value (int): The lower bound of the range (inclusive).
-        - to_value (int): The upper bound of the range (inclusive).
+    Parameters
+    ----------
+    from_value : int
+        Lower bound of the range (inclusive).
+
+    to_value : int
+        Upper bound of the range (inclusive).
     """
 
-    from_value: int = pydantic.Field()
-    to_value: int = pydantic.Field()
+    from_value: int = Field()
+    to_value: int = Field()

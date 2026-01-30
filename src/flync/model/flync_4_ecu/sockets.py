@@ -13,31 +13,31 @@ from pydantic import (
 
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
-from flync.core.base_models import FlyncBaseModel
-from flync.model.datatypes.ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from flync.core.base_models import FLYNCBaseModel
+from flync.model.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from flync.model.flync_4_signal import (
-    NPduContainerReceiverDeployment,
-    NPduContainerTransmitterDeployment,
+    NPDUContainerReceiverDeployment,
+    NPDUContainerTransmitterDeployment,
 )
 from flync.model.flync_4_someip import (
-    SomeIpServiceConsumerDeployment,
-    SomeIpServiceProviderDeployment,
+    SOMEIPServiceConsumerDeployment,
+    SOMEIPServiceProviderDeployment,
 )
-from flync.model.flync_4_vsm import PowerDistributor, VsmConfig, VsmMaster
+from flync.model.flync_4_vsm import PowerDistributor, VSMConfig, VSMMaster
 
 
-class Ipv4AddressEndpoint(Ipv4AddressEntry):
+class IPv4AddressEndpoint(IPv4AddressEntry):
     """
     Represents an IPv4 address endpoint for a network interface.
 
     Parameters
     ----------
-    sockets : list of :class:`~flync.model.flync_4_ecu.sockets.SocketTcp` or \
-    :class:`~flync.model.flync_4_ecu.sockets.SocketUdp`
+    sockets : list of :class:`~flync.model.flync_4_ecu.sockets.SocketTCP` or \
+    :class:`~flync.model.flync_4_ecu.sockets.SocketUDP`
         TCP and UDP sockets that are part of this IPv4 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = Field(
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
         default=[], exclude=True
     )
 
@@ -52,18 +52,18 @@ class Ipv4AddressEndpoint(Ipv4AddressEntry):
         return self
 
 
-class Ipv6AddressEndpoint(Ipv6AddressEntry):
+class IPv6AddressEndpoint(IPv6AddressEntry):
     """
     Represents an IPv6 address endpoint for a network interface.
 
     Parameters
     ----------
-    sockets : list of :class:`~flync.model.flync_4_ecu.sockets.SocketTcp` or \
-    :class:`~flync.model.flync_4_ecu.sockets.SocketUdp`
+    sockets : list of :class:`~flync.model.flync_4_ecu.sockets.SocketTCP` or \
+    :class:`~flync.model.flync_4_ecu.sockets.SocketUDP`
         TCP and UDP sockets that are part of this IPv6 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTcp", "SocketUdp"]]] = Field(
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
         default=[], exclude=True
     )
 
@@ -72,12 +72,12 @@ class Ipv6AddressEndpoint(Ipv6AddressEntry):
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
                 raise ValueError(
-                    "Sockets can be tied to the same endpoint Ipv6 address"
+                    "Sockets can be tied to the same endpoint IPv6 address"
                 )
         return self
 
 
-class Socket(FlyncBaseModel):
+class Socket(FLYNCBaseModel):
     """
     Defines a virtual-interface socket that is bound to a specific IP
     address.
@@ -95,19 +95,19 @@ class Socket(FlyncBaseModel):
 
     deployments : list of \
     :class:\
-    `~flync.model.flync_4_someip.deployment.SomeIpServiceConsumerDeployment` \
+    `~flync.model.flync_4_someip.deployment.SOMEIPServiceConsumerDeployment` \
     or \
     :class:\
-    `~flync.model.flync_4_someip.deployment.SomeIpServiceProviderDeployment` \
+    `~flync.model.flync_4_someip.deployment.SOMEIPServiceProviderDeployment` \
     or \
-    :class:`~flync.model.flync_4_vsm.vsm.VsmConfig` or \
+    :class:`~flync.model.flync_4_vsm.vsm.VSMConfig` or \
     :class:`~flync.model.flync_4_vsm.vsm.PowerDistributor` or \
-    :class:`~flync.model.flync_4_vsm.vsm.VsmMaster` or \
+    :class:`~flync.model.flync_4_vsm.vsm.VSMMaster` or \
     :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPduContainerReceiverDeployment` \
+    NPDUContainerReceiverDeployment` \
     or \
     :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPduContainerTransmitterDeployment`
+    NPDUContainerTransmitterDeployment`
         A list of deployment specifications associated with this socket.
     """
 
@@ -118,13 +118,13 @@ class Socket(FlyncBaseModel):
     deployments: Optional[
         List[
             Union[
-                SomeIpServiceConsumerDeployment,
-                SomeIpServiceProviderDeployment,
-                VsmConfig,
+                SOMEIPServiceConsumerDeployment,
+                SOMEIPServiceProviderDeployment,
+                VSMConfig,
                 PowerDistributor,
-                VsmMaster,
-                NPduContainerReceiverDeployment,
-                NPduContainerTransmitterDeployment,
+                VSMMaster,
+                NPDUContainerReceiverDeployment,
+                NPDUContainerTransmitterDeployment,
             ]
         ]
     ] = Field(default=[])
@@ -151,13 +151,13 @@ class Socket(FlyncBaseModel):
 
         # The Union we want to try against – keep it in a variable for reuse.
         allowed_deployments = (
-            SomeIpServiceConsumerDeployment
-            | SomeIpServiceProviderDeployment
-            | VsmConfig
+            SOMEIPServiceConsumerDeployment
+            | SOMEIPServiceProviderDeployment
+            | VSMConfig
             | PowerDistributor
-            | VsmMaster
-            | NPduContainerReceiverDeployment
-            | NPduContainerTransmitterDeployment
+            | VSMMaster
+            | NPDUContainerReceiverDeployment
+            | NPDUContainerTransmitterDeployment
         )
 
         filtered: List[Any] = []
@@ -186,9 +186,9 @@ class Socket(FlyncBaseModel):
             for socket in vlans["sockets"]:
                 exists_ok = False
                 if socket["protocol"] == "tcp":
-                    validated_socket = SocketTcp.model_validate(socket)
+                    validated_socket = SocketTCP.model_validate(socket)
                 else:
-                    validated_socket = SocketUdp.model_validate(socket)
+                    validated_socket = SocketUDP.model_validate(socket)
                 for controller in controllers:
                     for interface in controller.interfaces:
                         for v_int in interface.virtual_interfaces:
@@ -225,7 +225,7 @@ class Socket(FlyncBaseModel):
         return sockets
 
 
-class TcpOption(FlyncBaseModel):
+class TCPOption(FLYNCBaseModel):
     """
     TCP options that can be enabled for a connection.
 
@@ -270,7 +270,7 @@ class TcpOption(FlyncBaseModel):
         the connection attempt.
     """
 
-    INSTANCES: ClassVar[Dict[Any, "TcpOption"]] = {}
+    INSTANCES: ClassVar[Dict[Any, "TCPOption"]] = {}
     tcp_profile_id: int = Field()
     nagle: Optional[StrictBool] = Field(default=False)
     keepalive_enabled: Optional[StrictBool] = Field(default=True)
@@ -312,7 +312,7 @@ class TcpOption(FlyncBaseModel):
         return validated_tcp_profiles
 
 
-class UdpOption(FlyncBaseModel):
+class UDPOption(FLYNCBaseModel):
     """
     UDP options that can be enabled for a connection.
 
@@ -325,7 +325,7 @@ class UdpOption(FlyncBaseModel):
     udp_cork: Optional[StrictBool] = Field(default=False)
 
 
-class SocketTcp(Socket):
+class SocketTCP(Socket):
     """
     Represents a TCP socket.
 
@@ -361,7 +361,7 @@ class SocketTcp(Socket):
 
         tcp_profile_no = value
 
-        tcp = TcpOption.INSTANCES.get((tcp_profile_no))
+        tcp = TCPOption.INSTANCES.get((tcp_profile_no))
         assert tcp, (
             f"did not find a TCP profile matching the provided "
             f'key "{value}"'
@@ -369,7 +369,7 @@ class SocketTcp(Socket):
         return value
 
 
-class SocketUdp(Socket):
+class SocketUDP(Socket):
     """
     Represents a UDP socket.
 
@@ -377,9 +377,9 @@ class SocketUdp(Socket):
     ----------
     protocol : Literal["udp"]
         Transport protocol for the socket. Fixed to ``"udp"``.
-    udp_options : list of :class:`UdpOption`:
+    udp_options : list of :class:`UDPOption`:
         The UDP options that can be configured for this socket.
     """
 
     protocol: Literal["udp"] = Field(default="udp")
-    udp_options: Optional[UdpOption] = Field(default=UdpOption(udp_cork=False))
+    udp_options: Optional[UDPOption] = Field(default=UDPOption(udp_cork=False))

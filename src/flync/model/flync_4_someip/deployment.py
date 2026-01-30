@@ -7,14 +7,14 @@ import abc
 from typing import Annotated, Optional, Literal
 from pydantic import Field, IPvAnyAddress, field_validator, field_serializer
 from flync.core.utils.base_utils import is_ip_multicast
-from flync.core.base_models import FlyncBaseModel
+from flync.core.base_models import FLYNCBaseModel
 from flync.model.flync_4_someip.service_interface import (
     ServiceInterface,
     SDTimings,
 )
 
 
-class Layer4Endpoint(FlyncBaseModel):
+class Layer4Endpoint(FLYNCBaseModel):
     """Layer4Endpoint Class method for Layer4 endpoint .
 
     [extended_summary]
@@ -64,8 +64,8 @@ class TCPDeployment(Layer4Endpoint):
     protocol: Literal["TCP"] = "TCP"
 
 
-class SomeIpServiceDeployment(FlyncBaseModel):
-    """SomeIpServiceDeployment Create a service deployment
+class SOMEIPServiceDeployment(FLYNCBaseModel):
+    """SOMEIPServiceDeployment Create a service deployment
     that will be used for provided service.
 
     [extended_summary]
@@ -129,12 +129,12 @@ class SomeIpServiceDeployment(FlyncBaseModel):
         return service.id
 
 
-class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
+class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
     """Defines the consumer of a SOME/IP service instance
     (like subscribing & calling methods).
 
     Args:
-        SomeIpServiceDeployment ([type]): [description]
+        SOMEIPServiceDeployment ([type]): [description]
     """
 
     type: Literal["consumer"] = "consumer"
@@ -147,12 +147,12 @@ class SomeIpServiceConsumerDeployment(SomeIpServiceDeployment):
         return super().model_post_init(__context)
 
 
-class SomeIpServiceProviderDeployment(SomeIpServiceDeployment):
+class SOMEIPServiceProviderDeployment(SOMEIPServiceDeployment):
     """Defines the provider of a SOME/IP service instance
     (like offering & sending responses, events).
 
     Args:
-        SomeIpServiceDeployment ([type]): [description]
+        SOMEIPServiceDeployment ([type]): [description]
     """
 
     type: Literal["provider"] = "provider"

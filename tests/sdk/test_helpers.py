@@ -2,7 +2,7 @@ from pathlib import Path
 import pytest
 
 from flync.sdk.helpers.generation_helpers import dump_flync_workspace
-from flync.sdk.workspace.flync_workspace import FlyncWorkspace
+from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from .helper import folders_identical
 
 current_dir = Path(__file__).resolve().parent
@@ -22,7 +22,7 @@ def test_generate_workspace_from_flync_object(static_flync_object):
 def test_load_workspace_from_flync_object(load_name):
     workspace_name_object = "flync_workspace_from_folder"
     example_path = current_dir / "assets" / load_name
-    loaded_ws = FlyncWorkspace.load_from_path(
+    loaded_ws = FLYNCWorkspace.load_from_path(
         workspace_name_object, example_path
     )
     assert loaded_ws is not None
@@ -33,7 +33,7 @@ def test_load_workspace_from_flync_object(load_name):
 def test_roundtrip_conversion(load_name):
     workspace_name_object = "flync_workspace_from_folder"
     example_path = current_dir / "assets" / load_name
-    loaded_ws = FlyncWorkspace.load_from_path(
+    loaded_ws = FLYNCWorkspace.load_from_path(
         workspace_name_object, example_path
     )
     assert loaded_ws is not None

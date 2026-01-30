@@ -13,9 +13,9 @@ import pydantic_yaml
 
 from flync.model.flync_4_someip import (
     ServiceInterface,
-    SomeIpServiceConsumerDeployment,
-    SomeIpServiceDeployment,
-    SomeIpServiceProviderDeployment,
+    SOMEIPServiceConsumerDeployment,
+    SOMEIPServiceDeployment,
+    SOMEIPServiceProviderDeployment,
     UDPDeployment,
 )
 from flync.model.flync_4_someip.generators.base_generator import BaseGenerator
@@ -45,7 +45,7 @@ def camel_case_to_snake_case(name: str) -> str:
     )
 
 
-class FlyncToPyVSomeipGenerator(BaseGenerator):
+class FLYNCToPyVSOMEIPGenerator(BaseGenerator):
     """
     converts flync documents to pyvsomeip based stubs
     """
@@ -83,28 +83,28 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
             )
             logger.info(f"flync files {flync_files}")
             deployments: typing.Dict[
-                typing.Type[SomeIpServiceConsumerDeployment]
+                typing.Type[SOMEIPServiceConsumerDeployment]
                 | typing.Type[
-                    SomeIpServiceProviderDeployment
+                    SOMEIPServiceProviderDeployment
                 ] : typing.List[  # noqa: E203, E501
-                    SomeIpServiceConsumerDeployment
+                    SOMEIPServiceConsumerDeployment
                 ]
-                | typing.List[SomeIpServiceProviderDeployment]
+                | typing.List[SOMEIPServiceProviderDeployment]
             ] = {
-                SomeIpServiceConsumerDeployment: [],
-                SomeIpServiceProviderDeployment: [],
+                SOMEIPServiceConsumerDeployment: [],
+                SOMEIPServiceProviderDeployment: [],
             }
             for flync_file in flync_files:
                 try:
                     logger.info(
                         f"converting flync-file {flync_file} into {dest_path}"
                     )
-                    instance: FlyncToPyVSomeipGenerator = cls()
-                    deployment: SomeIpServiceDeployment = (
+                    instance: FLYNCToPyVSOMEIPGenerator = cls()
+                    deployment: SOMEIPServiceDeployment = (
                         pydantic_yaml.parse_yaml_file_as(
                             typing.Annotated[
-                                SomeIpServiceConsumerDeployment
-                                | SomeIpServiceProviderDeployment,
+                                SOMEIPServiceConsumerDeployment
+                                | SOMEIPServiceProviderDeployment,
                                 pydantic.Field(discriminator="type"),
                             ],
                             flync_file,
@@ -121,14 +121,14 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
                     logger.exception(e)
                     exit(1)
             instance.generate(
-                deployments[SomeIpServiceConsumerDeployment]
-                + deployments[SomeIpServiceProviderDeployment],
+                deployments[SOMEIPServiceConsumerDeployment]
+                + deployments[SOMEIPServiceProviderDeployment],
                 dest_path,
             )
             click.echo(f"generated results were stored into {dest_path}")
 
     def generate(
-        self, deployments: typing.List[SomeIpServiceDeployment], dest_path: str
+        self, deployments: typing.List[SOMEIPServiceDeployment], dest_path: str
     ):
         """
         converts a list of flync configuration objects
@@ -148,7 +148,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
         for depl in [
             d
             for d in deployments
-            if type(d) is SomeIpServiceConsumerDeployment
+            if type(d) is SOMEIPServiceConsumerDeployment
         ]:
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
@@ -216,7 +216,7 @@ class FlyncToPyVSomeipGenerator(BaseGenerator):
         for depl in [
             d
             for d in deployments
-            if type(d) is SomeIpServiceProviderDeployment
+            if type(d) is SOMEIPServiceProviderDeployment
         ]:
             self.logger.debug(f"Deployment-Type: {depl.type}")
             self.logger.debug(
@@ -315,12 +315,12 @@ if __name__ == "__main__":
     ets_yaml = "./flync-4-someip/examples/enhanced_testability/ets.flync.yml"
     s = pydantic_yaml.parse_yaml_file_as(ServiceInterface, ets_yaml)
 
-    depl = SomeIpServiceDeployment(
+    depl = SOMEIPServiceDeployment(
         service=s,
         instance_id=1,
         endpoints=[UDPDeployment(port=35401, ip_address="160.48.199.101")],
     )
-    flync_to_pyvsomeip = FlyncToPyVSomeipGenerator()
+    flync_to_pyvsomeip = FLYNCToPyVSOMEIPGenerator()
     flync_to_pyvsomeip.generate(
         services=[s], deployments=[depl], dest_path="./generated"
     )

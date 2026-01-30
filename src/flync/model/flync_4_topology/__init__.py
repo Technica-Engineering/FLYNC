@@ -6,7 +6,7 @@ from .multicast_paths import (
 from .system_topology import (
     ExternalConnection,
     SystemTopology,
-    FlyncTopology,
+    FLYNCTopology,
 )
 
 __all__ = [
@@ -14,5 +14,5 @@ __all__ = [
     "MulticastConfig",
     "ExternalConnection",
     "SystemTopology",
-    "FlyncTopology",
+    "FLYNCTopology",
 ]

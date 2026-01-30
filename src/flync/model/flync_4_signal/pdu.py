@@ -2,11 +2,11 @@ from typing import List, Optional, ClassVar, Dict, Any
 
 from pydantic import Field
 import flync.core.utils.base_utils as utils
-from flync.core.base_models import FlyncBaseModel, UniqueName
-from flync.model.flync_4_metadata import PduMetadata
+from flync.core.base_models import FLYNCBaseModel, UniqueName
+from flync.model.flync_4_metadata import PDUMetadata
 
 
-class EventTiming(FlyncBaseModel):
+class EventTiming(FLYNCBaseModel):
     """
     AUTOSAR event-based transmission timing.
 
@@ -27,7 +27,7 @@ class EventTiming(FlyncBaseModel):
     repeating_time_range: Optional[float] = Field(default=0.0)
 
 
-class CyclicTiming(FlyncBaseModel):
+class CyclicTiming(FLYNCBaseModel):
     """
     AUTOSAR cyclic transmission timing.
 
@@ -52,7 +52,7 @@ class CyclicTiming(FlyncBaseModel):
     min_value: Optional[float] = Field(default=None)
 
 
-class PduTiming(FlyncBaseModel):
+class PDUTiming(FLYNCBaseModel):
     """
     AUTOSAR PDU timing configuration.
 
@@ -78,7 +78,7 @@ class PduTiming(FlyncBaseModel):
     event_timings: List[EventTiming] = Field()
 
 
-class Pdu(FlyncBaseModel, UniqueName):
+class PDU(FLYNCBaseModel, UniqueName):
     """
     High-level AUTOSAR PDU abstraction.
 
@@ -101,22 +101,22 @@ class Pdu(FlyncBaseModel, UniqueName):
     description : str, optional
         Optional description of the PDU.
 
-    timing : :class:`PduTiming`, optional
+    timing : :class:`PDUTiming`, optional
         Timing configuration including cyclic, event-driven, and
         debounce settings.
 
-    meta : :class:`~flync.model.flync_4_metadata.metadata.PduMetadata`
+    meta : :class:`~flync.model.flync_4_metadata.metadata.PDUMetadata`
         Metadata information describing the PDU, including versioning,
         author, and compatibility information.
     """
 
-    INSTANCES: ClassVar[Dict[Any, "Pdu"]] = {}
+    INSTANCES: ClassVar[Dict[Any, "PDU"]] = {}
     name: str = Field()
     id: int = Field()
     length: int = Field()
     description: Optional[str] = Field(default=None)
-    timing: Optional[PduTiming] = Field(default=None)
-    meta: PduMetadata = Field()
+    timing: Optional[PDUTiming] = Field(default=None)
+    meta: PDUMetadata = Field()
 
     def model_post_init(self, __context):
         self.INSTANCES[(self.id)] = self

@@ -2,10 +2,10 @@ from typing import Optional, Literal
 
 from pydantic import Field
 
-from flync.core.base_models import FlyncBaseModel
+from flync.core.base_models import FLYNCBaseModel
 
 
-class BaseT1(FlyncBaseModel):
+class BASET1(FLYNCBaseModel):
     """
     Represents a BASE-T1 Ethernet interface configuration.
 
@@ -35,7 +35,7 @@ class BaseT1(FlyncBaseModel):
     autonegotiation: bool = Field(default=False)
 
 
-class BaseT1S(FlyncBaseModel):
+class BASET1S(FLYNCBaseModel):
     """
     Represents a BASE-T1S Ethernet interface configuration.
 
@@ -64,7 +64,7 @@ class BaseT1S(FlyncBaseModel):
     autonegotiation: bool = Field(default=False)
 
 
-class BaseT(FlyncBaseModel):
+class BASET(FLYNCBaseModel):
     """
     Represents a BASE-T Ethernet interface configuration.
 
@@ -90,7 +90,7 @@ class BaseT(FlyncBaseModel):
     autonegotiation: bool = Field(default=False)
 
 
-class Mii(FlyncBaseModel):
+class MII(FLYNCBaseModel):
     """
     Represents a Media Independent Interface (MII) configuration.
 
@@ -107,12 +107,12 @@ class Mii(FlyncBaseModel):
         Operating mode, either MAC or PHY.
     """
 
-    type: Literal["mii"] = Field(default="mii")
+    type: Literal["MII"] = Field(default="MII")
     speed: Optional[Literal[10, 100]] = Field(default=100)
     mode: Literal["mac", "phy"] = Field()
 
 
-class Rmii(FlyncBaseModel):
+class RMII(FLYNCBaseModel):
     """
     Represents a Reduced Media Independent Interface (RMII)
     configuration.
@@ -135,7 +135,7 @@ class Rmii(FlyncBaseModel):
     mode: Literal["mac", "phy"] = Field()
 
 
-class Sgmii(FlyncBaseModel):
+class SGMII(FLYNCBaseModel):
     """
     Represents a Serial Gigabit Media Independent Interface
     (SGMII or SGMII+) configuration.
@@ -158,7 +158,7 @@ class Sgmii(FlyncBaseModel):
     mode: Literal["mac", "phy"] = Field()
 
 
-class Rgmii(FlyncBaseModel):
+class RGMII(FLYNCBaseModel):
     """
     Represents a Reduced Gigabit Media Independent Interface (RGMII)
     configuration.
@@ -181,7 +181,7 @@ class Rgmii(FlyncBaseModel):
     mode: Literal["mac", "phy"] = Field()
 
 
-class Xfi(FlyncBaseModel):
+class XFI(FLYNCBaseModel):
     """
     Represents a 10-Gigabit Ethernet (10GbE) serial electrical interface
     (XFI) configuration.
@@ -191,13 +191,13 @@ class Xfi(FlyncBaseModel):
     type : Literal["xfi"]
         Interface type. Fixed to "xfi".
 
-    speed : int, optional
-        Supported speed in Mbps. Defaults to 10000.
+    speed : Literal[10000]
+        Supported speed in Mbps. Fixed to 10000.
 
     mode : Literal["mac", "phy"]
         Operating mode of the interface, either MAC or PHY.
     """
 
     type: Literal["xfi"] = Field(default="xfi")
-    speed: Optional[Literal[10000]] = Field(default=10000)
+    speed: Literal[10000] = Field(default=10000)
     mode: Literal["mac", "phy"] = Field()

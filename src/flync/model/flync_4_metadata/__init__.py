@@ -2,12 +2,12 @@ from .metadata import (
     SystemMetadata,
     HardwareBaseMetadata,
     SoftwareBaseMetadata,
-    EcuMetadata,
+    ECUMetadata,
     EmbeddedMetadata,
-    PduMetadata,
-    SocketsPerVlanMetadata,
-    SomeIpServiceMetadata,
-    CanBusMetadata,
+    PDUMetadata,
+    SocketsPerVLANMetadata,
+    SOMEIPServiceMetadata,
+    CANBusMetadata,
 )
 
 
@@ -15,10 +15,10 @@ __all__ = [
     "SystemMetadata",
     "HardwareBaseMetadata",
     "SoftwareBaseMetadata",
-    "EcuMetadata",
+    "ECUMetadata",
     "EmbeddedMetadata",
-    "PduMetadata",
-    "SocketsPerVlanMetadata",
-    "SomeIpServiceMetadata",
-    "CanBusMetadata",
+    "PDUMetadata",
+    "SocketsPerVLANMetadata",
+    "SOMEIPServiceMetadata",
+    "CANBusMetadata",
 ]

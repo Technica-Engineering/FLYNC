@@ -22,11 +22,11 @@ from .string import DynamicLengthString, FixedLengthString
 from .struct import Struct
 from .union import Union
 from .bitfield import Bitfield
-from .ipaddress import Ipv4AddressEntry, Ipv6AddressEntry
+from .ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from .macaddress import (
-    MacAddressEntry,
-    UnicastMacAddressEntry,
-    MulticastMacAddressEntry,
+    MACAddressEntry,
+    UnicastMACAddressEntry,
+    MulticastMACAddressEntry,
 )
 from .value_range import ValueRange
 
@@ -76,10 +76,10 @@ __all__ = [
     "Float64",
     "Union",
     "Bitfield",
-    "Ipv4AddressEntry",
-    "Ipv6AddressEntry",
-    "MacAddressEntry",
-    "UnicastMacAddressEntry",
-    "MulticastMacAddressEntry",
+    "IPv4AddressEntry",
+    "IPv6AddressEntry",
+    "MACAddressEntry",
+    "UnicastMACAddressEntry",
+    "MulticastMACAddressEntry",
     "ValueRange",
 ]

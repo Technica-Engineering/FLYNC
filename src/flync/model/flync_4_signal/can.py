@@ -1,12 +1,12 @@
 from pydantic import Field
 from typing import List, Optional, Literal
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.base_models import UniqueName
-from flync.model.flync_4_signal.pdu_instance import PduInstance
-from flync.model.flync_4_metadata.metadata import CanBusMetadata
+from flync.model.flync_4_signal.pdu_instance import PDUInstance
+from flync.model.flync_4_metadata.metadata import CANBusMetadata
 
 
-class CanFrame(FlyncBaseModel, UniqueName):
+class CANFrame(FLYNCBaseModel, UniqueName):
     """
     Represents a CAN or CAN FD frame definition.
 
@@ -47,7 +47,7 @@ class CanFrame(FlyncBaseModel, UniqueName):
             - ``"standard"`` → 11-bit ID
             - ``"extended"`` → 29-bit ID
 
-    pdu : :class:`~flync.model.flync_4_signal.pdu_instance.PduInstance`
+    pdu : :class:`~flync.model.flync_4_signal.pdu_instance.PDUInstance`
         PDU mapped into the CAN frame payload, defining the signals or
         security data carried by the frame.
     """
@@ -62,10 +62,10 @@ class CanFrame(FlyncBaseModel, UniqueName):
     sender: Optional[str] = Field(default=None)
     receivers: List[str] = Field([])
     id_format: Literal["standard", "extended"] = Field()
-    pdu: PduInstance = Field()
+    pdu: PDUInstance = Field()
 
 
-class CanBus(FlyncBaseModel, UniqueName):
+class CANBus(FLYNCBaseModel, UniqueName):
     """
     Represents a CAN or CAN FD communication bus.
 
@@ -96,11 +96,11 @@ class CanBus(FlyncBaseModel, UniqueName):
     nodes : list of str
         List of node names connected to the bus (ECUs).
 
-    messages : list of :class:`~flync.model.flync_4_signal.can.CanFrame`
+    messages : list of :class:`~flync.model.flync_4_signal.can.CANFrame`
         List of messages defined on the bus, which may be CAN or CAN FD
         messages, depending on the selected protocol.
 
-    meta : :class:`~flync.model.flync_4_metadata.metadata.CanBusMetadata`
+    meta : :class:`~flync.model.flync_4_metadata.metadata.CANBusMetadata`
         Metadata information describing the CAN Bus, including versioning,
         author, and compatibility information.
     """
@@ -111,5 +111,5 @@ class CanBus(FlyncBaseModel, UniqueName):
     arbitration_rate: int = Field()
     data_rate: int = Field()
     nodes: List[str] = Field([])
-    messages: List[CanFrame] = Field([])
-    meta: CanBusMetadata = Field()
+    messages: List[CANFrame] = Field([])
+    meta: CANBusMetadata = Field()

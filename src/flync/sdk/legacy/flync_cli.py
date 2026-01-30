@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 def main(
     ctx: typer.Context,
     version: bool = typer.Option(
-        False, "--version", help="Show the installed version of Flync."
+        False, "--version", help="Show the installed version of FLYNC."
     ),
 ):
     """Handle global options like --version."""
@@ -50,22 +50,22 @@ def main(
 class ValidationLevel(Enum):
     ALL = "All"
     FILE = "File"
-    ECUS = "Ecus"
+    ECUS = "ECUs"
     TOPOLOGY = "Topology"
     METADATA = "Metadata"
     GENERAL = "General"
 
 
-@app.command(help="Validate a Flync Model or parts of a Model.")
+@app.command(help="Validate a FLYNC Model or parts of a Model.")
 def validate(
     level: Annotated[
         ValidationLevel,
         typer.Argument(
             case_sensitive=False,
             help="Define level at which to run the validation. \n"
-            "FlyncModel - Validate whole model. Input Base Path.\n"
+            "FLYNCModel - Validate whole model. Input Base Path.\n"
             "File - Validate one specific file. Input File Path.\n"
-            "Or alternatively validate a specific part of the Flync Model.",
+            "Or alternatively validate a specific part of the FLYNC Model.",
         ),
     ] = ValidationLevel.ALL.value,
     path: str = typer.Option(
@@ -904,7 +904,7 @@ def generate_system_uml(
         raise typer.Exit(code=1)
 
 
-@app.command(help="Get a list of all available Flync Models.")
+@app.command(help="Get a list of all available FLYNC Models.")
 def check_available_models():
     rprint("AVAILABLE MODELS:")
     rprint(MODEL_REGISTRY)

@@ -4,22 +4,22 @@ from typing import List, Literal, Optional, Self
 from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 from flync.model.datatypes import (
-    Ipv4AddressEntry,
-    Ipv6AddressEntry,
-    MacAddressEntry,
+    IPv4AddressEntry,
+    IPv6AddressEntry,
+    MACAddressEntry,
     ValueRange,
 )
 
 
-class AtsInstance(FlyncBaseModel):
+class ATSInstance(FLYNCBaseModel):
     """
     Defines an ATS (Asynchronous Traffic Shaping) instance configuration
     for an ingress stream. ATS shaping is applied on egress when an
-    :class:`AtsShaper` is configured.
+    :class:`ATSShaper` is configured.
 
     Parameters
     ----------
@@ -40,13 +40,13 @@ class AtsInstance(FlyncBaseModel):
     max_residence_time: int = Field(..., ge=0)
 
 
-class AtsShaper(FlyncBaseModel):
+class ATSShaper(FLYNCBaseModel):
     """
     Specifies a shaper using the ATS (Asynchronous Traffic Shaping)
     mechanism.
 
     This shaper applies to a specific stream ATS instance configured on
-    an :class:`AtsInstance`.
+    an :class:`ATSInstance`.
 
     Parameters
     ----------
@@ -58,7 +58,7 @@ class AtsShaper(FlyncBaseModel):
     type: Literal["ats"] = Field(default="ats")
 
 
-class CbsShaper(FlyncBaseModel):
+class CBSShaper(FLYNCBaseModel):
     """
     Credit-Based Shaper (CBS) configuration model.
 
@@ -84,7 +84,7 @@ class CbsShaper(FlyncBaseModel):
     idleslope: int = Field(..., ge=0, le=1000000)
 
 
-class SingleRateTwoColorMarker(FlyncBaseModel):
+class SingleRateTwoColorMarker(FLYNCBaseModel):
     """
     Policer model implementing a single-rate, two-color marker.
 
@@ -130,7 +130,7 @@ class SingleRateTwoColorMarker(FlyncBaseModel):
     coupling: Literal[False] = Field(False)
 
 
-class SingleRateThreeColorMarker(FlyncBaseModel):
+class SingleRateThreeColorMarker(FLYNCBaseModel):
     """
     Policer model implementing a single-rate, three-color marker.
 
@@ -176,7 +176,7 @@ class SingleRateThreeColorMarker(FlyncBaseModel):
     coupling: Literal[True] = Field(True)
 
 
-class DoubleRateThreeColorMarker(FlyncBaseModel):
+class DoubleRateThreeColorMarker(FLYNCBaseModel):
     """
     Policer model implementing a double-rate, three-color marker.
 
@@ -223,7 +223,7 @@ class DoubleRateThreeColorMarker(FlyncBaseModel):
     coupling: bool = Field(default=True)
 
 
-class FrameFilter(FlyncBaseModel):
+class FrameFilter(FLYNCBaseModel):
     """
     Defines filtering rules for frames based on MAC/IP addresses, VLAN,
     and transport protocol ports.
@@ -231,18 +231,18 @@ class FrameFilter(FlyncBaseModel):
     Parameters
     ----------
     src_mac : MacAddress or \
-    :class:`~flync.model.datatypes.MacAddressEntry` \
+    :class:`~flync.model.datatypes.MACAddressEntry` \
     or list of  \
-    (MacAddress | :class:`~flync.model.datatypes.MacAddressEntry`), \
+    (MacAddress | :class:`~flync.model.datatypes.MACAddressEntry`), \
     optional
         Source MAC address(es) to filter by.
         Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
         ``xx-xx-xx-xx-xx-xx`` (hexadecimal).
 
     dst_mac : MacAddress or \
-    :class:`~flync.model.datatypes.MacAddressEntry` \
+    :class:`~flync.model.datatypes.MACAddressEntry` \
     or list of \
-    (MacAddress | :class:`~flync.model.datatypes.MacAddressEntry`), \
+    (MacAddress | :class:`~flync.model.datatypes.MACAddressEntry`), \
     optional
         Destination MAC address(es) to filter by.
         Same format rules as ``src_mac``.
@@ -260,27 +260,27 @@ class FrameFilter(FlyncBaseModel):
     pcp : int or list of int, optional
         Priority Code Point (IEEE 802.1p traffic class). Values 0-7.
 
-    src_ipv4 : :class:`~flync.model.datatypes.ipaddress.Ipv4AddressEntry` or \
+    src_ipv4 : :class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` or \
     :class:`IPv4Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.Ipv4AddressEntry` | \
+    (:class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` | \
     :class:`IPv4Address`), optional
         Source IPv4 address(es) to filter by.
 
-    dst_ipv4 : :class:`~flync.model.datatypes.ipaddress.Ipv4AddressEntry` or \
+    dst_ipv4 : :class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` or \
     :class:`IPv4Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.Ipv4AddressEntry` | \
+    (:class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` | \
     :class:`IPv4Address`), optional
         Destination IPv4 address(es) to filter by.
 
-    src_ipv6 : :class:`~flync.model.datatypes.ipaddress.Ipv6AddressEntry` or \
+    src_ipv6 : :class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` or \
     :class:`IPv6Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.Ipv6AddressEntry` | \
+    (:class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` | \
     :class:`IPv6Address`), optional
         Source IPv6 address(es) to filter by.
 
-    dst_ipv6 : :class:`~flync.model.datatypes.ipaddress.Ipv6AddressEntry` or \
+    dst_ipv6 : :class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` or \
     :class:`IPv6Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.Ipv6AddressEntry` | \
+    (:class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` | \
     :class:`IPv6Address`), optional
         Destination IPv6 address(es) to filter by.
 
@@ -298,10 +298,10 @@ class FrameFilter(FlyncBaseModel):
         Destination transport layer port(s). Integers must be > 0.
     """
 
-    src_mac: Optional[str | MacAddressEntry | List[str | MacAddressEntry]] = (
+    src_mac: Optional[str | MACAddressEntry | List[str | MACAddressEntry]] = (
         Field(default=None)
     )
-    dst_mac: Optional[str | MacAddressEntry | List[str | MacAddressEntry]] = (
+    dst_mac: Optional[str | MACAddressEntry | List[str | MACAddressEntry]] = (
         Field(default=None)
     )
     vlan_tagged: Optional[bool] = Field(default=None)
@@ -310,16 +310,16 @@ class FrameFilter(FlyncBaseModel):
     )
     pcp: Optional[int | List[int]] = Field(default=None)
     src_ipv4: Optional[
-        Ipv4AddressEntry | IPv4Address | List[Ipv4AddressEntry | IPv4Address]
+        IPv4AddressEntry | IPv4Address | List[IPv4AddressEntry | IPv4Address]
     ] = Field(default=None)
     dst_ipv4: Optional[
-        Ipv4AddressEntry | IPv4Address | List[Ipv4AddressEntry | IPv4Address]
+        IPv4AddressEntry | IPv4Address | List[IPv4AddressEntry | IPv4Address]
     ] = Field(default=None)
     src_ipv6: Optional[
-        Ipv6AddressEntry | IPv6Address | List[Ipv6AddressEntry | IPv6Address]
+        IPv6AddressEntry | IPv6Address | List[IPv6AddressEntry | IPv6Address]
     ] = Field(default=None)
     dst_ipv6: Optional[
-        Ipv6AddressEntry | IPv6Address | List[Ipv6AddressEntry | IPv6Address]
+        IPv6AddressEntry | IPv6Address | List[IPv6AddressEntry | IPv6Address]
     ] = Field(default=None)
     protocol: Optional[Literal["tcp"] | Literal["udp"]] = Field(default=None)
     src_port: Optional[int | ValueRange | List[int | ValueRange]] = Field(
@@ -397,7 +397,7 @@ class FrameFilter(FlyncBaseModel):
 @register_flync_model(
     pattern="*ecus/*", multiple=True, yaml_key="ingress_streams"
 )
-class Stream(FlyncBaseModel):
+class Stream(FLYNCBaseModel):
     """
     Represents an IEEE 802.1Qci stream with optional traffic policing,
     and filtering.
@@ -427,7 +427,7 @@ class Stream(FlyncBaseModel):
     ipv : int, optional
         Internal Priority Value (0-7) assigned to the stream, if used.
 
-    ats : :class:`AtsInstance`, optional
+    ats : :class:`ATSInstance`, optional
         Optional Asynchronous Traffic Shaping configuration for ingress
         streams.
     """
@@ -442,13 +442,13 @@ class Stream(FlyncBaseModel):
         | DoubleRateThreeColorMarker
     ] = Field(default=None, discriminator="type")
     ipv: Optional[int] = Field(default=None, ge=0, le=7)
-    ats: Optional[AtsInstance] = Field(default=None)
+    ats: Optional[ATSInstance] = Field(default=None)
 
 
 @register_flync_model(
     pattern="*ecus/*", multiple=True, yaml_key="traffic_classes"
 )
-class TrafficClass(FlyncBaseModel):
+class TrafficClass(FLYNCBaseModel):
     """
     Defines a traffic class for prioritizing and shaping traffic on
     device egress queues.
@@ -472,7 +472,7 @@ class TrafficClass(FlyncBaseModel):
         Valid range for each entry: 0-7.
         Default is an empty list.
 
-    selection_mechanisms : :class:`CbsShaper` or :class:`AtsShaper`, \
+    selection_mechanisms : :class:`CBSShaper` or :class:`ATSShaper`, \
     optional
         Optional shaping mechanism applied to the traffic class.
         Can be a CBS (Credit-Based Shaper) or ATS
@@ -484,7 +484,7 @@ class TrafficClass(FlyncBaseModel):
     priority: int = Field(..., ge=0, le=7)
     frame_priority_values: Optional[List[int]] = Field(default=[])
     internal_priority_values: Optional[List[int]] = Field(default=[])
-    selection_mechanisms: Optional[CbsShaper | AtsShaper] = Field(
+    selection_mechanisms: Optional[CBSShaper | ATSShaper] = Field(
         default=None, discriminator="type"
     )
 
@@ -517,7 +517,7 @@ class TrafficClass(FlyncBaseModel):
         return self
 
 
-class HtbFilter(FrameFilter):
+class HTBFilter(FrameFilter):
     """
     Defines a filter for HTB (Hierarchical Token Bucket) child
     classes.
@@ -531,7 +531,7 @@ class HtbFilter(FrameFilter):
     prio: int = Field()
 
 
-class ChildClass(FlyncBaseModel):
+class ChildClass(FLYNCBaseModel):
     """
     Defines a child class for HTB (Hierarchical Token Bucket).
 
@@ -558,12 +558,12 @@ class ChildClass(FlyncBaseModel):
     classid: int = Field()
     rate: int = Field()
     ceil: int = Field()
-    filter: Optional[List[HtbFilter]] = Field(default=[])
+    filter: Optional[List[HTBFilter]] = Field(default=[])
     child_classes: Optional[List["ChildClass"]] = Field(default=[])
 
 
 @register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
-class HtbInstance(FlyncBaseModel):
+class HTBInstance(FLYNCBaseModel):
     """
     Defines an HTB (Hierarchical Token Bucket) instance for traffic shaping
     and class-based bandwidth management.

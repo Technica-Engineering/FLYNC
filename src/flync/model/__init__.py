@@ -1,5 +1,5 @@
-from .flync_model import FlyncModel
-from ..core.base_models.base_model import FlyncBaseModel
+from .flync_model import FLYNCModel
+from ..core.base_models.base_model import FLYNCBaseModel
 
 
 from . import (
@@ -28,6 +28,6 @@ __all__ = [
     "flync_4_topology",
     "flync_4_tsn",
     "flync_4_vsm",
-    "FlyncModel",
-    "FlyncBaseModel",
+    "FLYNCModel",
+    "FLYNCBaseModel",
 ]

@@ -1,6 +1,6 @@
-from .flync_general import FlyncGeneralConfig
+from .flync_general import FLYNCGeneralConfig
 
 
 __all__ = [
-    "FlyncGeneralConfig",
+    "FLYNCGeneralConfig",
 ]

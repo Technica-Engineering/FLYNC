@@ -1,9 +1,9 @@
 from typing import Literal
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from pydantic import Field
 
 
-class Can2EthGatewayEntry(FlyncBaseModel):
+class CAN2EthGatewayEntry(FLYNCBaseModel):
     """
     Represents a CAN-to-Ethernet gateway routing entry.
 
@@ -36,7 +36,7 @@ class Can2EthGatewayEntry(FlyncBaseModel):
     target_container_id: int = Field()
 
 
-class Eth2CanGatewayEntry(FlyncBaseModel):
+class Eth2CANGatewayEntry(FLYNCBaseModel):
     """
     Represents an Ethernet-to-CAN gateway routing entry.
 

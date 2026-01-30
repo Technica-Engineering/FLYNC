@@ -11,17 +11,17 @@ from flync.core.annotations.external import (
     OutputStrategy,
 )
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
-from flync.model.flync_4_ecu.port import EcuPort
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
 
 if TYPE_CHECKING:
-    from flync.model.flync_model import FlyncModel
+    from flync.model.flync_model import FLYNCModel
 
 
-class ExternalConnection(FlyncBaseModel):
+class ExternalConnection(FLYNCBaseModel):
     """
     Represents a connection between two ECU (Electronic Control Unit)
     ports.
@@ -46,11 +46,11 @@ class ExternalConnection(FlyncBaseModel):
 
     Private Attributes
     ------------------
-    _ecu1_port : :class:`~flync.model.flync_4_ecu.port.EcuPort`
-        Runtime reference to the first EcuPort object.
+    _ecu1_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
+        Runtime reference to the first ECUPort object.
 
-    _ecu2_port : :class:`~flync.model.flync_4_ecu.port.EcuPort`
-        Runtime reference to the second EcuPort object.
+    _ecu2_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
+        Runtime reference to the second ECUPort object.
     """
 
     type: Literal["ecu_port_to_ecu_port"] = Field(
@@ -60,21 +60,21 @@ class ExternalConnection(FlyncBaseModel):
     ecu1_port_name: str = Field(alias="ecu1_port")
     ecu2_port_name: str = Field(alias="ecu2_port")
 
-    _ecu1_port: EcuPort = PrivateAttr(default=None)
-    _ecu2_port: EcuPort = PrivateAttr(default=None)
+    _ecu1_port: ECUPort = PrivateAttr(default=None)
+    _ecu2_port: ECUPort = PrivateAttr(default=None)
 
     @property
-    def ecu1_port(self) -> EcuPort:
+    def ecu1_port(self) -> ECUPort:
         return self._ecu1_port
 
     @property
-    def ecu2_port(self) -> EcuPort:
+    def ecu2_port(self) -> ECUPort:
         return self._ecu2_port
 
     _system_topology: "SystemTopology" = PrivateAttr(default=None)
 
     def validate(
-        self, flync_model: "FlyncModel", system_topology: "SystemTopology"
+        self, flync_model: "FLYNCModel", system_topology: "SystemTopology"
     ):
         """
         Verify that the two ECU ports connected by this object are compatible.
@@ -171,7 +171,7 @@ class ExternalConnection(FlyncBaseModel):
 
 
 @register_flync_model(pattern="*system_topology.y*ml", mandatory=True)
-class SystemTopology(FlyncBaseModel):
+class SystemTopology(FLYNCBaseModel):
     """
     Represents the system-wide topology consisting of external connections
     between ECUs.
@@ -184,19 +184,19 @@ class SystemTopology(FlyncBaseModel):
 
     Private Attributes
     ------------------
-    _flync_model : :class:`~flync.model.flync_model.FlyncModel`
+    _flync_model : :class:`~flync.model.flync_model.FLYNCModel`
         Internal reference to the FLYNC model that owns this topology.
         Managed internally and not part of the public API.
     """
 
     connections: List[ExternalConnection] = Field()
-    _flync_model: "FlyncModel" = PrivateAttr(default=None)
+    _flync_model: "FLYNCModel" = PrivateAttr(default=None)
 
     @property
-    def flync_model(self) -> "FlyncModel":
+    def flync_model(self) -> "FLYNCModel":
         return self._flync_model
 
-    def validate(self, flync_model: "FlyncModel"):
+    def validate(self, flync_model: "FLYNCModel"):
         self._flync_model = flync_model
         [c.validate(flync_model, self) for c in self.connections]
 
@@ -230,7 +230,7 @@ class SystemTopology(FlyncBaseModel):
         return self.connections
 
 
-class FlyncTopology(FlyncBaseModel):
+class FLYNCTopology(FLYNCBaseModel):
     """
     Represents the complete FLYNC system topology, including ECU connections
     and multicast routing configuration.
@@ -268,7 +268,7 @@ class FlyncTopology(FlyncBaseModel):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         topology_path = base_dir / "topology"
 
-        logger.info("Loading Flync Topology")
+        logger.info("Loading FLYNC Topology")
         system_topology = SystemTopology.load_from_folder(topology_path)
         multicast_paths = MulticastConfig.load_from_folder(topology_path)
         return cls.model_validate(

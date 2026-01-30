@@ -1,169 +1,358 @@
 """contains the primitive datatypes"""
 
-import typing
-import pydantic
+from typing import ClassVar, Literal, Annotated
+from pydantic import Field
 from .base import PrimitiveDatatype
 
 
 class Boolean(PrimitiveDatatype):
-    """allows true or false"""
+    """
+    Boolean primitive datatype.
 
-    name: str = pydantic.Field(default="BOOLEAN")
-    type: typing.Literal["boolean"] = "boolean"
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"BOOLEAN"``.
+
+    type : Literal["boolean"]
+        Discriminator identifying the primitive boolean datatype.
+    """
+
+    name: str = Field(default="BOOLEAN")
+    type: Literal["boolean"] = Field("boolean")
 
 
 class BaseInt(PrimitiveDatatype):
-    """represents the base class for all integers"""
+    """
+    Base class for all integer primitive datatypes.
 
-    MAX_APPLICATIVE_VALUE_DESC: typing.ClassVar[str] = (
+    This class provides shared semantics for signed and unsigned integer
+    representations and defines common descriptive metadata.
+
+    """
+
+    MAX_APPLICATIVE_VALUE_DESC: ClassVar[str] = (
         "the maximum value to define by application"
     )
 
 
 class BaseFloat(PrimitiveDatatype):
-    """represents the base class for all floats"""
+    """
+    Base class for all floating-point primitive datatypes.
 
-    MAX_APPLICATIVE_VALUE_DESC: typing.ClassVar[str] = (
+    This class provides shared semantics for floating-point representations
+    and defines common descriptive metadata.
+
+    """
+
+    MAX_APPLICATIVE_VALUE_DESC: ClassVar[str] = (
         "the maximum value to define by application"
     )
 
 
 class UInt8(BaseInt):
-    """a 8 bit unsigned integer"""
+    """
+    Unsigned 8-bit integer datatype.
 
-    name: str = pydantic.Field(default="UINT_8")
-    type: typing.Literal["uint8"] = "uint8"  # type: ignore
-    signed: typing.Literal[False] = False
-    bit_size: typing.Annotated[int, pydantic.Field(gt=0, le=8, default=8)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=0, le=255)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"UINT_8"``.
+
+    type : Literal["uint8"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[False]
+        Indicates that the integer is unsigned.
+
+    bit_size : int
+        Storage size in bits. Defaults to 8.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="UINT_8")
+    type: Literal["uint8"] = Field("uint8")  # type: ignore
+    signed: Literal[False] = Field(False)
+    bit_size: Annotated[int, Field(gt=0, le=8, default=8)]
+    max_applicative_value: Annotated[int, Field(ge=0, le=255)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=255
     )  # type: ignore
 
 
 class UInt16(BaseInt):
-    """a 16 bit unsigned integer"""
+    """
+    Unsigned 16-bit integer datatype.
 
-    name: str = pydantic.Field(default="UINT_16")
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"UINT_16"``.
 
-    type: typing.Literal["uint16"] = "uint16"  # type: ignore
-    signed: typing.Literal[False] = False
-    bit_size: typing.Annotated[int, pydantic.Field(gt=8, le=16, default=16)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=0, le=65535)
-    ] = pydantic.Field(
+    type : Literal["uint16"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[False]
+        Indicates that the integer is unsigned.
+
+    bit_size : int
+        Storage size in bits. Defaults to 16.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="UINT_16")
+
+    type: Literal["uint16"] = Field("uint16")  # type: ignore
+    signed: Literal[False] = Field(False)
+    bit_size: Annotated[int, Field(gt=8, le=16, default=16)]
+    max_applicative_value: Annotated[int, Field(ge=0, le=65535)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=65535
     )
 
 
 class UInt32(BaseInt):
-    """a 32 bit unsigned integer"""
+    """
+    Unsigned 32-bit integer datatype.
 
-    name: str = pydantic.Field(default="UINT_32")
-    type: typing.Literal["uint32"] = "uint32"  # type: ignore
-    signed: typing.Literal[False] = False
-    bit_size: typing.Annotated[int, pydantic.Field(gt=16, le=32, default=32)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=0, le=4294967295)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"UINT_32"``.
+
+    type : Literal["uint32"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[False]
+        Indicates that the integer is unsigned.
+
+    bit_size : int
+        Storage size in bits. Defaults to 32.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="UINT_32")
+    type: Literal["uint32"] = Field("uint32")  # type: ignore
+    signed: Literal[False] = Field(False)
+    bit_size: Annotated[int, Field(gt=16, le=32, default=32)]
+    max_applicative_value: Annotated[int, Field(ge=0, le=4294967295)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=4294967295
     )
 
 
 class UInt64(BaseInt):
-    """a 64 bit unsigned integer"""
+    """
+    Unsigned 64-bit integer datatype.
 
-    name: str = pydantic.Field(default="UINT_64")
-    type: typing.Literal["uint64"] = "uint64"  # type: ignore
-    signed: typing.Literal[False] = False
-    bit_size: typing.Annotated[int, pydantic.Field(gt=32, le=64, default=64)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=0, le=2**64)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"UINT_64"``.
+
+    type : Literal["uint64"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[False]
+        Indicates that the integer is unsigned.
+
+    bit_size : int
+        Storage size in bits. Defaults to 64.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="UINT_64")
+    type: Literal["uint64"] = Field("uint64")  # type: ignore
+    signed: Literal[False] = Field(False)
+    bit_size: Annotated[int, Field(gt=32, le=64, default=64)]
+    max_applicative_value: Annotated[int, Field(ge=0, le=2**64)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=2**64
     )
 
 
 class SInt8(BaseInt):
-    """a 8 bit signed integer"""
+    """
+    Signed 8-bit integer datatype.
 
-    name: str = pydantic.Field(default="SINT_8")
-    type: typing.Literal["sint8"] = "sint8"  # type: ignore
-    signed: typing.Literal[True] = True
-    bit_size: typing.Annotated[int, pydantic.Field(gt=0, le=8, default=8)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=-128, le=127)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"SINT_8"``.
+
+    type : Literal["sint8"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[True]
+        Indicates that the integer is signed.
+
+    bit_size : int
+        Storage size in bits. Defaults to 8.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="SINT_8")
+    type: Literal["sint8"] = Field("sint8")  # type: ignore
+    signed: Literal[True] = Field(True)
+    bit_size: Annotated[int, Field(gt=0, le=8, default=8)]
+    max_applicative_value: Annotated[int, Field(ge=-128, le=127)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=127
     )
 
 
 class SInt16(BaseInt):
-    """a 16 bit signed integer"""
+    """
+    Signed 16-bit integer datatype.
 
-    name: str = pydantic.Field(default="SINT_16")
-    type: typing.Literal["sint16"] = "sint16"  # type: ignore
-    signed: typing.Literal[True] = True
-    bit_size: typing.Annotated[int, pydantic.Field(gt=8, le=16, default=16)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=-32768, le=32767)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"SINT_16"``.
+
+    type : Literal["sint16"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[True]
+        Indicates that the integer is signed.
+
+    bit_size : int
+        Storage size in bits. Defaults to 16.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="SINT_16")
+    type: Literal["sint16"] = Field("sint16")  # type: ignore
+    signed: Literal[True] = Field(True)
+    bit_size: Annotated[int, Field(gt=8, le=16, default=16)]
+    max_applicative_value: Annotated[int, Field(ge=-32768, le=32767)] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=32767
     )
 
 
 class SInt32(BaseInt):
-    """a 32 bit signed integer"""
+    """
+    Signed 32-bit integer datatype.
 
-    name: str = pydantic.Field(default="SINT_32")
-    type: typing.Literal["sint32"] = "sint32"  # type: ignore
-    signed: typing.Literal[True] = True
-    bit_size: typing.Annotated[int, pydantic.Field(gt=16, le=32, default=32)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=-2147483648, le=2147483647)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"SINT_32"``.
+
+    type : Literal["sint32"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[True]
+        Indicates that the integer is signed.
+
+    bit_size : int
+        Storage size in bits. Defaults to 32.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="SINT_32")
+    type: Literal["sint32"] = Field("sint32")  # type: ignore
+    signed: Literal[True] = Field(True)
+    bit_size: Annotated[int, Field(gt=16, le=32, default=32)]
+    max_applicative_value: Annotated[
+        int, Field(ge=-2147483648, le=2147483647)
+    ] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC, default=2147483647
     )
 
 
 class SInt64(BaseInt):
-    """a 64 bit signed integer"""
+    """
+    Signed 64-bit integer datatype.
 
-    name: str = pydantic.Field(default="SINT_64")
-    type: typing.Literal["sint64"] = "sint64"  # type: ignore
-    signed: typing.Literal[True] = True
-    bit_size: typing.Annotated[int, pydantic.Field(gt=32, le=64, default=64)]
-    max_applicative_value: typing.Annotated[
-        int, pydantic.Field(ge=-9223372036854775808, le=9223372036854775807)
-    ] = pydantic.Field(
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"SINT_64"``.
+
+    type : Literal["sint64"]
+        Discriminator identifying this datatype.
+
+    signed : Literal[True]
+        Indicates that the integer is signed.
+
+    bit_size : int
+        Storage size in bits. Defaults to 64.
+
+    max_applicative_value : int
+        Maximum application-level value allowed for this datatype.
+    """
+
+    name: str = Field(default="SINT_64")
+    type: Literal["sint64"] = Field("sint64")  # type: ignore
+    signed: Literal[True] = Field(True)
+    bit_size: Annotated[int, Field(gt=32, le=64, default=64)]
+    max_applicative_value: Annotated[
+        int, Field(ge=-9223372036854775808, le=9223372036854775807)
+    ] = Field(
         description=BaseInt.MAX_APPLICATIVE_VALUE_DESC,
         default=9223372036854775807,
     )
 
 
 class Float32(PrimitiveDatatype):
-    """a 32 bit floating point number"""
+    """
+    32-bit floating-point datatype.
 
-    name: str = pydantic.Field(default="FLOAT_32")
-    type: typing.Literal["float32"] = "float32"  # type: ignore
-    max_applicative_value: typing.Annotated[
-        float, pydantic.Field(ge=-3.4028235e38, le=3.4028235e38)
-    ] = pydantic.Field(
-        description=BaseFloat.MAX_APPLICATIVE_VALUE_DESC, default=3.4e38
-    )
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"FLOAT_32"``.
+
+    type : Literal["float32"]
+        Discriminator identifying this datatype.
+
+    max_applicative_value : float
+        Maximum application-level absolute value allowed.
+    """
+
+    name: str = Field(default="FLOAT_32")
+    type: Literal["float32"] = Field("float32")  # type: ignore
+    max_applicative_value: Annotated[
+        float, Field(ge=-3.4028235e38, le=3.4028235e38)
+    ] = Field(description=BaseFloat.MAX_APPLICATIVE_VALUE_DESC, default=3.4e38)
 
 
 class Float64(BaseFloat):
-    """a 64 bit floating point number"""
+    """
+    64-bit floating-point datatype.
 
-    name: str = pydantic.Field(default="FLOAT_64")
-    type: typing.Literal["float64"] = "float64"  # type: ignore
-    bit_size: typing.Annotated[int, pydantic.Field(ge=33, le=64, default=64)]
-    max_applicative_value: typing.Annotated[
+    Parameters
+    ----------
+    name : str
+        Datatype name. Defaults to ``"FLOAT_64"``.
+
+    type : Literal["float64"]
+        Discriminator identifying this datatype.
+
+    bit_size : int
+        Storage size in bits. Defaults to 64.
+
+    max_applicative_value : float
+        Maximum application-level absolute value allowed.
+    """
+
+    name: str = Field(default="FLOAT_64")
+    type: Literal["float64"] = Field("float64")  # type: ignore
+    bit_size: Annotated[int, Field(ge=33, le=64, default=64)]
+    max_applicative_value: Annotated[
         float,
-        pydantic.Field(ge=-1.7976931348623157e308, le=1.7976931348623157e308),
-    ] = pydantic.Field(
+        Field(ge=-1.7976931348623157e308, le=1.7976931348623157e308),
+    ] = Field(
         description=BaseFloat.MAX_APPLICATIVE_VALUE_DESC,
         default=1.7976931348623157e308,
     )

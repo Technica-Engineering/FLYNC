@@ -1,11 +1,11 @@
 from pydantic import Field, AfterValidator
 from typing import Annotated
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from pydantic_extra_types.mac_address import MacAddress
 
 
-class MacAddressEntry(FlyncBaseModel):
+class MACAddressEntry(FLYNCBaseModel):
     """
     Represents an MAC address entry for a network interface.
 
@@ -21,7 +21,7 @@ class MacAddressEntry(FlyncBaseModel):
     macmask: str = Field()
 
 
-class UnicastMacAddressEntry(MacAddressEntry):
+class UnicastMACAddressEntry(MACAddressEntry):
     """
     Represents a Unicast MAC address entry for a network interface.
     """
@@ -32,7 +32,7 @@ class UnicastMacAddressEntry(MacAddressEntry):
     ] = Field()
 
 
-class MulticastMacAddressEntry(MacAddressEntry):
+class MulticastMACAddressEntry(MACAddressEntry):
     """
     Represents a Multicast MAC address entry for a network interface.
     """

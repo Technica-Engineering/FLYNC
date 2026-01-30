@@ -2,10 +2,10 @@ from typing import List, Literal, Optional
 
 from pydantic import Field
 from flync.core.utils.constants import AUTOSARProfiles
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
-class E2EInformation(FlyncBaseModel):
+class E2EInformation(FLYNCBaseModel):
     """
     Represents the E2E (End-to-End) protection configuration.
 
@@ -94,7 +94,7 @@ class E2EInformation(FlyncBaseModel):
     profile: Optional[Literal["1a", "2", "4", "7"]] = Field(default=None)
 
 
-class E2EConfig(FlyncBaseModel):
+class E2EConfig(FLYNCBaseModel):
     profile: AUTOSARProfiles = Field(description="AUTOSAR E2E profile name")
     data_id: int = Field(
         gt=0,

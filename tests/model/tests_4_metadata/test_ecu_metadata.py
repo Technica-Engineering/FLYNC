@@ -2,11 +2,11 @@ import pytest
 from pydantic import ValidationError
 from packaging.version import Version as Pep440Version
 from semver import Version as SemVersion
-from flync.model.flync_4_metadata.metadata import EcuMetadata
+from flync.model.flync_4_metadata.metadata import ECUMetadata
 
 
 def test_ecu_metadata_full_positive():
-    ecu = EcuMetadata.model_validate(
+    ecu = ECUMetadata.model_validate(
         {
             "author": "Tier1",
             "compatible_flync_version": {
@@ -33,7 +33,7 @@ def test_ecu_metadata_full_positive():
 
 def test_ecu_metadata_invalid_nested_version():
     with pytest.raises(ValidationError) as exc:
-        EcuMetadata.model_validate(
+        ECUMetadata.model_validate(
             {
                 "author": "Tier1",
                 "compatible_flync_version": {
@@ -53,7 +53,7 @@ def test_ecu_metadata_invalid_nested_version():
 
 def test_system_metadata_invalid_type_literal():
     with pytest.raises(ValidationError) as exc:
-        EcuMetadata.model_validate(
+        ECUMetadata.model_validate(
             {
                 "type": "embedded",
                 "author": "developer1",

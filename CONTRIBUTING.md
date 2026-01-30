@@ -103,4 +103,4 @@ To guarantee consistent code formatting that follows PEP 8 conventions, a form
 
 #### Integration tests
 
-There are examples of Flync workspaces in the repository. To keep the examples consistent with the latest Flync model, an **examples_validation** job runs in the pipeline. This job instantiates the entire Flync model for each example and validates it. The job is allowed to fail so developers are not blocked by it; however, a failure indicates that the project is not ready for release.
+There are examples of FLYNC workspaces in the repository. To keep the examples consistent with the latest FLYNC model, an **examples_validation** job runs in the pipeline. This job instantiates the entire FLYNC model for each example and validates it. The job is allowed to fail so developers are not blocked by it; however, a failure indicates that the project is not ready for release.

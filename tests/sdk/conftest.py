@@ -6,20 +6,20 @@ import flync.sdk.legacy.flync_parser as flync_parser
 from flync.model.flync_4_someip import ServiceInterface
 from flync.model.flync_4_topology.system_topology import SystemTopology
 from flync.model.flync_4_ecu import (
-    BaseT1,
-    Ecu,
-    Mii,
-    EcuPort,
-    VlanEntry,
+    BASET1,
+    ECU,
+    MII,
+    ECUPort,
+    VLANEntry,
 )
 from flync.model.flync_model import (
-    FlyncGeneralConfig,
-    FlyncModel,
-    FlyncTopology,
+    FLYNCGeneralConfig,
+    FLYNCModel,
+    FLYNCTopology,
     SystemMetadata,
 )
 from flync.sdk.workspace.document import Document
-from flync.sdk.workspace.flync_workspace import FlyncWorkspace
+from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 
 
 @pytest.fixture
@@ -48,12 +48,12 @@ def static_flync_object():
                         name="b",
                         silicon_port_no=1,
                         default_vlan_id=1,
-                        mii_config=Mii(mode="mac"),
+                        mii_config=MII(mode="mac"),
                     ),
                     dict(name="c", silicon_port_no=1, default_vlan_id=1),
                 ],
                 vlans=[
-                    VlanEntry(
+                    VLANEntry(
                         name="vlan10", id=1, default_priority=1, ports=["a"]
                     )
                 ],
@@ -61,15 +61,15 @@ def static_flync_object():
         ],
         controllers=[],
         ports=[
-            EcuPort(
+            ECUPort(
                 name="test_ecu_port",
-                mdi_config=BaseT1(speed=100, role="slave"),
-                mii_config=Mii(mode="phy"),
+                mdi_config=BASET1(speed=100, role="slave"),
+                mii_config=MII(mode="phy"),
             )
         ],
         info={"name": "ecu1", "date": "01.04.2025", "ecu_version": "1.0"},
     )
-    ecu: Ecu = Ecu.model_validate(kwargs)
+    ecu: ECU = ECU.model_validate(kwargs)
 
     info_flync = SystemMetadata(
         name="FLYNC_1",
@@ -77,9 +77,9 @@ def static_flync_object():
         date="4th September.2025",
         required_flync_version="0.2.0",
     )
-    sys_topo = FlyncTopology(system_topology=SystemTopology(connections=[]))
-    general_config = FlyncGeneralConfig()
-    flync_test_dummy = FlyncModel.model_validate(
+    sys_topo = FLYNCTopology(system_topology=SystemTopology(connections=[]))
+    general_config = FLYNCGeneralConfig()
+    flync_test_dummy = FLYNCModel.model_validate(
         {
             "ecus": [ecu],
             "topology": sys_topo,
@@ -112,10 +112,10 @@ def create_yaml_document(uri: str, content: str) -> Document:
 @pytest.fixture
 def static_workspace():
     """
-    Returns a FlyncWorkspace pre-loaded with a simple static YAML document.
+    Returns a FLYNCWorkspace pre-loaded with a simple static YAML document.
     This can be used in tests that need a workspace containing known objects.
     """
-    ws = FlyncWorkspace(name="static_workspace")
+    ws = FLYNCWorkspace(name="static_workspace")
     yaml_content = """
     root:
       child: static_value

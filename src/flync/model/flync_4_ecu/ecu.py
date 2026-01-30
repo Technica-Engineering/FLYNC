@@ -12,14 +12,14 @@ from flync.core.annotations import (
     NamingStrategy,
     OutputStrategy,
 )
-from flync.core.base_models import FlyncBaseModel, UniqueName
+from flync.core.base_models import FLYNCBaseModel, UniqueName
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
-from flync.model.flync_4_ecu.port import EcuPort
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import Socket
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
-from flync.model.flync_4_metadata import EcuMetadata
+from flync.model.flync_4_metadata import ECUMetadata
 
 
 def RESET_unique_name_cache():
@@ -27,7 +27,7 @@ def RESET_unique_name_cache():
     SwitchPort.NAMES = set()
 
 
-class Ecu(FlyncBaseModel, UniqueName):
+class ECU(FLYNCBaseModel, UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 
@@ -36,7 +36,7 @@ class Ecu(FlyncBaseModel, UniqueName):
     name : str
         Name of the ECU.
 
-    ports : list of :class:`~flync.model.flync_4_ecu.port.EcuPort`
+    ports : list of :class:`~flync.model.flync_4_ecu.port.ECUPort`
         List of physical ECU ports.
         At least one port must be provided.
 
@@ -54,7 +54,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         Internal topology defining the connectivity between
         ECU components.
 
-    info : :class:`~flync.model.flync_4_metadata.info.Information`
+    ecu_metadata : :class:`~flync.model.flync_4_metadata.metadata.ECUMetadata`
         Metadata information describing the ECU.
     """
 
@@ -65,7 +65,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         ),
     ] = Field()
     ports: Annotated[
-        List["EcuPort"],
+        List["ECUPort"],
         External(
             output_structure=OutputStrategy.SINGLE_FILE,
             naming_strategy=NamingStrategy.FIELD_NAME,
@@ -94,7 +94,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         ),
     ] = Field()
     ecu_metadata: Annotated[
-        "EcuMetadata",
+        "ECUMetadata",
         External(
             output_structure=OutputStrategy.SINGLE_FILE
             | OutputStrategy.OMMIT_ROOT
@@ -130,7 +130,7 @@ class Ecu(FlyncBaseModel, UniqueName):
     @classmethod
     def load_ports(cls, ecu_ports_path, ecu_path):
         try:
-            ecu_ports = EcuPort.load_from_folder(ecu_ports_path)
+            ecu_ports = ECUPort.load_from_folder(ecu_ports_path)
         except ValueError as e:
             raise ValueError(
                 f"{color.YELLOW.value} Validation error in ECU Ports of "
@@ -211,7 +211,7 @@ class Ecu(FlyncBaseModel, UniqueName):
             metadata_path.glob("*.yml")
         )
         try:
-            metadata = EcuMetadata.load_from_folder(yaml_files)
+            metadata = ECUMetadata.load_from_folder(yaml_files)
         except ValueError as e:
             raise ValueError(
                 f"{color.YELLOW.value} Validation error in Metadata of "
@@ -221,7 +221,7 @@ class Ecu(FlyncBaseModel, UniqueName):
         return metadata
 
     @classmethod
-    def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "Ecu":
+    def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "ECU":
         """Load ECU data from its folder."""
         print(base_dir)
         RESET_unique_name_cache()

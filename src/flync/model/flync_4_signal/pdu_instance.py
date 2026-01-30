@@ -1,10 +1,10 @@
 from pydantic import Field, field_validator
 from typing import Optional
-from flync.core.base_models.base_model import FlyncBaseModel
-from flync.model.flync_4_signal.pdu_types import Pdu
+from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.model.flync_4_signal.pdu_types import PDU
 
 
-class PduInstance(FlyncBaseModel):
+class PDUInstance(FLYNCBaseModel):
     """
     Instance-level placement of an AUTOSAR PDU.
 
@@ -14,11 +14,11 @@ class PduInstance(FlyncBaseModel):
 
     Parameters
     ----------
-    pdu : :class:`~flync.model.flync_4_signal.pdu_types.StandardPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.E2EPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.SecuredPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.MultiplexedPdu` or \
-    :class:`~flync.model.flync_4_signal.pdu_types.ContainerPdu`
+    pdu : :class:`~flync.model.flync_4_signal.pdu_types.StandardPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.E2EPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.SecuredPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.MultiplexedPDU` or \
+    :class:`~flync.model.flync_4_signal.pdu_types.ContainerPDU`
         The PDU being instantiated.
 
     bit_position : int, optional
@@ -36,7 +36,7 @@ class PduInstance(FlyncBaseModel):
     def search_for_pdu(cls, value):
 
         pdu_id = value
-        pdu = Pdu.INSTANCES.get(pdu_id)
+        pdu = PDU.INSTANCES.get(pdu_id)
         assert pdu, (
             f"did not find a pdu definition matching the "
             f'provided id "{pdu_id}"'

@@ -2,11 +2,11 @@ from typing import Optional
 
 from pydantic import Field
 
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.datatypes.bitrange import BitRange
 
 
-class SecOCConfiguration(FlyncBaseModel):
+class SecOCConfiguration(FLYNCBaseModel):
     """
     Represents the Secure Onboard Communication (SecOC)
     configuration.

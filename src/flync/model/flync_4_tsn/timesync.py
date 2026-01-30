@@ -3,12 +3,12 @@ from typing import List, Optional, Literal
 from pydantic import Field
 
 from flync.core.base_models.base_model import (
-    FlyncBaseModel,
+    FLYNCBaseModel,
     register_flync_model,
 )
 
 
-class PtpTimeTransmitterConfig(FlyncBaseModel):
+class PTPTimeTransmitterConfig(FLYNCBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time transmitter.
 
@@ -38,7 +38,7 @@ class PtpTimeTransmitterConfig(FlyncBaseModel):
     tlv: Optional[List[str]] = Field(default=[])
 
 
-class PtpTimeReceiverConfig(FlyncBaseModel):
+class PTPTimeReceiverConfig(FLYNCBaseModel):
     """
     Configuration for a PTP (Precision Time Protocol) time receiver.
 
@@ -61,7 +61,7 @@ class PtpTimeReceiverConfig(FlyncBaseModel):
     sync_followup_timeout: int = Field()
 
 
-class PtpPdelayConfig(FlyncBaseModel):
+class PTPPdelayConfig(FLYNCBaseModel):
     """
     Configuration for PTP peer delay (PDelay) messages.
 
@@ -79,7 +79,7 @@ class PtpPdelayConfig(FlyncBaseModel):
     log_tx_period: int = Field(..., ge=-4, le=3)
 
 
-class PtpPort(FlyncBaseModel):
+class PTPPort(FLYNCBaseModel):
     """
     PTP port configuration for an ECU (Electronic Control Unit).
 
@@ -97,22 +97,22 @@ class PtpPort(FlyncBaseModel):
     src_port_identity : int
         Unique identity for the source port. Must be >= 0.
 
-    sync_config : :class:`PtpTimeTransmitterConfig` or \
-    :class:`PtpTimeReceiverConfig`
+    sync_config : :class:`PTPTimeTransmitterConfig` or \
+    :class:`PTPTimeReceiverConfig`
         Sync behavior configuration for this port.
 
-    pdelay_config : :class:`PtpPeerDelayConfig`, optional
+    pdelay_config : :class:`PTPPeerDelayConfig`, optional
         Configuration for peer delay (PDelay) measurements.
     """
 
     domain_id: int = Field(..., ge=0)
     src_port_identity: int = Field(..., ge=0)
-    sync_config: PtpTimeTransmitterConfig | PtpTimeReceiverConfig = Field()
-    pdelay_config: Optional[PtpPdelayConfig] = Field(default=None)
+    sync_config: PTPTimeTransmitterConfig | PTPTimeReceiverConfig = Field()
+    pdelay_config: Optional[PTPPdelayConfig] = Field(default=None)
 
 
 @register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="ptp_config")
-class PtpConfig(FlyncBaseModel):
+class PTPConfig(FLYNCBaseModel):
     """
     Top-level PTP configuration for an ECU.
 
@@ -125,9 +125,9 @@ class PtpConfig(FlyncBaseModel):
         domains using delayMechanism=COMMON_P2P.
         False → instance-specific peer delay.
 
-    ptp_ports : list of :class:`PtpPort`
+    ptp_ports : list of :class:`PTPPort`
         List of PTP port configurations contained in this ECU.
     """
 
     cmlds_linkport_enabled: bool = Field(default=False)
-    ptp_ports: List[PtpPort] = Field([])
+    ptp_ports: List[PTPPort] = Field([])

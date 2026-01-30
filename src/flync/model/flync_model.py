@@ -2,21 +2,21 @@ from typing import Dict, List, Optional, Tuple, Annotated
 
 from pydantic import Field
 
-from flync.core.base_models.base_model import FlyncBaseModel
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu import (
-    Ecu,
-    EcuPort,
+    ECU,
+    ECUPort,
     VirtualControllerInterface,
-    VlanEntry,
+    VLANEntry,
 )
-from flync.model.flync_4_general_configuration import FlyncGeneralConfig
+from flync.model.flync_4_general_configuration import FLYNCGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
-from flync.model.flync_4_topology import FlyncTopology
+from flync.model.flync_4_topology import FLYNCTopology
 
 from flync.core.annotations import External, OutputStrategy, NamingStrategy
 
 
-class FlyncModel(FlyncBaseModel):
+class FLYNCModel(FLYNCBaseModel):
     """
     Represents the top-level FLYNC configuration model for a system.
 
@@ -25,11 +25,11 @@ class FlyncModel(FlyncBaseModel):
 
     Parameters
     ----------
-    ecus : list of :class:`~flync.model.flync_4_ecu.Ecu`
+    ecus : list of :class:`~flync.model.flync_4_ecu.ECU`
         List of ECU definitions included in the system.
 
     topology : \
-    :class:`~flync.model.flync_4_topology.FlyncTopology`
+    :class:`~flync.model.flync_4_topology.FLYNCTopology`
         The system-wide topology including external ECU connections
         and optional multicast paths.
 
@@ -38,24 +38,24 @@ class FlyncModel(FlyncBaseModel):
         information.
 
     general : \
-    :class:`~flync.model.flync_4_general_configuration.FlyncGeneralConfig`\
+    :class:`~flync.model.flync_4_general_configuration.FLYNCGeneralConfig`\
         , optional
         Optional general configuration settings applicable system-wide.
     """
 
-    ecus: List[Ecu] = Field()
-    topology: FlyncTopology = Field()
+    ecus: List[ECU] = Field()
+    topology: FLYNCTopology = Field()
     metadata: SystemMetadata = Field()
-    general: Optional[FlyncGeneralConfig] = Field(default=None)
+    general: Optional[FLYNCGeneralConfig] = Field(default=None)
     ecus: Annotated[
-        List[Ecu],
+        List[ECU],
         External(
             output_structure=OutputStrategy.FOLDER,
             naming_strategy=NamingStrategy.FIELD_NAME,
         ),
     ]
     topology: Annotated[
-        FlyncTopology,
+        FLYNCTopology,
         External(
             output_structure=OutputStrategy.FOLDER,
             naming_strategy=NamingStrategy.FIELD_NAME,
@@ -71,7 +71,7 @@ class FlyncModel(FlyncBaseModel):
         ),
     ]
     general: Annotated[
-        Optional[FlyncGeneralConfig],
+        Optional[FLYNCGeneralConfig],
         External(
             output_structure=OutputStrategy.FOLDER,
             naming_strategy=NamingStrategy.FIELD_NAME,
@@ -80,15 +80,15 @@ class FlyncModel(FlyncBaseModel):
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,
-        VlanEntry,
+        VLANEntry,
     )
 
     @classmethod
     def build_model(
         cls,
-        general: "FlyncGeneralConfig",
-        ecus: List["Ecu"],
-        flync_topology: "FlyncTopology",
+        general: "FLYNCGeneralConfig",
+        ecus: List["ECU"],
+        flync_topology: "FLYNCTopology",
         info: "SystemMetadata",
     ):
         flync = cls(
@@ -114,14 +114,14 @@ class FlyncModel(FlyncBaseModel):
             controllers.extend(ecu.controllers)
         return controllers
 
-    def get_all_ecu_ports(self) -> List["EcuPort"]:
+    def get_all_ecu_ports(self) -> List["ECUPort"]:
         """Return a list of all ECU ports"""
         ecu_ports = []
         for ecu in self.ecus:
             ecu_ports.extend(ecu.get_all_ports())
         return ecu_ports
 
-    def get_all_ecu_ports_by_name(self) -> Dict[str, "EcuPort"]:
+    def get_all_ecu_ports_by_name(self) -> Dict[str, "ECUPort"]:
         return {e.name: e for e in self.get_all_ecu_ports()}
 
     def get_interface_by_name(self, name):

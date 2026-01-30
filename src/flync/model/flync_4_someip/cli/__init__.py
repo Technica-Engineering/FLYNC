@@ -68,7 +68,7 @@ def plugins(extra_index_url=None):
         return
     table = PrettyTable()
     table.align = "l"
-    table.field_names = ["Flync Plugin", "Installed", "Update", "Summary"]
+    table.field_names = ["FLYNC Plugin", "Installed", "Update", "Summary"]
     for plugin_name in map(
         lambda p: p.split(".")[-1], discovered_plugins.keys()
     ):

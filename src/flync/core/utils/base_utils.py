@@ -1,4 +1,4 @@
-"""Base Utils that can be useful throughout the whole Flync Library and
+"""Base Utils that can be useful throughout the whole FLYNC Library and
 toolchain."""
 
 import os
@@ -60,7 +60,7 @@ def get_yaml_paths(base_path: str | os.PathLike) -> list:
     """Collect absolute paths to yaml files from a base_path.
 
     Args:
-        base_path (str | os.PathLike): Base Path to Flync Config.
+        base_path (str | os.PathLike): Base Path to FLYNC Config.
 
     Returns:
         list: List of absolute file paths to yaml files.

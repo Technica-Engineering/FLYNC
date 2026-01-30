@@ -1,35 +1,67 @@
 """defines a SOME/IP enum"""
 
-import typing
-import pydantic
+from typing import TYPE_CHECKING, Literal, ClassVar, Union, List
+from pydantic import Field, BaseModel, field_validator, FieldValidationInfo
 from .base import Datatype
 from .primitive import UInt8
 
-if typing.TYPE_CHECKING:
+if TYPE_CHECKING:
     from . import Ints
 
 
-class EnumEntry(pydantic.BaseModel):
+class EnumEntry(BaseModel):
     """
     Represents a single entry in an enumeration.
+
+    Parameters
+    ----------
+    value : int
+        Numeric value associated with the enumeration entry.
+
+    name : str
+        Symbolic name of the enumeration entry.
+
+    description : str, optional
+        Human-readable description of the enumeration entry.
     """
 
-    value: int
-    name: str
-    description: str = ""
+    value: int = Field()
+    name: str = Field()
+    description: str = Field("")
 
 
 class Enum(Datatype):
     """
-    allows to model SOME/IP enumerations with value, name and description.
+    Allows modeling SOME/IP enumerations with value, name, and description.
+
+    Parameters
+    ----------
+    name : str
+        Unique name of the datatype.
+
+    description : str, optional
+        Human-readable description of the datatype.
+
+    type : Literal["enum"]
+        Datatype discriminator identifying this datatype as an enumeration.
+
+    endianness : Literal["BE", "LE"], optional
+        Byte order used for encoding multi-byte values. Defaults to
+        big-endian ("BE").
+
+    base_type : Ints, optional
+        Underlying integer datatype used to encode enumeration values.
+        Defaults to :class:`UInt8`.
+
+    entries : list of :class:`EnumEntry`, optional
+        List of enumeration entries defining the mapping between numeric
+        values and symbolic names.
     """
 
-    type: typing.Literal["enum"] = "enum"
-    base_type: typing.Union["Ints"] = pydantic.Field(
-        default_factory=lambda: UInt8()
-    )
-    entries: list[EnumEntry] = pydantic.Field(default_factory=list)
-    BASE_TYPE_RANGES: typing.ClassVar[dict[str, tuple[int, int]]] = {
+    type: Literal["enum"] = Field("enum")
+    base_type: Union["Ints"] = Field(default_factory=lambda: UInt8())
+    entries: List[EnumEntry] = Field(default_factory=list)
+    BASE_TYPE_RANGES: ClassVar[dict[str, tuple[int, int]]] = {
         "UInt8": (0, 2**8 - 1),
         "UInt16": (0, 2**16 - 1),
         "UInt32": (0, 2**32 - 1),
@@ -40,10 +72,10 @@ class Enum(Datatype):
         "SInt64": (-(2**63), 2**63 - 1),
     }
 
-    @pydantic.field_validator("entries")
+    @field_validator("entries")
     @classmethod
     def validate_entries(
-        cls, entries: list["EnumEntry"], info: pydantic.FieldValidationInfo
+        cls, entries: list["EnumEntry"], info: FieldValidationInfo
     ):
         base_type = info.data.get("base_type")
         if base_type is None:

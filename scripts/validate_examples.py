@@ -47,7 +47,7 @@ def add_errors_to_report(
 
 def render_validation_errors() -> None:
     """
-    Display Flync project validation errors as a table.
+    Display FLYNC project validation errors as a table.
     """
 
     for example_name, example_errs in EXAMPLES_VALIDATION_ERRORS.items():
