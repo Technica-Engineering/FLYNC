@@ -115,10 +115,9 @@ Resources
    quickstart
    installation
    flync_reference
-   examples
+   flync_example
    contributing
    license
-   new_examples
    contact
 
 ----
