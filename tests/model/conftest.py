@@ -1,5 +1,5 @@
 import pytest
-from flync.model.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
+from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
     Controller,

@@ -1,8 +1,6 @@
 """Top-level package for flync-4-someip."""
 
-# from flync.model.datatypes import *
-
-from flync.model.datatypes import (
+from flync.core.datatypes import (
     Boolean,
     SInt8,
     SInt16,

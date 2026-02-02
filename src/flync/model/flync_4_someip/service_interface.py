@@ -26,7 +26,7 @@ from pydantic import (
     IPvAnyAddress,
     conset,
 )
-from flync.model.datatypes import AllTypes
+from flync.core.datatypes import AllTypes
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata.metadata import SOMEIPServiceMetadata
 import flync.core.utils.base_utils as utils

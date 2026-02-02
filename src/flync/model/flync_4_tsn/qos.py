@@ -4,7 +4,7 @@ from typing import List, Literal, Optional, Self
 from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.model.datatypes import (
+from flync.core.datatypes import (
     IPv4AddressEntry,
     IPv6AddressEntry,
     MACAddressEntry,
@@ -228,18 +228,18 @@ class FrameFilter(FLYNCBaseModel):
     Parameters
     ----------
     src_mac : MacAddress or \
-    :class:`~flync.model.datatypes.MACAddressEntry` \
+    :class:`~flync.core.datatypes.MACAddressEntry` \
     or list of  \
-    (MacAddress | :class:`~flync.model.datatypes.MACAddressEntry`), \
+    (MacAddress | :class:`~flync.core.datatypes.MACAddressEntry`), \
     optional
         Source MAC address(es) to filter by.
         Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
         ``xx-xx-xx-xx-xx-xx`` (hexadecimal).
 
     dst_mac : MacAddress or \
-    :class:`~flync.model.datatypes.MACAddressEntry` \
+    :class:`~flync.core.datatypes.MACAddressEntry` \
     or list of \
-    (MacAddress | :class:`~flync.model.datatypes.MACAddressEntry`), \
+    (MacAddress | :class:`~flync.core.datatypes.MACAddressEntry`), \
     optional
         Destination MAC address(es) to filter by.
         Same format rules as ``src_mac``.
@@ -247,9 +247,9 @@ class FrameFilter(FLYNCBaseModel):
     vlan_tagged : bool, optional
         Whether the frame has a 802.1Q VLAN tag.
 
-    vlanid : int or :class:`~flync.model.datatypes.value_range.ValueRange` or \
+    vlanid : int or :class:`~flync.core.datatypes.value_range.ValueRange` or \
     list of \
-    (int | :class:`~flync.model.datatypes.value_range.ValueRange`), optional
+    (int | :class:`~flync.core.datatypes.value_range.ValueRange`), optional
         VLAN Identifier(s) to match.
         Integer values must be in the range 0-4095.
         ``ValueRange`` can specify an inclusive interval.
@@ -257,41 +257,41 @@ class FrameFilter(FLYNCBaseModel):
     pcp : int or list of int, optional
         Priority Code Point (IEEE 802.1p traffic class). Values 0-7.
 
-    src_ipv4 : :class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` or \
+    src_ipv4 : :class:`~flync.core.datatypes.ipaddress.IPv4AddressEntry` or \
     :class:`IPv4Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` | \
+    (:class:`~flync.core.datatypes.ipaddress.IPv4AddressEntry` | \
     :class:`IPv4Address`), optional
         Source IPv4 address(es) to filter by.
 
-    dst_ipv4 : :class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` or \
+    dst_ipv4 : :class:`~flync.core.datatypes.ipaddress.IPv4AddressEntry` or \
     :class:`IPv4Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.IPv4AddressEntry` | \
+    (:class:`~flync.core.datatypes.ipaddress.IPv4AddressEntry` | \
     :class:`IPv4Address`), optional
         Destination IPv4 address(es) to filter by.
 
-    src_ipv6 : :class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` or \
+    src_ipv6 : :class:`~flync.core.datatypes.ipaddress.IPv6AddressEntry` or \
     :class:`IPv6Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` | \
+    (:class:`~flync.core.datatypes.ipaddress.IPv6AddressEntry` | \
     :class:`IPv6Address`), optional
         Source IPv6 address(es) to filter by.
 
-    dst_ipv6 : :class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` or \
+    dst_ipv6 : :class:`~flync.core.datatypes.ipaddress.IPv6AddressEntry` or \
     :class:`IPv6Address` or list of \
-    (:class:`~flync.model.datatypes.ipaddress.IPv6AddressEntry` | \
+    (:class:`~flync.core.datatypes.ipaddress.IPv6AddressEntry` | \
     :class:`IPv6Address`), optional
         Destination IPv6 address(es) to filter by.
 
     protocol : Literal["tcp", "udp"], optional
         Transport protocol to filter by.
 
-    src_port : int or :class:`~flync.model.datatypes.value_range.ValueRange` \
+    src_port : int or :class:`~flync.core.datatypes.value_range.ValueRange` \
     or list of \
-    (int | :class:`~flync.model.datatypes.value_range.ValueRange`), optional
+    (int | :class:`~flync.core.datatypes.value_range.ValueRange`), optional
         Source transport layer port(s). Integers must be > 0.
 
-    dst_port : int or :class:`~flync.model.datatypes.value_range.ValueRange` \
+    dst_port : int or :class:`~flync.core.datatypes.value_range.ValueRange` \
     or list of \
-    (int | :class:`~flync.model.datatypes.value_range.ValueRange`), optional
+    (int | :class:`~flync.core.datatypes.value_range.ValueRange`), optional
         Destination transport layer port(s). Integers must be > 0.
     """
 

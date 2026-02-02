@@ -3,7 +3,7 @@ from typing import Optional
 from pydantic import Field
 
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.model.datatypes.bitrange import BitRange
+from flync.core.datatypes.bitrange import BitRange
 
 
 class SecOCConfiguration(FLYNCBaseModel):
@@ -31,7 +31,7 @@ class SecOCConfiguration(FLYNCBaseModel):
         Number of retries permitted if authentication verification
         fails.
 
-    auth_signal : :class:`~flync.model.datatypes.bitrange.BitRange`
+    auth_signal : :class:`~flync.core.datatypes.bitrange.BitRange`
         Bit range within the PDU or SOME/IP message where the
         authentication tag (MAC) is stored.
 

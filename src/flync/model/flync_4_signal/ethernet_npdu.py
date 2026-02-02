@@ -1,7 +1,7 @@
 from pydantic import Field
 from flync.model.flync_model import FLYNCBaseModel
 from typing import Literal
-from flync.model.datatypes.ipaddress import IPv4Address, IPv6Address
+from flync.core.datatypes.ipaddress import IPv4Address, IPv6Address
 
 
 class NPDUContainerTransmitterDeployment(FLYNCBaseModel):
@@ -22,8 +22,8 @@ class NPDUContainerTransmitterDeployment(FLYNCBaseModel):
     type : Literal["transmitter"]
         Specifies that this deployment instance is used for transmission.
 
-    rx_address : :class:`~flync.model.datatypes.IPv4Address` or \
-    :class:`~flync.model.datatypes.IPv6Address`
+    rx_address : :class:`~flync.core.datatypes.IPv4Address` or \
+    :class:`~flync.core.datatypes.IPv6Address`
         Destination IP address to which the N-PDU container is transmitted.
         It may be unicast or multicast.
 
@@ -60,8 +60,8 @@ class NPDUContainerReceiverDeployment(FLYNCBaseModel):
     type : Literal["receiver"]
         Specifies that this deployment instance is used for reception.
 
-    tx_address : :class:`~flync.model.datatypes.IPv4Address` or \
-        :class:`~flync.model.datatypes.IPv6Address`
+    tx_address : :class:`~flync.core.datatypes.IPv4Address` or \
+        :class:`~flync.core.datatypes.IPv6Address`
         Source IP address from which the N-PDU container is received.
 
     tx_port : int

@@ -14,7 +14,7 @@ from pydantic import (
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
 from flync.core.base_models import FLYNCBaseModel
-from flync.model.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
+from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from flync.model.flync_4_signal import (
     NPDUContainerReceiverDeployment,
     NPDUContainerTransmitterDeployment,

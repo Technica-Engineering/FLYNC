@@ -13,7 +13,7 @@ from flync.model.flync_4_tsn.qos import (
     TrafficClass,
     HTBInstance,
 )
-from flync.model.datatypes import ValueRange
+from flync.core.datatypes import ValueRange
 
 
 @pytest.fixture(autouse=True)
