@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
-from flync.sdk.legacy.flync_parser import load_model
+from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 
 PROJECT_BASE = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = PROJECT_BASE / "examples"
@@ -76,7 +76,9 @@ for example_dir in list(EXAMPLES_DIR.iterdir()):
     )
 
     try:
-        model = load_model(base_dir=str(example_dir.resolve()))
+        loaded_ws = FLYNCWorkspace.load_from_path(
+            "flync_example", example_dir.resolve()
+        )
     except Exception as e:
         console.print(
             f"[bold red]Validation of example {example_dir.name} failed![/bold red]"

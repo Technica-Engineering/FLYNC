@@ -67,7 +67,7 @@ class FLYNCModel(FLYNCBaseModel):
             output_structure=OutputStrategy.SINGLE_FILE
             | OutputStrategy.OMMIT_ROOT,
             naming_strategy=NamingStrategy.FIXED_PATH,
-            path="flync_metadata",
+            path="system_metadata",
         ),
     ]
     general: Annotated[

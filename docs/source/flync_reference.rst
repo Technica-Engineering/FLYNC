@@ -118,7 +118,7 @@ All components inside the ECU are then described in an internal_topology where t
       │   |
       │   ├── 📄❗ ports.flync.yaml
       │   ├── 📄❗ topology.flync.yaml
-      │   ├── 📄❗ metadata.flync.yaml
+      │   ├── 📄❗ ecu_metadata.flync.yaml
       │   |
       │   ├── 📂❗ controllers
       │   │   ├── 📄❗ ecu_1_controller_1.flync.yaml
@@ -140,7 +140,7 @@ All components inside the ECU are then described in an internal_topology where t
 
       ✔ The directory names ``ecus/``, ``controllers/``, ``sockets/`` and ``switches/`` must be respected.
 
-      ✔ The file names ``ports``, ``topology`` and ``metadata`` must be respected. 
+      ✔ The file names ``ports``, ``topology`` and ``ecu_metadata`` must be respected. 
       All others are suggested.
 
 
@@ -170,7 +170,7 @@ This is a **mandatory** file for the ECU configuration, since all ECUs present (
 
    :ref:`internal_topology`
 
-📄 ``metadata.flync.yaml``
+📄 ``ecu_metadata.flync.yaml``
 ===========================
 
 The system-level identification of an ECU with optional hardware and software descriptions is defined in the metadata file.
