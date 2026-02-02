@@ -6,6 +6,3 @@ ports:
       duplex: full
       role: slave
       autonegotiation: false
-
-
- 

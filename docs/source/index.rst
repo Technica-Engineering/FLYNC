@@ -118,6 +118,7 @@ Resources
    examples
    contributing
    license
+   new_examples
    contact
 
 ----

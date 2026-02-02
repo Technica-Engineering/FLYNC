@@ -1,11 +1,10 @@
-name: z1_switch1
 meta:
   author: Dev
   compatible_flync_version: 
     version_schema: semver
-    version: 1.0.0
-  target_system: Every
-  
+    version: 0.9.0
+  target_system: flync_os
+name: z1_switch1
 ports:
 - name: z1_s1_p0
   silicon_port_no: 0

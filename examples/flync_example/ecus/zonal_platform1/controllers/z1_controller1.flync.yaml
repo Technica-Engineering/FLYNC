@@ -2,9 +2,8 @@ meta:
   author: Dev
   compatible_flync_version: 
     version_schema: semver
-    version: 1.0.0
-  target_system: Every
-
+    version: 0.9.0
+  target_system: flync_os
 name: z1_controller1
 interfaces:
   - name: z1_c1_iface1
@@ -49,5 +48,3 @@ interfaces:
       key_role: key_server_always
       delay_protect: false
       participant_activation: always
-
-         

@@ -632,6 +632,131 @@ def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
             }
         )
 
+def test_negative_pcp_for_frame_filter(
+    ATSInstance_entry, vlan_entry, MII_entry
+):
+
+    stream_example = {
+        "name": "Stream1",
+        "stream_identification": [{"pcp": 10}],
+        "drop_at_ingress": False,
+        "max_sdu_size": 1400,
+        "ipv": 5,
+        "ats": ATSInstance_entry,
+        "policer": None,
+    }
+    with pytest.raises(ValidationError) as e:
+        ports = SwitchPort.model_validate(
+            {
+                "name": "Ingress_port_A",
+                "silicon_port_no": 1,
+                "default_vlan_id": 35,
+                "mii_config": MII_entry,
+                "traffic_classes": [],
+                "ingress_streams": [stream_example],
+            }
+        )
+
+
+def test_negative_pcp_list_for_frame_filter(
+    ATSInstance_entry, vlan_entry, MII_entry
+):
+
+    stream_example = {
+        "name": "Stream1",
+        "stream_identification": [{"pcp": [1, 8]}],
+        "drop_at_ingress": False,
+        "max_sdu_size": 1400,
+        "ipv": 5,
+        "ats": ATSInstance_entry,
+        "policer": None,
+    }
+    with pytest.raises(ValidationError) as e:
+        ports = SwitchPort.model_validate(
+            {
+                "name": "Ingress_port_A",
+                "silicon_port_no": 1,
+                "default_vlan_id": 35,
+                "mii_config": MII_entry,
+                "traffic_classes": [],
+                "ingress_streams": [stream_example],
+            }
+        )
+
+def test_negative_vlanid_int_for_frame_filter(
+    ATSInstance_entry, vlan_entry, MII_entry
+):
+
+    stream_example = {
+        "name": "Stream1",
+        "stream_identification": [{"vlanid": 4096}],
+        "drop_at_ingress": False,
+        "max_sdu_size": 1400,
+        "ipv": 5,
+        "ats": ATSInstance_entry,
+        "policer": None,
+    }
+    with pytest.raises(ValidationError) as e:
+        ports = SwitchPort.model_validate(
+            {
+                "name": "Ingress_port_A",
+                "silicon_port_no": 1,
+                "default_vlan_id": 35,
+                "mii_config": MII_entry,
+                "traffic_classes": [],
+                "ingress_streams": [stream_example],
+            }
+        )
+
+def test_negative_vlanid_valuerange_for_frame_filter(
+    ATSInstance_entry, vlan_entry, MII_entry
+):
+
+    stream_example = {
+        "name": "Stream1",
+        "stream_identification": [{"vlanid": ValueRange(from_value= 4095, to_value= 4097)}],
+        "drop_at_ingress": False,
+        "max_sdu_size": 1400,
+        "ipv": 5,
+        "ats": ATSInstance_entry,
+        "policer": None,
+    }
+    with pytest.raises(ValidationError) as e:
+        ports = SwitchPort.model_validate(
+            {
+                "name": "Ingress_port_A",
+                "silicon_port_no": 1,
+                "default_vlan_id": 35,
+                "mii_config": MII_entry,
+                "traffic_classes": [],
+                "ingress_streams": [stream_example],
+            }
+        )
+
+def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
+    ATSInstance_entry, vlan_entry, MII_entry
+):
+
+    stream_example = {
+        "name": "Stream1",
+        "stream_identification": [{"vlanid": [1, ValueRange(from_value= 4095, to_value= 4097)]}],
+        "drop_at_ingress": False,
+        "max_sdu_size": 1400,
+        "ipv": 5,
+        "ats": ATSInstance_entry,
+        "policer": None,
+    }
+    with pytest.raises(ValidationError) as e:
+        ports = SwitchPort.model_validate(
+            {
+                "name": "Ingress_port_A",
+                "silicon_port_no": 1,
+                "default_vlan_id": 35,
+                "mii_config": MII_entry,
+                "traffic_classes": [],
+                "ingress_streams": [stream_example],
+            }
+        )
 
 def test_positive_cbs_should_be_greater_than_max_frame_size(
     embedded_metadata_entry, SingleRateTwoColorMarker_entry, vlan_entry

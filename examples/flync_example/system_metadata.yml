@@ -1,9 +1,9 @@
 release: 
   version_schema: semver
   version: 1.0.0
-author: Dev
+author: System_Architect
 compatible_flync_version: 
   version_schema: semver
-  version: 1.0.0
-oem: Tier_1
-platform: Linux
+  version: 0.9.0
+oem: OEM_example
+platform: Arch1
