@@ -20,6 +20,7 @@ from flync.model.flync_4_signal import (
     NPDUContainerTransmitterDeployment,
 )
 from flync.model.flync_4_someip import (
+    SOMEIPSDDeployment,
     SOMEIPServiceConsumerDeployment,
     SOMEIPServiceProviderDeployment,
 )
@@ -118,6 +119,7 @@ class Socket(FLYNCBaseModel):
     deployments: Optional[
         List[
             Union[
+                SOMEIPSDDeployment,
                 SOMEIPServiceConsumerDeployment,
                 SOMEIPServiceProviderDeployment,
                 VSMConfig,
@@ -151,7 +153,8 @@ class Socket(FLYNCBaseModel):
 
         # The Union we want to try against – keep it in a variable for reuse.
         allowed_deployments = (
-            SOMEIPServiceConsumerDeployment
+            SOMEIPSDDeployment
+            | SOMEIPServiceConsumerDeployment
             | SOMEIPServiceProviderDeployment
             | VSMConfig
             | PowerDistributor

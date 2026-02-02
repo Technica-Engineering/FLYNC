@@ -27,6 +27,7 @@ from flync.model.datatypes import (
 )
 
 from flync.model.flync_4_someip.deployment import (
+    SOMEIPSDDeployment,
     SOMEIPServiceDeployment,
     SOMEIPServiceConsumerDeployment,
     SOMEIPServiceProviderDeployment,
@@ -72,6 +73,7 @@ __all__ = [
     "DynamicLengthString",
     "FixedLengthString",
     "Bitfield",
+    "SOMEIPSDDeployment",
     "SOMEIPServiceDeployment",
     "SOMEIPServiceConsumerDeployment",
     "SOMEIPServiceProviderDeployment",

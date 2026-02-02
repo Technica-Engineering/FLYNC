@@ -4,7 +4,7 @@ to model a SOME/IP deployment.
 """
 
 import abc
-from typing import Annotated, Optional, Literal
+from typing import Annotated, Optional, Literal, List
 from pydantic import Field, IPvAnyAddress, field_validator, field_serializer
 from flync.core.utils.base_utils import is_ip_multicast
 from flync.core.base_models import FLYNCBaseModel
@@ -49,6 +49,20 @@ class MulticastEndpoint(BaseUDPDeployment):
     )
 
 
+class MulticastSDEndpoint(MulticastEndpoint):
+    """MulticastSDEndpoint A class method to create a multicast SD endpoint.
+
+    [extended_summary]
+
+    :param MulticastEndpoint: [description]
+    :type MulticastEndpoint: [type]
+    """
+
+    ip_ttl: Annotated[int, Field(ge=0, le=255)] = Field(
+        description="IP Time-to-Live"
+    )
+
+
 class UDPDeployment(BaseUDPDeployment):
     """Allows deploying a SOME/IP service onto
     a UDP-endpoint (including multicast)"""
@@ -62,6 +76,19 @@ class TCPDeployment(Layer4Endpoint):
     """base class for deploying a SOME/IP service onto a TCP-endpoint"""
 
     protocol: Literal["TCP"] = "TCP"
+
+
+class SOMEIPSDDeployment(FLYNCBaseModel):
+    """Defines the Service Discovery endpoint of SOME/IP.
+
+    Args:
+        SOMEIPSDDeployment ([type]): [description]
+    """
+
+    deployment_type: Literal["someip_sd"] = Field(default="someip_sd")
+    multicast: Optional["MulticastSDEndpoint"] = Field(
+        description="multicast configuration for SD endpoint", default=None
+    )
 
 
 class SOMEIPServiceDeployment(FLYNCBaseModel):
@@ -139,12 +166,29 @@ class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
 
     type: Literal["consumer"] = "consumer"
     deployment_type: Literal["someip"] = "someip"
-    # consumed_eventgroups: List[str] = Field()
+    consumed_eventgroups: Optional[List[str]] = Field(default=None)
 
     # TODO validate consumed_eventgroups are actual valid eg
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)
+
+    @field_validator("consumed_eventgroups", mode="after")
+    @classmethod
+    def _check_consumed_eventgroups_are_provided(cls, value, values):
+
+        consumed_eventgroups = value
+        service = values.data["service"]
+
+        if consumed_eventgroups is not None:
+            consumed = set(consumed_eventgroups)
+            provided = set(eg.name for eg in service.eventgroups)
+            found = consumed.intersection(provided)
+            assert (
+                found == consumed
+            ), f"Did not find eventgroups with names {consumed - found}"
+
+        return value
 
 
 class SOMEIPServiceProviderDeployment(SOMEIPServiceDeployment):

@@ -1,7 +1,14 @@
+import pydantic
+import pytest
+
 from flync.model.flync_4_someip import (
+    Parameters,
+    Event,
+    Eventgroup,
     ServiceInterface,
     SOMEIPServiceDeployment,
     SOMEIPServiceProviderDeployment,
+    SOMEIPServiceConsumerDeployment,
 )
 
 
@@ -47,3 +54,42 @@ def test_someip_service_deployment_profile_serialize(
             "server_default"
         ].profile_id
     )
+
+
+def test_someip_service_consumer_deployment_empty_eventgroups(metadata_entry):
+    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    sd = SOMEIPServiceConsumerDeployment(
+        service=1, instance_id=1, someip_sd_timings_profile="server_default"
+    )
+
+
+def test_someip_service_consumer_deployment_with_eventgroups(metadata_entry):
+    e1 = Event(
+        name="a",
+        id=1,
+        parameters=[Parameters(name="p1", type="uint8")],
+    )
+    e2 = Event(
+        name="b",
+        id=2,
+        parameters=[Parameters(name="p1", type="uint8")],
+    )
+    eg1 = Eventgroup(name="eg_e1", id=1, events=[e1])
+    eg2 = Eventgroup(name="eg_e2", id=2, events=[e2])
+    s = ServiceInterface(
+        meta=metadata_entry,
+        name="s",
+        id=1,
+        events=[e1, e2],
+        eventgroups=[eg1, eg2]
+    )
+    with pytest.raises(
+        pydantic.ValidationError,
+        match="Did not find eventgroups with names",
+    ):
+        sd = SOMEIPServiceConsumerDeployment(
+            service=1,
+            instance_id=1,
+            consumed_eventgroups=["eg_e3", "eg_e1"],
+            someip_sd_timings_profile="server_default",
+        )
