@@ -15,7 +15,7 @@ ECU Config
       :width: 1500px
       :align: left
 
-.. autoclass:: flync.model.flync_4_ecu.ecu.Ecu()
+.. autoclass:: flync.model.flync_4_ecu.ecu.ECU()
 
 
 .. _ecu_ports:
@@ -42,7 +42,7 @@ ECU Ports Config
    
    In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`). 
 
-.. autoclass:: flync.model.flync_4_ecu.port.EcuPort()
+.. autoclass:: flync.model.flync_4_ecu.port.ECUPort()
 
 
 .. _controller:
@@ -106,18 +106,18 @@ Switch Config
 
 .. autoclass:: flync.model.flync_4_ecu.switch.Switch()
 .. autoclass:: flync.model.flync_4_ecu.switch.SwitchPort()
-.. autoclass:: flync.model.flync_4_ecu.switch.VlanEntry()
+.. autoclass:: flync.model.flync_4_ecu.switch.VLANEntry()
 .. autoclass:: flync.model.flync_4_ecu.switch.MulticastGroup()
 
 TCAM
 =====
 
-.. autoclass:: flync.model.flync_4_ecu.switch.TcamRule()
+.. autoclass:: flync.model.flync_4_ecu.switch.TCAMRule()
 .. autoclass:: flync.model.flync_4_ecu.switch.Drop()
 .. autoclass:: flync.model.flync_4_ecu.switch.Mirror()
 .. autoclass:: flync.model.flync_4_ecu.switch.ForceEgress()
-.. autoclass:: flync.model.flync_4_ecu.switch.VlanOverwrite()
-.. autoclass:: flync.model.flync_4_ecu.switch.RemoveVlan()
+.. autoclass:: flync.model.flync_4_ecu.switch.VLANOverwrite()
+.. autoclass:: flync.model.flync_4_ecu.switch.RemoveVLAN()
 
 
 .. _phy:
@@ -131,9 +131,9 @@ Media-Dependent Interfaces
 ===========================
 
 
-.. autoclass:: flync.model.flync_4_ecu.phy.BaseT()
-.. autoclass:: flync.model.flync_4_ecu.phy.BaseT1()
-.. autoclass:: flync.model.flync_4_ecu.phy.BaseT1S()
+.. autoclass:: flync.model.flync_4_ecu.phy.BASET()
+.. autoclass:: flync.model.flync_4_ecu.phy.BASET1()
+.. autoclass:: flync.model.flync_4_ecu.phy.BASET1S()
 
 
 .. _mii_config:
@@ -141,11 +141,11 @@ Media-Dependent Interfaces
 Media-Independent Interfaces
 ============================
 
-.. autoclass:: flync.model.flync_4_ecu.phy.Mii()
-.. autoclass:: flync.model.flync_4_ecu.phy.Rmii()
-.. autoclass:: flync.model.flync_4_ecu.phy.Sgmii()
-.. autoclass:: flync.model.flync_4_ecu.phy.Rgmii()
-.. autoclass:: flync.model.flync_4_ecu.phy.Xfi()
+.. autoclass:: flync.model.flync_4_ecu.phy.MII()
+.. autoclass:: flync.model.flync_4_ecu.phy.RMII()
+.. autoclass:: flync.model.flync_4_ecu.phy.SGMII()
+.. autoclass:: flync.model.flync_4_ecu.phy.RGMII()
+.. autoclass:: flync.model.flync_4_ecu.phy.XFI()
 
 .. _internal_topology:
 
@@ -199,10 +199,10 @@ Types of Internal Connections
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.InternalConnectionUnion()
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.InternalConnection()
 
-.. autoclass:: flync.model.flync_4_ecu.internal_topology.EcuPortToXConnection()
+.. autoclass:: flync.model.flync_4_ecu.internal_topology.ECUPortToXConnection()
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.SwitchPortToXConnection()
-.. autoclass:: flync.model.flync_4_ecu.internal_topology.EcuPortToSwitchPort()
-.. autoclass:: flync.model.flync_4_ecu.internal_topology.EcuPortToControllerInterface()
+.. autoclass:: flync.model.flync_4_ecu.internal_topology.ECUPortToSwitchPort()
+.. autoclass:: flync.model.flync_4_ecu.internal_topology.ECUPortToControllerInterface()
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.SwitchPortToControllerInterface()
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.SwitchPortToSwitchPort()
 .. autoclass:: flync.model.flync_4_ecu.internal_topology.ControllerInterfaceToControllerInterface()
@@ -225,27 +225,27 @@ Socket Config
 
 
 .. autoclass:: flync.model.flync_4_ecu.sockets.Socket()
-.. autoclass:: flync.model.flync_4_ecu.sockets.SocketUdp()
-.. autoclass:: flync.model.flync_4_ecu.sockets.SocketTcp()
+.. autoclass:: flync.model.flync_4_ecu.sockets.SocketUDP()
+.. autoclass:: flync.model.flync_4_ecu.sockets.SocketTCP()
 
 Options
 ========
 
 .. _tcp_option:
 
-.. autoclass:: flync.model.flync_4_ecu.sockets.TcpOption()
+.. autoclass:: flync.model.flync_4_ecu.sockets.TCPOption()
    
-.. autoclass:: flync.model.flync_4_ecu.sockets.UdpOption()
+.. autoclass:: flync.model.flync_4_ecu.sockets.UDPOption()
 
 Endpoints
 ==========
 
-.. autoclass:: flync.model.flync_4_ecu.sockets.Ipv4AddressEndpoint()
-.. autoclass:: flync.model.flync_4_ecu.sockets.Ipv6AddressEndpoint()
+.. autoclass:: flync.model.flync_4_ecu.sockets.IPv4AddressEndpoint()
+.. autoclass:: flync.model.flync_4_ecu.sockets.IPv6AddressEndpoint()
 
 
 Deployments
 ===========
 
-.. autoclass:: flync.model.flync_4_someip.SomeIpServiceConsumerDeployment()
-.. autoclass:: flync.model.flync_4_someip.SomeIpServiceProviderDeployment()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceConsumerDeployment()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceProviderDeployment()

@@ -16,7 +16,7 @@ Understand how the loader is using field annotations to load the objects: :doc:`
 
 Based on that we are working on custom toolings, such as code or config generators. 
 
-.. image:: ../_static/images/tooling/Flync_loader_public.png
+.. image:: ../_static/images/tooling/flync_loader_public.png
    :scale: 30 %
    :align: center
 

@@ -15,7 +15,7 @@ SOME/IP Configuration
       :align: left
 
 
-.. autoclass:: flync.model.flync_4_someip.SomeIPConfig()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPConfig()
 
 
 Service Discovery

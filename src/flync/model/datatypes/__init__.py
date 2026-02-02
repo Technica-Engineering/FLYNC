@@ -4,6 +4,8 @@ import typing
 import pydantic
 from .primitive import (
     Boolean,
+    BaseInt,
+    BaseFloat,
     SInt8,
     SInt16,
     SInt32,
@@ -16,19 +18,22 @@ from .primitive import (
     Float64,
 )
 from .base import ComplexDatatype, PrimitiveDatatype, Datatype
-from .enum import Enum
-from .array import ArrayType
-from .string import DynamicLengthString, FixedLengthString
+from .bitfield import BitfieldEntryValue, BitfieldEntry, Bitfield
+from .bitrange import BitRange
+from .enum import Enum, EnumEntry
+from .array import ArrayType, ArrayDimension
+from .string import DynamicLengthString, FixedLengthString, BaseString
 from .struct import Struct
-from .union import Union
-from .bitfield import Bitfield
+from .union import Union, UnionMember
 from .ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from .macaddress import (
     MACAddressEntry,
     UnicastMACAddressEntry,
     MulticastMACAddressEntry,
 )
+from .typedef import Typedef
 from .value_range import ValueRange
+from .value_table import ValueTable
 
 SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
 UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
@@ -55,10 +60,23 @@ __all__ = [
     "Ints",
     "AllTypes",
     "Datatype",
-    "ComplexDatatype",
     "PrimitiveDatatype",
-    "DynamicLengthString",
-    "FixedLengthString",
+    "ComplexDatatype",
+    "ArrayType",
+    "ArrayDimension",
+    "BitfieldEntryValue",
+    "BitfieldEntry",
+    "Bitfield",
+    "BitRange",
+    "EnumEntry",
+    "Enum",
+    "IPv4AddressEntry",
+    "IPv6AddressEntry",
+    "MACAddressEntry",
+    "UnicastMACAddressEntry",
+    "MulticastMACAddressEntry",
+    "Boolean",
+    "BaseInt",
     "UInt8",
     "UInt16",
     "UInt32",
@@ -67,19 +85,17 @@ __all__ = [
     "SInt16",
     "SInt32",
     "SInt64",
-    "Boolean",
-    "Enum",
-    "Struct",
-    "ArrayType",
+    "BaseFloat",
     "Floats",
     "Float32",
     "Float64",
+    "BaseString",
+    "FixedLengthString",
+    "DynamicLengthString",
+    "Struct",
+    "Typedef",
+    "UnionMember",
     "Union",
-    "Bitfield",
-    "IPv4AddressEntry",
-    "IPv6AddressEntry",
-    "MACAddressEntry",
-    "UnicastMACAddressEntry",
-    "MulticastMACAddressEntry",
     "ValueRange",
+    "ValueTable",
 ]

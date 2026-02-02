@@ -16,7 +16,7 @@ MACsec Configuration
       :width: 1700px
       :align: left
 
-.. autoclass:: flync.model.flync_4_security.macsec.MacsecConfig()
+.. autoclass:: flync.model.flync_4_security.macsec.MACsecConfig()
 .. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithoutConfidentiality()
 .. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithConfidentiality()
 

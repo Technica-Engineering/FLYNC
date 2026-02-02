@@ -20,7 +20,7 @@ Metadata
 
 .. _ecu_meta:
 
-.. autoclass:: flync.model.flync_4_metadata.EcuMetadata()
+.. autoclass:: flync.model.flync_4_metadata.ECUMetadata()
     
 .. _embedded_meta:
 
@@ -28,11 +28,11 @@ Metadata
 
 .. _socketspervlan_meta:
 
-.. autoclass:: flync.model.flync_4_metadata.SocketsPerVlanMetadata()
+.. autoclass:: flync.model.flync_4_metadata.SocketsPerVLANMetadata()
 
 .. _someipservice_meta:
 
-.. autoclass:: flync.model.flync_4_metadata.SomeIpServiceMetadata()
+.. autoclass:: flync.model.flync_4_metadata.SOMEIPServiceMetadata()
 
 ----
 

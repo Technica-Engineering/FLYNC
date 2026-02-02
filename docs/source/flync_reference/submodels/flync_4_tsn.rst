@@ -16,11 +16,11 @@ Time Synchronization (gPTP)
       :width: 1700px
       :align: left
 
-.. autoclass:: flync.model.flync_4_tsn.timesync.PtpTimeTransmitterConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PtpTimeReceiverConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PtpPdelayConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PtpPort()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PtpConfig()
+.. autoclass:: flync.model.flync_4_tsn.timesync.PTPTimeTransmitterConfig()
+.. autoclass:: flync.model.flync_4_tsn.timesync.PTPTimeReceiverConfig()
+.. autoclass:: flync.model.flync_4_tsn.timesync.PTPPdelayConfig()
+.. autoclass:: flync.model.flync_4_tsn.timesync.PTPPort()
+.. autoclass:: flync.model.flync_4_tsn.timesync.PTPConfig()
 
 .. _qos:
 
@@ -40,7 +40,7 @@ Ingress Per-Stream Filtering and Policing
 ==========================================
 
 .. autoclass:: flync.model.flync_4_tsn.qos.Stream()
-.. autoclass:: flync.model.flync_4_tsn.qos.AtsInstance()
+.. autoclass:: flync.model.flync_4_tsn.qos.ATSInstance()
 .. autoclass:: flync.model.flync_4_tsn.qos.SingleRateTwoColorMarker()
 .. autoclass:: flync.model.flync_4_tsn.qos.SingleRateThreeColorMarker()
 .. autoclass:: flync.model.flync_4_tsn.qos.DoubleRateThreeColorMarker()
@@ -54,10 +54,10 @@ Egress Traffic Shaping
 Shapers
 ========
 
-.. autoclass:: flync.model.flync_4_tsn.qos.CbsShaper()
-.. autoclass:: flync.model.flync_4_tsn.qos.AtsShaper()
+.. autoclass:: flync.model.flync_4_tsn.qos.CBSShaper()
+.. autoclass:: flync.model.flync_4_tsn.qos.ATSShaper()
 
-.. autoclass:: flync.model.flync_4_tsn.qos.HtbInstance()
-.. autoclass:: flync.model.flync_4_tsn.qos.HtbFilter()
+.. autoclass:: flync.model.flync_4_tsn.qos.HTBInstance()
+.. autoclass:: flync.model.flync_4_tsn.qos.HTBFilter()
 .. autoclass:: flync.model.flync_4_tsn.qos.ChildClass()
 

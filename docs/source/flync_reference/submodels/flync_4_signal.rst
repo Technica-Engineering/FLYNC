@@ -19,15 +19,15 @@ PDU Configuration
 PDU Types
 =========
 
-.. autoclass:: flync.model.flync_4_signal.pdu_types.StandardPdu
-.. autoclass:: flync.model.flync_4_signal.pdu_types.E2EPdu
-.. autoclass:: flync.model.flync_4_signal.pdu_types.SecuredPdu
-.. autoclass:: flync.model.flync_4_signal.pdu_types.SwitchedPduInstance
+.. autoclass:: flync.model.flync_4_signal.pdu_types.StandardPDU
+.. autoclass:: flync.model.flync_4_signal.pdu_types.E2EPDU
+.. autoclass:: flync.model.flync_4_signal.pdu_types.SecuredPDU
+.. autoclass:: flync.model.flync_4_signal.pdu_types.SwitchedPDUInstance
 .. autoclass:: flync.model.flync_4_signal.pdu_types.SegmentPosition
 .. autoclass:: flync.model.flync_4_signal.pdu_types.MultiplexedPart
-.. autoclass:: flync.model.flync_4_signal.pdu_types.MultiplexedPdu
-.. autoclass:: flync.model.flync_4_signal.pdu_types.ContainerPduEntry
-.. autoclass:: flync.model.flync_4_signal.pdu_types.ContainerPdu
+.. autoclass:: flync.model.flync_4_signal.pdu_types.MultiplexedPDU
+.. autoclass:: flync.model.flync_4_signal.pdu_types.ContainerPDUEntry
+.. autoclass:: flync.model.flync_4_signal.pdu_types.ContainerPDU
 
 
 Base PDU Configuration
@@ -35,20 +35,20 @@ Base PDU Configuration
 
 .. autoclass:: flync.model.flync_4_signal.pdu.EventTiming
 .. autoclass:: flync.model.flync_4_signal.pdu.CyclicTiming
-.. autoclass:: flync.model.flync_4_signal.pdu.PduTiming
-.. autoclass:: flync.model.flync_4_signal.pdu.Pdu
+.. autoclass:: flync.model.flync_4_signal.pdu.PDUTiming
+.. autoclass:: flync.model.flync_4_signal.pdu.PDU
 
 PDU Instance Configuration
 ==========================
 
-.. autoclass:: flync.model.flync_4_signal.pdu_instance.PduInstance
+.. autoclass:: flync.model.flync_4_signal.pdu_instance.PDUInstance
     
 
 CAN Bus Configuration
 #####################
 
-.. autoclass:: flync.model.flync_4_signal.can.CanFrame
-.. autoclass:: flync.model.flync_4_signal.can.CanBus
+.. autoclass:: flync.model.flync_4_signal.can.CANFrame
+.. autoclass:: flync.model.flync_4_signal.can.CANBus
 
 
 Ethernet N-PDU Configuration
@@ -57,8 +57,8 @@ Ethernet N-PDU Configuration
 N-PDU Container Deployment
 ==========================
 
-.. autoclass:: flync.model.flync_4_signal.ethernet_npdu.NPduContainerTransmitterDeployment
-.. autoclass:: flync.model.flync_4_signal.ethernet_npdu.NPduContainerReceiverDeployment
+.. autoclass:: flync.model.flync_4_signal.ethernet_npdu.NPDUContainerTransmitterDeployment
+.. autoclass:: flync.model.flync_4_signal.ethernet_npdu.NPDUContainerReceiverDeployment
     
 
 Message Catalogue Configuration

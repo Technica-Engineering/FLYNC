@@ -21,7 +21,7 @@ flync_4_topology
    
    All the connections listed in a system topology shall be of the ``type`` ``ecu_port_to_ecu_port``.
 
-.. autoclass:: flync.model.flync_4_topology.system_topology.FlyncTopology()
+.. autoclass:: flync.model.flync_4_topology.system_topology.FLYNCTopology()
 
 System Topology
 ################

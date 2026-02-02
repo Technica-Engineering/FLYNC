@@ -13,5 +13,5 @@ The approach reuses the standard AUTOSAR nPDU concept: legacy bus messages (CAN,
 Communication Gateway
 #####################
 
-.. autoclass:: flync.model.flync_4_fdn.comm_gateway.Can2EthGatewayEntry
-.. autoclass:: flync.model.flync_4_fdn.comm_gateway.Eth2CanGatewayEntry
+.. autoclass:: flync.model.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry
+.. autoclass:: flync.model.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry
