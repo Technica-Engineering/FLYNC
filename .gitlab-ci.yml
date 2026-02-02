@@ -135,7 +135,8 @@ pages:
   script:
     - poetry install --with docs
     - poetry run python ./uml/create_mermaid.py
-    - poetry run python -m sphinx.cmd.build -b html ./docs/source public
+    - cd ./docs && make html
+    - mv build/html public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"
   artifacts:
