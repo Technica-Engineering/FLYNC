@@ -1,6 +1,11 @@
+#####
 Core
-=====
+#####
+
+.. automodule:: flync.core
+
+----
 
 .. toctree::
 
-   core_reference
+   sdk_core/core_reference

@@ -27,7 +27,9 @@ class BaseVersion(FLYNCBaseModel):
 
     """
 
-    version_schema: Literal["semver", "pep440"] = Field()
+    version_schema: Optional[Literal["semver", "pep440"]] = Field(
+        default="semver"
+    )
     version: str = Field()
 
     @model_validator(mode="after")

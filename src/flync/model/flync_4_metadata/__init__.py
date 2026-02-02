@@ -1,4 +1,6 @@
 from .metadata import (
+    BaseMetadata,
+    BaseVersion,
     SystemMetadata,
     HardwareBaseMetadata,
     SoftwareBaseMetadata,
@@ -12,6 +14,8 @@ from .metadata import (
 
 
 __all__ = [
+    "BaseMetadata",
+    "BaseVersion",
     "SystemMetadata",
     "HardwareBaseMetadata",
     "SoftwareBaseMetadata",

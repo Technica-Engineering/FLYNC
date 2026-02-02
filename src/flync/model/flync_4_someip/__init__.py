@@ -47,6 +47,7 @@ from flync.model.flync_4_someip.service_interface import (
     SOMEIPConfig,
     SDConfig,
     SDTimings,
+    SOMEIPTP,
 )
 
 Method.model_rebuild()
@@ -91,5 +92,6 @@ __all__ = [
     "SOMEIPConfig",
     "SDConfig",
     "SDTimings",
+    "SOMEIPTP",
     "AllTypes",
 ]

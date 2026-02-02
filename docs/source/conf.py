@@ -24,6 +24,7 @@ extensions = [
     "sphinxcontrib.autodoc_pydantic",
     "sphinx_copybutton",
     "myst_parser",
+    "sphinx_design",
 ]
 
 templates_path = ["_templates"]
