@@ -21,7 +21,8 @@ class OutputStrategy(IntFlag):
     AUTO = 1
     FOLDER = AUTO
     SINGLE_FILE = 2
-    OMMIT_ROOT = 3
+    OMMIT_ROOT = 4
+    FIXED_ROOT = 8
 
 
 @dataclass(frozen=True)
@@ -31,5 +32,6 @@ class External(object):
     """
 
     path: Path | str | None = None
+    root: str | None = None
     output_structure: OutputStrategy = OutputStrategy.AUTO
     naming_strategy: NamingStrategy = NamingStrategy.AUTO

@@ -1,7 +1,8 @@
-from typing import Dict, List, Optional, Tuple, Annotated
+from typing import Annotated, Dict, List, Optional, Tuple
 
 from pydantic import Field
 
+from flync.core.annotations import External, NamingStrategy, OutputStrategy
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu import (
     ECU,
@@ -12,8 +13,6 @@ from flync.model.flync_4_ecu import (
 from flync.model.flync_4_general_configuration import FLYNCGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
 from flync.model.flync_4_topology import FLYNCTopology
-
-from flync.core.annotations import External, OutputStrategy, NamingStrategy
 
 
 class FLYNCModel(FLYNCBaseModel):
@@ -43,10 +42,6 @@ class FLYNCModel(FLYNCBaseModel):
         Optional general configuration settings applicable system-wide.
     """
 
-    ecus: List[ECU] = Field()
-    topology: FLYNCTopology = Field()
-    metadata: SystemMetadata = Field()
-    general: Optional[FLYNCGeneralConfig] = Field(default=None)
     ecus: Annotated[
         List[ECU],
         External(

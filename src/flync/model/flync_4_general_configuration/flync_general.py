@@ -61,7 +61,14 @@ class FLYNCGeneralConfig(FLYNCBaseModel):
     tcp_profiles: Annotated[
         List[TCPOption], External(output_structure=OutputStrategy.SINGLE_FILE)
     ] = Field(default=[])
-    someip_config: Optional[SOMEIPConfig] = Field(
+    someip_config: Annotated[
+        Optional[SOMEIPConfig],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="someip",
+        ),
+    ] = Field(
         default=None,
         description="contains the SOME/IP config for the entire system.",
     )

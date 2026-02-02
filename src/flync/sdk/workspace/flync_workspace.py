@@ -428,6 +428,7 @@ class FLYNCWorkspace:
                         module_load_info,
                         external.output_structure,
                         field_name,
+                        external.root,
                     )
                     continue
                 self.__handle_generic_types(
@@ -459,18 +460,20 @@ class FLYNCWorkspace:
         modle_load_info: dict,
         output_strategy: Optional[OutputStrategy] = None,
         field_name: Optional[str] = None,
+        fixed_name: Optional[str] = None,
     ):
         if path.is_file():
             with open(path, "r", encoding="utf-8") as direct_data:
                 content = yaml.safe_load(direct_data)
                 self.open_document(path, direct_data.read())
-                if (
-                    output_strategy
-                    and OutputStrategy.OMMIT_ROOT in output_strategy
-                ):
-                    modle_load_info[field_name] = content
-                else:
-                    modle_load_info.update(content)
+                if output_strategy:
+                    if OutputStrategy.OMMIT_ROOT in output_strategy:
+                        modle_load_info[field_name] = content
+                        return
+                    elif OutputStrategy.FIXED_ROOT in output_strategy:
+                        modle_load_info[field_name] = content[fixed_name]
+                        return
+                modle_load_info.update(content)
 
     def save_to_disk(self, uri: Path | str | None = None):
         """Save the workspace to the given path.

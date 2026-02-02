@@ -2,37 +2,38 @@
 
 import abc
 import logging
-from typing import (
-    Annotated,
-    Union,
-    Literal,
-    Optional,
-    ClassVar,
-    Dict,
-    List,
-    Callable,
-    Any,
-    Iterable,
-)
 import warnings
 from pathlib import Path
+from typing import (
+    Annotated,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Iterable,
+    List,
+    Literal,
+    Optional,
+    Union,
+)
+
+from pydantic import AfterValidator, ConfigDict
+from pydantic import Field as PydField
 from pydantic import (
-    Field as PydField,
+    IPvAnyAddress,
     ValidationError,
-    ConfigDict,
+    conset,
     field_validator,
     model_validator,
-    AfterValidator,
-    IPvAnyAddress,
-    conset,
 )
+
+import flync.core.utils.base_utils as utils
+import flync.core.utils.common_validators as common_validators
+from flync.core.annotations.external import External, OutputStrategy
+from flync.core.base_models import FLYNCBaseModel
 from flync.core.datatypes import AllTypes
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata.metadata import SOMEIPServiceMetadata
-import flync.core.utils.base_utils as utils
-import flync.core.utils.common_validators as common_validators
-
-from flync.core.base_models import FLYNCBaseModel
 
 
 class Field(FLYNCBaseModel):
@@ -534,10 +535,16 @@ class SOMEIPConfig(FLYNCBaseModel):
     version: Literal["1.0"] = PydField(
         default="1.0", description="the version of this config"
     )
-    services: List[ServiceInterface] = PydField(description="list of services")
-    sd_config: SDConfig = PydField(
-        description="configuration of the service discovery"
+    services: Annotated[List[ServiceInterface], External()] = PydField(
+        description="list of services"
     )
+    sd_config: Annotated[
+        SDConfig,
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE
+            | OutputStrategy.OMMIT_ROOT
+        ),
+    ] = PydField(description="configuration of the service discovery")
 
     @classmethod
     def load_from_folder(cls, path_someip_config: Path) -> "SOMEIPConfig":
