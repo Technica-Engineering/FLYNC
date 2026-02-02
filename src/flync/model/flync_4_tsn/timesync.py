@@ -2,10 +2,7 @@ from typing import List, Optional, Literal
 
 from pydantic import Field
 
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class PTPTimeTransmitterConfig(FLYNCBaseModel):
@@ -111,7 +108,6 @@ class PTPPort(FLYNCBaseModel):
     pdelay_config: Optional[PTPPdelayConfig] = Field(default=None)
 
 
-@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="ptp_config")
 class PTPConfig(FLYNCBaseModel):
     """
     Top-level PTP configuration for an ECU.

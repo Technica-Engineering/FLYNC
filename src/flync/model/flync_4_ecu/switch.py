@@ -14,10 +14,7 @@ from pydantic_extra_types.mac_address import MacAddress
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models import UniqueName
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu.phy import (
     BASET,
@@ -39,9 +36,6 @@ from flync.model.flync_4_tsn import (
 )
 
 
-@register_flync_model(
-    pattern="*ecus/*/switches/*", multiple=True, yaml_key="ports"
-)
 class SwitchPort(FLYNCBaseModel, UniqueName):
     """
     Represents a Switch Port and its configuration.
@@ -395,7 +389,6 @@ class TCAMRule(FLYNCBaseModel):
         return self
 
 
-@register_flync_model(pattern="*ecus/*/switches/*", multiple=True)
 class Switch(FLYNCBaseModel, UniqueName):
     """
     Represents an automotive Ethernet network switch configuration.

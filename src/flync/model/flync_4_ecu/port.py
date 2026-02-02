@@ -16,10 +16,7 @@ import os
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import UniqueName
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu.phy import (
     BASET,
     BASET1,
@@ -32,7 +29,6 @@ from flync.model.flync_4_ecu.phy import (
 )
 
 
-@register_flync_model(pattern="*ecus/*/ports", mandatory=True)
 class ECUPort(FLYNCBaseModel, UniqueName):
     """
     Represents an ECU port and its configuration.

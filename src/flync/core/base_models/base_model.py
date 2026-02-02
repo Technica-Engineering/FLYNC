@@ -2,9 +2,6 @@ from pydantic import BaseModel
 from pydantic import PrivateAttr  # noqa F401
 import logging
 import pydantic
-from flync.core.utils.flync_config_schema import (  # noqa F401
-    register_flync_model,
-)
 
 
 class FLYNCBaseModel(BaseModel):

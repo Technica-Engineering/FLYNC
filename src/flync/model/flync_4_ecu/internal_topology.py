@@ -5,10 +5,7 @@ from pydantic import Field, PrivateAttr, RootModel, model_validator
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.controller import ControllerInterface
@@ -558,7 +555,6 @@ class InternalConnectionUnion(RootModel):
     ) = Field(discriminator="type")
 
 
-@register_flync_model(pattern="*ecus/*/internal_topology/*", mandatory=True)
 class InternalTopology(FLYNCBaseModel):
     """
     Parameters

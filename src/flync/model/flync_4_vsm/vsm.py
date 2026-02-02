@@ -6,10 +6,7 @@ from pydantic import ValidationError
 
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class PowerDistributor(FLYNCBaseModel):
@@ -38,7 +35,6 @@ class PowerDistributor(FLYNCBaseModel):
     max_efuses_connected: int = Field()
 
 
-@register_flync_model(pattern="*vsm_states.y*ml")
 class States(FLYNCBaseModel):
     """
     Represents the global and functional states supported in the system.

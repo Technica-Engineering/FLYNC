@@ -14,7 +14,6 @@ from pydantic_extra_types.mac_address import MacAddress
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models import FLYNCBaseModel, UniqueName
-from flync.core.utils.flync_config_schema import register_flync_model
 from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,
@@ -34,11 +33,6 @@ from flync.model.flync_4_tsn import (
 from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 
 
-@register_flync_model(
-    pattern="*ecus/*/controllers/*",
-    multiple=True,
-    yaml_key="virtual_interfaces",
-)
 class VirtualControllerInterface(FLYNCBaseModel):
     """
     Represents a virtual interface on a controller.
@@ -70,9 +64,6 @@ class VirtualControllerInterface(FLYNCBaseModel):
     ] = Field(default=[])
 
 
-@register_flync_model(
-    pattern="*ecus/*/controllers/*", multiple=True, yaml_key="interfaces"
-)
 class ControllerInterface(FLYNCBaseModel, UniqueName):
     """
     Represents a physical controller interface including virtual

@@ -3,10 +3,7 @@ from typing import List, Literal, Optional, Self
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.datatypes import (
     IPv4AddressEntry,
     IPv6AddressEntry,
@@ -394,9 +391,6 @@ class FrameFilter(FLYNCBaseModel):
         return value
 
 
-@register_flync_model(
-    pattern="*ecus/*", multiple=True, yaml_key="ingress_streams"
-)
 class Stream(FLYNCBaseModel):
     """
     Represents an IEEE 802.1Qci stream with optional traffic policing,
@@ -445,9 +439,6 @@ class Stream(FLYNCBaseModel):
     ats: Optional[ATSInstance] = Field(default=None)
 
 
-@register_flync_model(
-    pattern="*ecus/*", multiple=True, yaml_key="traffic_classes"
-)
 class TrafficClass(FLYNCBaseModel):
     """
     Defines a traffic class for prioritizing and shaping traffic on
@@ -562,7 +553,6 @@ class ChildClass(FLYNCBaseModel):
     child_classes: Optional[List["ChildClass"]] = Field(default=[])
 
 
-@register_flync_model(pattern="*ecus/*", multiple=True, yaml_key="htb")
 class HTBInstance(FLYNCBaseModel):
     """
     Defines an HTB (Hierarchical Token Bucket) instance for traffic shaping

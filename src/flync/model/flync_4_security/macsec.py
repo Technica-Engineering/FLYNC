@@ -1,10 +1,7 @@
 from typing import Annotated, List, Union, Optional, Literal
 from pydantic import Field, model_validator
 
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class IntegrityWithoutConfidentiality(FLYNCBaseModel):
@@ -62,9 +59,6 @@ DiscriminatedCipher = Annotated[
 ]
 
 
-@register_flync_model(
-    pattern="*ecus/*", multiple=True, yaml_key="macsec_config"
-)
 class MACsecConfig(FLYNCBaseModel):
     """
     Configuration for MACsec (Media Access Control Security).

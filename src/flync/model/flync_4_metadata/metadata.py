@@ -6,10 +6,7 @@ from packaging.version import Version as Pep440Version, InvalidVersion
 
 
 import flync.core.utils.base_utils as utils
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class BaseVersion(FLYNCBaseModel):
@@ -128,7 +125,6 @@ class BaseMetadata(FLYNCBaseModel):
     extensions: Optional[Dict[str, str]] = Field(default=None)
 
 
-@register_flync_model("*system_metadata.y*ml")
 class SystemMetadata(BaseMetadata):
     """
     Represents system-level metadata.
@@ -169,7 +165,6 @@ class SystemMetadata(BaseMetadata):
         return info
 
 
-@register_flync_model("*ecu_metadata.y*ml")
 class ECUMetadata(BaseMetadata):
     """
     Represents metadata for an Electronic Control Unit (ECU).

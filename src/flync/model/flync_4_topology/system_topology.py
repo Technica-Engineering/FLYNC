@@ -10,10 +10,7 @@ from flync.core.annotations.external import (
     External,
     OutputStrategy,
 )
-from flync.core.base_models.base_model import (
-    FLYNCBaseModel,
-    register_flync_model,
-)
+from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
 
@@ -170,7 +167,6 @@ class ExternalConnection(FLYNCBaseModel):
         )
 
 
-@register_flync_model(pattern="*system_topology.y*ml", mandatory=True)
 class SystemTopology(FLYNCBaseModel):
     """
     Represents the system-wide topology consisting of external connections
