@@ -6,7 +6,7 @@
 SPHINXOPTS    ?=
 SPHINXBUILD   ?= poetry run python -m sphinx.cmd.build
 SOURCEDIR     = source
-BUILDDIR      = build
+BUILDDIR      = build/html
 EXAMPLE_NAME  = flync_example
 EXAMPLE_SOURCE= ../examples/
 EXAMPLE_DST	  = ./source/_static/
@@ -21,5 +21,3 @@ html:
 	cp -a $(EXAMPLE_SOURCE)$(EXAMPLE_NAME) $(EXAMPLE_DST)
 	@$(SPHINXBUILD) -b html "$(SOURCEDIR)" "$(BUILDDIR)"
 	rm -r $(EXAMPLE_DST)$(EXAMPLE_NAME)
-
-	
