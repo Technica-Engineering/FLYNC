@@ -110,8 +110,8 @@ class MACsecConfig(FLYNCBaseModel):
         Whether to activate the KaY (Key Agreement Entity) module. When
         disabled, MACsec is not negotiated.
 
-    key_role : Literal["key_server", "key_client"]
-        Role of the device in key negotiation (server or client).
+    key_role : Literal["key_server_always", "key_server_never"]
+        Role of the device in key negotiation.
 
     delay_protect : bool
         When enabled, performs frequent updates of the packet number on
@@ -142,7 +142,7 @@ class MACsecConfig(FLYNCBaseModel):
         "disabled", "integrity", "integrity_confidentiality"
     ] = Field()
     kay_on: bool = Field()
-    key_role: Literal["key_server", "key_client"] = Field()
+    key_role: Literal["key_server_always", "key_server_never"] = Field()
     delay_protect: bool = Field()
     participant_activation: Literal["disabled", "onoperup", "always"] = Field()
     sci_included: Optional[bool] = Field(default=False)

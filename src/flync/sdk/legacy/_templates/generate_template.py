@@ -33,7 +33,7 @@ macsec_template = {
         "sak_retire_time": "example_sak_retire_time (int)",
         "macsec_mode": "disabled | integrity | integrity_confidentiality",
         "kay_on": "True | False (bool)",
-        "key_role": "key_server | key_client",
+        "key_role": "key_server_always | key_server_never",
         "delay_protect": "True | False (bool)",
         "participant_activation": "disabled | onoperup | always",
         "sci_included": "True | False (bool)",

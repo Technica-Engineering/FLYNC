@@ -41,7 +41,7 @@ interfaces:
     sak_rekey_time: 3
     macsec_mode: integrity
     kay_on: true
-    key_role: key_server
+    key_role: key_server_always
     delay_protect: false
     participant_activation: always
     sci_included: false

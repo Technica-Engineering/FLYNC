@@ -77,7 +77,7 @@ classDiagram
         sak_rekey_time: int = 3
         macsec_mode: Literal['disabled', 'integrity', 'integrity_confidentiality']
         kay_on: bool
-        key_role: Literal['key_server', 'key_client']
+        key_role: Literal['key_server_always', 'key_server_never']
         delay_protect: bool
         participant_activation: Literal['disabled', 'onoperup', 'always']
         sci_included: bool = False

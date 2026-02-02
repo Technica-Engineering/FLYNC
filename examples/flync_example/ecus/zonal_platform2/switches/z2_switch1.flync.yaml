@@ -79,7 +79,7 @@ ports:
       sak_retire_time: 20000
       macsec_mode: integrity
       kay_on: true
-      key_role: key_server
+      key_role: key_server_always
       delay_protect: false
       participant_activation: always
 
@@ -109,7 +109,7 @@ ports:
       sak_retire_time: 20000
       macsec_mode: integrity
       kay_on: true
-      key_role: key_server
+      key_role: key_server_always
       delay_protect: false
       participant_activation: always
 
@@ -139,7 +139,7 @@ ports:
       sak_retire_time: 20000
       macsec_mode: integrity
       kay_on: true
-      key_role: key_server
+      key_role: key_server_always
       delay_protect: false
       participant_activation: always
          
