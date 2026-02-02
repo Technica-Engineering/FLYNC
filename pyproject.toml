@@ -10,7 +10,7 @@ authors = [
     "Dr. Lars Völker <lars.voelker@technica-engineering.de>"
 ]
 readme = "README.md"
-license = "MIT"
+license = "Apache 2.0"
 homepage = "https://git.technica-engineering.net/flync/flync-library"
 repository = "https://git.technica-engineering.net/flync/flync-library"
 documentation = "https://git.technica-engineering.net/flync/flync-library"
@@ -18,7 +18,7 @@ keywords = ["automotive", "network", "someip", "topology", "flync"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
-    "License :: OSI Approved :: MIT License"
+    "License :: OSI Approved :: Apache 2.0 License"
 ]
 
 [tool.poetry.dependencies]

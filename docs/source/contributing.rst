@@ -6,12 +6,12 @@ Contributing to FLYNC
 Introduction
 ------------
 
-Thank you for your interest in contributing to the FLYNC project developed by **Technica Engineering GmbH**. This project is licensed under the GNU General Public License v2 (GPLv2), and we welcome contributions from the community to enhance its functionality, improve documentation, and fix issues.
+Thank you for your interest in contributing to the FLYNC project developed by **Technica Engineering GmbH**. This project is licensed under the Apache License v2.0, and we welcome contributions from the community to enhance its functionality, improve documentation, and fix issues.
 
 This document outlines the process for contributing to the project. By following these guidelines, you help ensure a smooth and collaborative development process.
 
 .. note::
-   All contributions must comply with the **GPLv2 license**. Ensure you understand the terms of the license before contributing.
+   All contributions must comply with the **Apache-2.0 license**. Ensure you understand the terms of the license before contributing.
 
 Getting Started
 ---------------
@@ -134,7 +134,7 @@ These standards are particularly important when introducing new parts to the mod
 
 This document outlines the coding standards for contributing to the FLYNC project, with a focus on Python conventions, Pydantic model development, and best practices for automotive configuration management. 
 
-All contributors must follow these guidelines to maintain the project's quality and compatibility with its GPLv2 license.
+All contributors must follow these guidelines to maintain the project's quality and compatibility with its license.
 
 General Python conventions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -384,10 +384,6 @@ Violations may result in removal from the project.
 License
 -------
 
-The FLYNC project is licensed under the GNU General Public License v2 (GPLv2). By contributing, you agree that your contributions will be licensed under GPLv2. See :ref:`license` for details.
-
-.. hint::
-   Include a copy of the GPLv2 license text in the repository root as ``LICENSE``. Ensure all contributors understand their contributions are licensed under GPLv2.
-
+The FLYNC project is licensed under **Apache-2.0**. By contributing, you agree that your contributions will be licensed under its regulations. See :ref:`license` for details.
 
 -------------

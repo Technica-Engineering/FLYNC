@@ -90,7 +90,7 @@ Read the quickstart guide (:doc:`quickstart`) and start exploring!
 About the Project
 -----------------
 
-This project is developed by **Technica Engineering GmbH**. FLYNC is open source under the **GPLv2** license, and thrives on community input! 
+This project is developed by **Technica Engineering GmbH**. FLYNC is open source under the **Apache-2.0** license, and thrives on community input! 
 
 We welcome:
 

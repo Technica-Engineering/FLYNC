@@ -29,7 +29,7 @@ Jira: https://jira.technica-engineering.net/projects/FLYNC
 Iago, Yav, Jan, Pooja, Regina, Lars, and more.
 
 ## License
-GPLv2 for now.
+Apache v2.0
 
 ## Project status
 ongoing
