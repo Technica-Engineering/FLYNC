@@ -206,7 +206,7 @@ class Socket(FLYNCBaseModel):
                 if not exists_ok:
                     raise ValueError(
                         f"The IP {socket['endpoint_address']} for socket "
-                        f"{validated_socket['name']} does not exist in ecu"
+                        f"{socket['name']} does not exist in ecu"
                     )
 
     @classmethod

@@ -159,7 +159,7 @@ class SystemMetadata(BaseMetadata):
 
     @classmethod
     def load_from_folder(cls, Base_dir):
-        path_yaml = Base_dir / "system_metadata.yml"
+        path_yaml = Base_dir / "system_metadata.flync.yaml"
         info = utils.read_yaml(path_yaml)
         info = cls.model_validate(info)
         return info

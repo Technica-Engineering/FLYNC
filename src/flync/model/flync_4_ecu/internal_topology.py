@@ -591,13 +591,7 @@ class InternalTopology(FLYNCBaseModel):
     @classmethod
     def load_from_folder(cls, int_topology_file_path):
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        if len(int_topology_file_path) > 1:
-            raise ValueError(
-                "Multiple internal topology files found."
-            )  # FIXME this should be a validation rule
-        int_topology = utils.read_yaml(int_topology_file_path[0])
+        int_topology = utils.read_yaml(int_topology_file_path)
         int_topology = cls.model_validate(int_topology)
-        logger.info(
-            f"Parsed Internal Topology file: {int_topology_file_path[0]}"
-        )
+        logger.info(f"Parsed Internal Topology file: {int_topology_file_path}")
         return int_topology

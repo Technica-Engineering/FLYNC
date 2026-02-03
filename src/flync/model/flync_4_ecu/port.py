@@ -124,11 +124,7 @@ class ECUPort(FLYNCBaseModel, UniqueName):
     @classmethod
     def load_from_folder(cls, ecu_ports_path) -> List["ECUPort"]:
 
-        yaml_files = utils.get_yaml_paths(ecu_ports_path)
-        if len(yaml_files) > 1:
-            raise ValueError("Multiple ECU port files found ")
-
-        data = utils.read_yaml(yaml_files[0])
+        data = utils.read_yaml(ecu_ports_path)
         ecu_ports = data.get("ports", [])
         validated_ecu_ports = [cls.model_validate(port) for port in ecu_ports]
         return validated_ecu_ports

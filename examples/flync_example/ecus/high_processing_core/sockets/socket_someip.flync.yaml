@@ -1,7 +1,7 @@
-vlan_name: vlan10
+vlan_name: hpc_c1_i1_viface1
 sockets:
   - name: sd_multicast_socket
-    endpoint_address: 10.0.0.2
+    endpoint_address: 10.0.10.5
     port_no: 30490
     protocol: udp
     deployments:
@@ -11,7 +11,7 @@ sockets:
             port: 30490
             ip_ttl: 1
   - name: someip_udp_socket_2
-    endpoint_address: 10.0.0.2
+    endpoint_address: 10.0.10.5
     port_no: 30501
     protocol: udp
     deployments:

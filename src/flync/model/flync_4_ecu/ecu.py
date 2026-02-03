@@ -161,9 +161,8 @@ class ECU(FLYNCBaseModel, UniqueName):
     @classmethod
     def load_int_topology(cls, int_topology_path, ecu_path):
 
-        yaml_files = utils.get_yaml_paths(int_topology_path)
         try:
-            int_topology = InternalTopology.load_from_folder(yaml_files)
+            int_topology = InternalTopology.load_from_folder(int_topology_path)
         except ValueError as e:
             raise ValueError(
                 f"{color.YELLOW.value} "
@@ -212,8 +211,8 @@ class ECU(FLYNCBaseModel, UniqueName):
         ecu_path = base_dir / "ecus" / ecu_name
         controllers_path = ecu_path / "controllers"
         switches_path = ecu_path / "switches"
-        ecu_ports_path = ecu_path / "ports"
-        int_topology_path = ecu_path / "internal_topology"
+        ecu_ports_path = ecu_path / "ports.flync.yaml"
+        int_topology_path = ecu_path / "topology.flync.yaml"
         path_sockets = ecu_path / "sockets"
         metadata_path = ecu_path
 
