@@ -506,9 +506,7 @@ def test_sockets_deployments(
     assert isinstance(udp_example, Socket)
 
 
-def test_tcp_socket_with_multicast_deployment(
-    someip_sd_client_timings_profile_entry,
-):
+def test_tcp_socket_with_multicast_deployment():
     tcp_options = TCPOption(tcp_profile_id=1)
 
     with pytest.raises(ValidationError) as e:

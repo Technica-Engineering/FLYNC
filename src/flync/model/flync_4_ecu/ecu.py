@@ -101,22 +101,6 @@ class ECU(FLYNCBaseModel, UniqueName):
         ),
     ] = Field()
 
-    @staticmethod
-    def validate(ecus):
-        ip_list = []
-        for ecu in ecus:
-            for controller in ecu.controllers:
-                for interface in controller.interfaces:
-                    for virtual_interface in interface.virtual_interfaces:
-                        for address in virtual_interface.addresses:
-                            if address.address in ip_list:
-                                raise ValueError(
-                                    f"The ip address {address.address} "
-                                    f"has already been defined and "
-                                    f"is being repeated"
-                                )
-                            ip_list.append(address.address)
-
     @model_validator(mode="after")
     def post_validation(self):
         """
@@ -223,7 +207,6 @@ class ECU(FLYNCBaseModel, UniqueName):
     @classmethod
     def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "ECU":
         """Load ECU data from its folder."""
-        print(base_dir)
         RESET_unique_name_cache()
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         ecu_path = base_dir / "ecus" / ecu_name
@@ -350,3 +333,12 @@ class ECU(FLYNCBaseModel, UniqueName):
                 if switch.name == switch_name:
                     return switch
         return None  # Return None if not found
+
+    def get_all_ips(self):
+        """
+        Get all IPs in a ECU
+        """
+        ip_lists = []
+        for ctrl in self.get_all_controllers():
+            ip_lists.extend(ctrl.get_all_ips())
+        return ip_lists

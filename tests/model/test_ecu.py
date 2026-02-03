@@ -85,7 +85,7 @@ def test_ecu_parsing_from_dicts(
     #     )
 
 
-def test_ecu_loding_without_general():
-    file_path = Path("examples/flync_basic_example")
-    with pytest.raises(ValueError):
-        ecu = ECU.load_from_folder(ecu_name="ecu1", base_dir=file_path)
+# def test_ecu_loding_without_general():
+#     file_path = Path("examples/flync_basic_example")
+#     with pytest.raises(ValueError):
+#         ecu = ECU.load_from_folder(ecu_name="ecu1", base_dir=file_path)

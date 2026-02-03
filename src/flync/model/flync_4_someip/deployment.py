@@ -105,7 +105,6 @@ class SOMEIPServiceDeployment(FLYNCBaseModel):
     """
 
     deployment_type: Literal["someip"] = Field(default="someip")
-    type: Literal["provider"] | Literal["consumer"] = Field()
     service: Annotated[int, Field(gt=0, strict=True)] = Field(
         description="identifies the service"
     )
@@ -164,8 +163,7 @@ class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
         SOMEIPServiceDeployment ([type]): [description]
     """
 
-    type: Literal["consumer"] = "consumer"
-    deployment_type: Literal["someip"] = "someip"
+    deployment_type: Literal["someip_consumer"] = "someip_consumer"
     consumed_eventgroups: Optional[List[str]] = Field(default=None)
 
     # TODO validate consumed_eventgroups are actual valid eg
@@ -199,8 +197,7 @@ class SOMEIPServiceProviderDeployment(SOMEIPServiceDeployment):
         SOMEIPServiceDeployment ([type]): [description]
     """
 
-    type: Literal["provider"] = "provider"
-    deployment_type: Literal["someip"] = "someip"
+    deployment_type: Literal["someip_provider"] = "someip_provider"
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)

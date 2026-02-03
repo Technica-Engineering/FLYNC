@@ -1,8 +1,8 @@
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
-from pydantic import Field, PrivateAttr
+from pydantic import Field, PrivateAttr, model_validator
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
@@ -13,9 +13,6 @@ from flync.core.annotations.external import (
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
-
-if TYPE_CHECKING:
-    from flync.model.flync_model import FLYNCModel
 
 
 class ExternalConnection(FLYNCBaseModel):
@@ -68,11 +65,8 @@ class ExternalConnection(FLYNCBaseModel):
     def ecu2_port(self) -> ECUPort:
         return self._ecu2_port
 
-    _system_topology: "SystemTopology" = PrivateAttr(default=None)
-
-    def validate(
-        self, flync_model: "FLYNCModel", system_topology: "SystemTopology"
-    ):
+    @model_validator(mode="after")
+    def validate_external_connection(self):
         """
         Verify that the two ECU ports connected by this object are compatible.
 
@@ -82,13 +76,24 @@ class ExternalConnection(FLYNCBaseModel):
                     between the two ports, or if the port roles are not
                     complementary.
         """
-        self._system_topology = system_topology
-        self._ecu1_port = flync_model.get_all_ecu_ports_by_name()[
-            self.ecu1_port_name
-        ]
-        self._ecu2_port = flync_model.get_all_ecu_ports_by_name()[
-            self.ecu2_port_name
-        ]
+        if self.ecu1_port_name not in ECUPort.INSTANCES.keys():
+            raise ValueError(
+                f"ECU port name {self.ecu1_port_name} in connection"
+                f" {self.id} does not exist"
+            )
+        self._ecu1_port = ECUPort.INSTANCES[self.ecu1_port_name]
+
+        if self.ecu2_port_name not in ECUPort.INSTANCES.keys():
+            raise ValueError(
+                f"ECU port name {self.ecu2_port_name} in connection"
+                f" {self.id} does not exist"
+            )
+        self._ecu2_port = ECUPort.INSTANCES[self.ecu2_port_name]
+
+        # Add connected component to each other
+        self.ecu1_port._connected_components.append(self.ecu2_port)
+        self.ecu2_port._connected_components.append(self.ecu1_port)
+
         mdi_ecu1_port = self.ecu1_port.mdi_config
         mdi_ecu2_port = self.ecu2_port.mdi_config
 
@@ -186,15 +191,6 @@ class SystemTopology(FLYNCBaseModel):
     """
 
     connections: List[ExternalConnection] = Field()
-    _flync_model: "FLYNCModel" = PrivateAttr(default=None)
-
-    @property
-    def flync_model(self) -> "FLYNCModel":
-        return self._flync_model
-
-    def validate(self, flync_model: "FLYNCModel"):
-        self._flync_model = flync_model
-        [c.validate(flync_model, self) for c in self.connections]
 
     @classmethod
     def load_from_folder(cls, topology_path) -> "SystemTopology":

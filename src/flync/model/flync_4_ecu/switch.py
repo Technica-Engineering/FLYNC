@@ -77,16 +77,21 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
 
     Private Attributes
     ------------------
-    _type : Literal["switch_port"]
+    _type :
+        The type of the object generated. Set to controller_interface.
 
-    _mdi_config : :class:`~flync.model.flync_4_ecu.phy.BASET1` or \
-    :class:`~flync.model.flync_4_ecu.phy.BASET1S` or \
-    :class:`~flync.model.flync_4_ecu.phy.BASET`
+    _mdi_config : :class:`~flync.model.flync_4_ecu.phy.BaseT1` or \
+    :class:`~flync.model.flync_4_ecu.phy.BaseT1S` or \
+    :class:`~flync.model.flync_4_ecu.phy.BaseT`
+
+    _connected_component:
+        The switch port, controller interface or ecu port connected
+        to the switch port. This attribute
+        is managed internally and is not part of the public API.
 
     """
 
-    _INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = PrivateAttr(default={})
-    _type: Literal["switch_port"] = PrivateAttr()
+    INSTANCES: ClassVar[Dict[str, "SwitchPort"]] = {}
     name: str = Field()
     silicon_port_no: int = Field(ge=0)
     default_vlan_id: int = Field(..., ge=0, le=4095)
@@ -97,16 +102,25 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
     macsec_config: Optional[MACsecConfig] = Field(default=None)
-    _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr()
+    _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr(default=None)
+    _connected_component = PrivateAttr(default=None)
+    _type: Literal["switch_port"] = PrivateAttr(default="switch_port")
 
-    def get_mdi_config(self):
+    def model_post_init(self, __context):
+        self.__class__.INSTANCES[self.name] = self
+        return super().model_post_init(__context)
+
+    @property
+    def mdi_config(self):
         return self._mdi_config
 
-    def get_type(self):
+    @property
+    def type(self):
         return self._type
 
-    def copy_mdi_config_to_switch(self, mdi_config):
-        self._mdi_config = mdi_config
+    @property
+    def connected_component(self):
+        return self._connected_component
 
     @model_validator(mode="after")
     def validate_traffic_classes(self):
@@ -117,58 +131,31 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
             )
         return self
 
-    def model_post_init(self, __context):
-        self.__class__._INSTANCES[self.name] = self
-        self._type = "switch_port"
-        return super().model_post_init(__context)
-
-    def get_connected_components(self, flync):
+    def copy_mdi_config_to_switch(self, mdi_config):
         """
-        Return the component connected  to the controller interface.
+        Helper function. COpies the MDI config from ECU port to switch port
         """
-        comp = None
-        for ecu in flync.ecus:
-            for connection in ecu.topology.connections:
-                if (
-                    connection.root.type
-                    == "switch_port_to_controller_interface"
-                    and connection.root.switch_port_name == self.name
-                ):
-                    comp = connection.root._iface
-                elif (
-                    connection.root.type == "switch_to_switch_same_ecu"
-                    and connection.root.switch2_port_name == self.name
-                ):
-                    comp = connection.root.switch_port
-                elif (
-                    connection.root.type == "switch_to_switch_same_ecu"
-                    and connection.root.switch_port_name == self.name
-                ):
-                    comp = connection.root._switch2_port
+        self._mdi_config = mdi_config
 
-                elif (
-                    connection.root.type == "ecu_port_to_switch_port"
-                    and connection.root.switch_port_name == self.name
-                ):
-                    comp = connection.root._ecu_port
-                else:
-                    continue
-        return comp
+    def get_switch(self):
+        """
+        Helper function. Returns the switch that the port is a part of
+        """
 
-    def get_switch(self, flync):
+        for switch in Switch.INSTANCES:
+            for port in switch.ports:
+                if port.name == self.name:
+                    return switch
+        raise ValueError(
+            "Fatal Error: The switch port is not a part of any switch"
+        )
 
-        for ecu in flync.ecus:
-            for switch in ecu.switches:
-                for port in switch.ports:
-                    if port.name == self.name:
-                        return switch
-
-        # TODO check if this is correct
-        return None
-
-    def get_multicast_connected_ports(self, address, switch):
-
-        for vlan in switch.vlans:
+    def get_multicast_connected_ports(self, address):
+        """
+        Helper function. Returns the switch ports that are part of
+        the multicast address as thaat port
+        """
+        for vlan in self.get_switch().vlans:
             for addr in vlan.multicast:
                 if addr.address == address:
                     if self.name in addr.ports:
@@ -362,6 +349,17 @@ class TCAMRule(FLYNCBaseModel):
 
     @model_validator(mode="after")
     def validate_exclusive_drop_force_mirror(self):
+        """Validate that a TCAM rule does **not** use more than one of the
+        mutually‑exclusive actions *drop*, *force_egress* or *mirror* on the
+        same port.
+
+        Args:
+            self (TCAMRule): The model instance being validated.
+
+        Raises:
+            ValueError: If a port appears in more than one of the actions
+                ``drop``, ``force_egress`` or ``mirror these actions per port.
+        """
         all_ports = []
         for action in self.action:
             if action.type in ["drop", "force_egress", "mirror"]:
@@ -376,6 +374,17 @@ class TCAMRule(FLYNCBaseModel):
 
     @model_validator(mode="after")
     def validate_exclusive_vlan_action(self):
+        """Validate that a TCAM rule does **not** mix the VLAN actions
+        *remove_vlan* and *vlan_overwrite* on the same port.
+
+        Args:
+            self (TCAMRule): The model instance being validated.
+
+        Raises:
+            ValueError
+                ``vlan_overwrite`` actions.  Only one of these actions may be
+                applied to a given port.
+        """
         all_ports = []
         for action in self.action:
             if action.type in ["remove_vlan", "vlan_overwrite"]:
@@ -421,6 +430,7 @@ class Switch(FLYNCBaseModel, UniqueName):
 
     """
 
+    INSTANCES: ClassVar[List["Switch"]] = []
     name: str = Field()
     tcam_rules: Optional[List[TCAMRule]] = Field(default=[])
     ports: List[SwitchPort] = Field()
@@ -428,8 +438,19 @@ class Switch(FLYNCBaseModel, UniqueName):
     host_controller: Optional[ControllerInterface] = Field(default=None)
     meta: EmbeddedMetadata = Field()
 
+    def model_post_init(self, __context):
+        self.INSTANCES.append(self)
+        return super().model_post_init(__context)
+
     @model_validator(mode="after")
     def validate_unique_port_number(self):
+        """
+        Validate if the silicon port numbers for all the
+        different switch ports are unique
+
+        Raises:
+            Validation error if a silicon port number is repeated
+        """
         silicon_port_numbers = []
         for port in self.ports:
             silicon_port_numbers.append(port.silicon_port_no)
@@ -499,6 +520,13 @@ class Switch(FLYNCBaseModel, UniqueName):
 
     @model_validator(mode="after")
     def validate_ports_in_tcam_exist(self):
+        """Validate that every port referenced in TCAM rules exists on the
+        switch.
+
+        Raises:
+            ValueError: If a port listed in a TCAM rule (match_ports or
+                action.ports) is not present in the switch's port list.
+        """
         if not self.tcam_rules:
             return self
         switch_port_names = [port.name for port in self.ports]
@@ -517,23 +545,28 @@ class Switch(FLYNCBaseModel, UniqueName):
 
     @model_validator(mode="after")
     def validate_tcam_ids_unique(self):
+        """Validate that each TCAM rule has a unique identifier.
+
+        Raises:
+            ValueError: Duplicate ``id`` values found among the TCAM rules.
+        """
         ids = [tcam.id for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(ids, "tcam_rules (id)")
         return self
 
     @model_validator(mode="after")
     def validate_tcam_name_unique(self):
+        """Validate that each TCAM rule has a unique name.
+
+        Raises:
+            ValueError: Duplicate ``name`` values found among the TCAM rules.
+        """
         names = [tcam.name for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(
             names, "tcam_rules (name)"
         )
 
         return self
-
-    def get_port_by_name(self, name):
-        for port in self.ports:
-            if port.name == name:
-                return port
 
     @classmethod
     def load_from_folder(cls, switch_file_path) -> List["Switch"]:

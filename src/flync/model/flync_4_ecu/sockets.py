@@ -6,9 +6,8 @@ from pydantic import (
     StrictBool,
     ValidationError,
     model_validator,
-    parse_obj_as,
-    validator,
     field_validator,
+    RootModel,
 )
 
 import flync.core.utils.base_utils as utils
@@ -44,6 +43,14 @@ class IPv4AddressEndpoint(IPv4AddressEntry):
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
+        """
+        Validate that every socket is bound to the same IPv4
+        address as the one defined in the class.
+
+        Raises:
+            ValueError: If any socket's ``endpoint_address``
+            differs from ``self.address``.
+        """
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
                 raise ValueError(
@@ -70,12 +77,59 @@ class IPv6AddressEndpoint(IPv6AddressEntry):
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
+        """
+        Validate that every socket is bound to the same IPv6
+        address as the one defined in the class.
+
+        Raises:
+            ValueError: If any socket's ``endpoint_address``
+            differs from ``self.address``.
+        """
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
                 raise ValueError(
                     "Sockets can be tied to the same endpoint IPv6 address"
                 )
         return self
+
+
+class DeploymentUnion(RootModel):
+    """
+    Union type representing a deployment configuration for a socket.
+    This model wraps a union of different deployment models and uses the
+    ``deployment_type`` field as a discriminator to determine which specific
+    deployment model is present.
+
+    Possible types
+    --------------
+    :class:\
+    `~flync.model.flync_4_someip.deployment.SOMEIPServiceConsumerDeployment` \
+    or \
+    :class:\
+    `~flync.model.flync_4_someip.deployment.SOMEIPServiceProviderDeployment` \
+    :class:\
+    `~flync.model.flync_4_someip.deployment.SOMEIPSDDeployment` \
+    or \
+    :class:`~flync.model.flync_4_vsm.vsm.VSMConfig` or \
+    :class:`~flync.model.flync_4_vsm.vsm.PowerDistributor` or \
+    :class:`~flync.model.flync_4_vsm.vsm.VSMMaster` or \
+    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
+    NPDUContainerTransmitterDeployment` \
+    or \
+    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
+    NPDUContainerReceiverDeployment`
+    """
+
+    root: (
+        SOMEIPServiceConsumerDeployment
+        | SOMEIPSDDeployment
+        | SOMEIPServiceProviderDeployment
+        | VSMConfig
+        | PowerDistributor
+        | VSMMaster
+        | NPDUContainerReceiverDeployment
+        | NPDUContainerTransmitterDeployment
+    ) = Field(discriminator="deployment_type")
 
 
 class Socket(FLYNCBaseModel):
@@ -94,97 +148,55 @@ class Socket(FLYNCBaseModel):
     port_no : int
         The port number the socket uses for communication.
 
-    deployments : list of \
-    :class:\
-    `~flync.model.flync_4_someip.deployment.SOMEIPServiceConsumerDeployment` \
-    or \
-    :class:\
-    `~flync.model.flync_4_someip.deployment.SOMEIPServiceProviderDeployment` \
-    or \
-    :class:`~flync.model.flync_4_vsm.vsm.VSMConfig` or \
-    :class:`~flync.model.flync_4_vsm.vsm.PowerDistributor` or \
-    :class:`~flync.model.flync_4_vsm.vsm.VSMMaster` or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPDUContainerReceiverDeployment` \
-    or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPDUContainerTransmitterDeployment`
-        A list of deployment specifications associated with this socket.
+    deployments : list of deployment in the socket.
+
     """
 
     endpoint_address: str = Field()
     # Find a way to deal with socket address as None : ExternalDiagnostic
     name: str = Field()
     port_no: int = Field()
-    deployments: Optional[
-        List[
-            Union[
-                SOMEIPSDDeployment,
-                SOMEIPServiceConsumerDeployment,
-                SOMEIPServiceProviderDeployment,
-                VSMConfig,
-                PowerDistributor,
-                VSMMaster,
-                NPDUContainerReceiverDeployment,
-                NPDUContainerTransmitterDeployment,
-            ]
-        ]
-    ] = Field(default=[])
+    deployments: Optional[List[DeploymentUnion]] = Field(default=[])
 
-    # ------------------------------------------------------------------
-    # Validation that removes bad deployments
-    # ------------------------------------------------------------------
-    @validator("deployments", pre=True, each_item=False)
-    def _filter_invalid_deployments(
-        cls, raw_list: Any, values: dict, **kwargs
-    ) -> List[Any]:
+    @field_validator("deployments", mode="before")
+    def drop_invalid_deployment(cls, deployment):
         """
-        *raw_list* is the list that comes straight from the input data.
-        We try to coerce each element into the Union of allowed
-        deployment models.  Elements that raise a ValidationError are
-        dropped, and a debug‑level log entry is emitted.
+        Drop invalid deployments from the list of deployments.
         """
-        socket_name: str = values.get("name", "<unknown>")
         logger = logging.getLogger(cls.__name__).getChild(
             "filter_invalid_deployments"
         )
-        if raw_list is None:
-            return []
-
-        # The Union we want to try against – keep it in a variable for reuse.
-        allowed_deployments = (
-            SOMEIPSDDeployment
-            | SOMEIPServiceConsumerDeployment
-            | SOMEIPServiceProviderDeployment
-            | VSMConfig
-            | PowerDistributor
-            | VSMMaster
-            | NPDUContainerReceiverDeployment
-            | NPDUContainerTransmitterDeployment
-        )
-
-        filtered: List[Any] = []
-        for idx, item in enumerate(raw_list):
+        valid_deployment = []
+        idx = 0
+        for dep in deployment:
             try:
-                # ``parse_obj_as`` attempts the Union conversion.
-                parsed = parse_obj_as(allowed_deployments, item)
-                filtered.append(parsed)
+                DeploymentUnion.model_validate(dep)
+                valid_deployment.append(dep)
             except ValidationError as e:
                 logger.warning(
                     f"{color.ORANGE.value} Warning: "
                     f"Validation error in deployment {idx} of socket "
-                    f"{socket_name}. "
                     f"Skipping to the next deployment - {e}"
                     f"{color.RESET.value}"
                 )
-        return filtered
+            idx = idx + 1
+        return valid_deployment
 
     @classmethod
     def add_sockets_to_ip(cls, sockets):
+        """
+        Associate the given socket definitions with the match
+        ing ECU IP objects.
 
+        Raises:
+            ValueError: If a socket’s endpoint address does not belong to any
+                virtual interface in the ECU, or if the address is found on a
+                virtual interface whose VLAN name differs
+                from the one supplied.
+        """
         from flync.model.flync_4_ecu.controller import Controller
 
-        controllers = Controller._INSTANCES
+        controllers = Controller.INSTANCES
         for vlans in sockets:
             for socket in vlans["sockets"]:
                 exists_ok = False
@@ -219,7 +231,6 @@ class Socket(FLYNCBaseModel):
     @classmethod
     def load_from_folder(cls, socket_files_path) -> List["Socket"]:
 
-        # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         sockets = []
         for file in socket_files_path:
             socket = utils.read_yaml(file)
@@ -346,12 +357,21 @@ class SocketTCP(Socket):
 
     @model_validator(mode="after")
     def check_multicast_endpoint(self):
+        """
+        Ensure that a socket of type *someip* does not
+        specify a multicast endpoint.
+
+        Raises:
+            ValueError: If a deployment of type ``someip``
+            has ``find_service_multicast``set (TCP sockets
+            cannot use multicast endpoints).
+        """
         for deployment in self.deployments:
 
             if (
-                deployment.deployment_type == "someip"
-                and deployment.find_service_multicast is not None
-            ):
+                deployment.root.deployment_type == "someip_consumer"
+                or deployment.root.deployment_type == "someip_provider"
+            ) and deployment.root.find_service_multicast is not None:
                 raise ValueError(
                     f"TCP Socket cannot have a multicast endpoint. "
                     f"Socket {self.name} "
@@ -361,7 +381,15 @@ class SocketTCP(Socket):
     @field_validator("tcp_profile", mode="after")
     @classmethod
     def _lookup_tcp_profile_from_id(cls, value):
+        """
+        Resolve the integer ``tcp_profile`` identifier to a
+        registered ``TcpOption`` instance.
 
+        Raises:
+            AssertionError: If the supplied ``value`` does not
+            correspond to any existing``TcpOption`` (i.e., the
+            profile cannot be found in ``TcpOption.INSTANCES``).
+        """
         tcp_profile_no = value
 
         tcp = TCPOption.INSTANCES.get((tcp_profile_no))

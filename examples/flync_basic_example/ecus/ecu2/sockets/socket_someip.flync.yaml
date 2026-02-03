@@ -15,8 +15,7 @@ sockets:
     port_no: 30501
     protocol: udp
     deployments:
-      - deployment_type: someip
-        type: consumer
+      - deployment_type: someip_consumer
         service: 0x101
         instance_id: 1
         major_version: 1

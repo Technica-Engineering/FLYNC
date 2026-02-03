@@ -227,3 +227,14 @@ def get_duplicates_in_list(input: list) -> list:
             seen.add(value)
 
     return list(dupes)
+
+
+def check_obj_in_list(obj, list):
+    """
+    Helper function: To check if the object is in the
+    list or not
+    """
+    for c in list:
+        if c.name == obj.name:
+            return True
+    return False

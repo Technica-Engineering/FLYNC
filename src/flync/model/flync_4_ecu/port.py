@@ -12,8 +12,6 @@ from pydantic import PrivateAttr, Field, model_validator
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import ECU
 
-import os
-
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -51,11 +49,21 @@ class ECUPort(FLYNCBaseModel, UniqueName):
     :class:`~flync.model.flync_4_ecu.phy.SGMII` or \
     :class:`~flync.model.flync_4_ecu.phy.RGMII`, optional
         Media-independent interface configuration, such as MII or RMII.
+
+    Private Attributes
+    ------------------
+    _ecu :
+        The ECU of which the ECU Port is a part of.
+    _connected_component:
+        The switch port, controller interface or ecu port connected
+        to the controller interface. This attribute
+        is managed internally and is not part of the public API.
+    _type:
+        The type of the object generated. Set to ecu_port.
+
     """
 
-    _INSTANCES: ClassVar[Dict[str, "ECUPort"]] = PrivateAttr(default={})
-    _FOLDER_NAME: ClassVar[str] = "Ports"
-    _type: Literal["ecu_port"] = PrivateAttr()
+    INSTANCES: ClassVar[Dict[str, "ECUPort"]] = {}
     name: str = Field()
     mdi_config: BASET1 | BASET1S | BASET = Field(
         default_factory=BASET1,
@@ -66,29 +74,30 @@ class ECUPort(FLYNCBaseModel, UniqueName):
         default=None, discriminator="type"
     )
     _ecu: "ECU" = PrivateAttr(default=None)
-
-    def get_type(self):
-        return self._type
+    _connected_components: List = PrivateAttr(default_factory=list)
+    _type: Literal["ecu_port"] = PrivateAttr(default="ecu_port")
 
     @property
     def ecu(self) -> "ECU":
         return self._ecu
 
-    def model_post_init(self, __context):
-        ECUPort._INSTANCES[self.name] = self
-        self._type = "ecu_port"
-        return super().model_post_init(__context)
+    @property
+    def type(self):
+        return self._type
 
-    @classmethod
-    def parse_folder(cls, root):
-        os.path.join(root, cls._FOLDER_NAME)
+    @property
+    def connected_components(self):
+        return self._connected_components
+
+    def model_post_init(self, __context):
+        ECUPort.INSTANCES[self.name] = self
+        return super().model_post_init(__context)
 
     @model_validator(mode="after")
     def verify_mdi_and_mii_config_have_same_speed(self):
         """
         Ensure that, when both MII and MDI configurations
         are present, their ``speed`` fields match.
-
         """
 
         if (
@@ -103,45 +112,18 @@ class ECUPort(FLYNCBaseModel, UniqueName):
 
     def get_internal_connected_component(self, ecus):
         """
-        Return the component connected  to the controller interface.
+        Return the component inside the ECU
+        connected  to the ECU Port.
         """
-        comp = None
-        for ecu in ecus:
-            for connection in ecu.topology.connections:
-                if (
-                    connection.root.type == "ecu_port_to_controller_interface"
-                    and connection.root.ecu_port_name == self.name
-                ):
-                    comp = connection.root._iface
-                elif (
-                    connection.root.type == "ecu_port_to_switch_port"
-                    and connection.root.ecu_port_name == self.name
-                ):
-                    comp = connection.root._switch_port
-                else:
-                    continue
-        return comp
-
-    def get_connected_components(self, flync):
-        """
-        Return the component connected  to the controller interface.
-        """
-        comp_list = []
-        comp_list.append(self.get_internal_connected_component(flync.ecus))
-        for connection in flync.topology.system_topology.connections:
-            if connection.ecu1_port_name == self.name:
-                comp_list.append(connection._ecu2_port)
-            elif connection.ecu2_port_name == self.name:
-                comp_list.append(connection._ecu1_port)
-        return comp_list
+        return next(
+            (c for c in self._connected_components if c.type != "ecu_port"),
+            None,
+        )
 
     @classmethod
     def load_from_folder(cls, ecu_ports_path) -> List["ECUPort"]:
 
-        # logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-
         yaml_files = utils.get_yaml_paths(ecu_ports_path)
-        # FIXME this should be a validation rule
         if len(yaml_files) > 1:
             raise ValueError("Multiple ECU port files found ")
 

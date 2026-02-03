@@ -19,9 +19,6 @@ class NPDUContainerTransmitterDeployment(FLYNCBaseModel):
     deployment_type : Literal["npdu_ethernet"]
         Literal identifier specifying an Ethernet N-PDU deployment.
 
-    type : Literal["transmitter"]
-        Specifies that this deployment instance is used for transmission.
-
     rx_address : :class:`~flync.core.datatypes.IPv4Address` or \
     :class:`~flync.core.datatypes.IPv6Address`
         Destination IP address to which the N-PDU container is transmitted.
@@ -35,8 +32,9 @@ class NPDUContainerTransmitterDeployment(FLYNCBaseModel):
         PDU being transmitted.
     """
 
-    deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
-    type: Literal["transmitter"] = "transmitter"
+    deployment_type: Literal["npdu_ethernet_transmitter"] = Field(
+        default="npdu_ethernet_transmitter"
+    )
     rx_address: IPv4Address | IPv6Address = Field()
     rx_port: int = Field()
     container_id: int = Field()
@@ -57,9 +55,6 @@ class NPDUContainerReceiverDeployment(FLYNCBaseModel):
     deployment_type : Literal["npdu_ethernet"]
         Literal identifier specifying an Ethernet N-PDU deployment.
 
-    type : Literal["receiver"]
-        Specifies that this deployment instance is used for reception.
-
     tx_address : :class:`~flync.core.datatypes.IPv4Address` or \
         :class:`~flync.core.datatypes.IPv6Address`
         Source IP address from which the N-PDU container is received.
@@ -72,8 +67,9 @@ class NPDUContainerReceiverDeployment(FLYNCBaseModel):
         received.
     """
 
-    deployment_type: Literal["npdu_ethernet"] = Field(default="npdu_ethernet")
-    type: Literal["receiver"] = "receiver"
+    deployment_type: Literal["npdu_ethernet_receiver"] = Field(
+        default="npdu_ethernet_receiver"
+    )
     tx_address: IPv4Address | IPv6Address = Field()
     tx_port: int = Field()
     container_id: int = Field()

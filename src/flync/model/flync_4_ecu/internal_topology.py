@@ -70,6 +70,10 @@ class ECUPortToXConnection(InternalConnection):
     ecu_port_name: str = Field(alias="ecu_port")
     _ecu_port: "ECUPort" = PrivateAttr(default=None)
 
+    @property
+    def ecu_port(self) -> "ECUPort":
+        return self._ecu_port
+
     @model_validator(mode="after")
     def validate_ecu_port_exists(self):
         """Check if the ECU port referenced by the connection exists.
@@ -77,17 +81,13 @@ class ECUPortToXConnection(InternalConnection):
         Raises:
             ValueError: No matching ECU port found for the connection.
         """
-        if self.ecu_port_name not in ECUPort._INSTANCES.keys():
+        if self.ecu_port_name not in ECUPort.INSTANCES.keys():
             raise ValueError(
                 f"ECU port name {self.ecu_port_name} in connection"
                 f" {self.id} does not exist"
             )
-        self._ecu_port = ECUPort._INSTANCES[self.ecu_port_name]
+        self._ecu_port = ECUPort.INSTANCES[self.ecu_port_name]
         return self
-
-    @property
-    def ecu_port(self) -> "ECUPort":
-        return self._ecu_port
 
 
 class SwitchPortToXConnection(InternalConnection):
@@ -109,6 +109,10 @@ class SwitchPortToXConnection(InternalConnection):
     switch_port_name: str = Field(alias="switch_port")
     _switch_port: "SwitchPort" = PrivateAttr()
 
+    @property
+    def switch_port(self) -> "SwitchPort":
+        return self._switch_port
+
     @model_validator(mode="after")
     def validate_switch_port_exists(self):
         """Check if the switch port referenced by the connection exists.
@@ -116,17 +120,13 @@ class SwitchPortToXConnection(InternalConnection):
         Raises:
             ValueError: No matching switch port found for the connection.
         """
-        if self.switch_port_name not in SwitchPort._INSTANCES.keys():
+        if self.switch_port_name not in SwitchPort.INSTANCES.keys():
             raise ValueError(
                 f"Switch port name {self.switch_port_name} in connection "
                 f" {self.id} does not exist"
             )
-        self._switch_port = SwitchPort._INSTANCES[self.switch_port_name]
+        self._switch_port = SwitchPort.INSTANCES[self.switch_port_name]
         return self
-
-    @property
-    def switch_port(self) -> "SwitchPort":
-        return self._switch_port
 
 
 class ECUPortToSwitchPort(ECUPortToXConnection):
@@ -154,6 +154,10 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
 
     _switch_port: "SwitchPort" = PrivateAttr(default=None)
 
+    @property
+    def switch_port(self) -> "SwitchPort":
+        return self._switch_port
+
     @model_validator(mode="after")
     def validate_connection_compatibility(self):
         """
@@ -165,12 +169,16 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
         this connection or  the optional MII configuration is invalid.
 
         """
-        if self.switch_port_name not in SwitchPort._INSTANCES.keys():
+        if self.switch_port_name not in SwitchPort.INSTANCES.keys():
             raise ValueError(
                 f"Switch port name {self.switch_port_name} in connection "
                 f"{self.id} does not exist"
             )
-        self._switch_port = SwitchPort._INSTANCES[self.switch_port_name]
+        self._switch_port = SwitchPort.INSTANCES[self.switch_port_name]
+        # Add connected component to each other
+        self.ecu_port._connected_components.append(self.switch_port)
+        self.switch_port._connected_component = self.ecu_port
+
         common_validators.validate_optional_mii_config_compatibility(
             self.ecu_port, self.switch_port, self.id
         )
@@ -187,10 +195,6 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
         # ECU Port.
         self.switch_port.copy_mdi_config_to_switch(self.ecu_port.mdi_config)
         return self
-
-    @property
-    def switch_port(self) -> "SwitchPort":
-        return self._switch_port
 
 
 class ECUPortToControllerInterface(ECUPortToXConnection):
@@ -220,6 +224,10 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
     _iface: "ControllerInterface" = PrivateAttr(default=None)
     iface_name: str = Field(alias="controller_interface")
 
+    @property
+    def iface(self) -> "ControllerInterface":
+        return self._iface
+
     @model_validator(mode="after")
     def validate_connection_compatibility(self):
         """
@@ -230,12 +238,16 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
             ValueError: The specified controller interface does not exist for
             this connection or the MII,HTB configuration is invalid.
         """
-        if self.iface_name not in ControllerInterface._INSTANCES.keys():
+        if self.iface_name not in ControllerInterface.INSTANCES.keys():
             raise ValueError(
                 f"Controller Interface name {self.iface_name} in connection"
                 f"{self.id} does not exist"
             )
-        self._iface = ControllerInterface._INSTANCES[self.iface_name]
+        self._iface = ControllerInterface.INSTANCES[self.iface_name]
+        # Add connected component to each other
+        self.ecu_port._connected_components.append(self.iface)
+        self.iface._connected_component = self.ecu_port
+
         common_validators.validate_optional_mii_config_compatibility(
             self.ecu_port, self.iface, self.id
         )
@@ -252,10 +264,6 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
                 f"are correct and compatible"
             )
         return self
-
-    @property
-    def iface(self) -> "ControllerInterface":
-        return self._iface
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection):
@@ -285,6 +293,10 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
     _iface: "ControllerInterface" = PrivateAttr(default=None)
     iface_name: str = Field(alias="controller_interface")
 
+    @property
+    def iface(self) -> "ControllerInterface":
+        return self._iface
+
     @model_validator(mode="after")
     def validate_connection_compatibility(self):
         """
@@ -297,12 +309,16 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
             exist for this connection  or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
-        if self.iface_name not in ControllerInterface._INSTANCES.keys():
+        if self.iface_name not in ControllerInterface.INSTANCES.keys():
             raise ValueError(
                 f"Controller Interface name {self.iface_name} in connection "
                 f"{self.id} does not exist"
             )
-        self._iface = ControllerInterface._INSTANCES[self.iface_name]
+        self._iface = ControllerInterface.INSTANCES[self.iface_name]
+        # Add connected component to each other
+        self.switch_port._connected_component = self.iface
+        self.iface._connected_component = self.switch_port
+
         common_validators.validate_compulsory_mii_config_compatibility(
             self.switch_port, self.iface, self.id
         )
@@ -333,10 +349,6 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         )
         return self
 
-    @property
-    def iface(self) -> "ControllerInterface":
-        return self._iface
-
 
 class SwitchPortToSwitchPort(SwitchPortToXConnection):
     """
@@ -364,6 +376,10 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
     _switch2_port: "SwitchPort" = PrivateAttr(default=None)
     switch2_port_name: str = Field(alias="switch2_port")
 
+    @property
+    def switch2_port(self) -> "SwitchPort":
+        return self._switch2_port
+
     @model_validator(mode="after")
     def validate_connection_compatibility(self):
         """
@@ -375,12 +391,17 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
             this connection or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
-        if self.switch2_port_name not in SwitchPort._INSTANCES.keys():
+        if self.switch2_port_name not in SwitchPort.INSTANCES.keys():
             raise ValueError(
                 f"Switch port name {self.switch2_port_name} in connection "
                 f"{self.id} does not exist"
             )
-        self._switch2_port = SwitchPort._INSTANCES[self.switch2_port_name]
+        self._switch2_port = SwitchPort.INSTANCES[self.switch2_port_name]
+
+        # Add connected component to each other
+        self.switch_port._connected_component = self.switch2_port
+        self.switch2_port._connected_component = self.switch_port
+
         common_validators.validate_compulsory_mii_config_compatibility(
             self.switch_port, self.switch2_port, self.id
         )
@@ -404,10 +425,6 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
             f"are correct and compatible"
         )
         return self
-
-    @property
-    def switch2_port(self) -> "SwitchPort":
-        return self._switch2_port
 
 
 class ControllerInterfaceToControllerInterface(InternalConnection):
@@ -450,6 +467,14 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
     iface2_name: str = Field(alias="controller_interface2")
     _iface2: "ControllerInterface" = PrivateAttr(default=None)
 
+    @property
+    def iface(self) -> "ControllerInterface":
+        return self._iface
+
+    @property
+    def iface2(self) -> "ControllerInterface":
+        return self._iface2
+
     @model_validator(mode="after")
     def validate_connection_compatibility(self):
         """
@@ -462,18 +487,23 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
             exist for this connection or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
-        if self.iface_name not in ControllerInterface._INSTANCES.keys():
+        if self.iface_name not in ControllerInterface.INSTANCES.keys():
             raise ValueError(
                 f"Controller Interface name {self.iface_name} in connection "
                 f"{self.id} does not exist"
             )
-        self._iface = ControllerInterface._INSTANCES[self.iface_name]
-        if self.iface2_name not in ControllerInterface._INSTANCES.keys():
+        self._iface = ControllerInterface.INSTANCES[self.iface_name]
+
+        # Add connected component to each other
+        self.iface._connected_component = self.iface2
+
+        if self.iface2_name not in ControllerInterface.INSTANCES.keys():
             raise ValueError(
                 f"Controller Interface name {self.iface2_name} in connection "
                 f"{self.id} does not exist"
             )
-        self._iface2 = ControllerInterface._INSTANCES[self.iface2_name]
+        self._iface2 = ControllerInterface.INSTANCES[self.iface2_name]
+        self.iface2._connected_component = self.iface
         common_validators.validate_compulsory_mii_config_compatibility(
             self.iface, self.iface2, self.id
         )
@@ -509,14 +539,6 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
             f"are correct and compatible"
         )
         return self
-
-    @property
-    def iface(self) -> "ControllerInterface":
-        return self._iface
-
-    @property
-    def iface2(self) -> "ControllerInterface":
-        return self._iface2
 
 
 class InternalConnectionUnion(RootModel):
@@ -565,15 +587,6 @@ class InternalTopology(FLYNCBaseModel):
     """
 
     connections: List[InternalConnectionUnion] = Field([])
-
-    # connections: List[ECUPortToSwitchPort
-    #     | ECUPortToControllerInterface
-    #     | SwitchPortToControllerInterface
-    #     | SwitchPortToSwitchPort
-    #     | ControllerInterfaceToControllerInterface] = Field()
-
-    def get_all_connections(self):
-        return self.connections
 
     @classmethod
     def load_from_folder(cls, int_topology_file_path):

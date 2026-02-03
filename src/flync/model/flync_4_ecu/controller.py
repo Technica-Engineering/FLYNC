@@ -113,17 +113,20 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
 
     Private Attributes
     ------------------
-    _vsm_master_config : list, optional
+    _vsm_master_config : list
         Internal Vehicle State Manager configuration. This attribute
         is managed internally and is not part of the public API.
+    _connected_component:
+        The switch port, controller interface or ecu port connected
+        to the controller interface. This attribute
+        is managed internally and is not part of the public API.
+    _type:
+        The type of the object generated. Set to controller_interface.
     """
 
-    _type: Literal["controller_interface"] = PrivateAttr()
-    _INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = PrivateAttr(
-        default={}
-    )
-    name: str
-    mac_address: MacAddress
+    INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = {}
+    name: str = Field()
+    mac_address: MacAddress = Field()
     mii_config: Optional[Union[MII, RMII, SGMII, RGMII, XFI]] = Field(
         default=None, discriminator="type"
     )
@@ -136,11 +139,26 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     htb: Optional[HTBInstance] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
-    _vsm_master_config: Optional[List] = PrivateAttr()
+    _vsm_master_config: List = PrivateAttr(default_factory=list)
+    _connected_component = PrivateAttr(default=None)
+    _type: Literal["controller_interface"] = PrivateAttr(
+        default="controller_interface"
+    )
+
+    @property
+    def type(self):
+        return self._type
+
+    @property
+    def connected_component(self):
+        return self._connected_component
+
+    @property
+    def vsm_master_config(self):
+        return self._vsm_master_config
 
     def model_post_init(self, __context):
-        self.__class__._INSTANCES[self.name] = self
-        self._type = "controller_interface"
+        self.__class__.INSTANCES[self.name] = self
         return super().model_post_init(__context)
 
     @field_validator("ingress_streams", mode="after")
@@ -190,7 +208,11 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
 
     @model_validator(mode="after")
     def validate_vlans(self):
+        """Validate the VLAN configuration of Controller Interface
 
+        Raises:
+            Validation error if the VLAN ID is repeated.
+        """
         all_vlans = [vi.vlanid for vi in self.virtual_interfaces]
         list_label = (
             f"VLAN IDs of virtual Controller Interface in"
@@ -201,6 +223,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
 
     def get_controller(self):
         """
+        Helper function
         Returns the controller that the interface is a part of
         """
 
@@ -212,50 +235,23 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
             "Fatal Error: " "The interface is not a part of any controller"
         )
 
-    def get_type(self):
-        return self._type
-
-    def get_connected_components(self, flync):
-        """
-        Return the component connected  to the controller interface.
-        """
-        comp = None
-        for ecu in flync.ecus:
-            for connection in ecu.topology.connections:
-                if (
-                    connection.root.type == "ecu_port_to_controller_interface"
-                    and connection.root.iface_name == self.name
-                ):
-                    comp = connection.root._ecu_port
-                elif (
-                    connection.root.type
-                    == "switch_port_to_controller_interface"
-                    and connection.root.iface_name == self.name
-                ):
-                    comp = connection.root.switch_port
-                elif (
-                    connection.root.type
-                    == "controller_interface_to_controller_interface"
-                    and connection.root.ecu_iface1_name == self.name
-                ):
-                    comp = connection.root._ecu_iface2
-                elif (
-                    connection.root.type
-                    == "controller_interface_to_controller_interface"
-                    and connection.root.ecu_iface2_name == self.name
-                ):
-                    comp = connection.root._ecu_iface1
-                else:
-                    continue
-        # TODO can an interface be there without being connected to anything?
-        return comp
-
     def get_other_interfaces(self):
+        """
+        Helper function. Returns all the controller interfaces
+        of the controller that the interface is a part of
 
-        for controller in Controller._INSTANCES:
+        """
+        for controller in Controller.INSTANCES:
             for interface in controller.interfaces:
                 if interface.name == self.name:
                     return controller.interfaces
+
+    def get_connected_components(self):
+        """
+        Return the component connected  to the controller interface.
+
+        """
+        return self._connected_component
 
 
 class Controller(FLYNCBaseModel, UniqueName):
@@ -283,13 +279,17 @@ class Controller(FLYNCBaseModel, UniqueName):
         Optional gateway entries, either CAN-to-Ethernet or
         Ethernet-to-CAN.
         Uses `type` as a discriminator for correct parsing.
+
+    Private Attributes
+    ------------------
+    _type:
+        The type of the object generated. Set to Controller.
     """
 
-    _INSTANCES: ClassVar[List["Controller"]] = []
+    INSTANCES: ClassVar[List["Controller"]] = []
     meta: EmbeddedMetadata = Field()
-    type: Literal["Controller"] = "Controller"
-    name: str
-    interfaces: List[ControllerInterface]
+    name: str = Field()
+    interfaces: List[ControllerInterface] = Field()
     gateway: Optional[
         List[
             Annotated[
@@ -298,12 +298,16 @@ class Controller(FLYNCBaseModel, UniqueName):
             ]
         ]
     ] = Field(default=None)
+    _type: Literal["controller"] = PrivateAttr(default="controller")
 
     def model_post_init(self, __context):
-        self._INSTANCES.append(self)
+        self.INSTANCES.append(self)
         return super().model_post_init(__context)
 
     def get_all_ips(self):
+        """Helper function.
+        Return all the IPs in the Controller
+        """
         all_ips = []
         for i in self.interfaces:
             for vi in i.virtual_interfaces:

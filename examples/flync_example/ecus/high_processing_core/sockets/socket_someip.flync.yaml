@@ -16,7 +16,6 @@ sockets:
     protocol: udp
     deployments:
       - deployment_type: someip
-        type: consumer
         service: 0x101
         instance_id: 1
         major_version: 1

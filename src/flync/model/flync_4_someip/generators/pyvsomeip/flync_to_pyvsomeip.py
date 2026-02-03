@@ -150,7 +150,7 @@ class FLYNCToPyVSOMEIPGenerator(BaseGenerator):
             for d in deployments
             if type(d) is SOMEIPServiceConsumerDeployment
         ]:
-            self.logger.debug(f"Deployment-Type: {depl.type}")
+            self.logger.debug(f"Deployment-Type: {depl.deployment_type}")
             self.logger.debug(
                 f"creating service-interface-definition for "
                 f"{depl.service.name}[0x{depl.service.id:02x}:"
@@ -218,7 +218,7 @@ class FLYNCToPyVSOMEIPGenerator(BaseGenerator):
             for d in deployments
             if type(d) is SOMEIPServiceProviderDeployment
         ]:
-            self.logger.debug(f"Deployment-Type: {depl.type}")
+            self.logger.debug(f"Deployment-Type: {depl.deployment_type}")
             self.logger.debug(
                 f"creating service-interface-definition for "
                 f"{depl.service.name}[0x{depl.service.id:02x}:"
