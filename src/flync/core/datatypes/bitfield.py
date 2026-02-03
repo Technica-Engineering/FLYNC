@@ -1,7 +1,9 @@
 """defines a SOME/IP BitField"""
 
-from typing import Optional, Literal, List
-from pydantic import Field, BaseModel
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, Field
+
 from .base import Datatype
 
 
@@ -55,7 +57,8 @@ class BitfieldEntry(BaseModel):
         "", description="Optional description of the field"
     )
     values: Optional[List[BitfieldEntryValue]] = Field(
-        "", description="Optional values defined for the entry"
+        default_factory=list,
+        description="Optional values defined for the entry",
     )
 
 

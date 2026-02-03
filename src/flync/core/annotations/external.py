@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import IntEnum, IntFlag
-from pathlib import Path
 
 
 class NamingStrategy(IntEnum):
@@ -31,7 +30,7 @@ class External(object):
     Indicates this field is loaded from a separate location.
     """
 
-    path: Path | str | None = None
+    path: str | None = None
     root: str | None = None
     output_structure: OutputStrategy = OutputStrategy.AUTO
     naming_strategy: NamingStrategy = NamingStrategy.AUTO

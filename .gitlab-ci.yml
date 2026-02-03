@@ -64,7 +64,7 @@ type_check:
   script:
     - poetry install --with static-analysis
     - mkdir type-check-reports
-    - poetry run mypy src --show-error-codes --pretty --install-types | tee type-check-reports/mypy-report.txt
+    - poetry run mypy src --show-error-codes --pretty --install-types --non-interactive | tee type-check-reports/mypy-report.txt
   artifacts:
     expire_in: 2 days
     paths:

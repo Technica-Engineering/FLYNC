@@ -74,10 +74,10 @@ class FLYNCWorkspace:
         self.dependencies: Dict[ObjectId, Set[ObjectId]] = {}
         self.reverse_deps: Dict[ObjectId, Set[ObjectId]] = {}
         # root information (if any)
-        self.flync_model: FLYNCModel = None
+        self.flync_model: Optional[FLYNCModel] = None
         if isinstance(workspace_path, str) and workspace_path:
             workspace_path = Path(workspace_path)
-        self.workspace_root: Path = workspace_path
+        self.workspace_root: Optional[Path] = workspace_path
         if (
             not isinstance(self.workspace_root, Path)
             or not self.workspace_root
@@ -94,9 +94,11 @@ class FLYNCWorkspace:
     def load_from_model(
         cls,
         flync_model: FLYNCBaseModel,
-        workspace_name: str = "generated_workspace",
+        workspace_name: str | None = "generated_workspace",
         file_path: Path | str = "",
     ) -> "FLYNCWorkspace":
+        if not workspace_name:
+            workspace_name = "generated_workspace"
         output = FLYNCWorkspace(name=workspace_name, workspace_path=file_path)
 
         # assign this to the workspace if it's the root object
@@ -118,7 +120,7 @@ class FLYNCWorkspace:
     # endregion
     # region ingestion
 
-    def open_document(self, uri: str, text: str):
+    def open_document(self, uri: Path | str, text: str):
         """Open a document, parse it, and add it to the workspace.
 
         Args:
@@ -163,6 +165,10 @@ class FLYNCWorkspace:
             # everything in the object was external,
             # no need to create a document
             return
+        if not self.workspace_root:
+            raise ValueError(
+                "Unable to save contents in a workspace, the workspace root is not defined."  # noqa
+            )
         uri = self.workspace_root / file_path.with_suffix(
             self.configuration.flync_file_extension
         )
@@ -249,7 +255,7 @@ class FLYNCWorkspace:
             base_type = get_origin(list_element_type)
             base_type_args = get_args(list_element_type)
             for sub_item_path in item_dir.iterdir():
-                item_info = {}
+                item_info: dict = {}
                 if base_type is Union:
                     self.__handle_generic_types_union(
                         base_type_args,
@@ -333,7 +339,7 @@ class FLYNCWorkspace:
     def __handle_generic_types(
         self,
         attribute_type: type,
-        base_type: type,
+        base_type: type | None,
         base_type_args: tuple,
         external: External,
         path: Path,
@@ -398,14 +404,16 @@ class FLYNCWorkspace:
         )
 
     def __load_from_path(
-        self, path: Path | str, current_type: type[FLYNCBaseModel] = None
+        self,
+        path: Path | str,
+        current_type: Optional[type[FLYNCBaseModel]] = None,
     ) -> FLYNCBaseModel:
         # if no type is passed, then this is the starting point
         if current_type is None:
             current_type = FLYNCModel
         if isinstance(path, str):
             path = Path(path)
-        module_load_info = {}
+        module_load_info: dict = {}
         # start by loading each field
         for field_name, field_info in current_type.model_fields.items():
             external: External | None = get_metadata(
@@ -414,11 +422,18 @@ class FLYNCWorkspace:
             if external is not None:
                 # field will need to be added to to a new separate document
                 attribute_type = field_info.annotation
-                base_type = get_origin(attribute_type)
+                if attribute_type is None:
+                    raise ValueError(
+                        "Attribute {} has an invalid type.", field_name
+                    )
+                base_type: type | None = get_origin(attribute_type)
                 base_type_args = get_args(attribute_type)
                 external_path = (
                     external.path
-                    if external.naming_strategy == NamingStrategy.FIXED_PATH
+                    if (
+                        (external.naming_strategy == NamingStrategy.FIXED_PATH)
+                        and (external.path is not None)
+                    )
                     else field_name
                 )
                 if OutputStrategy.SINGLE_FILE in external.output_structure:
@@ -536,7 +551,7 @@ class FLYNCWorkspace:
 
         self._diagnostics.extend(diags)
 
-    def _remove_objects_from_uri(self, uri: str):
+    def _remove_objects_from_uri(self, uri: Path | str):
         """Remove all objects, sources and dependencies that belong to the
         given URI.
 
@@ -613,7 +628,7 @@ class FLYNCWorkspace:
         return self.sources[id]
 
     def objects_at(
-        self, uri: str, line: int, character: int
+        self, uri: Path | str, line: int, character: int
     ) -> list[ObjectId]:
         """Return the list of ObjectIds located at the specified position in a
         document.
@@ -649,7 +664,7 @@ class FLYNCWorkspace:
 
     # region diagnostics
 
-    def diagnostics(self, uri: str | None = None) -> list[Diagnostic]:
+    def diagnostics(self, uri: Path | str | None = None) -> list[Diagnostic]:
         """Return diagnostics for a specific URI or all diagnostics if no URI
         is provided.
 

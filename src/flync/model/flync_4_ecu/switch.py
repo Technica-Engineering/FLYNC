@@ -102,7 +102,7 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
     macsec_config: Optional[MACsecConfig] = Field(default=None)
-    _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr(default=None)
+    _mdi_config: BASET1 | BASET1S | BASET | None = PrivateAttr(default=None)
     _connected_component = PrivateAttr(default=None)
     _type: Literal["switch_port"] = PrivateAttr(default="switch_port")
 

@@ -21,8 +21,6 @@ from ._templates.generate_template import (
     someip_template,
     someip_deployment_template,
 )
-from flync.core.utils.flync_config_loader import load_flync_config
-from flync.core.utils.model_registry import MODEL_REGISTRY, UNIQUE_REGISTRY
 
 app = typer.Typer(
     help="FLYNC CLI tool for generation of configuration templates and "
@@ -85,12 +83,6 @@ def validate(
         flync_parser.load_flync_metadata(path)
     elif level == ValidationLevel.GENERAL:
         flync_parser.load_general_config(path)
-    else:
-        try:
-            load_flync_config(path)
-        except Exception as e:
-            rprint(f"[red]{e}[/red]")
-            raise typer.Exit(code=1)
 
 
 @app.command(
@@ -377,7 +369,7 @@ def generate_system_uml(
         if ports_dir.is_dir():
             for ports_file in ports_dir.glob("*.yaml"):
                 try:
-                    data = utils.load_yaml(ports_file)
+                    data = utils.read_yaml(ports_file)
                     ports = data.get("ports", [])
                     for port in ports:
                         port_name = port.get(
@@ -398,7 +390,7 @@ def generate_system_uml(
             for controller_file in controllers_dir.glob("*.yaml"):
                 controller_name = controller_file.stem
                 try:
-                    data = utils.load_yaml(controller_file)
+                    data = utils.read_yaml(controller_file)
                     interfaces = data.get("interfaces", [])
                     iface_dict = {}
                     include_controller = False
@@ -496,7 +488,7 @@ def generate_system_uml(
             for switch_file in switches_dir.glob("*.yaml"):
                 switch_name = switch_file.stem
                 try:
-                    data = utils.load_yaml(switch_file)
+                    data = utils.read_yaml(switch_file)
                     vlans = data.get("vlans", [])
                     ports = data.get("ports", [])
 
@@ -803,7 +795,7 @@ def generate_system_uml(
 
         for topology_file in topology_dir.glob("*.yaml"):
             try:
-                data = utils.load_yaml(topology_file)
+                data = utils.read_yaml(topology_file)
                 topology_connections = data.get("connections", [])
                 for conn in topology_connections:
                     conn_type = conn.get("type")
@@ -859,7 +851,7 @@ def generate_system_uml(
         uml_lines.append("' Inter-ECU Connections")
         for topology_file in system_topology_dir.glob("*.yaml"):
             try:
-                data = utils.load_yaml(topology_file)
+                data = utils.read_yaml(topology_file)
                 topology_connections = data.get("connections", [])
                 for conn in topology_connections:
                     if conn.get("type") != "ecu_port_to_ecu_port":
@@ -902,14 +894,6 @@ def generate_system_uml(
     except OSError as e:
         rprint(f"[red]Error writing UML file {output_path}: {str(e)}[/red]")
         raise typer.Exit(code=1)
-
-
-@app.command(help="Get a list of all available FLYNC Models.")
-def check_available_models():
-    rprint("AVAILABLE MODELS:")
-    rprint(MODEL_REGISTRY)
-    rprint("These models need unique names:")
-    rprint(UNIQUE_REGISTRY)
 
 
 if __name__ == "__main__":

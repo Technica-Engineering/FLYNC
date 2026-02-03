@@ -10,7 +10,7 @@ def get_metadata(meta: Iterable[object], cls: type[T]) -> Optional[T]:
     return None
 
 
-def get_name(named_object: T, fallback_name: str = None) -> str:
+def get_name(named_object: T, fallback_name: str | None = None) -> str:
     return (
         getattr(named_object, "name", fallback_name)
         or type(named_object).__name__

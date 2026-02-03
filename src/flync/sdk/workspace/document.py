@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 from ruamel.yaml import YAML
@@ -17,7 +18,7 @@ class Document:
             The parsed abstract syntax tree, or None if not parsed.
     """
 
-    def __init__(self, uri: str, text: str):
+    def __init__(self, uri: Path | str, text: str):
         """Initialize a Document instance.
 
         Args:

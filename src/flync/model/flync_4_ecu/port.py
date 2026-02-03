@@ -1,3 +1,4 @@
+from __future__ import annotations
 from typing import (
     TYPE_CHECKING,
     ClassVar,
@@ -73,7 +74,7 @@ class ECUPort(FLYNCBaseModel, UniqueName):
     mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = Field(
         default=None, discriminator="type"
     )
-    _ecu: "ECU" = PrivateAttr(default=None)
+    _ecu: "ECU" | None = PrivateAttr(default=None)
     _connected_components: List = PrivateAttr(default_factory=list)
     _type: Literal["ecu_port"] = PrivateAttr(default="ecu_port")
 
