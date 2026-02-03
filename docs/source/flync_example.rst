@@ -1090,11 +1090,11 @@ Switch TCAM Configuration
 Sockets Configuration
 """"""""""""""""""""""""
 
-Multiple Sockets on a single controller virtual interface IP
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 A socket in FLYNC represents a logical endpoint on a virtual network interface of an ECU. It defines how the controller will send and receive traffic over a specific IP address, port, and protocol (TCP/UDP). 
 
+.. image:: ./_static/images/sockets/sockets.svg
+   :align: center
+   :width: 1000px
 
 .. note:: Sockets must be defined in a separate folder for each ECU for better readability.
 .. note:: Multiple sockets may be defined in a single file for different address endpoints, but they must belong to the same VLAN.

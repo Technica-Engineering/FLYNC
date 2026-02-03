@@ -24,6 +24,7 @@ from flync.model.flync_4_someip import (
     SOMEIPServiceProviderDeployment,
 )
 from flync.model.flync_4_vsm import PowerDistributor, VSMConfig, VSMMaster
+from ipaddress import IPv4Address, IPv6Address
 
 
 class IPv4AddressEndpoint(IPv4AddressEntry):
@@ -102,22 +103,12 @@ class DeploymentUnion(RootModel):
 
     Possible types
     --------------
-    :class:\
-    `~flync.model.flync_4_someip.deployment.SOMEIPServiceConsumerDeployment` \
-    or \
-    :class:\
-    `~flync.model.flync_4_someip.deployment.SOMEIPServiceProviderDeployment` \
-    :class:\
-    `~flync.model.flync_4_someip.deployment.SOMEIPSDDeployment` \
-    or \
-    :class:`~flync.model.flync_4_vsm.vsm.VSMConfig` or \
-    :class:`~flync.model.flync_4_vsm.vsm.PowerDistributor` or \
-    :class:`~flync.model.flync_4_vsm.vsm.VSMMaster` or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPDUContainerTransmitterDeployment` \
-    or \
-    :class:`~flync.model.flync_4_signal.ethernet_npdu.\
-    NPDUContainerReceiverDeployment`
+    :class:`~flync.model.flync_4_someip.SOMEIPServiceConsumerDeployment`
+    or
+    :class:`~flync.model.flync_4_someip.SOMEIPServiceProviderDeployment`
+    or
+    :class:`~flync.model.flync_4_someip.SOMEIPSDDeployment`
+
     """
 
     root: (
@@ -139,22 +130,22 @@ class Socket(FLYNCBaseModel):
 
     Parameters
     ----------
-    ip : str
-        The IP address assigned to the socket.
-
     name : str
         A readable identifier for the socket.
+
+    endpoint_address : :class:`IPv4Address` or :class:`IPv6Address`
+        The IP address assigned to the socket.
 
     port_no : int
         The port number the socket uses for communication.
 
-    deployments : list of deployment in the socket.
+    deployments : list of :class:`DeploymentUnion`, optional
+        Deployments of the socket.
 
     """
 
-    endpoint_address: str = Field()
-    # Find a way to deal with socket address as None : ExternalDiagnostic
     name: str = Field()
+    endpoint_address: IPv4Address | IPv6Address = Field()
     port_no: int = Field()
     deployments: Optional[List[DeploymentUnion]] = Field(default=[])
 

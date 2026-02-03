@@ -28,7 +28,7 @@ def test_positive_udp_socket():
     [
         pytest.param(
             {
-                "endpoint_address": 3,
+                "endpoint_address": "3a",
                 "name": "my_socket",
                 "port_no": 123,
                 "udp_options": {"udp_cork": False},
@@ -123,7 +123,7 @@ def test_positive_tcp_socket():
     [
         pytest.param(
             {
-                "endpoint_address": 3,
+                "endpoint_address": "3a",
                 "name": "my_socket",
                 "port_no": 123,
                 "tcp_profile": 1,

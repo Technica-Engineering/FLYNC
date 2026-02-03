@@ -218,9 +218,8 @@ Socket Config
 
    Deployments can include:
 
-   - **Consumer Service Instance** configuration.
-   - **Provider Service Instance** configuration.
-   - **nPDU** deployments.
+   - **Consumer SOME/IP Service Instance** configuration.
+   - **Provider SOME/IP Service Instance** configuration.
 
 
 
@@ -247,5 +246,7 @@ Endpoints
 Deployments
 ===========
 
+.. autoclass:: flync.model.flync_4_ecu.sockets.DeploymentUnion()
 .. autoclass:: flync.model.flync_4_someip.SOMEIPServiceConsumerDeployment()
 .. autoclass:: flync.model.flync_4_someip.SOMEIPServiceProviderDeployment()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPSDDeployment()
