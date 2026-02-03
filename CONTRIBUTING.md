@@ -1,106 +1,337 @@
-# Contributing
+# CONTRIBUTING TO FLYNC
 
-### Commit Message Guidelines
+## Introduction
 
-This project uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) to structure commit messages. This helps understand the nature of changes in the project and automate the release process later by using [Semantic Release GitLab CI component.](https://gitlab.com/to-be-continuous/semantic-release)
+Thank you for your interest in contributing to the FLYNC project. This project is licensed under the Apache License v2.0, and we welcome contributions from the community to enhance its functionality, improve documentation, and fix issues.
 
-This convention will be enforced by pre-commit hook (see [Git hooks](#git-hooks) section).
+This document outlines the process for contributing to the project. By following these guidelines, you help ensure a smooth and collaborative development process.
 
-We will be based on the [Angular convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines), which is as follows:
+All contributions must comply with the **Apache-2.0 license**. Ensure you understand the terms of the license before contributing.
 
-```txt
-<type>(<scope>): <short summary> [<linked ticket>]
-  |       |             |               |
-  │       │             |               └─⫸ Linked Jira ticket ID (optional)
-  │       │             │
-  │       │             └─⫸ Summary in present tense. Not capitalized. No period at the end.
-  │       │
-  │       └─⫸ Commit Scope (optional): a noun describing a section of the codebase
-  │
-  └─⫸ Commit Type: build|ci|docs|feat|fix|perf|refactor|test|chore
-```
+## Getting Started
 
-The commit types are described as follows:
+Before contributing, familiarize yourself with the project:
 
-- `build`: Changes that affect the build system or external dependencies
-- `ci`: Changes to our CI configuration files and scripts
-- `docs`: Documentation only changes
-- `feat`: A new feature
-- `fix`: A bug fix
-- `perf`: A code change that improves performance
-- `refactor`: A code change that neither fixes a bug nor adds a feature
-- `test`: Adding missing tests or correcting existing tests
-- `chore`: If none of the above apply, use `chore` to describe the change
+- **Repository**: The source code is hosted at Technica Engineering's repository (insert repository URL here).
+- **Documentation**: Read the main documentation to understand the project's functionality and structure.
+- **Issue Tracker**: Check the issue tracker for open issues, bugs, or feature requests.
 
-### Branching and Merging Guidelines
+To contribute, you will need:
 
-- The main branch is `develop` and it is protected. All changes should be made in a separate branch and then merged into `develop` using a merge request.
+- **Python 3.11** or higher
+- Git for version control
+- A code editor (e.g., VS Code, PyCharm)
+- Familiarity with the project dependencies (e.g., ``pydantic``, ``pyyaml``, ``pytest``)
 
-- We highly recommend that branches stay short-lived (no longer than 3 days) and are merged back into `develop` as soon as possible.
-
-- When creating a new branch, use the following naming convention:
-
-  - For new features: `feat/<description>`
-  - For fixes: `fix/<description>`
-  - For documentation changes: `docs/<description>`
-  - For refactoring: `refactor/<description>`
-  - For other changes: `chore/<description>`
-
-- `<description>` should be all lowercase and use underscores `_` as separator instead of space
-
-- When you start working on a task, create a draft merge request to keep the team informed of your progress.
-
-- **Before requesting a review, make sure that**:
-
-  - Your code is ready for review (organized, tested, no TODOs, etc.)
-  - You are up to date with the latest changes in `develop` (rebase your branch if necessary)
-  - All quality checks and tests pass.
-
-- Make sure that your commits within the branch are grouped logically and follow the commit message guidelines described above.
-
-- When creating a merge request, we highly recommend that you provide a concise description of the changes you made:
-
-  - A summary of the changes
-  - The motivation behind the changes
-  - Any relevant links (e.g., Jira tickets, related merge requests)
-  - Any known issues or limitations
-
-- We are enforcing a "Squash and Merge + Merge-Commit" strategy for all merge requests. This means that all commits in the branch will be squashed into a single commit when merging into `develop` and there will be no additional merge commit. **Make sure that the merge request title follows the commit message guidelines described above**.
-
-- If you ever needed to create a branch/merge request to experiment with some things, make sure to **close the merge request** and **delete the associated branch** once done. MRs/Branches that don't receive any activity in 1 week will be automatically closed/removed.
-
-### Code Style Guidelines
-
-In order to maintain consistent and readable code, this project adheres to certain code style guidelines. Please follow these guidelines when contributing to the project.
-
-#### Git hooks
-
-In order to make sure that everyone aheres with the Code Style and Conventional Commits guidelines - we have implemented pre-commit hook so that whenever a contributor wants to commit the code - it gets checked in following ways:
-1. Ensuring correct end of the file
-2. Ensuring absence of trailing whitespace
-3. Ensuring code formatting with Black formatter
-4. Ensuring that commit message is in accordance with Conventional Commits guidelines
-
-**Set up**
-
-In order to set up Git hooks - please use pre-commit tool that is included in project's dependencies (dev group), so make sure it's installed in your Python environment.
-
-Next you need to apply these hooks so that your local Git instance knows what and how to execute. To do that - please use the following command:
-
+To get a glance of the project dependencies, check:
 ```bash
-poetry run pre-commit install --install-hooks
+poetry show
 ```
 
-After you've done this - you should all set up and see the provided checks when you make next commit.
+## Contribution Workflow
 
-#### Linter
+Follow these steps to contribute to the FLYNC project:
 
-To ensure a consistent code style and eliminate common bugs across the repository, a lint CI job runs the [flake8](https://flake8.pycqa.org/en/latest/#) tool. It checks the code base for existing issues, displays the results in the pipeline console, and provides an HTML report as an artifact.
+1. **Fork the Repository**:
 
-#### Formatter
+   - Fork the repository (see Github on how to fork).
 
-To guarantee consistent code formatting that follows PEP 8 conventions, a format CI job uses the [Black](https://black.readthedocs.io/en/stable/) formatter in diff mode. The job streams any formatting issues to the pipeline console and stores the diffs in a separate file included in the job’s artifacts.
+2. **Create a Feature Branch**:
 
-#### Integration tests
+   - Clone your forked of FLYNC, if not done already.
 
-There are examples of FLYNC workspaces in the repository. To keep the examples consistent with the latest FLYNC model, an **examples_validation** job runs in the pipeline. This job instantiates the entire FLYNC model for each example and validates it. The job is allowed to fail so developers are not blocked by it; however, a failure indicates that the project is not ready for release.
+   - Create a new branch for your contribution:
+     ```bash
+     git checkout -b your-branch-name
+     ```
+
+3. **Make Changes**:
+   
+   - Implement your changes, ensuring they align with the project's coding standards.
+   - Update or add tests to cover your changes (if applicable).
+   - Update documentation by adding examples or extending the API reference (if applicable).
+
+4. **Commit Changes**:
+   
+   - Write clear, concise commit messages following the format:
+     ```
+     scope: short description
+       
+     Detailed Description
+     Reference to issue
+     ```
+
+     Example:
+     ```
+     Validator: add support for new command
+      
+     Added a new command to validate SOME/IP configurations with enhanced error reporting.   
+       
+     Closes: #123456
+     ```
+
+5. **Push Changes**:
+   
+   - Push your branch to your fork:
+    ```bash
+    git push origin your-branch-name
+    ```
+
+6. **Submit a Pull Request**:
+   
+   - Open a pull request (PR) against the main repository's ``main`` branch.
+   - Provide a clear description of your changes, referencing any related issues (e.g., ``Closes: #123``).
+   - Ensure your PR passes all automated checks (e.g., linting, tests).
+
+7. **Code Review**:
+   
+   - The project maintainers will review your PR.
+   - Address any feedback by making additional commits to the same branch.
+   - Once approved, your changes will be merged.
+
+  > **HINT**: Keep your fork in sync with the upstream repository by periodically pulling changes:
+
+  ```bash
+  git remote add upstream main-repo-url
+  git fetch upstream
+  git rebase upstream/main
+  ```
+
+
+## Coding Standards
+
+The FLYNC project adheres to strict coding standards to ensure consistency, maintainability, and readability across the codebase. 
+
+These standards are particularly important when introducing new parts to the model, such as new classes, methods, or configuration validations, to ensure seamless integration with the existing architecture.
+
+This document outlines the coding standards for contributing to the FLYNC project, with a focus on Python conventions, Pydantic model development, and best practices for automotive configuration management. 
+
+All contributors must follow these guidelines to maintain the project's quality and compatibility with its license.
+
+### General Python conventions
+
+The FLYNC project follows [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code style, with specific conventions tailored to the project's needs. 
+
+Key guidelines include:
+
+- **Indentation**: Use 4 spaces per indentation level. Do not use tabs.
+- **Line Length**: Limit lines to 79 characters for readability.
+- **Imports**:
+    - Group imports in the following order: standard library, third-party, local project modules.
+    - Use explicit imports (e.g., ``from typing import List`` instead of ``import typing``).
+- **Naming Conventions**:
+    - **Classes**: Use **PascalCase** (e.g., ``SwitchPort``, ``MulticastGroup``).
+    - **Methods and Functions**: Use **snake_case** (e.g., ``validate_macsec_config``, ``get_mdi_config``).
+    - **Variables**: Use **snake_case** for variables and attributes (e.g., ``silicon_port_no``, ``default_vlan_id``).
+    - **Constants**: Use **UPPER_SNAKE_CASE** for constants (e.g., ``INSTANCES``).
+    - **Private Attributes**: Prefix with a single underscore for protected attributes (e.g., ``_mdi_config``) and use ``PrivateAttr`` for Pydantic private attributes.
+- **Docstrings**: Follow [PEP 257](https://www.python.org/dev/peps/pep-0257/) for docstrings. Use triple double-quotes (``"""``) and include:
+    - A brief description of the class, method, or function.
+    - Parameters, return values, and exceptions (if applicable) in a structured format.
+    - Example for a class:
+
+      ``` python
+        class VirtualControllerInterface(FLYNCBaseModel):
+        """
+        Represents a virtual interface on a controller.
+
+        Parameters
+        ----------
+        name : str
+            Name of the virtual interface.
+
+        vlanid : int
+            VLAN identifier in the range 0-4095.
+
+        addresses : list of \
+        :class:`~flync.model.flync_4_ecu.sockets.IPv4AddressEndpoint` or \
+        :class:`~flync.model.flync_4_ecu.sockets.IPv6AddressEndpoint`
+            Assigned IPv4 and IPv6 address endpoints.
+
+        multicast : list of :class:`IPv4Address` or :class:`IPv6Address` \
+        or str, optional
+            Allowed multicast addresses.
+        """
+
+### Pydantic Model Development
+
+FLYNC relies heavily on [Pydantic](https://docs.pydantic.dev/latest/) for data validation and model definition. 
+
+When introducing new parts to the model (e.g., new classes or fields), adhere to the following standards:
+
+- **Class Definition**:
+    - Inherit from ``FLYNCBaseModel`` (a project-specific base class) to ensure consistent validation and configuration.
+    - Use **PascalCase** for class names (e.g., ``SwitchPort``, ``VLANEntry``).
+    - Include ``UniqueName`` as a mixin if the model requires unique naming within its scope:
+
+    ```python
+    class SwitchPort(FLYNCBaseModel, UniqueName):
+        name: str
+        # ... other fields
+    ```
+
+- **Model Configuration**:
+    - Set ``model_config`` as desired. Some defaults are already set in ``FLYNCBaseModel``:
+
+    ```python
+    FLYNCBaseModel.model_config: ClassVar[ConfigDict] = {'extra': 'forbid'}
+    ```
+    Configuration for the model, should be a dictionary conforming to [ConfigDict][pydantic.config.ConfigDict].
+
+- **Fields**:
+    - Use type hints for all fields, leveraging ``typing`` module types (e.g., ``List``, ``Optional``).
+    - For constrained fields, use Pydantic's ``Field`` with appropriate constraints (e.g., ``ge``, ``le``):
+
+    ```python
+
+        default_vlan_id: int = Field(..., ge=0, le=4095)
+    ```
+
+    - For union types with discriminators (e.g., different PHY types), use pythons pipe operator:
+
+    ```python
+        mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = pydantic.Field(default=None, discriminator="type")
+    ```
+
+    - For private attributes, use Pydantic's ``PrivateAttr``:
+
+    ```python
+        _mdi_config: BASET1 | BASET1S | BASET = PrivateAttr()
+    ```
+
+    - The field defines how the workspace will look like for this model (read/write). So make sure you're using the correct types and annotations.
+      Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
+
+    ```python
+        info: Annotated["MetadataECU", External(output_structure=OutputStrategy.SINGLE_FILE)] = pydantic.Field()
+    ```
+
+- **Validators**:
+    - Use Pydantic's ``@field_validator`` and ``@model_validator`` for field-specific and model-wide validations, respectively.
+    - Place validators in the appropriate mode (``before``, ``after``) based on the validation needs.
+    - Raise descriptive ``ValueError`` exceptions with context:
+
+    ```python
+        @field_validator('multicast', mode='after')
+        @classmethod
+        def validate_multicast_ip(cls, val_list):
+            """
+            Validates that all provided IP addresses are multicast.
+
+            Raises:
+                ValueError: If any address is not a multicast address.
+            """
+            for val in val_list:
+                if val and not val.is_multicast:
+                    raise ValueError("Address must be a Multicast Address. Unicast provided")
+            return val_list
+    ```
+    - Ensure validators are specific to the model and avoid generic logic that could belong in a parent class.
+
+- **Documentation**:
+    - Provide detailed docstrings for all models, including parameters, constraints, and usage notes.
+    - Reference related classes using RST-style links (e.g., ``mii_config (:class:`~flync.model.flync_4_ecu.phy.MII`)``).
+
+
+### Error Handling and Logging
+
+- **Logging**:
+    - Use the ``logging`` module for debugging and informational messages.
+    - Log relevant events, such as file parsing or validation steps:
+
+    ```python
+        logger.info(f"Parsed Service Interface: {service_interface}")
+    ```
+
+## File and Directory Structure
+
+When introducing new model components, ensure they align with the project's directory structure:
+
+- Place new model classes in the appropriate module (e.g., ``flync/flync_4_ecu/`` for ECU-related models, ``flync/flync_4_tsn/`` for TSN-related models).
+- Use descriptive file names in **snake_case** (e.g., ``feature1_part1.py``).
+- Maintain a consistent module hierarchy, mirroring the configuration structure (e.g., ``controllers/``, ``ports/``).
+
+> **HINT**: When adding a new model, check for compatibility with existing YAML schemas to avoid breaking existing configurations.
+
+## Testing
+
+All new model components must include tests to validate their behavior:
+
+- **Test Framework**: Use ``pytest`` for unit and integration tests.
+- **Test Location**: Place tests in a ``tests/`` directory, mirroring the main codebase structure (e.g., ``tests/flync_4_ecu/test_switch_port.py``).
+- **Test Coverage**:
+    - Test all fields and validators, including edge cases.
+    - Test error conditions (e.g., invalid VLAN IDs, missing required fields).
+- Run tests using the following command from the main directory:
+
+```python
+    pytest tests/
+```
+
+> **WARNING**: Ensure all tests pass before submitting a pull request. Untested code will not be accepted.
+
+
+## Documentation
+
+Update documentation for any changes that affect usage or contribution guidelines.
+
+- **Code Documentation**:
+    - Provide comprehensive docstrings for all classes, methods, and functions.
+    - Use RST-style references for cross-linking to other classes or modules (e.g., `:class:~flync.model.flync_4_ecu.phy.MII`.
+    - Include usage notes for complex configurations (e.g., conditions for optional fields).
+
+- **Project Documentation**:
+    - Update any RST file to reflect new model components or changes to existing ones.
+    - Update ``docs\source\contributing.rst`` if new contribution processes are introduced.
+    - Use reStructuredText (RST) for all documentation files.
+
+> **NOTE**: Preview RST files using a tool like Sphinx or an RST viewer to ensure correct rendering.
+
+
+## Issue Reporting
+
+If you encounter bugs or have feature requests:
+
+- Check the issue tracker to avoid duplicates.
+- Open a new issue with:
+  - A clear title (e.g., ``Bug: YAML parsing fails with invalid syntax``).
+  - A detailed description, including steps to reproduce, expected behavior, and actual behavior.
+  - Relevant logs or screenshots.
+  - Your environment (e.g., Python version, OS).
+
+> **ATTENTION**: Provide as much detail as possible in issue reports to help maintainers diagnose and resolve issues quickly.
+
+## Feature Requests
+
+We welcome ideas that improve usability, performance, or integration with automotive toolchains.
+
+When suggesting a feature, please describe:
+
+- The problem you are trying to solve  
+- Your expected workflow  
+- How the feature would integrate into SDV development processes  
+
+## Security Issues
+
+If you discover a potential security issue, please **do not** report it publicly in the issue tracker.
+
+Instead, contact the maintainers directly via [flync@technica-engineering.de](mailto:flync@technica-engineering.de)
+
+This allows us to investigate and address the issue responsibly.
+
+
+## Code of Conduct
+
+The project maintainers are committed to fostering an inclusive and respectful community. All contributors must adhere to the following principles:
+
+- Be respectful and professional in all interactions.
+- Avoid discriminatory language or behavior.
+- Collaborate constructively, providing helpful feedback.
+
+Violations may result in removal from the project.
+
+
+License
+-------
+
+The FLYNC project is licensed under **Apache-2.0**. By contributing, you agree that your contributions will be licensed under its regulations.

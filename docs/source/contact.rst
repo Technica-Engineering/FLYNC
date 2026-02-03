@@ -25,8 +25,7 @@ Project Maintainers
 
 FLYNC is currently maintained by:
 
-- **Iago Alvarez** — Lead Engineer, Technica Engineering (`iago.alvarez@technica-engineering.de <mailto:iago.alvarez@technica-engineering.de>`_) 
-- **Dr. Lars Völker** — Technical Fellow, Technica Engineering (`lars.voelker@technica-engineering.de <mailto:lars.voelker@technica-engineering.de>`_) 
+- **Iago Alvarez** — Lead Engineer, Technica Engineering 
+- **Dr. Lars Völker** — Technical Fellow, Technica Engineering
 
-----------
-
+Support contact: (`flync@technica-engineering.de <mailto:flync@technica-engineering.de>`_) 

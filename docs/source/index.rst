@@ -116,7 +116,6 @@ Resources
    installation
    flync_reference
    flync_example
-   contributing
    license
    contact
 
