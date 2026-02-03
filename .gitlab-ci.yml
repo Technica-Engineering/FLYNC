@@ -134,7 +134,7 @@ pages:
   needs: [pytest]
   script:
     - poetry install --with docs
-    - poetry run python ./uml/create_mermaid.py
+    - poetry run python ./mermaid/create_mermaid.py
     - cd ./docs && make html
     - cd .. && mv ./docs/build/html public
   rules:
