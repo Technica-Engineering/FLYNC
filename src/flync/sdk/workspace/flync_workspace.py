@@ -17,6 +17,7 @@ from flync.core.annotations import (
     OutputStrategy,
 )
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.context.workspace_config import WorkspaceConfiguration
 from flync.sdk.core.utils import get_metadata, get_name
@@ -463,11 +464,13 @@ class FLYNCWorkspace:
                 if implied.strategy == ImpliedStrategy.FOLDER_NAME:
                     module_load_info[field_name] = path.name
                 continue
-            pass
 
         # then group all the fields into the same object and return it
         self.append_to_info_dict(path, module_load_info)
-        return current_type.model_validate(module_load_info)
+
+        # collected_errors can be reused/reraised further
+        model, _ = validate_with_policy(current_type, module_load_info)
+        return model
 
     def append_to_info_dict(
         self,
