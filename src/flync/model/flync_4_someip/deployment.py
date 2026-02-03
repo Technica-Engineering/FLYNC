@@ -9,7 +9,7 @@ from pydantic import Field, IPvAnyAddress, field_validator, field_serializer
 from flync.core.utils.base_utils import is_ip_multicast
 from flync.core.base_models import FLYNCBaseModel
 from flync.model.flync_4_someip.service_interface import (
-    ServiceInterface,
+    SOMEIPServiceInterface,
     SDTimings,
 )
 
@@ -131,7 +131,7 @@ class SOMEIPServiceDeployment(FLYNCBaseModel):
 
         id = value
 
-        service = ServiceInterface.INSTANCES.get((id))
+        service = SOMEIPServiceInterface.INSTANCES.get((id))
         assert (
             service
         ), f'did not find a service definition matching \
@@ -151,7 +151,7 @@ class SOMEIPServiceDeployment(FLYNCBaseModel):
         return value
 
     @field_serializer("service")
-    def _serialize_field_as_service(self, service: "ServiceInterface"):
+    def _serialize_field_as_service(self, service: "SOMEIPServiceInterface"):
         return service.id
 
 
@@ -165,8 +165,6 @@ class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
 
     deployment_type: Literal["someip_consumer"] = "someip_consumer"
     consumed_eventgroups: Optional[List[str]] = Field(default=None)
-
-    # TODO validate consumed_eventgroups are actual valid eg
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)

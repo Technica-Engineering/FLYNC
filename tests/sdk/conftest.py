@@ -3,7 +3,7 @@ import pathlib
 import pytest
 
 import flync.sdk.legacy.flync_parser as flync_parser
-from flync.model.flync_4_someip import ServiceInterface
+from flync.model.flync_4_someip import SOMEIPServiceInterface
 from flync.model.flync_4_topology.system_topology import SystemTopology
 from flync.model.flync_4_ecu import (
     BASET1,
@@ -27,7 +27,7 @@ def static_flync_object():
 
     # region model building
 
-    ServiceInterface(name="s", service_id=1)
+    SOMEIPServiceInterface(name="s", service_id=1)
     kwargs = dict(
         name="test",
         topology={

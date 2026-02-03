@@ -1,19 +1,13 @@
 import pytest
 from flync.model.flync_4_someip import (
-    ServiceInterface,
-    SOMEIPServiceDeployment,
+    SOMEIPServiceInterface,
 )
 from pathlib import Path
 from flync.model.flync_4_ecu import (
     BASET1,
-    Controller,
     ECU,
     ECUPort,
     MII,
-    RGMII,
-    RMII,
-    SGMII,
-    Switch,
     VLANEntry,
 )
 
@@ -21,7 +15,7 @@ from flync.model.flync_4_ecu import (
 def test_ecu_parsing_from_dicts(
     metadata_entry, embedded_metadata_entry, ecu_port: ECUPort, MII_entry
 ):
-    ServiceInterface(meta=metadata_entry, name="s", id=1)
+    SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     kwargs = dict(
         name="test",
         topology={
@@ -67,19 +61,22 @@ def test_ecu_parsing_from_dicts(
     # print(ecu_port_example)
     # assert isinstance(ecu_port_example,ECUPort)
     print("JOb", kwargs)
-    ecu: ECU = ECU.model_validate(kwargs)
+    ECU.model_validate(kwargs)
 
     # test if connections[0].ecu_port belongs to our created ECU
-    # assert id(ecu.topology.connections[0].root.ecu_port) in [id(e) for e in ecu.ports]
+    # assert (id(ecu.topology.connections[0].root.ecu_port)
+    #         in [id(e) for e in ecu.ports])
     # switches = Switch.model_validate(
     #         dict(
     #             name="a",
     #             ports=[
-    #                 dict(name="b", silicon_port_no=1, default_vlan_id=1, mii_config=MII(mode="MAC")),
+    #                 dict(name="b", silicon_port_no=1, default_vlan_id=1,
+    #                      mii_config=MII(mode="MAC")),
     #                 dict(name="c", silicon_port_no=1, default_vlan_id=1)
     #             ],
     #             vlans=[
-    #                 VLANEntry(name="vlan10", id=1, default_priority=1, ports=["a"])
+    #                 VLANEntry(name="vlan10", id=1, default_priority=1,
+    #                 ports=["a"])
     #             ]
     #         )
     #     )

@@ -34,21 +34,21 @@ from flync.model.flync_4_someip.deployment import (
     MulticastEndpoint,
 )
 from flync.model.flync_4_someip.service_interface import (
-    Field,
-    Event,
-    Eventgroup,
-    Method,
-    FireAndForgetMethod,
-    RequestResponseMethod,
+    SOMEIPField,
+    SOMEIPEvent,
+    SOMEIPEventgroup,
+    SOMEIPMethod,
+    SOMEIPFireAndForgetMethod,
+    SOMEIPRequestResponseMethod,
     Parameters,
-    ServiceInterface,
+    SOMEIPServiceInterface,
     SOMEIPConfig,
     SDConfig,
     SDTimings,
     SOMEIPTP,
 )
 
-Method.model_rebuild()
+SOMEIPMethod.model_rebuild()
 SOMEIPConfig.model_rebuild()
 
 __all__ = [
@@ -79,14 +79,14 @@ __all__ = [
     "UDPDeployment",
     "TCPDeployment",
     "MulticastEndpoint",
-    "Field",
-    "Event",
-    "Eventgroup",
-    "Method",
-    "FireAndForgetMethod",
-    "RequestResponseMethod",
+    "SOMEIPField",
+    "SOMEIPEvent",
+    "SOMEIPEventgroup",
+    "SOMEIPMethod",
+    "SOMEIPFireAndForgetMethod",
+    "SOMEIPRequestResponseMethod",
     "Parameters",
-    "ServiceInterface",
+    "SOMEIPServiceInterface",
     "SOMEIPConfig",
     "SDConfig",
     "SDTimings",

@@ -7,7 +7,7 @@ from flync.model.flync_4_someip.deployment import (
     SOMEIPServiceConsumerDeployment,
     SOMEIPServiceProviderDeployment,
 )
-from flync.model.flync_4_someip.service_interface import ServiceInterface
+from flync.model.flync_4_someip.service_interface import SOMEIPServiceInterface
 from flync.model.flync_4_vsm.vsm import PowerDistributor, VSMConfig, VSMMaster
 
 
@@ -492,7 +492,7 @@ def test_sockets_deployments(
     someip_sd_server_timings_profile_entry,
     someip_sd_client_timings_profile_entry,
 ):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     deploy = deployments()
     udp_socket = {
         "endpoint_address": "10.0.0.1",

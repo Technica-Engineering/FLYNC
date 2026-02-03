@@ -35,26 +35,44 @@ from .typedef import Typedef
 from .value_range import ValueRange
 from .value_table import ValueTable
 
-SignedInts = typing.Union[SInt8, SInt16, SInt32, SInt64]
-UnsignedInts = typing.Union[UInt8, UInt16, UInt32, UInt64]
-Ints = typing.Union[SignedInts, UnsignedInts]
-Floats = typing.Union[Float32, Float64]
-
-AllTypes = typing.Annotated[
-    typing.Union[
-        Ints,
-        Floats,
-        Enum,
-        Boolean,
-        Struct,
-        Union,
-        ArrayType,
-        DynamicLengthString,
-        FixedLengthString,
-        Bitfield,
-    ],
+SignedInts = typing.Annotated[
+    SInt8 | SInt16 | SInt32 | SInt64,
     pydantic.Field(discriminator="type"),
 ]
+"Collection of Signed Integer Types"
+
+UnsignedInts = typing.Annotated[
+    UInt8 | UInt16 | UInt32 | UInt64,
+    pydantic.Field(discriminator="type"),
+]
+"Collection of Unsigned Integer Types"
+
+Ints = typing.Annotated[
+    SignedInts | UnsignedInts,
+    pydantic.Field(discriminator="type"),
+]
+"Collection of Integer Types"
+
+Floats = typing.Annotated[
+    Float32 | Float64,
+    pydantic.Field(discriminator="type"),
+]
+"Collection of Float Types"
+
+AllTypes = typing.Annotated[
+    Ints
+    | Floats
+    | Enum
+    | Boolean
+    | Struct
+    | Union
+    | ArrayType
+    | DynamicLengthString
+    | FixedLengthString
+    | Bitfield,
+    pydantic.Field(discriminator="type"),
+]
+"Collection of all dataypes"
 
 __all__ = [
     "Ints",

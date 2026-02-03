@@ -3,9 +3,9 @@ import pytest
 
 from flync.model.flync_4_someip import (
     Parameters,
-    Event,
-    Eventgroup,
-    ServiceInterface,
+    SOMEIPEvent,
+    SOMEIPEventgroup,
+    SOMEIPServiceInterface,
     SOMEIPServiceDeployment,
     SOMEIPServiceProviderDeployment,
     SOMEIPServiceConsumerDeployment,
@@ -15,7 +15,7 @@ from flync.model.flync_4_someip import (
 def test_someip_service_deployment(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     sd = SOMEIPServiceProviderDeployment(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
@@ -23,7 +23,7 @@ def test_someip_service_deployment(
 
 
 def test_someip_service_deployment_lookup_service_from_id(metadata_entry):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     lookup = SOMEIPServiceDeployment._lookup_service_from_id(1)
     assert lookup == s
     lookup_by_name = SOMEIPServiceDeployment._lookup_service_from_id(1)
@@ -33,7 +33,7 @@ def test_someip_service_deployment_lookup_service_from_id(metadata_entry):
 def test_someip_service_deployment_serialize_field_as_service(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     sd = SOMEIPServiceProviderDeployment(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
@@ -44,7 +44,7 @@ def test_someip_service_deployment_serialize_field_as_service(
 def test_someip_service_deployment_profile_serialize(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     sd = SOMEIPServiceProviderDeployment(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
@@ -57,26 +57,26 @@ def test_someip_service_deployment_profile_serialize(
 
 
 def test_someip_service_consumer_deployment_empty_eventgroups(metadata_entry):
-    s = ServiceInterface(meta=metadata_entry, name="s", id=1)
+    s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     sd = SOMEIPServiceConsumerDeployment(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
 
 
 def test_someip_service_consumer_deployment_with_eventgroups(metadata_entry):
-    e1 = Event(
+    e1 = SOMEIPEvent(
         name="a",
         id=1,
         parameters=[Parameters(name="p1", type="uint8")],
     )
-    e2 = Event(
+    e2 = SOMEIPEvent(
         name="b",
         id=2,
         parameters=[Parameters(name="p1", type="uint8")],
     )
-    eg1 = Eventgroup(name="eg_e1", id=1, events=[e1])
-    eg2 = Eventgroup(name="eg_e2", id=2, events=[e2])
-    s = ServiceInterface(
+    eg1 = SOMEIPEventgroup(name="eg_e1", id=1, events=[e1])
+    eg2 = SOMEIPEventgroup(name="eg_e2", id=2, events=[e2])
+    s = SOMEIPServiceInterface(
         meta=metadata_entry,
         name="s",
         id=1,

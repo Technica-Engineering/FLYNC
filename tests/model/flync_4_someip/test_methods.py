@@ -2,9 +2,9 @@ import pytest
 import pydantic_yaml
 from pydantic import ValidationError
 from flync.model.flync_4_someip import (
-    Method,
-    RequestResponseMethod,
-    FireAndForgetMethod,
+    SOMEIPMethod,
+    SOMEIPRequestResponseMethod,
+    SOMEIPFireAndForgetMethod,
 )
 
 from flync.core.datatypes import *
@@ -12,16 +12,16 @@ from flync.core.datatypes import *
 
 @pytest.fixture(autouse=True)
 def reset_unique_name_cache():
-    Method.NAMES = set()
+    SOMEIPMethod.NAMES = set()
     Datatype.NAMES = set()
 
 
 def test_simple_method():
     # Method is a abstractclass, so we should not be able to instantiate it
     with pytest.raises(
-        TypeError, match="Can't instantiate abstract class Method.*"
+        TypeError, match="Can't instantiate abstract class SOMEIPMethod.*"
     ):
-        m = Method(
+        m = SOMEIPMethod(
             type="request_response", id=0x123, name="this shall not work"
         )
 
@@ -75,7 +75,7 @@ def test_simple_method():
 class TestFireForgetMethod:
     def test_fire_forget_method_input_params(self, input_params):
         """we just try to parse the Method to see how it handles our input"""
-        FireAndForgetMethod(
+        SOMEIPFireAndForgetMethod(
             name="f&f",
             type="fire_and_forget",
             id=0x123,
@@ -85,7 +85,7 @@ class TestFireForgetMethod:
     def test_fire_forget_method_from_yaml_matches_constructed(
         self, input_params
     ):
-        f = FireAndForgetMethod(
+        f = SOMEIPFireAndForgetMethod(
             name="f&f",
             type="fire_and_forget",
             id=0x123,
@@ -94,14 +94,14 @@ class TestFireForgetMethod:
         yaml_representation = pydantic_yaml.to_yaml_str(f)
         print(yaml_representation)
         from_yaml = pydantic_yaml.parse_yaml_raw_as(
-            FireAndForgetMethod, yaml_representation
+            SOMEIPFireAndForgetMethod, yaml_representation
         )
         assert from_yaml.model_dump() == f.model_dump()
 
     def test_fire_forget_missing_type_raises(self, input_params):
         """We expect a ValidationError when type is missing."""
         with pytest.raises(ValidationError):
-            FireAndForgetMethod(
+            SOMEIPFireAndForgetMethod(
                 name="f&f",
                 id=0x123,
                 type=None,
@@ -201,7 +201,7 @@ class TestRequestAndResponseMethod:
         self, input_params, output_params
     ):
         """we just try to parse the Method to see how it handles our input"""
-        RequestResponseMethod(
+        SOMEIPRequestResponseMethod(
             name="r&r",
             id=0x123,
             type="request_response",
@@ -212,7 +212,7 @@ class TestRequestAndResponseMethod:
     def test_request_response_method_from_yaml_matches_constructed(
         self, input_params, output_params
     ):
-        f = RequestResponseMethod(
+        f = SOMEIPRequestResponseMethod(
             name="r&r",
             id=0x123,
             type="request_response",
@@ -222,7 +222,7 @@ class TestRequestAndResponseMethod:
         yaml_representation = pydantic_yaml.to_yaml_str(f)
 
         from_yaml = pydantic_yaml.parse_yaml_raw_as(
-            RequestResponseMethod, yaml_representation
+            SOMEIPRequestResponseMethod, yaml_representation
         )
         assert from_yaml.model_dump() == f.model_dump()
 
@@ -232,7 +232,7 @@ class TestRequestAndResponseMethod:
         """Extra test to ensure ValidationError is raised when output_parameters is empty."""
         if not output_params:
             with pytest.raises(ValidationError):
-                RequestResponseMethod(
+                SOMEIPRequestResponseMethod(
                     name="r&r",
                     id=0x123,
                     type="request_response",
@@ -245,7 +245,7 @@ class TestRequestAndResponseMethod:
     ):
         """We expect a ValidationError when type is missing."""
         with pytest.raises(ValidationError):
-            RequestResponseMethod(
+            SOMEIPRequestResponseMethod(
                 name="r&r",
                 id=0x123,
                 type=None,
