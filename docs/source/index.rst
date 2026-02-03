@@ -6,7 +6,7 @@
 FLYNC — Configuration Platform for SDV
 =======================================
 
-Welcome to the official documentation hub for **FLYNC (FLexible Yaml-based Next-gen Configuration)**, an open-source, repository-native solution that turns
+Welcome to the official documentation hub for **FLYNC (FLexible Yaml-based Network Configuration)**, an open-source, repository-native solution that turns
 vehicle network configuration into clean, version-controlled code.
 
 The heart of FLYNC is a single, human-readable model schema together with a comprehensive SDK that lets you create, validate, and manipulate configurations programmatically.

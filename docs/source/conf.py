@@ -7,9 +7,9 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "FLYNC"
-copyright = "2026, Iago Alvarez"
+copyright = "2026, Technica Engineering GmbH"
 author = "Iago Alvarez"
-release = "1.0.0"
+release = "0.9.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
