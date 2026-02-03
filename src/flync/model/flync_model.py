@@ -24,7 +24,7 @@ class FLYNCModel(FLYNCBaseModel):
 
     Parameters
     ----------
-    ecus : list of :class:`~flync.model.flync_4_ecu.ECU`
+    ecus : list of :class:`~flync.model.flync_4_ecu.ecu.ECU`
         List of ECU definitions included in the system.
 
     topology : \
