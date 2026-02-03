@@ -20,13 +20,6 @@ MACsec Configuration
 .. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithoutConfidentiality()
 .. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithConfidentiality()
 
-.. _secoc:
-
-SecOC Configuration
-###################
-
-.. autoclass:: flync.model.flync_4_security.secoc.SecOCConfiguration()
-
 .. _firewall:
 
 Firewall Configuration

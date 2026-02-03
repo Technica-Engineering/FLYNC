@@ -1,0 +1,25 @@
+vlan_name: vlan10
+sockets:
+  - name: sd_multicast_socket
+    endpoint_address: 10.0.0.2
+    port_no: 30490
+    protocol: udp
+    deployments:
+      - deployment_type: someip_sd
+        multicast:
+            ip_address: 224.244.224.245
+            port: 30490
+            ip_ttl: 1
+  - name: someip_udp_socket_2
+    endpoint_address: 10.0.0.2
+    port_no: 30501
+    protocol: udp
+    deployments:
+      - deployment_type: someip_consumer
+        service: 0x101
+        instance_id: 1
+        major_version: 1
+        consumed_eventgroups:
+          - eventgroup_2
+          - eventgroup_5
+        someip_sd_timings_profile: client_default

@@ -18,7 +18,7 @@ def test_generate_workspace_from_flync_object(static_flync_object):
     )
 
 
-@pytest.mark.parametrize("load_name", ["flync_basic_example"])
+@pytest.mark.parametrize("load_name", ["flync_example"])
 def test_load_workspace_from_flync_object(load_name):
     workspace_name_object = "flync_workspace_from_folder"
     example_path = current_dir / "assets" / load_name
@@ -29,7 +29,7 @@ def test_load_workspace_from_flync_object(load_name):
 
 
 @pytest.mark.skip("Not implemented yet")
-@pytest.mark.parametrize("load_name", ["flync_basic_example"])
+@pytest.mark.parametrize("load_name", ["flync_example"])
 def test_roundtrip_conversion(load_name):
     workspace_name_object = "flync_workspace_from_folder"
     example_path = current_dir / "assets" / load_name

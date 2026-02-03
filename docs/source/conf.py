@@ -21,7 +21,6 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.intersphinx",
     "sphinx.ext.autosummary",
-    "sphinxcontrib.autodoc_pydantic",
     "sphinx_copybutton",
     "myst_parser",
     "sphinx_design",

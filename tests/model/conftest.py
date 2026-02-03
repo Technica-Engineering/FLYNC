@@ -6,7 +6,6 @@ from flync.model.flync_4_ecu.controller import (
     ControllerInterface,
 )
 
-from flync import *
 from flync.model.flync_4_someip.service_interface import (
     SDTimings,
 )

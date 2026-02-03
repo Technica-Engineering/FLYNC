@@ -6,10 +6,8 @@ from .metadata import (
     SoftwareBaseMetadata,
     ECUMetadata,
     EmbeddedMetadata,
-    PDUMetadata,
     SocketsPerVLANMetadata,
     SOMEIPServiceMetadata,
-    CANBusMetadata,
 )
 
 
@@ -21,8 +19,6 @@ __all__ = [
     "SoftwareBaseMetadata",
     "ECUMetadata",
     "EmbeddedMetadata",
-    "PDUMetadata",
     "SocketsPerVLANMetadata",
     "SOMEIPServiceMetadata",
-    "CANBusMetadata",
 ]

@@ -97,7 +97,7 @@ class BaseMetadata(FLYNCBaseModel):
     Base class for model and system metadata definitions.
 
     This class provides common metadata attributes shared across
-    different configuration artifacts, such as systems, ECUs, PDUs, and
+    different configuration artifacts, such as systems, ECUs, and
     services.
     It defines identifying and versioning information used for traceability
     and documentation.
@@ -239,19 +239,6 @@ class EmbeddedMetadata(BaseMetadata):
     target_system: str = Field()
 
 
-class PDUMetadata(BaseMetadata):
-    """
-    Represents metadata for a PDU definition.
-
-    Parameters
-    ----------
-    type: Literal["pdu"]
-        Literal identifier specifying PDU metadata.
-    """
-
-    type: Literal["pdu"] = Field("pdu")
-
-
 class SocketsPerVLANMetadata(BaseMetadata):
     """
     Represents metadata for sockets-per-VLAN configuration.
@@ -276,16 +263,3 @@ class SOMEIPServiceMetadata(BaseMetadata):
     """
 
     type: Literal["someip_service"] = Field("someip_service")
-
-
-class CANBusMetadata(BaseMetadata):
-    """
-    Represents metadata for a CAN bus definition.
-
-    Parameters
-    ----------
-    type: Literal["can_bus"]
-        Literal identifier specifying CAN bus metadata.
-    """
-
-    type: Literal["can_bus"] = Field("can_bus")

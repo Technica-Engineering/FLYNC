@@ -6,10 +6,6 @@ from flync.model.flync_4_ecu.controller import (
     ControllerInterface,
     VirtualControllerInterface,
 )
-from flync.model.flync_4_ecu.sockets import (
-    IPv4AddressEndpoint,
-    IPv6AddressEndpoint,
-)
 
 
 def test_positive_controller_interface_config(

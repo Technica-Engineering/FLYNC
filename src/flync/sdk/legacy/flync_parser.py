@@ -110,110 +110,6 @@ def parse_arguments():
     return args
 
 
-def add_power_distributors_to_master(
-    v_int, ecu, controller, interface, power_distributor_config
-):
-    """
-    Add power distributor to the master
-    """
-    for address in v_int.addresses:
-        for socket in address.sockets:
-            for deployment in socket.deployments:
-                if deployment.root.deployment_type == "power_distributor":
-                    key = (
-                        ecu.name
-                        + "."
-                        + controller.name
-                        + "."
-                        + interface.name
-                        + "."
-                        + v_int.name
-                        + "."
-                        + str(address.address)
-                        + "."
-                        + socket.name
-                    )
-                    value = deployment
-                    value = deployment
-                    power_distributor_config.append({key: value})
-
-
-def add_vsm_consumers_to_master(
-    v_int, ecu, controller, interface, vsm_master_config
-):
-    """
-    Add VSM Consumer to master
-    """
-    for address in v_int.addresses:
-        for socket in address.sockets:
-            for deployment in socket.deployments:
-                if deployment.root.deployment_type == "vsm_consumer":
-                    key = (
-                        ecu.name
-                        + "."
-                        + controller.name
-                        + "."
-                        + interface.name
-                        + "."
-                        + v_int.name
-                        + "."
-                        + str(address.address)
-                        + "."
-                        + socket.name
-                    )
-                    value = deployment
-                    vsm_master_config.append({key: value})
-
-
-def add_config_to_address(vint, interface, vsm_master_config):
-    """
-    Add the VSM Config to the address
-    """
-    for address in vint.addresses:
-        for socket in address.sockets:
-            for deployment in socket.deployments:
-                if deployment.root.deployment_type == "vsm_master":
-                    interface._vsm_master_config = vsm_master_config
-
-
-def add_vsm_config_to_master(ecus, vsm_master_config):
-    """
-    ADD VSM Config to VSM Master
-    """
-    for ecu in ecus:
-        for controller in ecu.controllers:
-            for interface in controller.interfaces:
-                for vint in interface.virtual_interfaces:
-                    add_config_to_address(vint, interface, vsm_master_config)
-
-
-def get_vsm_config(ecus):
-    """
-    Get VSM Config from the ecus
-    """
-    vsm_master_config = []
-    power_distributor_config = []
-    for ecu in ecus:
-        for controller in ecu.controllers:
-            for interface in controller.interfaces:
-                for v_int in interface.virtual_interfaces:
-                    add_power_distributors_to_master(
-                        v_int,
-                        ecu,
-                        controller,
-                        interface,
-                        power_distributor_config,
-                    )
-                    add_vsm_consumers_to_master(
-                        v_int, ecu, controller, interface, vsm_master_config
-                    )
-
-    power_distributor = {"power_distributor": power_distributor_config}
-    vsm_master_config.append(power_distributor)
-    add_vsm_config_to_master(ecus, vsm_master_config)
-    return ecus
-
-
 def load_model(base_dir=None, args=None):
     """Main function to load all ECUs and system topology, and validate the
     input model"""
@@ -237,8 +133,6 @@ def load_model(base_dir=None, args=None):
             f"{ecu_validation_fails} cannot continue parsing."
             f"{color.RESET.value}"
         )
-
-    ecus = get_vsm_config(ecus)
 
     # Third Step: Parse the system topology
     topology = load_flync_topology(base_dir=base_dir)

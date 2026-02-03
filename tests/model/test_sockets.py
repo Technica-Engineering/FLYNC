@@ -8,7 +8,6 @@ from flync.model.flync_4_someip.deployment import (
     SOMEIPServiceProviderDeployment,
 )
 from flync.model.flync_4_someip.service_interface import SOMEIPServiceInterface
-from flync.model.flync_4_vsm.vsm import PowerDistributor, VSMConfig, VSMMaster
 
 
 def test_positive_udp_socket():
@@ -451,38 +450,6 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
                 )
             ],
             id="SOME/IP provider deployment on socket",
-        ),
-        pytest.param(
-            lambda: [
-                VSMConfig(
-                    efuse_id=101,
-                    control_bit_position=11,
-                    functional_state_requester=False,
-                    class_id="A",
-                )
-            ],
-            id="VSM consumer deployment",
-        ),
-        pytest.param(
-            lambda: [
-                PowerDistributor(name="PD1", id=100, max_efuses_connected=44)
-            ],
-            id="Power distributor deployment",
-        ),
-        pytest.param(
-            lambda: [VSMMaster()],
-            id="VSM Master deployment",
-        ),
-        pytest.param(
-            lambda: [
-                SOMEIPServiceConsumerDeployment(
-                    service=1,
-                    someip_sd_timings_profile="client_default",
-                    instance_id=1,
-                ),
-                VSMMaster(),
-            ],
-            id="Two or more deployments",
         ),
     ],
 )

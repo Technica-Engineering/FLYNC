@@ -14,16 +14,11 @@ import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
-from flync.model.flync_4_signal import (
-    NPDUContainerReceiverDeployment,
-    NPDUContainerTransmitterDeployment,
-)
 from flync.model.flync_4_someip import (
     SOMEIPSDDeployment,
     SOMEIPServiceConsumerDeployment,
     SOMEIPServiceProviderDeployment,
 )
-from flync.model.flync_4_vsm import PowerDistributor, VSMConfig, VSMMaster
 from ipaddress import IPv4Address, IPv6Address
 
 
@@ -115,11 +110,6 @@ class DeploymentUnion(RootModel):
         SOMEIPServiceConsumerDeployment
         | SOMEIPSDDeployment
         | SOMEIPServiceProviderDeployment
-        | VSMConfig
-        | PowerDistributor
-        | VSMMaster
-        | NPDUContainerReceiverDeployment
-        | NPDUContainerTransmitterDeployment
     ) = Field(discriminator="deployment_type")
 
 

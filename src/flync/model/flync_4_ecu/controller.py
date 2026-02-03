@@ -19,10 +19,7 @@ from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
 )
-from flync.model.flync_4_fdn.comm_gateway import (
-    CAN2EthGatewayEntry,
-    Eth2CANGatewayEntry,
-)
+
 from flync.model.flync_4_security import Firewall, MACsecConfig
 from flync.model.flync_4_tsn import (
     HTBInstance,
@@ -113,9 +110,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
 
     Private Attributes
     ------------------
-    _vsm_master_config : list
-        Internal Vehicle State Manager configuration. This attribute
-        is managed internally and is not part of the public API.
+
     _connected_component:
         The switch port, controller interface or ecu port connected
         to the controller interface. This attribute
@@ -139,7 +134,6 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     htb: Optional[HTBInstance] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
     traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
-    _vsm_master_config: List = PrivateAttr(default_factory=list)
     _connected_component = PrivateAttr(default=None)
     _type: Literal["controller_interface"] = PrivateAttr(
         default="controller_interface"
@@ -152,10 +146,6 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     @property
     def connected_component(self):
         return self._connected_component
-
-    @property
-    def vsm_master_config(self):
-        return self._vsm_master_config
 
     def model_post_init(self, __context):
         self.__class__.INSTANCES[self.name] = self
@@ -272,13 +262,6 @@ class Controller(FLYNCBaseModel, UniqueName):
     interfaces : list of :class:`ControllerInterface`
         Physical interfaces of the controller.
 
-    gateway : list of \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.CAN2EthGatewayEntry` or \
-    :class:`~flync.model.flync_4_fdn.comm_gateway.Eth2CANGatewayEntry`], \
-    optional
-        Optional gateway entries, either CAN-to-Ethernet or
-        Ethernet-to-CAN.
-        Uses `type` as a discriminator for correct parsing.
 
     Private Attributes
     ------------------
@@ -290,14 +273,6 @@ class Controller(FLYNCBaseModel, UniqueName):
     meta: EmbeddedMetadata = Field()
     name: str = Field()
     interfaces: List[ControllerInterface] = Field()
-    gateway: Optional[
-        List[
-            Annotated[
-                CAN2EthGatewayEntry | Eth2CANGatewayEntry,
-                Field(discriminator="type"),
-            ]
-        ]
-    ] = Field(default=None)
     _type: Literal["controller"] = PrivateAttr(default="controller")
 
     def model_post_init(self, __context):

@@ -1,6 +1,6 @@
 meta:
   author: "Dev"
-  compatible_flync_version: 
+  compatible_flync_version:
     version_schema: semver
     version: 1.0.0
   target_system: Every
@@ -16,7 +16,7 @@ interfaces:
     virtual_interfaces:
       - name: vlan10
         vlanid: 10
-        addresses: 
+        addresses:
           - address: "10.0.0.1"
             ipv4netmask: "255.255.255.0"
         multicast:
@@ -24,7 +24,7 @@ interfaces:
           - 01:00:5E:00:00:00
       - name: vlan60
         vlanid: 60
-        addresses: 
+        addresses:
           - address: "10.0.0.6"
             ipv4netmask: "255.255.255.0"
         multicast:
@@ -39,10 +39,10 @@ interfaces:
             log_tx_period: -2
             two_step: true
             tlv: []
-    htb: 
-      root_id: "1:"  
+    htb:
+      root_id: "1:"
       default_class: 13
-      child_classes: 
+      child_classes:
         - classid: 11
           rate: 5
           ceil: 10
@@ -62,8 +62,8 @@ interfaces:
           filter:
             - src_ipv4: 19.2.2.1
               prio: 1
-          child_classes: 
-    macsec_config: 
+          child_classes:
+    macsec_config:
       vlan_bypass:
         - 63
         - 64
@@ -87,7 +87,7 @@ interfaces:
             src_ipv4: # possible subnet syntax for IPs (IPv4AddressEntry)
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
-            dst_ipv4: 
+            dst_ipv4:
               address: 10.0.0.1
               ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
             dst_port:
@@ -102,7 +102,7 @@ interfaces:
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
 
-            dst_ipv4: 
+            dst_ipv4:
               address: 10.0.0.1
               ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
             dst_port:
@@ -117,11 +117,10 @@ interfaces:
               address: 10.0.0.2
               ipv4netmask : 255.255.255.0
 
-            dst_ipv4: 
+            dst_ipv4:
               address: 10.0.0.1
               ipv4netmask : 255.255.255.0  # possible subnet syntax for IPs (IPv4Network)
             dst_port:
                 from_value: 30490
                 to_value: 30509
             vlan_tagged: true
-gateway:
