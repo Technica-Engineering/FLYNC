@@ -37,13 +37,13 @@ To install **FLYNC** and its **SDK**, follow the standard installation procedure
 Next Steps
 ----------
 
-Now that you have created and validated your first configuration, you can explore more advanced topics:
+Now that you have successfully installed **FLYNC** and its **SDK**, you can explore more advanced topics:
 
 - :doc:`Examples <flync_example>` — Realistic configuration samples for common SDV scenarios
-- :doc:`FLYNC Reference <flync_reference>` — Complete language and model specification
+- :doc:`FLYNC Reference <flync_reference>` — Complete language and model specification. Here you can learn how to author and validate your first FLYNC configuration.
 
 These resources will help you model more complex architectures, services, and communication patterns.
 
 -------
 
-You are now ready to start building **Configuration-as-Code workflows** with FLYNC.
+You are now ready to start building **Configuration-as-Code workflows** with FLYNC!

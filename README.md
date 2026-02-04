@@ -7,6 +7,8 @@ The heart of FLYNC is a single, human-readable model schema together with a comp
 
 By organizing system definitions in a central, version-controlled repository, this tool helps engineering teams manage complexity, enable reuse, and maintain consistency across domains.
 
+---
+
 ## Key Features
 
 ### 🧩 Layered Configuration Validation
@@ -55,6 +57,8 @@ A minimal dependency footprint makes the library easy to:
 - Distribute across environments  
 - Automate within automotive development pipelines  
 
+---
+
 ## Target Users
 FLYNC is designed for:
 
@@ -64,9 +68,11 @@ FLYNC is designed for:
 - Validation and test engineers.
 - Toolchain and automation specialists.
 
+---
+
 ## About the project
 
-This project is developed by Technica Engineering GmbH. FLYNC is open source under the Apache-2.0 license, and thrives on community input!
+FLYNC is open source under the Apache-2.0 license, and thrives on community input!
 We welcome:
 
 - Bug reports - Open an issue with a clear description and minimal reproducible example.
@@ -74,12 +80,13 @@ We welcome:
 - Pull requests - Follow the standard GitHub flow: fork, feature branch, commit, PR.
 - Documentation improvements - Keep the docs up-to-date and user-friendly.
 
-## Documentation
-https://flync-library-912f10.git-pages.technica-engineering.net
+---
 
+## Project Mainteners
 
-## Authors and acknowledgment
 Technica Engineering GmbH
+
+---
 
 ## License
 Apache License Version 2.0
