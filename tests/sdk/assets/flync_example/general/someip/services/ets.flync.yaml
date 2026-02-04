@@ -6,6 +6,8 @@ meta:
 
 name: Enhanced Testability Services (High)
 id: 0x101
+major_version: 1
+minor_version: 1
 fields:
 - &field_0x8005
   name: InterfaceVersion

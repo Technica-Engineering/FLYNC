@@ -1,4 +1,5 @@
-someip_sd_timings_profiles:
+ip_address: "224.224.224.255"
+sd_timings:
   - profile_id: "server_default"
     initial_delay_min: 0.050 
     initial_delay_max: 0.100 

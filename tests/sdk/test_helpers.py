@@ -26,6 +26,15 @@ def test_load_workspace_from_flync_object(load_name):
         workspace_name_object, example_path
     )
     assert loaded_ws is not None
+    # To be improved.
+    assert loaded_ws.flync_model is not None
+    assert loaded_ws.flync_model.ecus
+    assert loaded_ws.flync_model.topology
+    assert loaded_ws.flync_model.topology.system_topology
+    assert loaded_ws.flync_model.general
+    assert loaded_ws.flync_model.general.someip_config
+    assert loaded_ws.flync_model.general.tcp_profiles
+    assert loaded_ws.flync_model.metadata
 
 
 @pytest.mark.skip("Not implemented yet")
