@@ -70,6 +70,7 @@ def load_flync_topology(base_dir) -> FLYNCTopology:
 
 
 def load_flync_metadata(base_dir) -> Optional[SystemMetadata]:
+    """Load the system metadata from the root directory."""
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
     info = None
@@ -87,6 +88,7 @@ def load_flync_metadata(base_dir) -> Optional[SystemMetadata]:
 
 
 def load_general_config(base_dir):
+    """Load the General Config from the root directory."""
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
     general_config = None

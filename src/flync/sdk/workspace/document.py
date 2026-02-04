@@ -10,12 +10,12 @@ class Document:
     """Represents a YAML document with parsing capabilities.
 
     Attributes:
-        uri (str):
-            The unique identifier for the document.
-        text (str):
-            The raw YAML content.
-        ast (Any | None):
-            The parsed abstract syntax tree, or None if not parsed.
+        uri (str): The unique identifier for the document.
+
+        text (str): The raw YAML content.
+
+        ast (Any | None): The parsed abstract syntax tree, or \
+        None if not parsed.
     """
 
     def __init__(self, uri: Path | str, text: str):
@@ -32,8 +32,7 @@ class Document:
     def parse(self):
         """Parse the YAML text into an abstract syntax tree.
 
-        Returns:
-            None
+        Returns: None
         """
         self.ast = yaml.load(self.text)
 
@@ -43,8 +42,7 @@ class Document:
         Args:
             text (str): The new YAML content.
 
-        Returns:
-            None
+        Returns: None
         """
         self.text = text
         self.parse()

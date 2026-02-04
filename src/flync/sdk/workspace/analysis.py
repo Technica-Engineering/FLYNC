@@ -17,16 +17,19 @@ def analyze_document(doc) -> tuple[
 
     Returns:
         tuple: A 4-tuple containing:
-            - list[SemanticObject]:
-                Extracted semantic objects.
-            - dict[ObjectId, SourceRef]:
-                Mapping of object IDs to source references.
-            - dict[ObjectId, set[ObjectId]]:
-                Dependency graph mapping each object ID to a set of dependent
-                object IDs.
-            - list[Diagnostic]:
-                List of diagnostics generated during analysis.
+            - list[:class:`~flync.sdk.workspace.objects.SemanticObject`]: \
+            Extracted semantic objects.
 
+            - dict[:class:`~flync.sdk.workspace.ids.ObjectId`, \
+            :class:`~flync.sdk.workspace.source.SourceRef`]: Mapping of \
+            object IDs to source references.
+
+            - dict[:class:`~flync.sdk.workspace.ids.ObjectId`, \
+            set[:class:`~flync.sdk.workspace.ids.ObjectId`]]: Dependency \
+            graph mapping each object ID to a set of dependent object IDs.
+
+            - list[:class:`~flync.sdk.workspace.diagnostics.Diagnostic`]: \
+            List of diagnostics generated during analysis.
     """
     # PLACEHOLDER — you will replace this
     return [], {}, {}, []

@@ -187,5 +187,5 @@ After writing your FLYNC config you can use the built-in loader of the SDK for v
 
 .. seealso::
 
-   For further ressources on the FLYNC loader, go to :ref:`flync_loader`.
+   For further resources on the FLYNC loader, go to :ref:`flync_loader`.
 

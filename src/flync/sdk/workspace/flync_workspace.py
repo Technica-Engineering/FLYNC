@@ -37,20 +37,22 @@ class FLYNCWorkspace:
     semantic and source APIs for use by the SDK and language server.
 
     Attributes:
-        name (str):
-            Name of the workspace.
-        documents (Dict[str, Document]):
-            Mapping of document URIs to Document objects.
-        objects (Dict[ObjectId, SemanticObject]):
-            Semantic objects indexed by ObjectId.
-        sources (Dict[ObjectId, SourceRef]):
-            Source references indexed by ObjectId.
-        dependencies (Dict[ObjectId, Set[ObjectId]]):
-            Dependency graph.
-        reverse_deps (Dict[ObjectId, Set[ObjectId]]):
-            Reverse dependency graph.
-        _diagnostics (list[Diagnostic]):
-            Collected diagnostics.
+        name (str): Name of the workspace.
+
+        documents (Dict[str, Document]): Mapping of document URIs to Document \
+        objects.
+
+        objects (Dict[ObjectId, SemanticObject]): Semantic objects indexed by \
+        ObjectId.
+
+        sources (Dict[ObjectId, SourceRef]): Source references indexed by \
+        ObjectId.
+
+        dependencies (Dict[ObjectId, Set[ObjectId]]): Dependency graph.
+
+        reverse_deps (Dict[ObjectId, Set[ObjectId]]): Reverse dependency graph.
+
+        _diagnostics (list[Diagnostic]): Collected diagnostics.
     """
 
     def __init__(
@@ -129,10 +131,10 @@ class FLYNCWorkspace:
 
         Args:
             uri (str): The document's URI.
+
             text (str): The raw text content of the document.
 
-        Returns:
-            None
+        Returns: None
         """
         if isinstance(uri, Path):
             uri = uri.as_uri()
@@ -146,10 +148,10 @@ class FLYNCWorkspace:
 
         Args:
             uri (str): The document's URI.
+
             text (str): The new text content for the document.
 
-        Returns:
-            None
+        Returns: None
         """
         doc = self.documents[uri]
         doc.update_text(text)
@@ -547,8 +549,7 @@ class FLYNCWorkspace:
         Args:
             doc (Document): The document that has been parsed and analyzed.
 
-        Returns:
-            None
+        Returns: None
         """
 
         self._remove_objects_from_uri(doc.uri)
@@ -573,11 +574,10 @@ class FLYNCWorkspace:
         given URI.
 
         Args:
-            uri (str):
-                The URI of the document whose related data should be removed.
+            uri (str): The URI of the document whose related data should be \
+            removed.
 
-        Returns:
-            None
+        Returns: None
         """
         to_remove = [
             oid for oid, src in self.sources.items() if src.uri == uri
@@ -596,12 +596,10 @@ class FLYNCWorkspace:
         """Retrieve a semantic object by its ObjectId.
 
         Args:
-            id (ObjectId):
-                Identifier of the semantic object.
+            id (ObjectId): Identifier of the semantic object.
 
         Returns:
-            SemanticObject:
-                The requested semantic object.
+            SemanticObject: The requested semantic object.
         """
         return self.objects[id]
 
@@ -618,12 +616,11 @@ class FLYNCWorkspace:
         """Get the set of ObjectIds that the given object depends on.
 
         Args:
-            id (ObjectId):
-                Identifier of the object whose dependencies are requested.
+            id (ObjectId): Identifier of the object whose dependencies \
+            are requested.
 
         Returns:
-            Set[ObjectId]:
-                Set of dependent object identifiers.
+            Set[ObjectId]: Set of dependent object identifiers.
         """
         return self.dependencies.get(id, set())
 
@@ -635,12 +632,10 @@ class FLYNCWorkspace:
         """Retrieve the source reference for a given ObjectId.
 
         Args:
-            id (ObjectId):
-                Identifier of the object.
+            id (ObjectId): Identifier of the object.
 
         Returns:
-            SourceRef:
-                The source reference associated with the object.
+            SourceRef: The source reference associated with the object.
         """
         return self.sources[id]
 
@@ -651,16 +646,14 @@ class FLYNCWorkspace:
         document.
 
         Args:
-            uri (str):
-                Document URI.
-            line (int):
-                Line number (0-based).
-            character (int):
-                Character offset within the line (0-based).
+            uri (str): Document URI.
+
+            line (int): Line number (0-based).
+
+            character (int): Character offset within the line (0-based).
 
         Returns:
-            list[ObjectId]:
-                List of object identifiers at the given position.
+            list[ObjectId]: List of object identifiers at the given position.
         """
         result = []
         for oid, src in self.sources.items():
@@ -686,9 +679,8 @@ class FLYNCWorkspace:
         is provided.
 
         Args:
-            uri (str | None, optional):
-                The document URI to filter diagnostics.
-                If ``None``, returns all diagnostics.
+            uri (str | None, optional): The document URI to filter diagnostics.
+            If ``None``, returns all diagnostics.
 
         Returns:
             list[Diagnostic]: List of diagnostics matching the criteria.

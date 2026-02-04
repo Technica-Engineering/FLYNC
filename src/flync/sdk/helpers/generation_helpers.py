@@ -12,10 +12,12 @@ def dump_flync_workspace(
     """Generate a FLYNC workspace from a FLYNC object.
 
     Args:
-        flync_object (FLYNCModel):
-            The FLYNC object to generate the workspace from.
-        output_path (str | pathlib.Path):
-            The path where the workspace will be created.
+        flync_object \
+        (:class:`~flync.model.flync_model.FLYNCModel`): The \
+        FLYNC object to generate the workspace from.
+
+        output_path (str | `pathlib.Path`): The path where \
+        the workspace will be created.
 
     Returns:
         None

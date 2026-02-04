@@ -15,14 +15,14 @@ def validate_mac_unicast(input: str) -> str:
     """Custom Validator for Unicast MAC addresses.
 
     Args:
-        input (str): MAC address to validate
+        input (str): MAC address to validate.
 
     Raises:
-        ValueError:
-            Input is not a Unicast address based on the expected format.
+        ValueError: Input is not a Unicast address based
+        on the expected format.
 
     Returns:
-       Any: Input is handed over.
+        Any: Input is handed over.
     """
     is_unicast, msg = utils.is_mac_unicast(input)
     if not is_unicast:
@@ -34,14 +34,14 @@ def validate_mac_multicast(input: str) -> Any:
     """Custom Validator for Multicast MAC addresses.
 
     Args:
-        input (str): MAC address to validate
+        input (str): MAC address to validate.
 
     Raises:
-        ValueError:
-            Input is not a Multicast address based on the expected format.
+        ValueError: Input is not a Multicast address based on the expected
+        format.
 
     Returns:
-       Any: Input is handed over.
+        Any: Input is handed over.
     """
     is_multicast, msg = utils.is_mac_multicast(input)
     if not is_multicast:
@@ -53,14 +53,15 @@ def validate_ip_multicast(input: IPv4Address | IPv6Address | str) -> Any:
     """Custom Validator for Multicast IP addresses.
 
     Args:
-        input (IPv4Address | IPv6Address): IP address to validate
+        input (:class:`IPv4Address` | :class:`IPv6Address`): IP address
+        to validate.
 
     Raises:
-        ValueError:
-            Input is not a Multicast address based on the expected format.
+        ValueError: Input is not a Multicast address based on the
+        expected format.
 
     Returns:
-       Any: Input is handed over.
+        Any: Input is handed over.
     """
     is_multicast, msg = utils.is_ip_multicast(input)
     if not is_multicast:
@@ -72,8 +73,16 @@ def validate_any_multicast_address(
     input: IPv4Address | IPv6Address | str,
 ) -> Any:
     """Custom Validator for Multicast MAC or IP addresses.
+
+    Args:
+        input (:class:`IPv4Address` | :class:`IPv6Address` | str):
+        IP address or MAC Address to validate.
+
     Raises:
         ValueError: The address is not a multicast address.
+
+    Returns:
+        Any: Input is handed over.
     """
     is_ip, _ = utils.is_ip_address(input)
     if is_ip:
@@ -87,9 +96,13 @@ def validate_any_multicast_address(
 
 def validate_multicast_list_only_ip(input_list: list):
     """Custom Validator for a list of Multicast IP addresses.
+
+    Args:
+        input_list (list): List of only Multicast IPs.
+
     Raises:
-        ValueError:
-            Any of the addresses in the list is not an IP multicast address.
+        ValueError: Any of the addresses in the list is not an
+        IP multicast address.
     """
     for value in input_list:
         validate_ip_multicast(value)
@@ -98,9 +111,13 @@ def validate_multicast_list_only_ip(input_list: list):
 
 def validate_multicast_list(input_list: list):
     """Custom Validator for a list of Multicast MAC or IP addresses.
+
+    Args:
+        input_list (list): List of Multicast IPs and MACs.
+
     Raises:
-        ValueError:
-            Any of the addresses in the list is not a multicast address.
+        ValueError: Any of the addresses in the list is not a
+        multicast address.
     """
     for value in input_list:
         validate_any_multicast_address(value)
@@ -113,7 +130,8 @@ def validate_list_items_unique(
     """Custom Validator for a list of items where every item should be unique.
 
     Args:
-        input_list (list): List of items
+        input_list (list): List of items.
+
         list_label(str): Add an optional label to the error message.
 
     Raises:
@@ -141,7 +159,8 @@ def validate_cbs_idleslopes_fit_portspeed(
         to MII/MDI speed.
 
     Args:
-        traffic_classes (list): List of element type TrafficClass
+        traffic_classes (list): List of element type `TrafficClass`.
+
         port_speed (int): MII or MDI speed of the port.
 
     Raises:
@@ -183,20 +202,27 @@ def validate_cbs_idleslopes_fit_portspeed(
 def validate_optional_mii_config_compatibility(comp1, comp2, id):
     """Custom validator for optional MII configuration
     compatibility between two components.
+
     Args:
-        comp1 (object): First component that may
-        contain a ``mii_config`` attribute.
-        comp2 (object): Second component that may
-        contain a ``mii_config`` attribute.
+        comp1 (object): First component that may contain a ``mii_config``
+        attribute.
+
+        comp2 (object): Second component that may contain a ``mii_config``
+        attribute.
+
         id (Any): Identifier of the connection (used only in error messages).
+
     Raises:
         ValueError: One component has an MII config while the other does not.
+
         ValueError: Both components have an MII config but the *mode*
-                    values are identical. The modes must differ.
+        values are identical. The modes must differ.
+
         ValueError: Both components have an MII config but the *speed*
-                    values are different.
+        values are different.
+
         ValueError: Both components have an MII config but the *type*
-                    values are different.
+        values are different.
     """
     mii_comp1 = comp1.mii_config
     mii_comp2 = comp2.mii_config
@@ -237,17 +263,24 @@ def validate_optional_mii_config_compatibility(comp1, comp2, id):
 
 
 def validate_compulsory_mii_config_compatibility(comp1, comp2, id):
-    """Validator that enforces a *mandatory* MII configuration
+    """Validator that enforces a **mandatory** MII configuration
     on both components  and then checks optional compatibility.
+
     Args:
         comp1 (object): First component. Must have ``mii_config``.
+
         comp2 (object): Second component. Must have ``mii_config``.
-        id (Any): Identifier of the connection (used only in error messages).
+
+        id (Any): Identifier of the connection (used only in error
+        messages).
+
     Raises:
-        ValueError: Either component is missing a required MII configuration.
+        ValueError: Either component is missing a required MII
+        configuration.
+
         ValueError: Propagated from
-                    :func:`validate_optional_mii_config_compatibility`
-                    when the optional checks fail.
+        :func:`validate_optional_mii_config_compatibility`
+        when the optional checks fail.
     """
     if comp1.mii_config is None or comp2.mii_config is None:
         raise ValueError(
@@ -259,18 +292,18 @@ def validate_compulsory_mii_config_compatibility(comp1, comp2, id):
 
 
 def validate_htb(comp, speed):
-    # Check if HTB rate in the controller interface is less than
-    # link speed of the interface
     """Validator that checks an HTB (Hierarchical Token Bucket) configuration
     against the physical link speed.
+
     Args:
-        comp (object): Component that owns an ``htb``
-        attribute with ``child_classes``.
-        speed (int): Link speed of the interface
-        (same unit as the HTB rates).
+        comp (object): Component that owns an ``htb`` attribute with
+        ``child_classes``.
+
+        speed (int): Link speed of the interface (same unit as the HTB rates).
+
     Raises:
         ValueError: The sum of the ``rate`` values of all child classes exceeds
-                    the provided ``speed``.
+        the provided ``speed``.
     """
 
     sum_child_rates = 0
@@ -287,14 +320,20 @@ def validate_htb(comp, speed):
 def validate_macsec(comp1, comp2, id):
     # Check if macsec_config is compatible
     """Validator for MACsec configuration compatibility between two components.
+
     Args:
         comp1 (object): First component: May contain a ``macsec_config``.
+
         comp2 (object): Second component: May contain a ``macsec_config``.
+
         id (Any): Identifier of the connection (used only in error messages).
+
     Raises:
         ValueError: One component has a MACsec config while the other does not.
+
         ValueError: MKA (Key Agreement) enabled state differs between the two
-                    components.
+        components.
+
         ValueError: ``macsec_mode`` differs between the two components.
     """
     macsec1 = comp1.macsec_config
@@ -325,19 +364,24 @@ def validate_macsec(comp1, comp2, id):
 
 
 def validate_gptp(comp1, comp2, id):
-    # verify ptp config
     """Validator that checks gPTP (generic Precision Time Protocol)
     configuration compatibility between two components.
+
     Args:
         comp1 (object): First component. May contain a ``ptp_config``.
+
         comp2 (object): Second component. May contain a ``ptp_config``.
+
         id (Any): Identifier of the connection (used only in error messages).
+
     Raises:
         ValueError: PTP configuration present on one side only.
-        ValueError: Mismatch of the ``cmlds_linkport_enabled`` flag between the
-                    two components.
+
+        ValueError: Mismatch of the ``cmlds_linkport_enabled`` flag between
+        the two components.
+
         ValueError: Propagated from :func:`validate_gptp_domains` when domain
-                    level checks fail.
+        level checks fail.
     """
     ptp1 = comp1.ptp_config
     ptp2 = comp2.ptp_config
@@ -367,16 +411,23 @@ def validate_gptp(comp1, comp2, id):
 def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
     """Helper that validates matching PTP domains and sync-config types between
     two components.
+
     Args:
         comp1 (object): First component (source of ``ptp1``).
+
         comp2 (object): Second component (source of ``ptp2``).
+
         ptp1 (object): ``ptp_config`` of ``comp1``.
+
         ptp2 (object): ``ptp_config`` of ``comp2``.
+
         id (Any): Identifier of the connection (used only in error messages).
+
     Raises:
         ValueError: A domain present in ``ptp1`` is missing in ``ptp2``.
+
         ValueError: The ``sync_config.type`` of a matching domain is identical
-                    on both sides (they must differ for a valid configuration).
+        on both sides (they must differ for a valid configuration).
     """
     for ptp_port_iface in ptp1.ptp_ports:
         domain = ptp_port_iface.domain_id
@@ -407,7 +458,8 @@ def validate_elements_in(
 
     Args:
         subset (Iterable[Any]): Subset where elements are expected \
-            to be in superset.
+        to be in superset.
+
         superset (Iterable[Any]): Reference set.
 
     Returns:

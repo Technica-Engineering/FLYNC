@@ -11,9 +11,11 @@ FATAL_ERROR_TYPES = {"extra_forbid", "fatal", "missing"}
 def delete_at_loc(data: Any, loc: Tuple):
     """Helper function to remove the key/item by
     loc(path to an element within the object).
+
     Args:
-        data (Any): data to remove the item from
-        loc (Tuple): path to the location of item to remove
+        data (Any): data to remove the item from.
+
+        loc (Tuple): path to the location of item to remove.
     """
     if not loc:
         return
@@ -49,12 +51,16 @@ def validate_with_policy(
     """Helper function to perform model validation from the given data,
     collect errors with different severity and perform action
     based on severity.
+
     Args:
-        model (Type[FLYNCBaseModel]): Flync model class
-        data (Any): data to validate and instantiate the model with
+        model (Type[FLYNCBaseModel]): Flync model class.
+
+        data (Any): data to validate and instantiate the model with.
+
     Returns:
         Tuple[Optional[FLYNCBaseModel], List] - tuple with model instance
-        or None and list of errors
+        or None and list of errors.
+
     Raises:
         ValidationError
     """

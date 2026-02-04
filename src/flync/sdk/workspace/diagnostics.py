@@ -19,12 +19,12 @@ class Diagnostic:
     """Represents a diagnostic message.
 
     Args:
-        message (str):
-            Description of the diagnostic.
-        range (Range | None, optional):
-            The range in the source code the diagnostic refers to.
-        severity (str, optional):
-            Severity level, default is "error".
+        message (str): Description of the diagnostic.
+
+        range (Range | None, optional): The range in the source \
+        code the diagnostic refers to.
+
+        severity (str, optional): Severity level, default is "error".
     """
 
     message: str
