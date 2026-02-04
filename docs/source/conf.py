@@ -57,7 +57,7 @@ html_theme_options = {
     },
 }
 html_title = "FLYNC Documentation"
-html_favicon = "_static/images/flync_logo.svg"  # or favicon.png
+html_favicon = "_static/images/flync_dark_mode.svg"  # or favicon.png
 html_css_files = [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
 ]

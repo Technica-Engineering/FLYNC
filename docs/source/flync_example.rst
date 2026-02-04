@@ -203,6 +203,7 @@ Each of the four ECUs is shown as an individual block. The diagram also illustra
 
 .. image:: _static/images/examples/ethernet_topology.svg
    :align: center
+   :width: 1300px
 
 -------
 
@@ -220,6 +221,7 @@ In addition, the diagram includes the TCAM rules configured on the switch (z2_sw
 
 .. image:: _static/images/examples/qos.svg
    :align: center
+   :width: 1300px
 
 -------
 
@@ -234,6 +236,7 @@ This helps clarify the synchronization hierarchy and the timing relationships be
 
 .. image:: _static/images/examples/ptp.svg
    :align: center
+   :width: 1300px
 
 -------
 
@@ -248,6 +251,7 @@ This helps clarify the security topology and illustrates how data integrity (and
 
 .. image:: _static/images/examples/macsec.svg
    :align: center
+   :width: 1300px
 
 -------
 
