@@ -111,6 +111,28 @@ Service Deployment
 .. autoclass:: flync.model.flync_4_someip.BaseUDPDeployment()
 .. autoclass:: flync.model.flync_4_someip.UDPDeployment()
 .. autoclass:: flync.model.flync_4_someip.TCPDeployment()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPSDDeployment()
+
+
+.. admonition:: Expand for Schematic
+   :collapsible: closed
+
+   .. mermaid:: ../../_static/mermaid/someip_deployment.mmd
+
+.. hint::
+
+   Service Deployments are directly configured in a socket. For further details on the configuration go to: :ref:`socket`.
+
+.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceProvider()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceConsumer()
+.. autoclass:: flync.model.flync_4_someip.SOMEIPSDDeployment()
+
+----
+
+.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceDeployment()
+.. autoclass:: flync.model.flync_4_someip.BaseUDPDeployment()
+.. autoclass:: flync.model.flync_4_someip.UDPDeployment()
+.. autoclass:: flync.model.flync_4_someip.TCPDeployment()
 
 ----
 
