@@ -1,5 +1,5 @@
 import logging
-from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Union
+from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
 from pydantic import (
     Field,
@@ -54,9 +54,9 @@ class VirtualControllerInterface(FLYNCBaseModel):
 
     name: str = Field()
     vlanid: int = Field(..., ge=0, le=4095)
-    addresses: List[Union[IPv6AddressEndpoint, IPv4AddressEndpoint]] = Field()
+    addresses: List[IPv6AddressEndpoint | IPv4AddressEndpoint] = Field()
     multicast: Annotated[
-        Optional[List[Union[IPvAnyAddress, MacAddress]]],
+        Optional[List[IPvAnyAddress | MacAddress]],
         AfterValidator(common_validators.validate_multicast_list),
     ] = Field(default=[])
 
@@ -122,7 +122,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     INSTANCES: ClassVar[Dict[str, "ControllerInterface"]] = {}
     name: str = Field()
     mac_address: MacAddress = Field()
-    mii_config: Optional[Union[MII, RMII, SGMII, RGMII, XFI]] = Field(
+    mii_config: Optional[MII | RMII | SGMII | RGMII | XFI] = Field(
         default=None, discriminator="type"
     )
     virtual_interfaces: List[VirtualControllerInterface] = Field(

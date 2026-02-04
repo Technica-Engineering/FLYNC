@@ -50,7 +50,8 @@ class IPv4AddressEndpoint(IPv4AddressEntry):
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
                 raise ValueError(
-                    "Sockets can be tied to the same endpoint IpV4 address"
+                    "Sockets must be tied to the same address "
+                    "as the IPv4 endpoint."
                 )
 
         return self
@@ -84,7 +85,8 @@ class IPv6AddressEndpoint(IPv6AddressEntry):
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
                 raise ValueError(
-                    "Sockets can be tied to the same endpoint IPv6 address"
+                    "Sockets must be tied to the same address "
+                    "as the IPv6 endpoint."
                 )
         return self
 

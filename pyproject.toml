@@ -81,9 +81,6 @@ enable = true
 vcs = "git"
 style = "semver"
 
-[tool.poetry.scripts]
-flync = "flync.sdk.legacy.flync_cli:app"
-
 [tool.black]
 line-length = 79
 

@@ -343,7 +343,7 @@ def validate_macsec(comp1, comp2, id):
         raise ValueError(
             f"Incomplete MACsec Config. Both {comp1.get_type()} "
             f"{comp1.name} and {comp2.get_type()} {comp2.name} "
-            f"in connection {id} should have macsec config"
+            f"in connection {id} should have a macsec config"
         )
     if macsec1 and macsec2:
         if (not macsec1.mka_enabled and macsec2.mka_enabled) or (
@@ -358,7 +358,7 @@ def validate_macsec(comp1, comp2, id):
         if macsec1.macsec_mode != macsec2.macsec_mode:
             raise ValueError(
                 f"Both {comp1.get_type()} {comp1.name} and {comp2.get_type()} "
-                f"{comp2.name} should have similar macsec_mode. "
+                f"{comp2.name} should have the same macsec_mode. "
                 f"in connection {id} "
             )
 

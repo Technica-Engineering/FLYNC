@@ -172,4 +172,4 @@ class FLYNCModel(FLYNCBaseModel):
 
     def get_system_topology_info(self):
         """Return system topology details."""
-        return self.system_topology.model_dump()
+        return self.topology.system_topology.model_dump()
