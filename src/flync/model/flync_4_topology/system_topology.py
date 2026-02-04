@@ -170,6 +170,7 @@ class ExternalConnection(FLYNCBaseModel):
             f"PTP Config for connection {self.id} "
             f"in system is correct and compatible"
         )
+        return self
 
 
 class SystemTopology(FLYNCBaseModel):

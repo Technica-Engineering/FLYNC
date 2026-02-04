@@ -106,7 +106,7 @@ class ECU(FLYNCBaseModel, UniqueName):
         """
         allows the children attributes to access ._ecu
         """
-
+        RESET_unique_name_cache()
         [setattr(p, "_ecu", self) for p in self.ports]
         [setattr(c, "_ecu", self) for c in self.topology.connections]
         return self

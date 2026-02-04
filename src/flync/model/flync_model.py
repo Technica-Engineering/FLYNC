@@ -1,6 +1,6 @@
 from typing import Annotated, Dict, List, Optional, Tuple
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from flync.core.annotations import External, NamingStrategy, OutputStrategy
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -76,6 +76,23 @@ class FLYNCModel(FLYNCBaseModel):
         VirtualControllerInterface,
         VLANEntry,
     )
+
+    @model_validator(mode="after")
+    def validate_unique_ips(self):
+        """
+        Validate all IPs are unique system wide
+        """
+        all_ips = []
+        for ecu in self.ecus:
+            new_ips = ecu.get_all_ips()
+            for ip in new_ips:
+                if ip not in all_ips:
+                    all_ips.append(ip)
+                else:
+                    raise ValueError(
+                        f"The IP {ip} is repeated in ECU {ecu.name}"
+                    )
+        return self
 
     @classmethod
     def build_model(
