@@ -12,7 +12,7 @@ FLYNC Loader
 ================
 
 As part of the FLYNC SDK we provide a loader to use a FLYNC configuration as a **Python Object**.
-Understand how the loader is using field annotations to load the objects: :doc:`guidelines/field_annotations`
+Understand how the loader is using field annotations to load the objects: :ref:`field_annotations`
 
 Based on that we are working on custom toolings, such as code or config generators.
 

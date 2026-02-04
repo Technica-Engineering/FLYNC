@@ -132,8 +132,9 @@ pages:
   stage: deploy
   needs: [pytest]
   script:
+    - cd ./docs
     - poetry install --with docs
-    - cd ./docs && make html
+    - make html
     - cd .. && mv ./docs/build/html public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"

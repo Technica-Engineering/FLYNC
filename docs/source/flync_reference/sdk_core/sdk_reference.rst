@@ -14,12 +14,6 @@ workspace_config
 flync.sdk.core
 =================
 
-generator
----------
-
-.. automodule:: flync.sdk.core.generator
-   :members:
-
 utils
 ------
 
@@ -70,7 +64,7 @@ flync_workspace
 
 .. automodule:: flync.sdk.workspace.flync_workspace
    :members:
-   
+
 ids
 ----
 
@@ -82,10 +76,9 @@ objects
 
 .. automodule:: flync.sdk.workspace.objects
    :members:
-   
+
 source
 -------
 
 .. automodule:: flync.sdk.workspace.source
    :members:
-   

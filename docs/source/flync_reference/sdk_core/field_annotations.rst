@@ -1,7 +1,9 @@
-Field Annotations 
+.. _field_annotations:
+
+Field Annotations
 *******************
 
-The annotations control how a field is loaded, generated or derived from external data. 
+The annotations control how a field is loaded, generated or derived from external data.
 They are expressed directly on the dataclass / pydantic model attributes.
 
 
@@ -73,7 +75,7 @@ Example model
 ~~~~~~~~~~~~~
 
 .. code-block:: python
-    
+
     from pathlib import Path
     from flync.core.base_models import External, Implied, NamingStrategy, OutputStrategy, ImpliedStrategy
     from flync.model.base_model import BaseModel
