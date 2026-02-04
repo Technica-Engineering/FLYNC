@@ -95,7 +95,6 @@ ports:
           type: time_receiver
           sync_timeout: 3
           sync_followup_timeout: 10
-  ingress_streams:
   traffic_classes:
   - name: traffic class1
     priority: 1
@@ -133,8 +132,6 @@ ports:
     speed: 100
     mode: mac
   ptp_config: null
-  ingress_streams:
-  traffic_classes:
   macsec_config: 
       vlan_bypass:
         - 63

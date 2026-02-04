@@ -29,7 +29,6 @@ interfaces:
             type: time_receiver
             sync_timeout: 3
             sync_followup_timeout: 10
-    htb:
     macsec_config: 
       vlan_bypass:
         - 63

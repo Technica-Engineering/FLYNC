@@ -133,7 +133,10 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     firewall: Optional[Firewall] = Field(default=None)
     htb: Optional[HTBInstance] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
-    traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
+    traffic_classes: Annotated[
+        Optional[List[TrafficClass]],
+        AfterValidator(common_validators.validate_traffic_classes),
+    ] = Field(default=[])
     _connected_component = PrivateAttr(default=None)
     _type: Literal["controller_interface"] = PrivateAttr(
         default="controller_interface"

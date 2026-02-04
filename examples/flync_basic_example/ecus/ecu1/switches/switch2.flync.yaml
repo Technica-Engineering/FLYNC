@@ -12,10 +12,7 @@ ports:
   mii_config:
     type: rmii
     speed: 100
-    mode: phy
-  ptp_config: null
-  ingress_streams:
-  traffic_classes:
+    mode: phy 
   macsec_config: 
     vlan_bypass:
       - 63

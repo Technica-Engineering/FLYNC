@@ -100,7 +100,10 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     )
     ptp_config: Optional[PTPConfig] = Field(default=None)
     ingress_streams: Optional[List[Stream]] = Field(default=[])
-    traffic_classes: Optional[List[TrafficClass]] = Field(default=[])
+    traffic_classes: Annotated[
+        Optional[List[TrafficClass]],
+        AfterValidator(common_validators.validate_traffic_classes),
+    ] = Field(default=[])
     macsec_config: Optional[MACsecConfig] = Field(default=None)
     _mdi_config: BASET1 | BASET1S | BASET | None = PrivateAttr(default=None)
     _connected_component = PrivateAttr(default=None)
