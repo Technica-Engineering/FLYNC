@@ -136,7 +136,7 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
     Parameters
     ----------
     type : Literal["ecu_port_to_switch_port"]
-        Type of the connection. Fixed to ``"ecu_port_to_switch_port"``.
+        Type of the connection. Defaults to ``"ecu_port_to_switch_port"``.
 
     switch_port_name : str
         Name of the switch port (alias: ``switch_port``).
@@ -205,7 +205,7 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
     ----------
     type : Literal["ecu_port_to_controller_interface"]
         Type of the connection.
-        Fixed to ``"ecu_port_to_controller_interface"``.
+        Defaults to ``"ecu_port_to_controller_interface"``.
 
     iface_name : str
         Name of the controller interface (alias: ``controller_interface``).
@@ -274,7 +274,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
     ----------
     type : Literal["switch_port_to_controller_interface"]
         Type of the connection.
-        Fixed to ``"switch_port_to_controller_interface"``.
+        Defaults to ``"switch_port_to_controller_interface"``.
 
     iface_name : str
         Name of the controller interface (alias: ``controller_interface``).
@@ -357,7 +357,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
     Parameters
     ----------
     type : Literal["switch_to_switch_same_ecu"]
-        Type of the connection. Fixed to ``"switch_to_switch_same_ecu"``.
+        Type of the connection. Defaults to ``"switch_to_switch_same_ecu"``.
 
     switch2_port_name : str
         Name of the second switch port (alias: ``switch2_port``).
@@ -434,7 +434,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
     Parameters
     ----------
     type : Literal["controller_interface_to_controller_interface"]
-        Type of the connection. Fixed to \
+        Type of the connection. Defaults to \
         ``"controller_interface_to_controller_interface"``.
 
     iface_name : str

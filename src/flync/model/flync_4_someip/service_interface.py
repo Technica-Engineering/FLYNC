@@ -414,7 +414,7 @@ class SOMEIPServiceInterface(FLYNCBaseModel):
     description : str, optional
 
     id : int
-        Unique method identifier for the service.
+        Unique identifier for the service.
         Must be greater than 0.
 
     major_version : int

@@ -40,17 +40,14 @@ semver = "^3.0"
 [tool.poetry.group.docs.dependencies]
 furo = ">=2024.0.0"
 sphinx = ">=7.0"
-sphinx-book-theme = ">=0.8.0"
 sphinx-needs = "4.2.0"
-sphinx_rtd_theme = "3.0.2"
-autodoc_pydantic = ">=2.0.0"
 sphinx-autobuild = "2024.10.3"
 sphinx-autodoc-typehints = "*"
-py2puml = "0.10.0"
 pydantic-2-mermaid = "*"
 sphinxcontrib-plantuml = "0.30"
 sphinx-copybutton = "0.5.2"
 sphinx-design = "^0.7.0"
+sphinxcontrib-mermaid = "^2.0.0"
 
 [tool.poetry.group.dev.dependencies]
 pre-commit = "^4.4.0"

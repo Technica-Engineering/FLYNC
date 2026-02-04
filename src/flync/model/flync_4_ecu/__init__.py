@@ -18,7 +18,14 @@ from .internal_topology import (
 )
 from .phy import BASET1, BASET1S, BASET, MII, RGMII, RMII, SGMII, XFI
 from .port import ECUPort
-from .switch import MulticastGroup, Switch, SwitchPort, VLANEntry
+from .switch import (
+    MulticastGroup,
+    Switch,
+    SwitchPort,
+    VLANEntry,
+    TCAMRule,
+    TrafficClass,
+)
 
 __all__ = [
     "Controller",
@@ -46,4 +53,6 @@ __all__ = [
     "SwitchPort",
     "VLANEntry",
     "MulticastGroup",
+    "TCAMRule",
+    "TrafficClass",
 ]

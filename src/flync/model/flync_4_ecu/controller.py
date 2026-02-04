@@ -84,27 +84,27 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
         Virtual interfaces configured on top of the physical controller
         interface.
 
-    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PTPConfig`, \
+    ptp_config : :class:`~flync.model.flync_4_tsn.PTPConfig`, \
     optional
         Precision Time Protocol configuration.
 
     macsec_config : \
-    :class:`~flync.model.flync_4_security.macsec.MACsecConfig`, optional
+    :class:`~flync.model.flync_4_security.MACsecConfig`, optional
         MACsec configuration.
 
-    firewall : :class:`~flync.model.flync_4_security.firewall.Firewall`, \
+    firewall : :class:`~flync.model.flync_4_security.Firewall`, \
     optional
         Firewall configuration for the interface.
 
-    htb : :class:`~flync.model.flync_4_qos.HTBInstance`, optional
+    htb : :class:`~flync.model.flync_4_tsn.HTBInstance`, optional
         Hierarchical Token Bucket (HTB) configuration.
 
-    ingress_streams : list of :class:`~flync.model.flync_4_tsn.qos.Stream`, \
+    ingress_streams : list of :class:`~flync.model.flync_4_tsn.Stream`, \
     optional
         Stream-based IEEE 802.1Qci configuration.
 
     traffic_classes : list of \
-    :class:`~flync.model.flync_4_tsn.qos.TrafficClass`, optional
+    :class:`~flync.model.flync_4_tsn.TrafficClass`, optional
         Traffic class definitions and traffic shaping configuration
         applied to egress queues.
 
@@ -168,7 +168,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
             The model class on which the validator is defined (automatically
             supplied by *pydantic*).
 
-        value : list of class:`~flync.flync_4_ecu.ingress_stream.IngressStream`
+        value : list of class:`~flync.flync_4_ecu.IngressStream`
 
         Returns
         -------

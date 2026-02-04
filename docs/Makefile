@@ -18,6 +18,13 @@ help:
 .PHONY: help Makefile
 
 html:
+# copy flync_example for yaml references during runtime of docs build
 	cp -a $(EXAMPLE_SOURCE)$(EXAMPLE_NAME) $(EXAMPLE_DST)
+# create mermaid schematics
+	python3 ./source/_scripts/create_mermaid.py
+# build html docs
 	@$(SPHINXBUILD) -b html "$(SOURCEDIR)" "$(BUILDDIR)"
+# remove flync_example again
 	rm -r $(EXAMPLE_DST)$(EXAMPLE_NAME)
+# remove mermaid files again
+	rm -r $(EXAMPLE_DST)/mermaid

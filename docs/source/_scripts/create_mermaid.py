@@ -9,7 +9,7 @@ from flync.model.flync_4_topology import *
 from flync.model.flync_4_tsn import *
 
 
-EXPORT_DIR = Path("mermaid/exports")
+EXPORT_DIR = Path(__file__).resolve().parent / ".." / "_static" / "mermaid"
 EXPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -41,7 +41,7 @@ def generate_mermaid_file(model, output_path: Path) -> None:
 targets = {
     "model.mmd": base_model.flync_model,
     "ecu.mmd": base_model.flync_4_ecu.ecu,
-    "ecu_port": base_model.flync_4_ecu.port,
+    "ecu_port.mmd": base_model.flync_4_ecu.port,
     "controller.mmd": base_model.flync_4_ecu.controller,
     "socket.mmd": base_model.flync_4_ecu.sockets,
     "switch.mmd": base_model.flync_4_ecu.switch,

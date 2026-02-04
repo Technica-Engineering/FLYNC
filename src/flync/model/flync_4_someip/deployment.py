@@ -21,10 +21,16 @@ DeploymentTypes = Literal["someip", "someip_provider", "someip_consumer"]
 class Layer4Endpoint(FLYNCBaseModel):
     """Layer4Endpoint Class method for Layer4 endpoint .
 
-    [extended_summary]
+    Parameters
+    ----------
 
-    :param pydantic: [description
-    :type pydantic: [type]
+    protocol : Literal["UDP", "TCP"]
+        Protocol of the Layer4Endpoint.
+        Defaults to UDP.
+
+    port : int
+        Layer4 Port.
+        Must be greater than 0 and less or equal to 65535.
     """
 
     protocol: Literal["UDP", "TCP"] = "UDP"
@@ -34,32 +40,34 @@ class Layer4Endpoint(FLYNCBaseModel):
 
 
 class BaseUDPDeployment(Layer4Endpoint):
-    """base class for deploying a SOME/IP service onto a UDP-endpoint"""
+    """Base class for deploying a SOME/IP service onto a UDP-endpoint."""
 
     protocol: Literal["UDP"] = "UDP"
 
 
 class MulticastEndpoint(BaseUDPDeployment):
-    """MulticastEndpoint A class method to create a multicast endpoint .
+    """
+    MulticastEndpoint for UDP Deployments.
 
-    [extended_summary]
+    Parameters
+    ----------
 
-    :param Layer4Endpoint: [description]
-    :type Layer4Endpoint: [type]
+    ip_address : IPvAnyAddress
+        IP-Address of the Multicast Endpoint.
     """
 
-    ip_address: Annotated[IPvAnyAddress, is_ip_multicast] = Field(
-        description="the ip_address"
-    )
+    ip_address: Annotated[IPvAnyAddress, is_ip_multicast] = Field()
 
 
 class MulticastSDEndpoint(MulticastEndpoint):
-    """MulticastSDEndpoint A class method to create a multicast SD endpoint.
+    """MulticastSDEndpoint
 
-    [extended_summary]
+    Parameters
+    ----------
 
-    :param MulticastEndpoint: [description]
-    :type MulticastEndpoint: [type]
+    ip_ttl : int
+        IP Time-to-Live.
+        Must be greater or equal to 0 and less or equal to 255.
     """
 
     ip_ttl: Annotated[int, Field(ge=0, le=255)] = Field(
@@ -69,7 +77,14 @@ class MulticastSDEndpoint(MulticastEndpoint):
 
 class UDPDeployment(BaseUDPDeployment):
     """Allows deploying a SOME/IP service onto
-    a UDP-endpoint (including multicast)"""
+    a UDP-endpoint (including multicast).
+
+    Parameters
+    ----------
+
+    multicast : :class:`~MulticastEndpoint`, optional
+        Multicast configuration for this endpoint.
+    """
 
     multicast: Optional["MulticastEndpoint"] = Field(
         description="multicast configuration for this endpoint", default=None
@@ -77,7 +92,7 @@ class UDPDeployment(BaseUDPDeployment):
 
 
 class TCPDeployment(Layer4Endpoint):
-    """base class for deploying a SOME/IP service onto a TCP-endpoint"""
+    """Base class for deploying a SOME/IP service onto a TCP-endpoint"""
 
     protocol: Literal["TCP"] = "TCP"
 
@@ -85,8 +100,13 @@ class TCPDeployment(Layer4Endpoint):
 class SOMEIPSDDeployment(FLYNCBaseModel):
     """Defines the Service Discovery endpoint of SOME/IP.
 
-    Args:
-        SOMEIPSDDeployment ([type]): [description]
+    Parameters
+    ----------
+
+    deployment_type: Literal["someip_sd"]
+
+    multicast : Optional[:class:`~MulticastSDEndpoint`]
+        Multicast configuration for an SD endpoint.
     """
 
     deployment_type: Literal["someip_sd"] = Field(default="someip_sd")
@@ -99,13 +119,28 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
     """SOMEIPServiceDeployment Create a service deployment
     that will be used for provided service.
 
-    [extended_summary]
+    Parameters
+    ----------
 
-    :param pydantic: [description]
-    :type pydantic: [type]
-    :raises NotImplementedError: [description]
-    :return: [description]
-    :rtype: [type]
+    deployment_type : Literal["someip"]
+
+    service : int
+        Identifies the service.
+        Must be greater than 0.
+
+    major_version : int
+        The major version of this service interface.
+        Must be greater than 0.
+
+    instance_id: int
+        Id of the Service Instance.
+        Must be greater than 0.
+
+    find_service_multicast: :class:`~MulticastEndpoint`, optional
+        A multicast endpoint.
+
+    someip_sd_timings_profile: str
+        The SOME/IP timings profile_id used for the deployment.
     """
 
     deployment_type: DeploymentTypes
@@ -159,12 +194,16 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
         return service.id
 
 
-class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
+class SOMEIPServiceConsumer(SOMEIPServiceDeployment):
     """Defines the consumer of a SOME/IP service instance
     (like subscribing & calling methods).
 
-    Args:
-        SOMEIPServiceDeployment ([type]): [description]
+    Parameters
+    ----------
+
+    deployment_type : Literal["someip_consumer"]
+
+    consumed_eventgroups : List[str], optional
     """
 
     deployment_type: Literal["someip_consumer"] = Field(
@@ -193,12 +232,14 @@ class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
         return value
 
 
-class SOMEIPServiceProviderDeployment(SOMEIPServiceDeployment):
+class SOMEIPServiceProvider(SOMEIPServiceDeployment):
     """Defines the provider of a SOME/IP service instance
     (like offering & sending responses, events).
 
-    Args:
-        SOMEIPServiceDeployment ([type]): [description]
+    Parameters
+    ----------
+
+    deployment_type : Literal["someip_provider"]
     """
 
     deployment_type: Literal["someip_provider"] = Field(

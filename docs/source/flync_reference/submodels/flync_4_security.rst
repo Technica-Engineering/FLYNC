@@ -12,19 +12,25 @@ MACsec Configuration
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/macsec_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/macsec.mmd
 
-.. autoclass:: flync.model.flync_4_security.macsec.MACsecConfig()
-.. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithoutConfidentiality()
-.. autoclass:: flync.model.flync_4_security.macsec.IntegrityWithConfidentiality()
+.. hint::
+   Find a YAML example for MACsec inside the :ref:`Controller example <controller>` (key macsec_config).
+
+.. autoclass:: flync.model.flync_4_security.MACsecConfig()
+.. autoclass:: flync.model.flync_4_security.IntegrityWithoutConfidentiality()
+.. autoclass:: flync.model.flync_4_security.IntegrityWithConfidentiality()
 
 .. _firewall:
 
 Firewall Configuration
 ######################
 
-.. autoclass:: flync.model.flync_4_security.firewall.Firewall()
-.. autoclass:: flync.model.flync_4_security.firewall.FirewallRule()
+.. admonition:: Expand for Schematic
+   :collapsible: closed
+
+   .. mermaid:: ../../_static/mermaid/firewall.mmd
+
+.. autoclass:: flync.model.flync_4_security.Firewall()
+.. autoclass:: flync.model.flync_4_security.FirewallRule()
 

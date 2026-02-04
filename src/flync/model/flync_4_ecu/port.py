@@ -41,9 +41,10 @@ class ECUPort(FLYNCBaseModel, UniqueName):
         Name of the ECU port.
 
     mdi_config : :class:`~flync.model.flync_4_ecu.phy.BASET1` or \
-    :class:`~flync.model.flync_4_ecu.phy.BASET1S`
-        Media-dependent interface configuration, such as BASE-T1 or
-        BASE-T1S.
+    :class:`~flync.model.flync_4_ecu.phy.BASET1S` or \
+    :class:`~flync.model.flync_4_ecu.phy.BASET`
+        Media-dependent interface configuration, such as BASE-T1,
+        BASE-T1S or BASE-T.
 
     mii_config : :class:`~flync.model.flync_4_ecu.phy.MII` or \
     :class:`~flync.model.flync_4_ecu.phy.RMII` or \

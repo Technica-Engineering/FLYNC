@@ -7,21 +7,45 @@ flync_4_metadata
 Metadata
 ########
 
+.. admonition:: Expand for Schematic
+   :collapsible: closed
+
+   .. mermaid:: ../../_static/mermaid/metadata.mmd
+
 .. hint::
 
-    Components in a FLYNC configuration including the configuration itself hold additional metadata.     
+    Components in a FLYNC configuration including the configuration itself hold additional metadata.
     This helps keeping track of changes and compatabilities.
 
 .. autoclass:: flync.model.flync_4_metadata.BaseMetadata()
 
 .. _system_meta:
 
+.. admonition:: Expand for a YAML example - 📄❗ system_metadata.flync.yaml
+   :collapsible: closed
+
+   .. note::
+      This file defines the system context for the FLYNC configuration.
+      This is a **mandatory** file.
+
+   .. literalinclude:: ../../_static/flync_example/system_metadata.flync.yaml
+
+
 .. autoclass:: flync.model.flync_4_metadata.SystemMetadata()
 
 .. _ecu_meta:
 
+.. admonition:: Expand for a YAML example - 📄 ``ecu_metadata.flync.yaml``
+   :collapsible: closed
+
+   .. note::
+      The system-level identification of an ECU with optional hardware and software descriptions is defined in the metadata file.
+      This is a **mandatory** file for the ECU configuration.
+
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/ecu_metadata.flync.yaml
+
 .. autoclass:: flync.model.flync_4_metadata.ECUMetadata()
-    
+
 .. _embedded_meta:
 
 .. autoclass:: flync.model.flync_4_metadata.EmbeddedMetadata()

@@ -12,15 +12,16 @@ Time Synchronization (gPTP)
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/timesync_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/timesync.mmd
 
-.. autoclass:: flync.model.flync_4_tsn.timesync.PTPTimeTransmitterConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PTPTimeReceiverConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PTPPdelayConfig()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PTPPort()
-.. autoclass:: flync.model.flync_4_tsn.timesync.PTPConfig()
+.. hint::
+   Find a YAML example for gPTP inside the :ref:`Switch example <switch>` (key ptp_config).
+
+.. autoclass:: flync.model.flync_4_tsn.PTPTimeTransmitterConfig()
+.. autoclass:: flync.model.flync_4_tsn.PTPTimeReceiverConfig()
+.. autoclass:: flync.model.flync_4_tsn.PTPPdelayConfig()
+.. autoclass:: flync.model.flync_4_tsn.PTPPort()
+.. autoclass:: flync.model.flync_4_tsn.PTPConfig()
 
 .. _qos:
 
@@ -30,34 +31,38 @@ Quality of Service (QoS)
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/qos_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/qos.mmd
 
-.. autoclass:: flync.model.flync_4_tsn.qos.FrameFilter()
+.. autoclass:: flync.model.flync_4_tsn.FrameFilter()
 
 Ingress Per-Stream Filtering and Policing
 ==========================================
 
-.. autoclass:: flync.model.flync_4_tsn.qos.Stream()
-.. autoclass:: flync.model.flync_4_tsn.qos.ATSInstance()
-.. autoclass:: flync.model.flync_4_tsn.qos.SingleRateTwoColorMarker()
-.. autoclass:: flync.model.flync_4_tsn.qos.SingleRateThreeColorMarker()
-.. autoclass:: flync.model.flync_4_tsn.qos.DoubleRateThreeColorMarker()
+.. hint::
+   Find a YAML example for Ingress Streams inside the :ref:`Switch example <switch>` (key ingress_streams).
+
+.. autoclass:: flync.model.flync_4_tsn.Stream()
+.. autoclass:: flync.model.flync_4_tsn.ATSInstance()
+.. autoclass:: flync.model.flync_4_tsn.SingleRateTwoColorMarker()
+.. autoclass:: flync.model.flync_4_tsn.SingleRateThreeColorMarker()
+.. autoclass:: flync.model.flync_4_tsn.DoubleRateThreeColorMarker()
 
 
 Egress Traffic Shaping
 ######################
 
-.. autoclass:: flync.model.flync_4_tsn.qos.TrafficClass()
+.. hint::
+   Find a YAML example for Traffic Classes inside the :ref:`Switch example <switch>` (key traffic_classes).
+
+.. autoclass:: flync.model.flync_4_tsn.TrafficClass()
 
 Shapers
 ========
 
-.. autoclass:: flync.model.flync_4_tsn.qos.CBSShaper()
-.. autoclass:: flync.model.flync_4_tsn.qos.ATSShaper()
+.. autoclass:: flync.model.flync_4_tsn.CBSShaper()
+.. autoclass:: flync.model.flync_4_tsn.ATSShaper()
 
-.. autoclass:: flync.model.flync_4_tsn.qos.HTBInstance()
-.. autoclass:: flync.model.flync_4_tsn.qos.HTBFilter()
-.. autoclass:: flync.model.flync_4_tsn.qos.ChildClass()
+.. autoclass:: flync.model.flync_4_tsn.HTBInstance()
+.. autoclass:: flync.model.flync_4_tsn.HTBFilter()
+.. autoclass:: flync.model.flync_4_tsn.ChildClass()
 

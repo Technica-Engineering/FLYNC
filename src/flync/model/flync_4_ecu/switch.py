@@ -57,21 +57,21 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     :class:`~flync.model.flync_4_ecu.phy.RGMII`, optional
         Media-independent interface configuration (e.g., MII or RMII).
 
-    ptp_config : :class:`~flync.model.flync_4_tsn.timesync.PTPConfig`, \
+    ptp_config : :class:`~flync.model.flync_4_tsn.PTPConfig`, \
     optional
         Precision Time Protocol configuration.
 
-    ingress_streams : list of :class:`~flync.model.flync_4_tsn.qos.Stream`, \
+    ingress_streams : list of :class:`~flync.model.flync_4_tsn.Stream`, \
     optional
         Stream-based IEEE 802.1Qci configuration.
 
     traffic_classes : list of \
-    :class:`~flync.model.flync_4_tsn.qos.TrafficClass`, optional
+    :class:`~flync.model.flync_4_tsn.TrafficClass`, optional
         Traffic class definitions and traffic shaping configuration
         applied to egress port queues.
 
     macsec_config : \
-    :class:`~flync.model.flync_4_security.macsec.MACsecConfig`, \
+    :class:`~flync.model.flync_4_security.MACsecConfig`, \
     optional
         MACsec configuration for the port.
 
@@ -328,7 +328,7 @@ class TCAMRule(FLYNCBaseModel):
     id : StrictInt
         Unique TCAM rule ID.
 
-    match_filter : :class:`~flync.model.flync_4_tsn.qos.FrameFilter`
+    match_filter : :class:`~flync.model.flync_4_tsn.FrameFilter`
         Packet-matching filter used to decide whether the rule applies.
 
     match_ports : list of str
@@ -422,7 +422,7 @@ class Switch(FLYNCBaseModel, UniqueName):
         List of VLAN entries configured on the switch.
 
     host_controller : \
-    :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`, optional
+    :class:`~flync.model.flync_4_ecu.ControllerInterface`, optional
         Switch host controller configuration, if the switch is managed
         by an internal controller.
 

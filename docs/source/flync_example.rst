@@ -10,7 +10,7 @@ Welcome to the configuration examples and tutorials! This section walks you thro
 Base Example
 --------------
 
-This example provides a fully functional reference configuration that can be used as a baseline when developing your own system setup. 
+This example provides a fully functional reference configuration that can be used as a baseline when developing your own system setup.
 It demonstrates how multiple networking features can be integrated into a cohesive design, helping you understand both structure and implementation details.
 
 The configuration includes the following key components:
@@ -38,21 +38,21 @@ Example Configuration
 
                .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/controllers/eth_ecu_controller1.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``internal_topology/`` - ``Contains the internal connections within eth_ecu``
 
             .. dropdown:: 📄 ``eth_ecu_topology.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/internal_topology/eth_ecu_topology.flync.yaml
-                  :language: yaml  
+               .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/topology.flync.yaml
+                  :language: yaml
 
          .. dropdown:: 📁 ``ports/`` - ``Contains the configuration file for all the ports of eth_ecu``
 
             .. dropdown:: 📄 ``eth_ecu_ports.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/ports/eth_ecu_ports.flync.yaml
+               .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/ports.flync.yaml
                   :language: yaml
-            
+
          .. dropdown:: 📄 ``ecu_metadata.flync.yaml`` - ``Contains the metadata for eth_ecu``
 
             .. literalinclude:: ../../examples/flync_example/ecus/eth_ecu/ecu_metadata.flync.yaml
@@ -71,21 +71,21 @@ Example Configuration
 
                .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/controllers/hpc_controller2.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``internal_topology/`` - ``Contains the internal connections within the high_processing_core``
 
             .. dropdown:: 📄 ``hpc_topology.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/internal_topology/hpc_topology.flync.yaml
-                  :language: yaml  
+               .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/topology.flync.yaml
+                  :language: yaml
 
          .. dropdown:: 📁 ``ports/`` - ``Contains the configuration file for all the ports of the high_processing_core``
 
             .. dropdown:: 📄 ``hpc_ports.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/ports/hpc_ports.flync.yaml
+               .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/ports.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``switches/`` - ``Contains the configuration file for all the switches of the high_processing_core``
 
             .. dropdown:: 📄 ``hpc_switch1.flync.yaml``
@@ -97,7 +97,7 @@ Example Configuration
 
             .. literalinclude:: ../../examples/flync_example/ecus/high_processing_core/ecu_metadata.flync.yaml
                :language: yaml
-      
+
       .. dropdown:: 📁 ``zonal_platform1/`` - ``Contains all the configuration files of the zonal_platform1``
 
          .. dropdown:: 📁 ``controllers/`` - ``Contains all the configuration files for the controllers within the zonal_platform1``
@@ -111,21 +111,21 @@ Example Configuration
 
                .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/controllers/z1_controller2.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``internal_topology/`` - ``Contains the internal connections within the zonal_platform1``
 
             .. dropdown:: 📄 ``z1_topology.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/internal_topology/z1_topology.flync.yaml
-                  :language: yaml  
+               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/topology.flync.yaml
+                  :language: yaml
 
          .. dropdown:: 📁 ``ports/`` - ``Contains the configuration file for all the ports of the zonal_platform1``
 
             .. dropdown:: 📄 ``z1_ports.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/ports/z1_ports.flync.yaml
+               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/ports.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``switches/`` - ``Contains the configuration file for all the switches of the zonal_platform1``
 
             .. dropdown:: 📄 ``z1_switch1.flync.yaml``
@@ -137,7 +137,7 @@ Example Configuration
 
             .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform1/ecu_metadata.flync.yaml
                :language: yaml
-      
+
       .. dropdown:: 📁 ``zonal_platform2/`` - ``Contains all the configuration files of the zonal_platform2``
 
          .. dropdown:: 📁 ``controllers/`` - ``Contains all the configuration files for the controllers within the zonal_platform2``
@@ -151,21 +151,21 @@ Example Configuration
 
                .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform2/controllers/z2_controller2.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``internal_topology/`` - ``Contains the internal connections within the zonal_platform2``
 
             .. dropdown:: 📄 ``z2_topology.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform2/internal_topology/z2_topology.flync.yaml
-                  :language: yaml  
+               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform2/topology.flync.yaml
+                  :language: yaml
 
          .. dropdown:: 📁 ``ports/`` - ``Contains the configuration file for all the ports of the zonal_platform2``
 
             .. dropdown:: 📄 ``z2_ports.flync.yaml``
 
-               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform2/ports/z2_ports.flync.yaml
+               .. literalinclude:: ../../examples/flync_example/ecus/zonal_platform2/ports.flync.yaml
                   :language: yaml
-         
+
          .. dropdown:: 📁 ``switches/`` - ``Contains the configuration file for all the switches of the zonal_platform2``
 
             .. dropdown:: 📄 ``z2_switch1.flync.yaml``
@@ -181,13 +181,13 @@ Example Configuration
    .. dropdown:: 📁 ``topology/`` - ``Contains the configuration file for ECU interconnections within the example``
 
       .. dropdown:: 📄 ``system_topology.flync.yaml``
-      
+
          .. literalinclude:: ../../examples/flync_example/topology/system_topology.flync.yaml
             :language: yaml
-   
-   .. dropdown:: 📄 ``system_metadata.yml`` 
 
-      .. literalinclude:: ../../examples/flync_example/system_metadata.yml
+   .. dropdown:: 📄 ``system_metadata.flync.yaml``
+
+      .. literalinclude:: ../../examples/flync_example/system_metadata.flync.yaml
          :language: yaml
 
 ------
@@ -228,7 +228,7 @@ Time Synchronization Configuration
 
 The **Timesync Configuration** diagram provides a clear visual overview of the time-synchronization roles assigned to all time-aware devices in the system.
 
-It illustrates how time is distributed across the network, identifying which devices act as time-transmitters or time_receivers. 
+It illustrates how time is distributed across the network, identifying which devices act as time-transmitters or time_receivers.
 
 This helps clarify the synchronization hierarchy and the timing relationships between system components.
 
@@ -242,7 +242,7 @@ MACsec Configuration
 
 The **MACsec Configuration** diagram provides a clear visual overview of the roles and relationships of all MACsec participants within the system.
 
-It identifies which devices function as MACsec peers, showing where secure channels are established and how link-layer protection is applied across the network. 
+It identifies which devices function as MACsec peers, showing where secure channels are established and how link-layer protection is applied across the network.
 
 This helps clarify the security topology and illustrates how data integrity (and confidentiality) is maintained between connected nodes.
 
@@ -292,7 +292,7 @@ Single controller, single (virtual) interface, external PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -358,7 +358,7 @@ Single controller, single (virtual) interface, integrated PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -420,7 +420,7 @@ Single controller, multiple (virtual) interfaces, external PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -489,7 +489,7 @@ Single controller, multiple (virtual) interfaces, integrated PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -571,7 +571,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -605,7 +605,7 @@ Switch ECU, multiple (virtual) interfaces, external PHY
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
          target_system: flync_os
@@ -725,7 +725,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
 
          meta:
             author: Developer1
-            compatible_flync_version: 
+            compatible_flync_version:
                version_schema: semver
                version: 0.9.0
          target_system: flync_os
@@ -766,7 +766,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
 
          meta:
             author: Developer1
-            compatible_flync_version: 
+            compatible_flync_version:
                version_schema: semver
                version: 0.9.0
          name: ecu1_switch1
@@ -833,7 +833,7 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
             virtual_interfaces:
             - name: vlan30
             vlanid: 30
-            addresses: 
+            addresses:
                   - address: 10.0.30.100
                   ipv4_netmask: 255.255.255.0
                multicast: null
@@ -936,7 +936,7 @@ Each of these rules contains a pattern the packets are matched agaisnt, and an a
 
       meta:
          author: Developer1
-         compatible_flync_version: 
+         compatible_flync_version:
             version_schema: semver
             version: 0.9.0
       name: ecu1_controller1
@@ -995,7 +995,7 @@ Switch TCAM Configuration
 .. image:: ./_static/images/tcam_rules/tcam_rules.png
    :align: center
    :width: 1000px
-   
+
 
 .. dropdown:: 📄 ``ecu1_switch1.flync.yaml``
 
@@ -1003,7 +1003,7 @@ Switch TCAM Configuration
 
          meta:
             author: Developer1
-            compatible_flync_version: 
+            compatible_flync_version:
                version_schema: semver
                version: 0.9.0
          name: ecu_switch1
@@ -1023,7 +1023,7 @@ Switch TCAM Configuration
                type: rmii
                speed: 100
                mode: mac
-            
+
          - name: switch_port2
             silicon_port_no: 3
             default_vlan_id: 1
@@ -1034,14 +1034,14 @@ Switch TCAM Configuration
 
          tcam_rules:
             - name: Rule_1
-               match_filter: 
+               match_filter:
                src_mac:
                      address: "10:10:10:22:22:22"
                      macmask: "FF:FF:FF:FF:FF:FF"
                vlanid: 20
                pcp: 2
                protocol: udp
-               dst_port: 
+               dst_port:
                   from_value: 32000
                   to_value: 33000
                match_ports: [switch_port1]
@@ -1050,14 +1050,14 @@ Switch TCAM Configuration
                   ports: [switch_port2]
 
             - name: Rule_2
-               match_filter: 
+               match_filter:
                src_mac:
                      address: "10:10:10:20:20:20"
                      macmask: "FF:FF:FF:FF:FF:EE"
                vlanid: 20
                pcp: 5
                protocol: udp
-               dst_port: 
+               dst_port:
                   from_value: 32000
                   to_value: 33000
                match_ports: [switch_port0, switch_port1]
@@ -1075,7 +1075,7 @@ Switch TCAM Configuration
                - switch_port0
                - switch_port1
                - switch_port2
-         
+
          - name: VLAN20
             id: 20
             default_priority: 1
@@ -1090,7 +1090,7 @@ Switch TCAM Configuration
 Sockets Configuration
 """"""""""""""""""""""""
 
-A socket in FLYNC represents a logical endpoint on a virtual network interface of an ECU. It defines how the controller will send and receive traffic over a specific IP address, port, and protocol (TCP/UDP). 
+A socket in FLYNC represents a logical endpoint on a virtual network interface of an ECU. It defines how the controller will send and receive traffic over a specific IP address, port, and protocol (TCP/UDP).
 
 .. image:: ./_static/images/sockets/sockets.svg
    :align: center
@@ -1098,5 +1098,3 @@ A socket in FLYNC represents a logical endpoint on a virtual network interface o
 
 .. note:: Sockets must be defined in a separate folder for each ECU for better readability.
 .. note:: Multiple sockets may be defined in a single file for different address endpoints, but they must belong to the same VLAN.
-
---------------

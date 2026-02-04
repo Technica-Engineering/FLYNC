@@ -16,8 +16,8 @@ from flync.core.base_models import FLYNCBaseModel
 from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
 from flync.model.flync_4_someip import (
     SOMEIPSDDeployment,
-    SOMEIPServiceConsumerDeployment,
-    SOMEIPServiceProviderDeployment,
+    SOMEIPServiceConsumer,
+    SOMEIPServiceProvider,
 )
 from ipaddress import IPv4Address, IPv6Address
 
@@ -98,18 +98,16 @@ class DeploymentUnion(RootModel):
 
     Possible types
     --------------
-    :class:`~flync.model.flync_4_someip.SOMEIPServiceConsumerDeployment`
+    :class:`~flync.model.flync_4_someip.SOMEIPServiceConsumer`
     or
-    :class:`~flync.model.flync_4_someip.SOMEIPServiceProviderDeployment`
+    :class:`~flync.model.flync_4_someip.SOMEIPServiceProvider`
     or
     :class:`~flync.model.flync_4_someip.SOMEIPSDDeployment`
 
     """
 
     root: (
-        SOMEIPServiceConsumerDeployment
-        | SOMEIPSDDeployment
-        | SOMEIPServiceProviderDeployment
+        SOMEIPServiceConsumer | SOMEIPServiceProvider | SOMEIPSDDeployment
     ) = Field(discriminator="deployment_type")
 
 
@@ -327,7 +325,7 @@ class SocketTCP(Socket):
     Parameters
     ----------
     protocol : Literal["tcp"]
-        Transport protocol for the socket. Fixed to ``"tcp"``.
+        Transport protocol for the socket. Defaults to ``"tcp"``.
     tcp_profile : int
         The unique identifier of the TCP profile whose options
         are applied to the socket.
@@ -388,7 +386,7 @@ class SocketUDP(Socket):
     Parameters
     ----------
     protocol : Literal["udp"]
-        Transport protocol for the socket. Fixed to ``"udp"``.
+        Transport protocol for the socket. Defaults to ``"udp"``.
     udp_options : list of :class:`UDPOption`:
         The UDP options that can be configured for this socket.
     """

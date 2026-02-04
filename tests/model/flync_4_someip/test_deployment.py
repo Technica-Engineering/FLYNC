@@ -7,8 +7,8 @@ from flync.model.flync_4_someip import (
     SOMEIPEventgroup,
     SOMEIPServiceInterface,
     SOMEIPServiceDeployment,
-    SOMEIPServiceProviderDeployment,
-    SOMEIPServiceConsumerDeployment,
+    SOMEIPServiceProvider,
+    SOMEIPServiceConsumer,
 )
 
 
@@ -16,7 +16,7 @@ def test_someip_service_deployment(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
     s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
-    sd = SOMEIPServiceProviderDeployment(
+    sd = SOMEIPServiceProvider(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
     sd._serialize_field_as_service(s)
@@ -34,7 +34,7 @@ def test_someip_service_deployment_serialize_field_as_service(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
     s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
-    sd = SOMEIPServiceProviderDeployment(
+    sd = SOMEIPServiceProvider(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
     id = sd._serialize_field_as_service(s)
@@ -45,7 +45,7 @@ def test_someip_service_deployment_profile_serialize(
     metadata_entry, someip_sd_server_timings_profile_entry
 ):
     s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
-    sd = SOMEIPServiceProviderDeployment(
+    sd = SOMEIPServiceProvider(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
     assert (
@@ -58,7 +58,7 @@ def test_someip_service_deployment_profile_serialize(
 
 def test_someip_service_consumer_deployment_empty_eventgroups(metadata_entry):
     s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
-    sd = SOMEIPServiceConsumerDeployment(
+    sd = SOMEIPServiceConsumer(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"
     )
 
@@ -81,13 +81,13 @@ def test_someip_service_consumer_deployment_with_eventgroups(metadata_entry):
         name="s",
         id=1,
         events=[e1, e2],
-        eventgroups=[eg1, eg2]
+        eventgroups=[eg1, eg2],
     )
     with pytest.raises(
         pydantic.ValidationError,
         match="Did not find eventgroups with names",
     ):
-        sd = SOMEIPServiceConsumerDeployment(
+        sd = SOMEIPServiceConsumer(
             service=1,
             instance_id=1,
             consumed_eventgroups=["eg_e3", "eg_e1"],

@@ -11,9 +11,7 @@ ECU Config
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/ecu_schematics.png
-      :width: 1500px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/ecu.mmd
 
 .. autoclass:: flync.model.flync_4_ecu.ecu.ECU()
 
@@ -26,21 +24,24 @@ ECU Ports Config
 
 .. admonition:: Expand for Schematic
    :collapsible: closed
-   
-   .. image:: ../../_static/images/schematics/ports_schematic.png
-      :width: 1700px
-      :align: left
 
-.. admonition:: Expand for a YAML example 
+   .. mermaid:: ../../_static/mermaid/ecu_port.mmd
+
+
+.. admonition:: Expand for a YAML example - 📄 ``ports.flync.yaml``
    :collapsible: closed
 
-   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/ports/eth_ecu_ports.flync.yaml
+   .. note::
+      The external physical ports (and PHYs) of the ECUs of the system are configured in one dedicated file.
+      For an ECU config, this file is **mandatory** since all ECUs need to define (at least) one port.
+
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/ports.flync.yaml
       :language: yaml
 
 
 .. hint::
-   
-   In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`). 
+
+   In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`).
 
 .. autoclass:: flync.model.flync_4_ecu.port.ECUPort()
 
@@ -53,30 +54,36 @@ Controller Config
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/controller_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/controller.mmd
 
-.. admonition:: Expand for a YAML example 
+.. _controller_example:
+
+.. admonition:: Expand for a YAML example - 📁 ``controllers/``
    :collapsible: closed
+
+   .. note::
+      This directory contains the configuration files that describe each one of the host controllers of the device.
+      Each controller shall have its own YAML file.
+      This is a **mandatory** dir for the ECU configuration, since all ECUs need to define (at least) one controller.
+
 
    .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/controllers/eth_ecu_controller1.flync.yaml
       :language: yaml
 
 
 .. hint::
-   
+
    For controller interfaces that have an external PHY, the ``mii_config`` (see :ref:`mii_config`) for that interface must be provided.
    For controller interfaces with integrated PHY, no ``mii_config`` is needed.
 
-.. warning:: 
-   
+.. warning::
+
    In any case, the MDI configuration is **never** configured on the controller interface, but on the ECU Ports. See :ref:`ecu_ports` for more details.
 
 
-.. autoclass:: flync.model.flync_4_ecu.controller.Controller()
-.. autoclass:: flync.model.flync_4_ecu.controller.ControllerInterface()
-.. autoclass:: flync.model.flync_4_ecu.controller.VirtualControllerInterface()
+.. autoclass:: flync.model.flync_4_ecu.Controller()
+.. autoclass:: flync.model.flync_4_ecu.ControllerInterface()
+.. autoclass:: flync.model.flync_4_ecu.VirtualControllerInterface()
 
 
 .. _switch:
@@ -87,20 +94,32 @@ Switch Config
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/switch_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/switch.mmd
 
-.. admonition:: Expand for a YAML example 
+
+.. admonition:: Expand for a YAML example - 📁 ``switches/``
    :collapsible: closed
+
+   .. note::
+      The switches directory contains the individual configuration files for every ethernet switch that is present in that ECU.
+      This is a **non-mandatory** directory for the ECU configuration, since not all ECUs have switches.
 
    .. literalinclude:: ../../_static/flync_example/ecus/high_processing_core/switches/hpc_switch1.flync.yaml
       :language: yaml
 
+.. hint::
+
+   A switch configuration contains key details regarding the following parameters:
+
+   - switch (logical) ports
+   - VLAN configuration
+   - multicast configuration
+   - TimeSync configuration
+   - QoS configuration
 
 .. hint::
-   
-   Similar to controller config, each port of switch with an external PHY has an ``mii_config`` (see :ref:`mii_config`), 
+
+   Similar to controller config, each port of switch with an external PHY has an ``mii_config`` (see :ref:`mii_config`),
    describing the various properties of the MII connected to that port.
    For switch ports using an integrated PHY, no ``mii_config`` is needed.
 
@@ -155,22 +174,20 @@ ECU Internal Topology
 .. admonition:: Expand for Schematic
    :collapsible: closed
 
-   .. image:: ../../_static/images/schematics/internal_topology_schematic.png
-      :width: 1700px
-      :align: left
+   .. mermaid:: ../../_static/mermaid/ecu_topology.mmd
 
-.. admonition:: Expand for a YAML example 
+.. admonition:: Expand for a YAML example - 📄 ``topology.flync.yaml``
    :collapsible: closed
 
-   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/internal_topology/eth_ecu_topology.flync.yaml
+   .. note::
+      This file contains all the different internal connections between entities of an ECU (ports, switch ports, controller interfaces, ...) to resolve the internal topology of the component and run validation checks on the model.
+      This is a **mandatory** file for the ECU configuration, since all ECUs present (at least) one ECU port and one Controller Interface.
+
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/topology.flync.yaml
 
 
 Internal Connection
 ===================
-
-.. hint::
-   
-   Each connection will contain a ``type``, and the two interconnected entities' names.
 
 .. note:: The fields of a connection will be different, depending on the kind of connection.
 
@@ -213,14 +230,24 @@ Types of Internal Connections
 Socket Config
 ##############
 
+.. admonition:: Expand for Schematic
+   :collapsible: closed
 
-.. hint::
+   .. mermaid:: ../../_static/mermaid/socket.mmd
 
-   Deployments can include:
 
-   - **Consumer SOME/IP Service Instance** configuration.
-   - **Provider SOME/IP Service Instance** configuration.
+.. admonition:: Expand for a YAML example - 📁 ``sockets/``
+   :collapsible: closed
 
+   .. note::
+      This directory contains files that define a group of sockets per VLAN.
+      Each file defines the sockets (VLAN ID, address endpoint and port number) and
+      lists the deployments that use each socket.
+
+      It is advisable to keep sockets that provide similar functionality together
+      (e.g. all SOME/IP sockets in the same file).
+
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/sockets/socket_someip.flync.yaml
 
 
 .. autoclass:: flync.model.flync_4_ecu.sockets.Socket()
@@ -232,8 +259,18 @@ Options
 
 .. _tcp_option:
 
+.. admonition:: Expand for a YAML example - 📄 ``tcp_profiles.flync.yaml``
+   :collapsible: closed
+
+   .. note::
+      This file contains a list of TCP profiles that describes a bunch of TCP options that can be set in a socket.
+      These profiles can be imported in a TCP socket.
+
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/sockets/socket_someip.flync.yaml
+
+
 .. autoclass:: flync.model.flync_4_ecu.sockets.TCPOption()
-   
+
 .. autoclass:: flync.model.flync_4_ecu.sockets.UDPOption()
 
 Endpoints
@@ -247,6 +284,3 @@ Deployments
 ===========
 
 .. autoclass:: flync.model.flync_4_ecu.sockets.DeploymentUnion()
-.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceConsumerDeployment()
-.. autoclass:: flync.model.flync_4_someip.SOMEIPServiceProviderDeployment()
-.. autoclass:: flync.model.flync_4_someip.SOMEIPSDDeployment()

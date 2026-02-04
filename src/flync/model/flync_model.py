@@ -27,8 +27,7 @@ class FLYNCModel(FLYNCBaseModel):
     ecus : list of :class:`~flync.model.flync_4_ecu.ecu.ECU`
         List of ECU definitions included in the system.
 
-    topology : \
-    :class:`~flync.model.flync_4_topology.FLYNCTopology`
+    topology : :class:`~flync.model.flync_4_topology.FLYNCTopology`
         The system-wide topology including external ECU connections
         and optional multicast paths.
 
@@ -37,7 +36,7 @@ class FLYNCModel(FLYNCBaseModel):
         information.
 
     general : \
-    :class:`~flync.model.flync_4_general_configuration.FLYNCGeneralConfig`\
+        :class:`~flync.model.flync_4_general_configuration.FLYNCGeneralConfig`
         , optional
         Optional general configuration settings applicable system-wide.
     """

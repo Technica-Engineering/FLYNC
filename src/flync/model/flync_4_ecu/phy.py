@@ -12,14 +12,14 @@ class BASET1(FLYNCBaseModel):
     Parameters
     ----------
     mode : Literal["base_t1"]
-        Interface mode. Fixed to ``"base_t1"``.
+        Interface mode. Defaults to ``"base_t1"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are
         100 or 1000.
 
     duplex : Literal["full"]
-        Duplex mode. Fixed to ``"full"``.
+        Duplex mode. Defaults to ``"full"``.
 
     role : Literal["master", "slave"]
         Role of the PHY, either master or slave.
@@ -42,13 +42,13 @@ class BASET1S(FLYNCBaseModel):
     Parameters
     ----------
     mode : Literal["base_t1s"]
-        Interface mode. Fixed to ``"base_t1s"``.
+        Interface mode. Defaults to ``"base_t1s"``.
 
     speed : int
-        Supported link speed in megabits per second. Fixed to 10.
+        Supported link speed in megabits per second. Defaults to 10.
 
     duplex : Literal["half"]
-        Duplex mode. Fixed to ``"half"``.
+        Duplex mode. Defaults to ``"half"``.
 
     role : Literal["master", "slave"]
         Role of the PHY, either master or slave.
@@ -71,14 +71,14 @@ class BASET(FLYNCBaseModel):
     Parameters
     ----------
     mode : Literal["base_t"]
-        Interface mode. Fixed to ``"base_t"``.
+        Interface mode. Defaults to ``"base_t"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are
         100 or 1000.
 
     duplex : Literal["full"]
-        Duplex mode. Fixed to ``"full"``.
+        Duplex mode. Defaults to ``"full"``.
 
     autonegotiation : bool
         Indicates whether autonegotiation is enabled.
@@ -97,7 +97,7 @@ class MII(FLYNCBaseModel):
     Parameters
     ----------
     type : Literal["mii"]
-        Interface type. Fixed to ``"mii"``.
+        Interface type. Defaults to ``"mii"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are
@@ -120,7 +120,7 @@ class RMII(FLYNCBaseModel):
     Parameters
     ----------
     type : Literal["rmii"]
-        Interface type. Fixed to ``"rmii"``.
+        Interface type. Defaults to ``"rmii"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are
@@ -143,7 +143,7 @@ class SGMII(FLYNCBaseModel):
     Parameters
     ----------
     type : Literal["sgmii"]
-        Interface type. Fixed to ``"sgmii"``.
+        Interface type. Defaults to ``"sgmii"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are 10,
@@ -166,7 +166,7 @@ class RGMII(FLYNCBaseModel):
     Parameters
     ----------
     type : Literal["rgmii"]
-        Interface type. Fixed to ``"rgmii"``.
+        Interface type. Defaults to ``"rgmii"``.
 
     speed : int
         Supported link speed in megabits per second. Valid values are 10,
@@ -189,10 +189,10 @@ class XFI(FLYNCBaseModel):
     Parameters
     ----------
     type : Literal["xfi"]
-        Interface type. Fixed to "xfi".
+        Interface type. Defaults to "xfi".
 
     speed : Literal[10000]
-        Supported speed in Mbps. Fixed to 10000.
+        Supported speed in Mbps. Defaults to 10000.
 
     mode : Literal["mac", "phy"]
         Operating mode of the interface, either MAC or PHY.

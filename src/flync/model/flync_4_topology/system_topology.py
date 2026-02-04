@@ -27,7 +27,7 @@ class ExternalConnection(FLYNCBaseModel):
     ----------
     type : Literal["ecu_port_to_ecu_port"]
         The type of the connection.
-        Fixed to "ecu_port_to_ecu_port" for schema identification.
+        Defaults to "ecu_port_to_ecu_port" for schema identification.
 
     id : str
         A unique identifier for the external connection.

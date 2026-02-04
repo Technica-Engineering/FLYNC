@@ -49,7 +49,7 @@ class ATSShaper(FLYNCBaseModel):
     ----------
     type : Literal["ats"]
         Literal identifier specifying the shaper type.
-        Fixed to "ats" for schema identification.
+        Defaults to "ats" for schema identification.
     """
 
     type: Literal["ats"] = Field(default="ats")
@@ -68,7 +68,7 @@ class CBSShaper(FLYNCBaseModel):
     ----------
     type : Literal["cbs"]
         Literal identifier specifying the shaper type.
-        Fixed to "cbs" for schema identification.
+        Defaults to "cbs" for schema identification.
 
     idleslope : int
         The rate at which credits accumulate when the stream is not
@@ -94,7 +94,7 @@ class SingleRateTwoColorMarker(FLYNCBaseModel):
     ----------
     type : Literal["single_rate_two_color"]
         Literal identifier specifying the policer type.
-        Fixed to "single_rate_two_color" for schema identification.
+        Defaults to "single_rate_two_color" for schema identification.
 
     cir : int
         Committed Information Rate in kilobits per second (kbps).
@@ -140,7 +140,7 @@ class SingleRateThreeColorMarker(FLYNCBaseModel):
     ----------
     type : Literal["single_rate_three_color"]
         Literal identifier specifying the policer type.
-        Fixed to "single_rate_three_color" for schema identification.
+        Defaults to "single_rate_three_color" for schema identification.
 
     cir : int
         Committed Information Rate in kilobits per second (kbps).
@@ -186,7 +186,7 @@ class DoubleRateThreeColorMarker(FLYNCBaseModel):
     ----------
     type : Literal["double_rate_three_color"]
         Literal identifier specifying the policer type.
-        Fixed to "double_rate_three_color" for schema identification.
+        Defaults to "double_rate_three_color" for schema identification.
 
     cir : int
         Committed Information Rate in kilobits per second (kbps).

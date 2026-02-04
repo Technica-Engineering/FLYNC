@@ -4,8 +4,8 @@ from pydantic import ValidationError
 from flync.model.flync_4_ecu.sockets import *
 from flync.model.flync_4_someip.deployment import (
     MulticastEndpoint,
-    SOMEIPServiceConsumerDeployment,
-    SOMEIPServiceProviderDeployment,
+    SOMEIPServiceConsumer,
+    SOMEIPServiceProvider,
 )
 from flync.model.flync_4_someip.service_interface import SOMEIPServiceInterface
 
@@ -433,7 +433,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
     [
         pytest.param(
             lambda: [
-                SOMEIPServiceConsumerDeployment(
+                SOMEIPServiceConsumer(
                     service=1,
                     someip_sd_timings_profile="client_default",
                     instance_id=1,
@@ -443,7 +443,7 @@ def test_negative_ipv6_address_endpoint_with_tcp_and_udp_sockets(
         ),
         pytest.param(
             lambda: [
-                SOMEIPServiceProviderDeployment(
+                SOMEIPServiceProvider(
                     service=1,
                     someip_sd_timings_profile="server_default",
                     instance_id=1,
@@ -484,7 +484,7 @@ def test_tcp_socket_with_multicast_deployment():
             tcp_profile=1,
             protocol="tcp",
             deployments=[
-                SOMEIPServiceConsumerDeployment(
+                SOMEIPServiceConsumer(
                     service=1,
                     someip_sd_timings_profile="client_default",
                     instance_id=1,

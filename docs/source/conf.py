@@ -24,6 +24,7 @@ extensions = [
     "sphinx_copybutton",
     "myst_parser",
     "sphinx_design",
+    "sphinxcontrib.mermaid",
 ]
 
 templates_path = ["_templates"]
@@ -74,6 +75,18 @@ autodoc_default_options = {
     "member-order": "bysource",
 }
 autodoc_pydantic_field_doc_policy = "description"
+
+
+mermaid_params = [
+    "--theme",
+    "forest",
+    "--width",
+    "600",
+    "--backgroundColor",
+    "transparent",
+]
+mermaid_verbose = True
+mermaid_d3_zoom = True
 
 
 def setup(app):
