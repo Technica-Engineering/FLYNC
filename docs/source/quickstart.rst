@@ -39,7 +39,7 @@ Next Steps
 
 Now that you have created and validated your first configuration, you can explore more advanced topics:
 
-- :doc:`Examples <examples>` — Realistic configuration samples for common SDV scenarios  
+- :doc:`Examples <flync_example>` — Realistic configuration samples for common SDV scenarios  
 - :doc:`FLYNC Reference <flync_reference>` — Complete language and model specification  
 
 These resources will help you model more complex architectures, services, and communication patterns.

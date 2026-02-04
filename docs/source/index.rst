@@ -83,7 +83,7 @@ Get Started in 2 Minutes
 
 Read the quickstart guide (:doc:`quickstart`) and start exploring!
 
-.. hint:: Check out the :doc:`examples` for configuration examples. You may find exactly what you are looking for!
+.. hint:: Check out the :doc:`flync_example` for configuration examples. You may find exactly what you are looking for!
 
 ----
 
@@ -102,7 +102,7 @@ We welcome:
 
 - **Documentation improvements** - Keep the docs up-to-date and user-friendly.
 
-See :doc:`contributing` for detailed guidelines, coding standards, and the review process.
+Check out the repository's `CONTRIBUTING.md` for detailed guidelines, coding standards, and the review process.
 
 ----
 

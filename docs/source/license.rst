@@ -34,10 +34,8 @@ The full Apache License, Version 2.0 text can be found at: `<https://www.apache.
 Contributing Under the Apache License 2.0
 -----------------------------------------
 
-All contributions to the FLYNC project are made under the terms of the Apache License, Version 2.0. By submitting code, documentation, or other contributions, you agree that your work will be licensed under Apache 2.0 and may be redistributed under those terms. For detailed contribution guidelines, see :ref:`contributing`.
+All contributions to the FLYNC project are made under the terms of the Apache License, Version 2.0. By submitting code, documentation, or other contributions, you agree that your work will be licensed under Apache 2.0 and may be redistributed under those terms.
 
 .. note::
 
    The Apache License 2.0 includes an express patent license and requires preservation of notices and license text in redistributions. Ensure you understand these obligations before contributing.
-
----------------
