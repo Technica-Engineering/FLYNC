@@ -156,10 +156,10 @@ This is a **non-mandatory** directory for the FLYNC configuration.
    └── 📂 someip
       |
       ├── 📂 services
-      │   ├── 📄 ets.flync.yaml
+      │   ├── 📄 someip_service.flync.yaml
       │   └── 📄 ...
       |
-      └── 📄 someip_timings.flync.yaml
+      └── 📄 sd_config.flync.yaml
 
 .. important::
 

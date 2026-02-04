@@ -7,33 +7,20 @@ This page is a full reference of the SDK for developers and contributors to FLYN
 FLYNC Workspace
 ===================
 
-.. automodule:: flync.sdk.workspace.flync_workspace
+.. autoclass:: flync.sdk.workspace.flync_workspace.FLYNCWorkspace
    :members:
-
-.. automodule:: flync.sdk.workspace.analysis
-   :members:
-
-.. automodule:: flync.sdk.workspace.diagnostics
-   :members:
-
-.. automodule:: flync.sdk.workspace.document
-   :members:
-
-.. automodule:: flync.sdk.workspace.ids
-   :members:
-
-.. automodule:: flync.sdk.workspace.objects
-   :members:
-
-.. automodule:: flync.sdk.workspace.source
-   :members:
-
-
-Context
-=========
+   :undoc-members:
 
 .. automodule:: flync.sdk.context.workspace_config
    :members:
+
+
+Document
+=========
+
+.. autoclass:: flync.sdk.workspace.document.Document
+   :members:
+
 
 Utils & Helpers
 ================
