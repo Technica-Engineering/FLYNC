@@ -6,7 +6,7 @@ pydantic usage proposes.
 """
 
 from ipaddress import IPv4Address, IPv6Address
-from typing import Any, Iterable
+from typing import Any, Iterable, Optional
 
 import flync.core.utils.base_utils as utils
 
@@ -49,7 +49,7 @@ def validate_mac_multicast(input: str) -> Any:
     return input
 
 
-def validate_ip_multicast(input: IPv4Address | IPv6Address) -> Any:
+def validate_ip_multicast(input: IPv4Address | IPv6Address | str) -> Any:
     """Custom Validator for Multicast IP addresses.
 
     Args:
@@ -76,11 +76,12 @@ def validate_any_multicast_address(
         ValueError: The address is not a multicast address.
     """
     is_ip, _ = utils.is_ip_address(input)
-    is_mac, _ = utils.is_mac_address(input)
     if is_ip:
         validate_ip_multicast(input)
-    if is_mac:
-        validate_mac_multicast(input)
+    if isinstance(input, str):
+        is_mac, _ = utils.is_mac_address(input)
+        if is_mac and isinstance(input, str):
+            validate_mac_multicast(input)
     return input
 
 
@@ -107,7 +108,7 @@ def validate_multicast_list(input_list: list):
 
 
 def validate_list_items_unique(
-    input_list: list, list_label: str = None
+    input_list: list, list_label: Optional[str] = None
 ) -> list:
     """Custom Validator for a list of items where every item should be unique.
 
@@ -398,8 +399,8 @@ def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
 
 
 def validate_elements_in(
-    subset: Iterable[Any], superset: Iterable[Any], msg: str = None
-) -> Iterable[Any]:
+    subset: Iterable[Any], superset: Iterable[Any], msg: Optional[str] = None
+):
     """Custom Validator that checks if every element in `subset` \
     appears at least once in `superset`.
     E.g. Validate if port_name is in switch_port_names.

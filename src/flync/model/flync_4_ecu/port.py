@@ -79,7 +79,7 @@ class ECUPort(FLYNCBaseModel, UniqueName):
     _type: Literal["ecu_port"] = PrivateAttr(default="ecu_port")
 
     @property
-    def ecu(self) -> "ECU":
+    def ecu(self) -> "ECU" | None:
         return self._ecu
 
     @property

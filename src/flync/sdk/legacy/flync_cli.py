@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 import typer
+from typing import Any
 import yaml
 from rich import print as rprint
 from typing_extensions import Annotated
@@ -65,7 +66,7 @@ def validate(
             "File - Validate one specific file. Input File Path.\n"
             "Or alternatively validate a specific part of the FLYNC Model.",
         ),
-    ] = ValidationLevel.ALL.value,
+    ] = ValidationLevel.ALL,
     path: str = typer.Option(
         "./configs",
         "--path",
@@ -96,8 +97,8 @@ def list_ecus(
     ),
 ):
     """List all ECUs in the configuration directory."""
-    config_dir = Path(config_dir)
-    ecus_dir = config_dir / "ecus"
+    config_dir_path = Path(config_dir)
+    ecus_dir = config_dir_path / "ecus"
     if not ecus_dir.is_dir():
         rprint(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
         raise typer.Exit(code=1)
@@ -132,6 +133,7 @@ def generate_template(
     os.makedirs(output_dir, exist_ok=True)
 
     """Generate a sample YAML template for an entity."""
+    template: Any = None
     comment = (
         "# This is a generated YAML template. "
         "Add your own configuration parameters\n"
@@ -211,17 +213,17 @@ def generate_ecu(
     ),
 ):
     # Ensure the output directory exists
-    output_dir = os.path.dirname(output)
-    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.dirname(output)
+    os.makedirs(output_path, exist_ok=True)
 
     """Generate an ECU directory with a correct FLYNC structure."""
     output_dir = Path(output) / ecu_name
-    controllers_path = Path(output_dir) / "controllers"
-    ports_path = Path(output_dir) / "ports"
-    switches_path = Path(output_dir) / "switches"
-    topology_path = Path(output_dir) / "internal_topology"
-    someip_path = Path(output_dir) / "someip"
-    someip_deployment_path = Path(output_dir) / "someip_deployment"
+    controllers_path = output_dir / "controllers"
+    ports_path = output_dir / "ports"
+    switches_path = output_dir / "switches"
+    topology_path = output_dir / "internal_topology"
+    someip_path = output_dir / "someip"
+    someip_deployment_path = output_dir / "someip_deployment"
     # TODO: can this be removed?
     # metadata_file = Path(output_dir) / "info.yaml"
 
@@ -241,26 +243,27 @@ def generate_ecu(
         # Add templates to the dirs
         controller_file = generate_template(
             entity="controller",
-            output=Path(controllers_path) / "controller_example.yaml",
+            output=(controllers_path / "controller_example.yaml").as_uri(),
         )
         ports_file = generate_template(
             entity="ecu_ports",
-            output=Path(ports_path) / "ecu_ports_example.yaml",
+            output=(ports_path / "ecu_ports_example.yaml").as_uri(),
         )
         switch_file = generate_template(
-            entity="switch", output=Path(switches_path) / "switch_example.yaml"
+            entity="switch",
+            output=(switches_path / "switch_example.yaml").as_uri(),
         )
         topology_file = generate_template(
             entity="internal_topology",
-            output=Path(topology_path) / "internal_topology_example.yaml",
+            output=(topology_path / "internal_topology_example.yaml").as_uri(),
         )
         someip_file = generate_template(
             entity="someip",
-            output=Path(topology_path) / "someip_example.yaml",
+            output=(topology_path / "someip_example.yaml").as_uri(),
         )
         someip_deployment_file = generate_template(
             entity="someip_deployment",
-            output=Path(topology_path) / "someip_deployment_example.yaml",
+            output=(topology_path / "someip_deployment_example.yaml").as_uri(),
         )
 
         with controllers_path.open("w", encoding="utf-8") as f:
@@ -325,10 +328,10 @@ def generate_system_uml(
     output_dir = os.path.dirname(output)
     os.makedirs(output_dir, exist_ok=True)
 
-    config_dir = Path(config_dir)
+    config_dir_path = Path(config_dir)
     output_path = Path(output)
-    ecus_dir = config_dir / "ecus"
-    system_topology_dir = config_dir / "topology"
+    ecus_dir = config_dir_path / "ecus"
+    system_topology_dir = config_dir_path / "topology"
 
     if not ecus_dir.is_dir():
         rprint(f"[red]ECUs directory {ecus_dir} does not exist.[/red]")
@@ -362,7 +365,11 @@ def generate_system_uml(
             continue
 
         ecu_name = ecu_path.name
-        ecu_nodes = {"ports": set(), "controllers": {}, "switches": {}}
+        ecu_nodes: dict = {
+            "ports": set(),
+            "controllers": {},
+            "switches": {},
+        }
 
         # Ports
         ports_dir = ecu_path / "ports"
@@ -528,10 +535,10 @@ def generate_system_uml(
                                 port_name = port.get("name")
                                 # Check if macsec_config exists and
                                 # is a dictionary
-                                if "macsec_config" in port and isinstance(
-                                    port.get("macsec_config"), dict
+                                macsec_config = port.get("macsec_config", {})
+                                if macsec_config and isinstance(
+                                    macsec_config, dict
                                 ):
-                                    macsec_config = port.get("macsec_config")
                                     key_role = macsec_config.get(
                                         "key_role", []
                                     )
@@ -659,17 +666,15 @@ def generate_system_uml(
     for ecu_name in included_ecus:
         uml_lines.append(f'package "{ecu_name}" #WhiteSmoke {{')
         ecu_nodes = ecu_data[ecu_name]
-
-        for port_name in ecu_nodes["ports"]:
+        ecu_nodees_ports: set = set(ecu_nodes.get("ports", set()))
+        for port_name in ecu_nodees_ports:
             uml_lines.append(f"  [{port_name}] #PaleGreen")  # draw inside ECU
             defined_nodes.add(port_name)  # so connections can find it
             included_nodes.add(port_name)
-
-        if ecu_nodes["controllers"]:
+        ecu_nodes_controllers: dict = dict(ecu_nodes["controllers"])
+        if ecu_nodes_controllers:
             uml_lines.append("  ' Controllers")
-            for controller_name, iface_dict in ecu_nodes[
-                "controllers"
-            ].items():
+            for controller_name, iface_dict in ecu_nodes_controllers.items():
                 uml_lines.append(
                     f'  package "Controller: {controller_name}" '
                     f"#LightSteelBlue {{"
@@ -722,10 +727,10 @@ def generate_system_uml(
                     included_nodes.add(iface_name)
 
                 uml_lines.append("  }")
-
-        if ecu_nodes["switches"]:
+        ecu_switch_notes: dict = dict(ecu_nodes.get("switches", {}))
+        if ecu_switch_notes:
             uml_lines.append("  ' Switches")
-            for switch_name, port_dict in ecu_nodes["switches"].items():
+            for switch_name, port_dict in ecu_switch_notes.items():
                 uml_lines.append(
                     f'  package "Switch: {switch_name}" '
                     f"#LightGoldenRodYellow{{"

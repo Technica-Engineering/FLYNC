@@ -54,15 +54,15 @@ class ExternalConnection(FLYNCBaseModel):
     ecu1_port_name: str = Field(alias="ecu1_port")
     ecu2_port_name: str = Field(alias="ecu2_port")
 
-    _ecu1_port: ECUPort = PrivateAttr(default=None)
-    _ecu2_port: ECUPort = PrivateAttr(default=None)
+    _ecu1_port: Optional[ECUPort] = PrivateAttr(default=None)
+    _ecu2_port: Optional[ECUPort] = PrivateAttr(default=None)
 
     @property
-    def ecu1_port(self) -> ECUPort:
+    def ecu1_port(self) -> Optional[ECUPort]:
         return self._ecu1_port
 
     @property
-    def ecu2_port(self) -> ECUPort:
+    def ecu2_port(self) -> Optional[ECUPort]:
         return self._ecu2_port
 
     @model_validator(mode="after")
@@ -255,7 +255,7 @@ class FLYNCTopology(FLYNCBaseModel):
     ] = Field(default=None)
 
     @classmethod
-    def load_from_folder(cls, base_dir: Path) -> "SystemTopology":
+    def load_from_folder(cls, base_dir: Path) -> "FLYNCTopology":
         """Load System Topology from its folder."""
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
         topology_path = base_dir / "topology"

@@ -572,11 +572,11 @@ class Switch(FLYNCBaseModel, UniqueName):
         return self
 
     @classmethod
-    def load_from_folder(cls, switch_file_path) -> List["Switch"]:
+    def load_from_folder(cls, switch_file_path) -> "Switch":
         logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
 
-        switch = utils.read_yaml(switch_file_path)
-        switch = cls.model_validate(switch)
+        switch_content = utils.read_yaml(switch_file_path)
+        switch = cls.model_validate(switch_content)
 
         logger.info(f"Parsed Switch: {switch.name}")
         return switch

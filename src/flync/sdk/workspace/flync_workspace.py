@@ -56,7 +56,7 @@ class FLYNCWorkspace:
     def __init__(
         self,
         name: str,
-        workspace_path: Path | str | None = None,
+        workspace_path: Path | str = "",
         configuration: WorkspaceConfiguration | None = None,
     ):
         """Initialize the workspace with the given name.
@@ -76,17 +76,15 @@ class FLYNCWorkspace:
         self.reverse_deps: Dict[ObjectId, Set[ObjectId]] = {}
         # root information (if any)
         self.flync_model: Optional[FLYNCModel] = None
-        if isinstance(workspace_path, str) and workspace_path:
+        self.workspace_root: Optional[Path] = None
+        if isinstance(workspace_path, str):
+            if not workspace_path:
+                raise ValueError(
+                    "Passed an invalid value for workspace root {}",
+                    workspace_path,
+                )
             workspace_path = Path(workspace_path)
-        self.workspace_root: Optional[Path] = workspace_path
-        if (
-            not isinstance(self.workspace_root, Path)
-            or not self.workspace_root
-        ):
-            raise ValueError(
-                "Passed an invalid value for workspace root {}",
-                self.workspace_root,
-            )
+        self.workspace_root = workspace_path
         # diagnostics
         self._diagnostics: list[Diagnostic] = []
 
@@ -94,14 +92,13 @@ class FLYNCWorkspace:
     @classmethod
     def load_from_model(
         cls,
-        flync_model: FLYNCBaseModel,
+        flync_model: FLYNCModel,
         workspace_name: str | None = "generated_workspace",
         file_path: Path | str = "",
     ) -> "FLYNCWorkspace":
         if not workspace_name:
             workspace_name = "generated_workspace"
         output = FLYNCWorkspace(name=workspace_name, workspace_path=file_path)
-
         # assign this to the workspace if it's the root object
         output.flync_model = flync_model
         output.__load_flync_model(flync_model, file_path)
@@ -115,6 +112,12 @@ class FLYNCWorkspace:
             name=workspace_name, workspace_path=workspace_path
         )
         model = output.__load_from_path(workspace_path)
+        if not isinstance(model, FLYNCModel):
+            raise ValueError(
+                "Unable to load workspace {} from path {}",
+                workspace_name,
+                workspace_path,
+            )
         output.flync_model = model
         return output
 
@@ -131,6 +134,8 @@ class FLYNCWorkspace:
         Returns:
             None
         """
+        if isinstance(uri, Path):
+            uri = uri.as_uri()
         doc = Document(uri, text)
         doc.parse()
         self.documents[uri] = doc
@@ -158,6 +163,8 @@ class FLYNCWorkspace:
         This is a placeholder implementation that stores the model for later
         use.
         """
+        if isinstance(file_path, str):
+            file_path = Path(file_path)
         content = self.__get_model_content(flync_model, file_path)
         self.__save_content_to_file(file_path, content)
 
@@ -202,10 +209,17 @@ class FLYNCWorkspace:
         return content
 
     def __handle_load_external_types(
-        self, file_path, flync_attribute, external: External, field_name: str
+        self,
+        file_path: Path,
+        flync_attribute,
+        external: External,
+        field_name: str,
     ):
 
-        if external.naming_strategy == NamingStrategy.FIXED_PATH:
+        if (
+            external.naming_strategy == NamingStrategy.FIXED_PATH
+            and external.path is not None
+        ):
             external_path = external.path
         elif external.naming_strategy == NamingStrategy.FIELD_NAME:
             external_path = field_name
@@ -408,7 +422,7 @@ class FLYNCWorkspace:
         self,
         path: Path | str,
         current_type: Optional[type[FLYNCBaseModel]] = None,
-    ) -> FLYNCBaseModel:
+    ) -> FLYNCBaseModel | None:
         # if no type is passed, then this is the starting point
         if current_type is None:
             current_type = FLYNCModel

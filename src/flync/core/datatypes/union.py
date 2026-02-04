@@ -30,9 +30,12 @@ class UnionMember(Datatype):
         Name of the union member.
     """
 
-    type: "AllTypes" = Field(
-        description="member datatype (discriminated by its 'type' field)"
-    )
+    type: Annotated[
+        "AllTypes",
+        Field(
+            description="member datatype (discriminated by its 'type' field)"
+        ),
+    ]
     index: Annotated[
         int, Field(description="index of the union member", strict=True, ge=0)
     ]

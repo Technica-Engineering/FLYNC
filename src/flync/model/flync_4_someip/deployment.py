@@ -4,14 +4,18 @@ to model a SOME/IP deployment.
 """
 
 import abc
-from typing import Annotated, Optional, Literal, List
-from pydantic import Field, IPvAnyAddress, field_validator, field_serializer
-from flync.core.utils.base_utils import is_ip_multicast
+from typing import Annotated, List, Literal, Optional
+
+from pydantic import Field, IPvAnyAddress, field_serializer, field_validator
+
 from flync.core.base_models import FLYNCBaseModel
+from flync.core.utils.base_utils import is_ip_multicast
 from flync.model.flync_4_someip.service_interface import (
-    SOMEIPServiceInterface,
     SDTimings,
+    SOMEIPServiceInterface,
 )
+
+DeploymentTypes = Literal["someip", "someip_provider", "someip_consumer"]
 
 
 class Layer4Endpoint(FLYNCBaseModel):
@@ -91,7 +95,7 @@ class SOMEIPSDDeployment(FLYNCBaseModel):
     )
 
 
-class SOMEIPServiceDeployment(FLYNCBaseModel):
+class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
     """SOMEIPServiceDeployment Create a service deployment
     that will be used for provided service.
 
@@ -104,9 +108,9 @@ class SOMEIPServiceDeployment(FLYNCBaseModel):
     :rtype: [type]
     """
 
-    deployment_type: Literal["someip"] = Field(default="someip")
-    service: Annotated[int, Field(gt=0, strict=True)] = Field(
-        description="identifies the service"
+    deployment_type: DeploymentTypes
+    service: int = Field(
+        description="identifies the service", gt=0, strict=True
     )
     major_version: Annotated[int, Field(ge=0, strict=True)] = Field(
         description="the major version of this service interface", default=0
@@ -163,7 +167,9 @@ class SOMEIPServiceConsumerDeployment(SOMEIPServiceDeployment):
         SOMEIPServiceDeployment ([type]): [description]
     """
 
-    deployment_type: Literal["someip_consumer"] = "someip_consumer"
+    deployment_type: Literal["someip_consumer"] = Field(
+        default="someip_consumer"
+    )
     consumed_eventgroups: Optional[List[str]] = Field(default=None)
 
     def model_post_init(self, __context):
@@ -195,7 +201,9 @@ class SOMEIPServiceProviderDeployment(SOMEIPServiceDeployment):
         SOMEIPServiceDeployment ([type]): [description]
     """
 
-    deployment_type: Literal["someip_provider"] = "someip_provider"
+    deployment_type: Literal["someip_provider"] = Field(
+        default="someip_provider"
+    )
 
     def model_post_init(self, __context):
         return super().model_post_init(__context)

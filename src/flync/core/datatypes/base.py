@@ -28,7 +28,7 @@ class Datatype(FLYNCBaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field()
     description: Optional[str] = Field(default="")
-    type: str = Field()
+    type: str | object = Field()
     endianness: Literal["BE", "LE"] = Field("BE")
 
 

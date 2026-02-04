@@ -27,7 +27,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-
+from pydantic.networks import IPv4Address
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import External, OutputStrategy
@@ -755,7 +755,7 @@ class SOMEIPConfig(FLYNCBaseModel):
         sd_timings_path = Path(path_someip_config, "sd_timings.flync.yaml")
         sd_timings = SDTimings.load_from_folder(sd_timings_path)
         sd_config = SDConfig(
-            ip_address="224.224.224.255", sd_timings=sd_timings
+            ip_address=IPv4Address("224.224.224.255"), sd_timings=sd_timings
         )
         someip_config = cls.model_validate(
             dict(

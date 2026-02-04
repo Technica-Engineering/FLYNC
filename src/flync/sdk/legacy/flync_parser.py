@@ -1,20 +1,18 @@
 import argparse
 import logging
 from pathlib import Path
+from typing import Optional
 
 from pydantic import ValidationError
 
+from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_general_configuration.flync_general import (
     FLYNCGeneralConfig,
 )
 from flync.model.flync_4_metadata.metadata import SystemMetadata
-from flync.model.flync_4_topology.system_topology import (
-    FLYNCTopology,
-    SystemTopology,
-)
+from flync.model.flync_4_topology.system_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
-from flync.core.utils.constants import Colors as color
 
 logging.basicConfig(level=logging.INFO)
 
@@ -22,7 +20,7 @@ logging.basicConfig(level=logging.INFO)
 # TODO work on console outputs for validation.
 
 
-def load_ecus(base_dir) -> list[ECU]:
+def load_ecus(base_dir) -> tuple[list[ECU], list]:
     """Load all ECU configurations from their respective directories."""
     if not isinstance(
         base_dir, Path
@@ -53,7 +51,7 @@ def load_ecus(base_dir) -> list[ECU]:
     return ecus, ecu_validation_fails
 
 
-def load_flync_topology(base_dir) -> SystemTopology:
+def load_flync_topology(base_dir) -> FLYNCTopology:
     """Load the system topology from the Topology directory."""
     flync_topology = None
     if not isinstance(base_dir, Path):
@@ -71,13 +69,14 @@ def load_flync_topology(base_dir) -> SystemTopology:
     return flync_topology
 
 
-def load_flync_metadata(base_dir) -> SystemMetadata:
+def load_flync_metadata(base_dir) -> Optional[SystemMetadata]:
     if not isinstance(base_dir, Path):
         base_dir = Path(base_dir)
     info = None
     try:
         info = SystemMetadata.load_from_folder(base_dir)
         logging.info("Successfully loaded Metadata")
+        return info
     except Exception as e:
         logging.warning(
             f"{color.RED.value} "

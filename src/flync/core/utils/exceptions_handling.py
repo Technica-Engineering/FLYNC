@@ -1,6 +1,7 @@
-from typing import Any, Dict, List, Optional, Tuple, Type
+from typing import Any, List, Optional, Tuple, Type
 
 from pydantic import ValidationError
+from pydantic_core import ErrorDetails
 
 from flync.core.base_models.base_model import FLYNCBaseModel
 
@@ -59,7 +60,7 @@ def validate_with_policy(
     """
 
     working = data
-    collected_errors: List[Dict] = []
+    collected_errors: List[ErrorDetails] = []
 
     try:
         return model.model_validate(working), []
@@ -80,8 +81,8 @@ def validate_with_policy(
             delete_at_loc(working, loc)
 
     try:
-        model = model.model_validate(working)
-        return model, collected_errors
+        model_object = model.model_validate(working)
+        return model_object, collected_errors
     except ValidationError as ve2:
         errs2 = ve2.errors()
         collected_errors.extend(errs2)

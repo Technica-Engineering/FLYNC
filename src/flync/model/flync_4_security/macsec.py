@@ -141,7 +141,7 @@ class MACsecConfig(FLYNCBaseModel):
     participant_activation: Literal["disabled", "onoperup", "always"] = Field()
     sci_included: Optional[bool] = Field(default=False)
     cipher_preference: List[DiscriminatedCipher] = Field(
-        default_factory=lambda: [IntegrityWithoutConfidentiality()]
+        default_factory=lambda: MACsecConfig.default_entries_list()
     )
 
     @model_validator(mode="after")
@@ -157,3 +157,12 @@ class MACsecConfig(FLYNCBaseModel):
         if self.life_time < self.hello_time:
             raise ValueError("Life time should be greater than hello time.")
         return self
+
+    @staticmethod
+    def default_entries_list() -> (
+        list[IntegrityWithoutConfidentiality | IntegrityWithConfidentiality]
+    ):
+        entries: list[
+            IntegrityWithoutConfidentiality | IntegrityWithConfidentiality
+        ] = [IntegrityWithoutConfidentiality()]
+        return entries

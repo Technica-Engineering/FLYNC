@@ -1,7 +1,7 @@
 """defines a SOME/IP enum"""
 
 from typing import TYPE_CHECKING, Literal, ClassVar, Union, List
-from pydantic import Field, BaseModel, field_validator, FieldValidationInfo
+from pydantic import Field, BaseModel, field_validator, ValidationInfo
 from .base import Datatype
 from .primitive import UInt8
 
@@ -59,7 +59,9 @@ class Enum(Datatype):
     """
 
     type: Literal["enum"] = Field("enum")
-    base_type: Union["Ints"] = Field(default_factory=lambda: UInt8())
+    base_type: Union["Ints"] = Field(
+        default_factory=lambda: Enum.default_base_type()
+    )
     entries: List[EnumEntry] = Field(default_factory=list)
     BASE_TYPE_RANGES: ClassVar[dict[str, tuple[int, int]]] = {
         "UInt8": (0, 2**8 - 1),
@@ -75,8 +77,8 @@ class Enum(Datatype):
     @field_validator("entries")
     @classmethod
     def validate_entries(
-        cls, entries: list["EnumEntry"], info: FieldValidationInfo
-    ):
+        cls, entries: list["EnumEntry"], info: ValidationInfo
+    ) -> list["EnumEntry"]:
         base_type = info.data.get("base_type")
         if base_type is None:
             return entries  # Cannot validate without base_type
@@ -94,3 +96,7 @@ class Enum(Datatype):
                     f"({min_value} to {max_value})"
                 )
         return entries
+
+    @staticmethod
+    def default_base_type() -> UInt8:
+        return UInt8(type="uint8", endianness="LE", signed=False, bit_size=8)

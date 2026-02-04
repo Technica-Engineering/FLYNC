@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, List, Literal
+from typing import TYPE_CHECKING, List, Literal, Optional
 
 from pydantic import Field, PrivateAttr, RootModel, model_validator
 
@@ -43,10 +43,10 @@ class InternalConnection(FLYNCBaseModel):
 
     type: str = Field()
     id: str = Field()
-    _ecu: "ECU" = PrivateAttr(default=None)
+    _ecu: Optional["ECU"] = PrivateAttr(default=None)
 
     @property
-    def ecu(self) -> "ECU":
+    def ecu(self) -> Optional["ECU"]:
         return self._ecu
 
 
@@ -68,10 +68,10 @@ class ECUPortToXConnection(InternalConnection):
     """
 
     ecu_port_name: str = Field(alias="ecu_port")
-    _ecu_port: "ECUPort" = PrivateAttr(default=None)
+    _ecu_port: Optional["ECUPort"] = PrivateAttr(default=None)
 
     @property
-    def ecu_port(self) -> "ECUPort":
+    def ecu_port(self) -> Optional["ECUPort"]:
         return self._ecu_port
 
     @model_validator(mode="after")
@@ -152,10 +152,10 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
 
     switch_port_name: str = Field(alias="switch_port")
 
-    _switch_port: "SwitchPort" = PrivateAttr(default=None)
+    _switch_port: Optional["SwitchPort"] = PrivateAttr(default=None)
 
     @property
-    def switch_port(self) -> "SwitchPort":
+    def switch_port(self) -> Optional["SwitchPort"]:
         return self._switch_port
 
     @model_validator(mode="after")
@@ -221,11 +221,11 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
         "ecu_port_to_controller_interface"
     )
 
-    _iface: "ControllerInterface" = PrivateAttr(default=None)
+    _iface: Optional["ControllerInterface"] = PrivateAttr(default=None)
     iface_name: str = Field(alias="controller_interface")
 
     @property
-    def iface(self) -> "ControllerInterface":
+    def iface(self) -> Optional["ControllerInterface"]:
         return self._iface
 
     @model_validator(mode="after")
@@ -290,11 +290,11 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         "switch_port_to_controller_interface"
     )
 
-    _iface: "ControllerInterface" = PrivateAttr(default=None)
+    _iface: Optional["ControllerInterface"] = PrivateAttr(default=None)
     iface_name: str = Field(alias="controller_interface")
 
     @property
-    def iface(self) -> "ControllerInterface":
+    def iface(self) -> Optional["ControllerInterface"]:
         return self._iface
 
     @model_validator(mode="after")
@@ -373,11 +373,11 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         "switch_to_switch_same_ecu"
     )
 
-    _switch2_port: "SwitchPort" = PrivateAttr(default=None)
+    _switch2_port: Optional["SwitchPort"] = PrivateAttr(default=None)
     switch2_port_name: str = Field(alias="switch2_port")
 
     @property
-    def switch2_port(self) -> "SwitchPort":
+    def switch2_port(self) -> Optional["SwitchPort"]:
         return self._switch2_port
 
     @model_validator(mode="after")
@@ -462,17 +462,17 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         "controller_interface_to_controller_interface"
     )
     iface_name: str = Field(alias="controller_interface1")
-    _iface: "ControllerInterface" = PrivateAttr(default=None)
+    _iface: Optional["ControllerInterface"] = PrivateAttr(default=None)
 
     iface2_name: str = Field(alias="controller_interface2")
-    _iface2: "ControllerInterface" = PrivateAttr(default=None)
+    _iface2: Optional["ControllerInterface"] = PrivateAttr(default=None)
 
     @property
-    def iface(self) -> "ControllerInterface":
+    def iface(self) -> Optional["ControllerInterface"]:
         return self._iface
 
     @property
-    def iface2(self) -> "ControllerInterface":
+    def iface2(self) -> Optional["ControllerInterface"]:
         return self._iface2
 
     @model_validator(mode="after")

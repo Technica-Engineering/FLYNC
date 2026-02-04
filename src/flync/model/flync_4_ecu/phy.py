@@ -29,9 +29,9 @@ class BASET1(FLYNCBaseModel):
     """
 
     mode: Literal["base_t1"] = Field(default="base_t1")
-    speed: Literal[100, 1000] = Field()
+    speed: Literal[100, 1000] = Field(default=100)
     duplex: Literal["full"] = Field(default="full")
-    role: Literal["master", "slave"] = Field()
+    role: Literal["master", "slave"] = Field(default="slave")
     autonegotiation: bool = Field(default=False)
 
 

@@ -2,10 +2,11 @@ from pydantic import BaseModel
 from pydantic import PrivateAttr  # noqa F401
 import logging
 import pydantic
+from typing import Optional
 
 
 class FLYNCBaseModel(BaseModel):
-    _logger: logging.Logger = pydantic.PrivateAttr(default=None)
+    _logger: Optional[logging.Logger] = pydantic.PrivateAttr(default=None)
     model_config = {"extra": "forbid"}
 
     @property

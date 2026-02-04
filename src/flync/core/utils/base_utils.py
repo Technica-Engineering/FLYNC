@@ -183,7 +183,9 @@ def is_ip_address(input: IPv4Address | IPv6Address | str) -> Tuple[bool, str]:
     return is_ip, msg
 
 
-def is_ip_multicast(input: IPv4Address | IPv6Address) -> Tuple[bool, str]:
+def is_ip_multicast(
+    input: IPv4Address | IPv6Address | str,
+) -> Tuple[bool, str]:
     """Method to check if a string is an IP multicast address.
 
     Args:
