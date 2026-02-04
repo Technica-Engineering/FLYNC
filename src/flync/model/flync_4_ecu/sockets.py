@@ -10,6 +10,7 @@ from pydantic import (
     RootModel,
 )
 
+from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.base_utils as utils
 from flync.core.utils.constants import Colors as color
 from flync.core.base_models import FLYNCBaseModel
@@ -44,12 +45,12 @@ class IPv4AddressEndpoint(IPv4AddressEntry):
         address as the one defined in the class.
 
         Raises:
-            ValueError: If any socket's ``endpoint_address``
+            err_minor: If any socket's ``endpoint_address``
             differs from ``self.address``.
         """
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
-                raise ValueError(
+                raise err_minor(
                     "Sockets must be tied to the same address "
                     "as the IPv4 endpoint."
                 )
@@ -79,12 +80,12 @@ class IPv6AddressEndpoint(IPv6AddressEntry):
         address as the one defined in the class.
 
         Raises:
-            ValueError: If any socket's ``endpoint_address``
+            err_minor: If any socket's ``endpoint_address``
             differs from ``self.address``.
         """
         for socket in self.sockets:
             if str(socket.endpoint_address) != str(self.address):
-                raise ValueError(
+                raise err_minor(
                     "Sockets must be tied to the same address "
                     "as the IPv6 endpoint."
                 )
@@ -170,7 +171,7 @@ class Socket(FLYNCBaseModel):
         ing ECU IP objects.
 
         Raises:
-            ValueError: If a socket’s endpoint address does not belong to any
+            err_minor: If a socket’s endpoint address does not belong to any
                 virtual interface in the ECU, or if the address is found on a
                 virtual interface whose VLAN name differs
                 from the one supplied.
@@ -194,7 +195,7 @@ class Socket(FLYNCBaseModel):
                                     == socket["endpoint_address"]
                                 ):
                                     if v_int.name != vlans["vlan_name"]:
-                                        raise ValueError(
+                                        raise err_minor(
                                             f"The endpoint address for the "
                                             f"socket is not a part of the "
                                             f"virtual_interace "
@@ -204,7 +205,7 @@ class Socket(FLYNCBaseModel):
                                     exists_ok = True
                                     break
                 if not exists_ok:
-                    raise ValueError(
+                    raise err_minor(
                         f"The IP {socket['endpoint_address']} for socket "
                         f"{socket['name']} does not exist in ecu"
                     )
@@ -296,7 +297,7 @@ class TCPOption(FLYNCBaseModel):
             try:
                 profile = cls.model_validate(profile)
                 validated_tcp_profiles.append(profile)
-            except (ValueError, ValidationError) as e:
+            except ValueError as e:
                 logger.warning(
                     f"{color.ORANGE.value} "
                     f"Validation error in TCP Profile, "
@@ -343,7 +344,7 @@ class SocketTCP(Socket):
         specify a multicast endpoint.
 
         Raises:
-            ValueError: If a deployment of type ``someip``
+            err_minor: If a deployment of type ``someip``
             has ``find_service_multicast``set (TCP sockets
             cannot use multicast endpoints).
         """
@@ -353,7 +354,7 @@ class SocketTCP(Socket):
                 deployment.root.deployment_type == "someip_consumer"
                 or deployment.root.deployment_type == "someip_provider"
             ) and deployment.root.find_service_multicast is not None:
-                raise ValueError(
+                raise err_minor(
                     f"TCP Socket cannot have a multicast endpoint. "
                     f"Socket {self.name} "
                 )

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Literal, ClassVar, Union, List
 from pydantic import Field, BaseModel, field_validator, ValidationInfo
 from .base import Datatype
 from .primitive import UInt8
+from flync.core.datatypes.exceptions import err_minor
 
 if TYPE_CHECKING:
     from . import Ints
@@ -87,10 +88,10 @@ class Enum(Datatype):
         seen = set()
         for entry in entries:
             if entry.value in seen:
-                raise ValueError(f"Duplicate enum value: {entry.value}")
+                raise err_minor(f"Duplicate enum value: {entry.value}")
             seen.add(entry.value)
             if not (min_value <= entry.value <= max_value):
-                raise ValueError(
+                raise err_minor(
                     f"Enum value {entry.value} "
                     f"exceeds valid range for {base_type_name} "
                     f"({min_value} to {max_value})"

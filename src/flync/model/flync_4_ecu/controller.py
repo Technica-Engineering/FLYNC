@@ -13,6 +13,7 @@ from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
+from flync.core.datatypes.exceptions import err_minor, err_fatal
 from flync.core.base_models import FLYNCBaseModel, UniqueName
 from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
@@ -181,7 +182,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
         for ingress_stream in ingress_streams:
             if ingress_stream.ipv is not None:
 
-                raise ValueError(
+                raise err_minor(
                     f"Validation Error in Ingress Streams. "
                     f"Removing config from the interface. "
                     f"Ingress stream {ingress_stream.name} "
@@ -190,7 +191,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
                     f"an ipv value."
                 )
             if ingress_stream.ats is not None:
-                raise ValueError(
+                raise err_minor(
                     f"Validation Error in Ingress Streams. "
                     f"Removing config from the interface. "
                     f"Ingress stream {ingress_stream.name} at the "
@@ -224,7 +225,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
             for interface in ctrl.interfaces:
                 if interface.name == self.name:
                     return ctrl
-        raise ValueError(
+        raise err_fatal(
             "Fatal Error: " "The interface is not a part of any controller"
         )
 

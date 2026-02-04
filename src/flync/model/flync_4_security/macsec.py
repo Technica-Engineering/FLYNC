@@ -2,6 +2,7 @@ from typing import Annotated, List, Union, Optional, Literal
 from pydantic import Field, model_validator
 
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_minor
 
 
 class IntegrityWithoutConfidentiality(FLYNCBaseModel):
@@ -147,7 +148,7 @@ class MACsecConfig(FLYNCBaseModel):
     @model_validator(mode="after")
     def validate_mka_macsecmode_disabled(self):
         if not self.mka_enabled and self.macsec_mode != "disabled":
-            raise ValueError(
+            raise err_minor(
                 "If MKA is not enabled, macsec_mode should be disabled."
             )
         return self
@@ -155,7 +156,7 @@ class MACsecConfig(FLYNCBaseModel):
     @model_validator(mode="after")
     def validate_life_time_greater_than_hello_time(self):
         if self.life_time < self.hello_time:
-            raise ValueError("Life time should be greater than hello time.")
+            raise err_minor("Life time should be greater than hello time.")
         return self
 
     @staticmethod

@@ -9,6 +9,7 @@ import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu import ControllerInterface, SwitchPort
+from flync.core.datatypes.exceptions import err_minor
 
 
 class MulticastPath(FLYNCBaseModel):
@@ -56,7 +57,7 @@ class MulticastPath(FLYNCBaseModel):
         """
         all_interfaces = ControllerInterface.INSTANCES
         if self.src_interface not in all_interfaces.keys():
-            raise ValueError(
+            raise err_minor(
                 f"Error validating multicast path, Address {self.address}. "
                 f"Source Interface {self.src_interface} "
                 f"should exist in the system. "
@@ -65,7 +66,7 @@ class MulticastPath(FLYNCBaseModel):
         dst_interfaces = []
         for interface in self.dst_interface:
             if interface not in all_interfaces.keys():
-                raise ValueError(
+                raise err_minor(
                     f"Error validating multicast path, Address {self.address}."
                     f" Destination Interface {interface} "
                     f"should exist in the system. "
@@ -74,7 +75,7 @@ class MulticastPath(FLYNCBaseModel):
 
         all_src_vlans = [vi.vlanid for vi in src_interface.virtual_interfaces]
         if self.vlan not in all_src_vlans:
-            raise ValueError(
+            raise err_minor(
                 f"Error validating multicast path, VLAN {self.vlan} "
                 f"not present in {src_interface.name}"
             )
@@ -119,14 +120,14 @@ class MulticastPath(FLYNCBaseModel):
             all_dst_vlans.append(vint.vlanid)
             if vint.vlanid == vlan and address not in vlan.multicast:
 
-                raise ValueError(
+                raise err_minor(
                     f"Error validating multicast path, "
                     f"Address {address}. "
                     f"Address not configured in destination "
                     f"interface {dst_interface.name}. "
                 )
         if vlan not in all_dst_vlans:
-            raise ValueError(
+            raise err_minor(
                 f"Error validating multicast path, VLAN {vlan} "
                 f"not present in {dst_interface.name}"
             )
@@ -181,7 +182,7 @@ class MulticastPath(FLYNCBaseModel):
         for interface in dst_interfaces:
             dst_interface = all_interfaces[interface]
             if dst_interface not in connected_components:
-                raise ValueError(
+                raise err_minor(
                     f"Error validating multicast path. "
                     f"No path exists from {src_interface.name} to "
                     f"{dst_interface.name}. "

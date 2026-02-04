@@ -12,6 +12,7 @@ from flync.core.annotations import (
     NamingStrategy,
     OutputStrategy,
 )
+from flync.core.datatypes.exceptions import err_fatal, err_major
 from flync.core.base_models import FLYNCBaseModel, UniqueName
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
@@ -116,7 +117,7 @@ class ECU(FLYNCBaseModel, UniqueName):
         try:
             ecu_ports = ECUPort.load_from_folder(ecu_ports_path)
         except ValueError as e:
-            raise ValueError(
+            raise err_fatal(
                 f"{color.YELLOW.value} Validation error in ECU Ports of "
                 f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
                 f"{color.RESET.value}"
@@ -132,7 +133,7 @@ class ECU(FLYNCBaseModel, UniqueName):
                 try:
                     switches.append(Switch.load_from_folder(f))
                 except ValueError as e:
-                    raise ValueError(
+                    raise err_major(
                         f"{color.YELLOW.value} "
                         f"Validation error in Switches of {Path(f).name}. "
                         f"Cannot Parse the ECU further: {e} "
@@ -149,7 +150,7 @@ class ECU(FLYNCBaseModel, UniqueName):
                 try:
                     controllers.append(Controller.load_from_folder(f))
                 except ValueError as e:
-                    raise ValueError(
+                    raise err_major(
                         f"{color.YELLOW.value} "
                         f"Validation error in Controller {Path(f).name} "
                         f"of {ecu_path.name}. "
@@ -164,7 +165,7 @@ class ECU(FLYNCBaseModel, UniqueName):
         try:
             int_topology = InternalTopology.load_from_folder(int_topology_path)
         except ValueError as e:
-            raise ValueError(
+            raise err_major(
                 f"{color.YELLOW.value} "
                 f"Validation error in internal topology of "
                 f"{ecu_path.name}."
@@ -181,7 +182,7 @@ class ECU(FLYNCBaseModel, UniqueName):
             try:
                 Socket.load_from_folder(yaml_files)
             except ValueError as e:
-                raise ValueError(
+                raise err_major(
                     f"{color.YELLOW.value} "
                     f"Validation error in the sockets of {ecu_path.name}. "
                     f"Cannot Parse the ECU further: {e} "
@@ -196,7 +197,7 @@ class ECU(FLYNCBaseModel, UniqueName):
         try:
             metadata = ECUMetadata.load_from_folder(yaml_files)
         except ValueError as e:
-            raise ValueError(
+            raise err_major(
                 f"{color.YELLOW.value} Validation error in Metadata of "
                 f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
                 f"{color.RESET.value}"

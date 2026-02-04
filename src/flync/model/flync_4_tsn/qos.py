@@ -3,6 +3,7 @@ from typing import List, Literal, Optional, Self
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
+from flync.core.datatypes.exceptions import err_minor
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.datatypes import (
     IPv4AddressEntry,
@@ -329,7 +330,7 @@ class FrameFilter(FLYNCBaseModel):
     @staticmethod
     def vlan_validator(value):
         if value < 0 or value > 4095:
-            raise ValueError(
+            raise err_minor(
                 "vlan id must be greater than or equal to 0 "
                 "and less than or equal to 4095"
             )
@@ -337,7 +338,7 @@ class FrameFilter(FLYNCBaseModel):
     @staticmethod
     def pcp_validator(value):
         if value < 0 or value > 7:
-            raise ValueError(
+            raise err_minor(
                 "pcp value must be greater than or equal to 0 "
                 "and less than or equal to 7"
             )
@@ -385,9 +386,9 @@ class FrameFilter(FLYNCBaseModel):
         msg = "Protocol port must be greater than 0."
         if isinstance(value, ValueRange):
             if value.from_value <= 0 or value.to_value <= 0:
-                raise ValueError(msg)
+                raise err_minor(msg)
         if isinstance(value, int) and value <= 0:
-            raise ValueError(msg)
+            raise err_minor(msg)
         return value
 
 
@@ -490,7 +491,7 @@ class TrafficClass(FLYNCBaseModel):
 
         invalid = [num for num in v if not (0 <= num <= 7)]
         if invalid:
-            raise ValueError(f"Priority value out of range [0..7]: {invalid}")
+            raise err_minor(f"Priority value out of range [0..7]: {invalid}")
         return v
 
     @model_validator(mode="after")
@@ -501,7 +502,7 @@ class TrafficClass(FLYNCBaseModel):
             not self.frame_priority_values
             and not self.internal_priority_values
         ):
-            raise ValueError(
+            raise err_minor(
                 "At least one of frame_priority_values or "
                 "internal_priority_values must be provided and non-empty"
             )
@@ -595,7 +596,7 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If any of the validation rules fail (missing default class,
             duplicate class IDs, rate/ceil inconsistencies, etc.).
         """
@@ -609,7 +610,7 @@ class HTBInstance(FLYNCBaseModel):
                     exists = True
                     break
             if not exists:
-                raise ValueError(
+                raise err_minor(
                     f"Validation Error in HTB Config. Removing"
                     f"config from the interface. "
                     f"Default class {default} should exist in"
@@ -657,14 +658,14 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If the ``default`` identifier is found but the
             corresponding class has child classes
             (i.e., it is not a leaf).
         """
         if child_class.classid == default:
             if child_class.child_classes:
-                raise ValueError(
+                raise err_minor(
                     f"Validation Error in HTB Config. "
                     f"Removing config from the interface. "
                     f"Default class {default} must be a"
@@ -700,13 +701,13 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If ``child.ceil`` is less than ``child.rate``.
             The error message also identifies the offending
             class via its ``classid``.
         """
         if child.ceil < child.rate:
-            raise ValueError(
+            raise err_minor(
                 f"Validation Error in HTB Config. Removing config"
                 f"from the interface. Incompatible "
                 f" HTB config.Ceil cannot be less than  rate. "
@@ -738,13 +739,13 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If a duplicate ``classid`` is encountered. The error message
             identifies the offending ID.
         """
         for child in child_classes:
             if child.classid in names:
-                raise ValueError(
+                raise err_minor(
                     f"Validation Error in HTB Config. Removing config"
                     f"from the interface. "
                     f"All classids must be unique, classid {child.classid}."
@@ -774,7 +775,7 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If the summed ``rate`` of a parent’s children is greater than the
             parent’s ``rate``.  The error message includes the offending
             ``classid``.
@@ -786,7 +787,7 @@ class HTBInstance(FLYNCBaseModel):
                     child.child_classes
                 )
                 if rate_sum_child > child.rate:
-                    raise ValueError(
+                    raise err_minor(
                         f"Validation Error in HTB Config. Removing "
                         f"config from the interface. "
                         f"Incompatible HTB config. "
@@ -817,7 +818,7 @@ class HTBInstance(FLYNCBaseModel):
 
         Raises
         ------
-        ValueError
+        err_minor
             If any child’s ``ceil`` is larger than the parent’s ``ceil``.The
             message identifies the offending ``classid``.
         """
@@ -826,7 +827,7 @@ class HTBInstance(FLYNCBaseModel):
             if child.child_classes:
                 ceil_child = self.check_ceil_consistency(child.child_classes)
                 if ceil_child > child.ceil:
-                    raise ValueError(
+                    raise err_minor(
                         f"Validation Error in HTB Config. Removing config from"
                         f"the interface."
                         f"Incompatible HTB config. Ceil of child class should "

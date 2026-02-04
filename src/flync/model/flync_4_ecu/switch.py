@@ -11,6 +11,7 @@ from pydantic import (
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
+from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models import UniqueName
@@ -149,9 +150,7 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
             for port in switch.ports:
                 if port.name == self.name:
                     return switch
-        raise ValueError(
-            "Fatal Error: The switch port is not a part of any switch"
-        )
+        raise err_minor("The switch port is not a part of any switch")
 
     def get_multicast_connected_ports(self, address):
         """
@@ -360,7 +359,7 @@ class TCAMRule(FLYNCBaseModel):
             self (TCAMRule): The model instance being validated.
 
         Raises:
-            ValueError: If a port appears in more than one of the actions
+            err_minor: If a port appears in more than one of the actions
                 ``drop``, ``force_egress`` or ``mirror these actions per port.
         """
         all_ports = []
@@ -369,7 +368,7 @@ class TCAMRule(FLYNCBaseModel):
                 all_ports += action.ports
 
         if len(all_ports) != len(set(all_ports)):
-            raise ValueError(
+            raise err_minor(
                 "A TCAM Rule can either drop OR force egress OR ",
                 "mirror on one port.",
             )
@@ -384,7 +383,7 @@ class TCAMRule(FLYNCBaseModel):
             self (TCAMRule): The model instance being validated.
 
         Raises:
-            ValueError
+            err_minor
                 ``vlan_overwrite`` actions.  Only one of these actions may be
                 applied to a given port.
         """
@@ -394,7 +393,7 @@ class TCAMRule(FLYNCBaseModel):
                 all_ports += action.ports
 
         if len(all_ports) != len(set(all_ports)):
-            raise ValueError(
+            raise err_minor(
                 "A TCAM Rule can either remove OR ",
                 "overwrite a vlan on one port.",
             )
@@ -482,7 +481,7 @@ class Switch(FLYNCBaseModel, UniqueName):
                                         if str.ipv == iv:
                                             found_stream = True
                             if not found_stream:
-                                raise ValueError(
+                                raise err_minor(
                                     f"Not able to find any streams with "
                                     f"internal priority values {iv}. "
                                     f"Traffic class {tr.name}"
@@ -495,7 +494,7 @@ class Switch(FLYNCBaseModel, UniqueName):
         # on some port on ingress
 
         Raises:
-            ValueError: No ATS Instance found for traffic class
+            err_minor: No ATS Instance found for traffic class
 
         Returns:
             _type_: Self
@@ -514,7 +513,7 @@ class Switch(FLYNCBaseModel, UniqueName):
                                     if str.ats:
                                         found_ats = True
                         if not found_ats:
-                            raise ValueError(
+                            raise err_minor(
                                 f"No ATS Instance found for traffic class "
                                 f"{tr.name}"
                             )
@@ -527,7 +526,7 @@ class Switch(FLYNCBaseModel, UniqueName):
         switch.
 
         Raises:
-            ValueError: If a port listed in a TCAM rule (match_ports or
+            err_minor: If a port listed in a TCAM rule (match_ports or
                 action.ports) is not present in the switch's port list.
         """
         if not self.tcam_rules:
@@ -551,7 +550,7 @@ class Switch(FLYNCBaseModel, UniqueName):
         """Validate that each TCAM rule has a unique identifier.
 
         Raises:
-            ValueError: Duplicate ``id`` values found among the TCAM rules.
+            err_minor: Duplicate ``id`` values found among the TCAM rules.
         """
         ids = [tcam.id for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(ids, "tcam_rules (id)")
@@ -562,7 +561,7 @@ class Switch(FLYNCBaseModel, UniqueName):
         """Validate that each TCAM rule has a unique name.
 
         Raises:
-            ValueError: Duplicate ``name`` values found among the TCAM rules.
+            err_minor: Duplicate ``name`` values found among the TCAM rules.
         """
         names = [tcam.name for tcam in self.tcam_rules]
         common_validators.validate_list_items_unique(

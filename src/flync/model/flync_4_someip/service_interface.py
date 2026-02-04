@@ -22,7 +22,6 @@ from pydantic import (
     Field,
     ConfigDict,
     IPvAnyAddress,
-    ValidationError,
     conset,
     field_validator,
     model_validator,
@@ -35,6 +34,7 @@ from flync.core.base_models import FLYNCBaseModel
 from flync.core.datatypes import AllTypes
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata import SOMEIPServiceMetadata
+from flync.core.datatypes.exceptions import err_major
 
 
 class SOMEIPField(FLYNCBaseModel):
@@ -193,7 +193,7 @@ def ensure_unique(
     Check, if key(item) is unique for all items.
     - label: Name of the field in error messages (e.g. 'data_id' or 'id').
     - fmt: optional formatter (e.g. hex format for numbers).
-    Raises ValueError on duplicates.
+    Raises err_major on duplicates.
     """
     from collections import defaultdict
 
@@ -218,7 +218,7 @@ def ensure_unique(
             lines.append(
                 f"{label}={k_str} appears {len(vs)} times: {', '.join(names)}"
             )
-        raise ValueError("Duplicates found:\n  " + "\n  ".join(lines))
+        raise err_major("Duplicates found:\n  " + "\n  ".join(lines))
 
 
 class SOMEIPEventgroup(FLYNCBaseModel):
@@ -745,11 +745,11 @@ class SOMEIPConfig(FLYNCBaseModel):
                         interface {service_interface.name}"
                 )
 
-            except (ValueError, ValidationError) as e:
+            except ValueError as e:
                 logger.warning(
-                    f"{color.ORANGE.value} Validation error in service \
-                        interface: {service_interface_path.name}. Not \
-                            added to  {e} {color.RESET.value}"
+                    f"{color.ORANGE.value} Validation error in service"
+                    f"interface: {service_interface_path.name}. Not"
+                    f" added to  config. {e} {color.RESET.value}"
                 )
 
         sd_timings_path = Path(path_someip_config, "sd_timings.flync.yaml")

@@ -13,6 +13,7 @@ from flync.core.annotations.external import (
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
+from flync.core.datatypes.exceptions import err_major
 
 
 class ExternalConnection(FLYNCBaseModel):
@@ -72,19 +73,19 @@ class ExternalConnection(FLYNCBaseModel):
 
         The check includes compatibility of MDI, MACSec and gPTP.
 
-        ValueError: If any of the MDI parameters are missing or do not match
+        err_major: If any of the MDI parameters are missing or do not match
                     between the two ports, or if the port roles are not
                     complementary.
         """
         if self.ecu1_port_name not in ECUPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"ECU port name {self.ecu1_port_name} in connection"
                 f" {self.id} does not exist"
             )
         self._ecu1_port = ECUPort.INSTANCES[self.ecu1_port_name]
 
         if self.ecu2_port_name not in ECUPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"ECU port name {self.ecu2_port_name} in connection"
                 f" {self.id} does not exist"
             )
@@ -99,14 +100,14 @@ class ExternalConnection(FLYNCBaseModel):
 
         # If no MDI config exists, error
         if not mdi_ecu1_port or not mdi_ecu2_port:
-            raise ValueError(
+            raise err_major(
                 f"One or both ports missing MDI config: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name}, "
                 f"{self.ecu2_port.ecu.name}:{self.ecu2_port_name}"
             )
         # Check mdi mode
         if mdi_ecu1_port.mode != mdi_ecu2_port.mode:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MDI Mode: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name} "
                 f"({mdi_ecu1_port.mode}) ↔ {self.ecu2_port.ecu.name}:"
@@ -114,7 +115,7 @@ class ExternalConnection(FLYNCBaseModel):
             )
         # Check mdi speed
         if mdi_ecu1_port.speed != mdi_ecu2_port.speed:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MDI Speed: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name} "
                 f"({mdi_ecu1_port.speed}) ↔ {self.ecu2_port.ecu.name}:"
@@ -123,7 +124,7 @@ class ExternalConnection(FLYNCBaseModel):
 
         # Check mdi duplex mode
         if mdi_ecu1_port.duplex != mdi_ecu2_port.duplex:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MDI Duplex Mode: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name} "
                 f"({mdi_ecu1_port.duplex}) ↔ {self.ecu2_port.ecu.name}:"
@@ -132,7 +133,7 @@ class ExternalConnection(FLYNCBaseModel):
 
         # Check mdi role (should be complementary, e.g., MASTER ↔ SLAVE)
         if mdi_ecu1_port.role == mdi_ecu2_port.role:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MDI Roles: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name} "
                 f"({mdi_ecu1_port.role}) ↔ {self.ecu2_port.ecu.name}:"
@@ -141,7 +142,7 @@ class ExternalConnection(FLYNCBaseModel):
 
         # Check mdi autonegotiation
         if mdi_ecu1_port.autonegotiation != mdi_ecu2_port.autonegotiation:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MDI Autonegotiation: "
                 f"{self.ecu1_port.ecu.name}:{self.ecu1_port_name} "
                 f"({mdi_ecu1_port.autonegotiation}) ↔ "

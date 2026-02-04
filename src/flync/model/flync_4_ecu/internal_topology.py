@@ -6,6 +6,7 @@ from pydantic import Field, PrivateAttr, RootModel, model_validator
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_major
 
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.controller import ControllerInterface
@@ -79,10 +80,10 @@ class ECUPortToXConnection(InternalConnection):
         """Check if the ECU port referenced by the connection exists.
 
         Raises:
-            ValueError: No matching ECU port found for the connection.
+            err_major: No matching ECU port found for the connection.
         """
         if self.ecu_port_name not in ECUPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"ECU port name {self.ecu_port_name} in connection"
                 f" {self.id} does not exist"
             )
@@ -118,10 +119,10 @@ class SwitchPortToXConnection(InternalConnection):
         """Check if the switch port referenced by the connection exists.
 
         Raises:
-            ValueError: No matching switch port found for the connection.
+            err_major: No matching switch port found for the connection.
         """
         if self.switch_port_name not in SwitchPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Switch port name {self.switch_port_name} in connection "
                 f" {self.id} does not exist"
             )
@@ -165,12 +166,12 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
         validate optional MII configuration for compatibility.
 
         Raises:
-        ValueError: The specified switch port does not exist for
+        err_major: The specified switch port does not exist for
         this connection or  the optional MII configuration is invalid.
 
         """
         if self.switch_port_name not in SwitchPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Switch port name {self.switch_port_name} in connection "
                 f"{self.id} does not exist"
             )
@@ -235,11 +236,11 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
         and validate optional MII, HTB configurations for compatibility.
 
         Raises:
-            ValueError: The specified controller interface does not exist for
+            err_major: The specified controller interface does not exist for
             this connection or the MII,HTB configuration is invalid.
         """
         if self.iface_name not in ControllerInterface.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Controller Interface name {self.iface_name} in connection"
                 f"{self.id} does not exist"
             )
@@ -305,12 +306,12 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         GPTP configurations for compatibility.
 
         Raises:
-            ValueError: The specified controller interface does not
+            err_major: The specified controller interface does not
             exist for this connection  or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
         if self.iface_name not in ControllerInterface.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Controller Interface name {self.iface_name} in connection "
                 f"{self.id} does not exist"
             )
@@ -387,12 +388,12 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         validate MII, HTB, MACsec and GPTP configurations for compatibility.
 
         Raises:
-            ValueError: The specified controller interface does not exist for
+            err_major: The specified controller interface does not exist for
             this connection or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
         if self.switch2_port_name not in SwitchPort.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Switch port name {self.switch2_port_name} in connection "
                 f"{self.id} does not exist"
             )
@@ -483,12 +484,12 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         MACsec and GPTP configurations for compatibility.
 
         Raises:
-            ValueError: The specified controller interfaces does not
+            err_major: The specified controller interfaces does not
             exist for this connection or the MII,HTB
             MACSec or GPTP configuration is invalid.
         """
         if self.iface_name not in ControllerInterface.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Controller Interface name {self.iface_name} in connection "
                 f"{self.id} does not exist"
             )
@@ -498,7 +499,7 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         self.iface._connected_component = self.iface2
 
         if self.iface2_name not in ControllerInterface.INSTANCES.keys():
-            raise ValueError(
+            raise err_major(
                 f"Controller Interface name {self.iface2_name} in connection "
                 f"{self.id} does not exist"
             )

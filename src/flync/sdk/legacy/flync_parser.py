@@ -10,6 +10,7 @@ from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_general_configuration.flync_general import (
     FLYNCGeneralConfig,
 )
+from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_metadata.metadata import SystemMetadata
 from flync.model.flync_4_topology.system_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
@@ -40,7 +41,7 @@ def load_ecus(base_dir) -> tuple[list[ECU], list]:
                 ecu = ECU.load_from_folder(ecu_path.name, base_dir)
                 ecus.append(ecu)
                 logging.info(f"Successfully loaded ECU: {ecu.name}")
-            except (ValueError, ValidationError) as e:
+            except ValueError as e:
                 ecu_validation_fails.append(ecu_path.name)
                 logging.warning(
                     f"{color.YELLOW.value} "
@@ -59,8 +60,8 @@ def load_flync_topology(base_dir) -> FLYNCTopology:
     try:
         flync_topology = FLYNCTopology.load_from_folder(base_dir)
         logging.info("Successfully loaded FLYNC Topology")
-    except Exception as e:
-        raise ValueError(
+    except ValueError as e:
+        raise err_major(
             f"{color.RED.value}"
             f"Validation error in System Topology. "
             f"Cannot continue parsing: {e}."
@@ -78,7 +79,7 @@ def load_flync_metadata(base_dir) -> Optional[SystemMetadata]:
         info = SystemMetadata.load_from_folder(base_dir)
         logging.info("Successfully loaded Metadata")
         return info
-    except Exception as e:
+    except ValueError as e:
         logging.warning(
             f"{color.RED.value} "
             f"Validation error in Metadata: {e}"
@@ -95,7 +96,7 @@ def load_general_config(base_dir):
     try:
         general_config = FLYNCGeneralConfig.load_from_folder(base_dir)
         logging.info("Successfully loaded General config")
-    except (ValueError, ValidationError) as e:
+    except ValueError as e:
         logging.warning(
             f"{color.RED.value}"
             f"Validation error in General Config: {e} "
@@ -128,7 +129,7 @@ def load_model(base_dir=None, args=None):
     ecus, ecu_validation_fails = load_ecus(base_dir=base_dir)
     # FIXME wrong place. this should already be raised in ECU validation
     if len(ecu_validation_fails) != 0:
-        raise ValueError(
+        raise err_major(
             f"{color.RED.value}"
             f"Validation errors in the following ECUs "
             f"{ecu_validation_fails} cannot continue parsing."

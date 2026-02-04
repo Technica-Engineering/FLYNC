@@ -4,6 +4,7 @@ from pydantic import Field, field_validator, model_validator
 
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_tsn.qos import FrameFilter
+from flync.core.datatypes.exceptions import err_minor
 
 
 class FirewallRule(FLYNCBaseModel):
@@ -31,24 +32,24 @@ class FirewallRule(FLYNCBaseModel):
     def validate_pattern(self):
         pattern = self.pattern
         if all(field is None for field in vars(pattern).values()):
-            raise ValueError(
+            raise err_minor(
                 "At least one of the fields in pattern of firewall rule"
                 "should be present"
             )
         if pattern.dst_ipv4 is not None and pattern.dst_ipv6 is not None:
-            raise ValueError(
+            raise err_minor(
                 "Firewall rule cannot have both dst ipv4 and dst ipv6 set"
             )
         if pattern.src_ipv4 is not None and pattern.src_ipv6 is not None:
-            raise ValueError(
+            raise err_minor(
                 "Firewall rule cannot have both src ipv4 and src ipv6 set"
             )
         if pattern.src_ipv4 is not None and pattern.dst_ipv6 is not None:
-            raise ValueError(
+            raise err_minor(
                 "Firewall rule cannot have both src ipv4 and dst ipv6 set"
             )
         if pattern.src_ipv6 is not None and pattern.dst_ipv4 is not None:
-            raise ValueError(
+            raise err_minor(
                 "Firewall rule cannot have both src ipv6 and dst ipv4 set"
             )
         return self
@@ -84,6 +85,6 @@ class Firewall(FLYNCBaseModel):
         filter_list = []
         for rule in rules:
             if rule.pattern in filter_list:
-                raise ValueError("Two or more rules cannot be the same")
+                raise err_minor("Two or more rules cannot be the same")
             filter_list.append(rule.pattern)
         return rules

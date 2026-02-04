@@ -9,6 +9,7 @@ from typing import Tuple
 import yaml
 from pydantic_extra_types.mac_address import MacAddress
 from rich import print as rprint
+from flync.core.datatypes.exceptions import err_fatal
 
 
 def read_yaml(path: str | os.PathLike | Path):
@@ -18,7 +19,7 @@ def read_yaml(path: str | os.PathLike | Path):
         path (str | os.PathLike | Path): Path to the YAML file
 
     Raises:
-        ValueError: If path is not for YAML file.
+        err_fatal: If path is not for YAML file.
 
     Returns:
         Any: Retrieved data from YAML.
@@ -29,7 +30,7 @@ def read_yaml(path: str | os.PathLike | Path):
         raise FileNotFoundError(f"{path} not existent!")
 
     if path.suffix not in [".yaml", ".yml"]:
-        raise ValueError("Not a YAML file!")
+        raise err_fatal("Not a YAML file!")
     try:
         with open(path, "r", encoding="utf-8") as yml:
             file = yaml.safe_load(yml)

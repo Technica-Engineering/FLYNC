@@ -1,12 +1,13 @@
 """
 Common Validators are validation methods that are used throughout \
 the whole FLYNC model.
-The Validators either raise ValueErrors or AnnotationErrors as \
+The Validators either raise minor, major or fatal errors as
 pydantic usage proposes.
 """
 
 from ipaddress import IPv4Address, IPv6Address
 from typing import Any, Iterable, Optional
+from flync.core.datatypes.exceptions import err_minor, err_major
 
 import flync.core.utils.base_utils as utils
 
@@ -18,7 +19,7 @@ def validate_mac_unicast(input: str) -> str:
         input (str): MAC address to validate.
 
     Raises:
-        ValueError: Input is not a Unicast address based
+        err_minor: Input is not a Unicast address based
         on the expected format.
 
     Returns:
@@ -26,7 +27,7 @@ def validate_mac_unicast(input: str) -> str:
     """
     is_unicast, msg = utils.is_mac_unicast(input)
     if not is_unicast:
-        raise ValueError(msg)
+        raise err_minor(msg)
     return input
 
 
@@ -37,7 +38,7 @@ def validate_mac_multicast(input: str) -> Any:
         input (str): MAC address to validate.
 
     Raises:
-        ValueError: Input is not a Multicast address based on the expected
+        err_minor: Input is not a Multicast address based on the expected
         format.
 
     Returns:
@@ -45,7 +46,7 @@ def validate_mac_multicast(input: str) -> Any:
     """
     is_multicast, msg = utils.is_mac_multicast(input)
     if not is_multicast:
-        raise ValueError(msg)
+        raise err_minor(msg)
     return input
 
 
@@ -57,7 +58,7 @@ def validate_ip_multicast(input: IPv4Address | IPv6Address | str) -> Any:
         to validate.
 
     Raises:
-        ValueError: Input is not a Multicast address based on the
+        err_minor: Input is not a Multicast address based on the
         expected format.
 
     Returns:
@@ -65,7 +66,7 @@ def validate_ip_multicast(input: IPv4Address | IPv6Address | str) -> Any:
     """
     is_multicast, msg = utils.is_ip_multicast(input)
     if not is_multicast:
-        raise ValueError(msg)
+        raise err_minor(msg)
     return input
 
 
@@ -79,7 +80,7 @@ def validate_any_multicast_address(
         IP address or MAC Address to validate.
 
     Raises:
-        ValueError: The address is not a multicast address.
+        err_minor: The address is not a multicast address.
 
     Returns:
         Any: Input is handed over.
@@ -101,7 +102,7 @@ def validate_multicast_list_only_ip(input_list: list):
         input_list (list): List of only Multicast IPs.
 
     Raises:
-        ValueError: Any of the addresses in the list is not an
+        err_minor: Any of the addresses in the list is not an
         IP multicast address.
     """
     for value in input_list:
@@ -116,7 +117,7 @@ def validate_multicast_list(input_list: list):
         input_list (list): List of Multicast IPs and MACs.
 
     Raises:
-        ValueError: Any of the addresses in the list is not a
+        err_minor: Any of the addresses in the list is not a
         multicast address.
     """
     for value in input_list:
@@ -135,7 +136,7 @@ def validate_list_items_unique(
         list_label(str): Add an optional label to the error message.
 
     Raises:
-        ValueError: List contains duplicates.
+        err_major: List contains duplicates.
 
     Returns:
         list: Input is handed over.
@@ -148,7 +149,7 @@ def validate_list_items_unique(
 
     if len(set(input_list)) != len(input_list):
         dupes = utils.get_duplicates_in_list(input_list)
-        raise ValueError(msg + str(dupes))
+        raise err_major(msg + str(dupes))
     return input_list
 
 
@@ -164,9 +165,7 @@ def validate_cbs_idleslopes_fit_portspeed(
         port_speed (int): MII or MDI speed of the port.
 
     Raises:
-        ValueError: Traffic Classes must be validated against MII/MDI speed.
-                    Therefore the variable port_speed must be > 0.
-        ValueError: The sum of idleslopes of all shapers on one port
+        err_major: The sum of idleslopes of all shapers on one port
                     must be equal or lower than the port speed.
 
     Returns:
@@ -175,7 +174,7 @@ def validate_cbs_idleslopes_fit_portspeed(
     if not traffic_classes:
         return
     if not port_speed:
-        raise ValueError(
+        raise err_major(
             "Cannot validate Traffic Classes! "
             "No port speed defined. Make sure to configure MII or MDI."
         )
@@ -190,7 +189,7 @@ def validate_cbs_idleslopes_fit_portspeed(
             sum_idleslopes += tr_class.selection_mechanisms.idleslope
 
     if sum_idleslopes > port_speed * 1000:
-        raise ValueError(
+        raise err_major(
             (
                 "The sum of idleslopes of all shapers on one port"
                 + " cannot be higher than the link speed!"
@@ -213,15 +212,15 @@ def validate_optional_mii_config_compatibility(comp1, comp2, id):
         id (Any): Identifier of the connection (used only in error messages).
 
     Raises:
-        ValueError: One component has an MII config while the other does not.
+        err_major: One component has an MII config while the other does not.
 
-        ValueError: Both components have an MII config but the *mode*
+        err_major: Both components have an MII config but the *mode*
         values are identical. The modes must differ.
 
-        ValueError: Both components have an MII config but the *speed*
+        err_major: Both components have an MII config but the *speed*
         values are different.
 
-        ValueError: Both components have an MII config but the *type*
+        err_major: Both components have an MII config but the *type*
         values are different.
     """
     mii_comp1 = comp1.mii_config
@@ -231,7 +230,7 @@ def validate_optional_mii_config_compatibility(comp1, comp2, id):
     if (mii_comp1 is None and mii_comp2 is not None) or (
         mii_comp1 is not None and mii_comp2 is None
     ):
-        raise ValueError(
+        raise err_major(
             f"Invalid MII config in connection {id}: "
             f"{comp1.name} ↔ {comp2.name} "
             f"(MII mismatch for PHY type). Both or None of "
@@ -243,19 +242,19 @@ def validate_optional_mii_config_compatibility(comp1, comp2, id):
         mii_comp2 and mii_comp2 is not None
     ):
         if mii_comp1.mode == mii_comp2.mode:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MII Mode: {comp1.name} "
                 f"({mii_comp1.mode}) ↔ {comp2.name}"
                 f"({mii_comp2.mode})"
             )
         if mii_comp1.speed != mii_comp2.speed:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MII Speed: {comp1.name} "
                 f"({mii_comp1.speed}) ↔ {comp2.name}"
                 f"({mii_comp2.speed})"
             )
         if mii_comp1.type != mii_comp2.type:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible MII Type: {comp1.name} "
                 f"({mii_comp1.type}) ↔ {comp2.name}"
                 f"({mii_comp2.type})"
@@ -275,15 +274,15 @@ def validate_compulsory_mii_config_compatibility(comp1, comp2, id):
         messages).
 
     Raises:
-        ValueError: Either component is missing a required MII
+        err_major: Either component is missing a required MII
         configuration.
 
-        ValueError: Propagated from
+        err_major: Propagated from
         :func:`validate_optional_mii_config_compatibility`
         when the optional checks fail.
     """
     if comp1.mii_config is None or comp2.mii_config is None:
-        raise ValueError(
+        raise err_major(
             f"Invalid MII config in connection {id}: "
             f"{comp1.name} ↔ {comp2.name} "
             f"(MII configuration missing)."
@@ -302,7 +301,7 @@ def validate_htb(comp, speed):
         speed (int): Link speed of the interface (same unit as the HTB rates).
 
     Raises:
-        ValueError: The sum of the ``rate`` values of all child classes exceeds
+        err_major: The sum of the ``rate`` values of all child classes exceeds
         the provided ``speed``.
     """
 
@@ -310,7 +309,7 @@ def validate_htb(comp, speed):
     for child in comp.htb.child_classes:
         sum_child_rates = sum_child_rates + child.rate
     if sum_child_rates > speed:
-        raise ValueError(
+        raise err_major(
             f"Incompatible HTB config for {comp.name}"
             f"Sum of all child classes {sum_child_rates} rates "
             f"should be less than link speed {speed}"
@@ -329,18 +328,18 @@ def validate_macsec(comp1, comp2, id):
         id (Any): Identifier of the connection (used only in error messages).
 
     Raises:
-        ValueError: One component has a MACsec config while the other does not.
+        err_major: One component has a MACsec config while the other does not.
 
-        ValueError: MKA (Key Agreement) enabled state differs between the two
+        err_major: MKA (Key Agreement) enabled state differs between the two
         components.
 
-        ValueError: ``macsec_mode`` differs between the two components.
+        err_major: ``macsec_mode`` differs between the two components.
     """
     macsec1 = comp1.macsec_config
     macsec2 = comp2.macsec_config
 
     if (macsec1 and not macsec2) or (macsec2 and not macsec1):
-        raise ValueError(
+        raise err_major(
             f"Incomplete MACsec Config. Both {comp1.get_type()} "
             f"{comp1.name} and {comp2.get_type()} {comp2.name} "
             f"in connection {id} should have a macsec config"
@@ -349,14 +348,14 @@ def validate_macsec(comp1, comp2, id):
         if (not macsec1.mka_enabled and macsec2.mka_enabled) or (
             macsec1.mka_enabled and not macsec2.mka_enabled
         ):
-            raise ValueError(
+            raise err_major(
                 f"MACsec should be enabled in both - "
                 f"{comp1.get_type()} {comp1.name} and "
                 f"{comp2.get_type()} {comp2.name} in connection {id} "
             )
 
         if macsec1.macsec_mode != macsec2.macsec_mode:
-            raise ValueError(
+            raise err_major(
                 f"Both {comp1.get_type()} {comp1.name} and {comp2.get_type()} "
                 f"{comp2.name} should have the same macsec_mode. "
                 f"in connection {id} "
@@ -375,19 +374,19 @@ def validate_gptp(comp1, comp2, id):
         id (Any): Identifier of the connection (used only in error messages).
 
     Raises:
-        ValueError: PTP configuration present on one side only.
+        err_major: PTP configuration present on one side only.
 
-        ValueError: Mismatch of the ``cmlds_linkport_enabled`` flag between
+        err_major: Mismatch of the ``cmlds_linkport_enabled`` flag between
         the two components.
 
-        ValueError: Propagated from :func:`validate_gptp_domains` when domain
+        err_major: Propagated from :func:`validate_gptp_domains` when domain
         level checks fail.
     """
     ptp1 = comp1.ptp_config
     ptp2 = comp2.ptp_config
 
     if (ptp1 and ptp2 is None) or (ptp2 and ptp1 is None):
-        raise ValueError(
+        raise err_major(
             f"Incompatible PTP config. PTP config not present in "
             f"either {comp1.get_type()} {comp1.name} or {comp2.get_type()} "
             f"{comp2.name} in connection {id} "
@@ -399,7 +398,7 @@ def validate_gptp(comp1, comp2, id):
         validate_gptp_domains(comp2, comp1, ptp2, ptp1, id)
 
         if ptp1.cmlds_linkport_enabled != ptp2.cmlds_linkport_enabled:
-            raise ValueError(
+            raise err_major(
                 f"CMLDS mismatch: {comp1.get_type()} {comp1.name} has "
                 f"cmlds_linkport_enabled="
                 f"{ptp1.cmlds_linkport_enabled}, but "
@@ -424,9 +423,9 @@ def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
         id (Any): Identifier of the connection (used only in error messages).
 
     Raises:
-        ValueError: A domain present in ``ptp1`` is missing in ``ptp2``.
+        err_major: A domain present in ``ptp1`` is missing in ``ptp2``.
 
-        ValueError: The ``sync_config.type`` of a matching domain is identical
+        err_major: The ``sync_config.type`` of a matching domain is identical
         on both sides (they must differ for a valid configuration).
     """
     for ptp_port_iface in ptp1.ptp_ports:
@@ -436,13 +435,13 @@ def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
             None,
         )
         if ptp_port_iface2 is None:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible PTP Config: Domain {domain} "
                 f"not present in {comp2.get_type()} {comp2.name}"
                 f" in connection {id}"
             )
         if ptp_port_iface.sync_config.type == ptp_port_iface2.sync_config.type:
-            raise ValueError(
+            raise err_major(
                 f"Incompatible PTP Config: Domain ID {domain} "
                 f"in {comp1.get_type()} {comp1.name} and "
                 f"{comp2.get_type()} {comp2.name} in connection {id}"
@@ -469,7 +468,7 @@ def validate_elements_in(
         msg += " "
     if not all(elem in set(superset) for elem in subset):
         disallowed = set(subset) - set(superset)
-        raise ValueError(f"{msg}Invalid values: {sorted(disallowed)}.")
+        raise err_major(f"{msg}Invalid values: {sorted(disallowed)}.")
 
 
 def check_prio_unique(traffic_classes):
@@ -482,7 +481,7 @@ def check_prio_unique(traffic_classes):
         if traffic_class.priority not in traffic_class_prios:
             traffic_class_prios.append(traffic_class.priority)
         else:
-            raise ValueError(
+            raise err_minor(
                 "Traffic class priority is not unique in controller"
                 " or switch."
             )
@@ -497,7 +496,7 @@ def check_pcps_different(traffic_classes):
         if traffic_class.frame_priority_values is not None:
             for pcp in traffic_class.frame_priority_values:
                 if pcp in pcp_list:
-                    raise ValueError(
+                    raise err_minor(
                         f"The pcp value {pcp} is not unique for two "
                         f"different traffic classes in controller interface"
                         f"or switch port"
@@ -514,7 +513,7 @@ def check_ipvs_unique(traffic_classes):
         if traffic_class.internal_priority_values is not None:
             for ipv in traffic_class.internal_priority_values:
                 if ipv in ipv_list:
-                    raise ValueError(
+                    raise err_minor(
                         f"The ipv value {ipv} is not unique for two"
                         f" different traffic classes in controller interface."
                         f" or switch port"

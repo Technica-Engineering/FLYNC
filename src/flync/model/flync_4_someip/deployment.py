@@ -171,10 +171,8 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
         id = value
 
         service = SOMEIPServiceInterface.INSTANCES.get((id))
-        assert (
-            service
-        ), f'did not find a service definition matching \
-            the provided key "{value}"'
+        assert service, "did not find a service definition matching"
+        f"the provided key {value}"
         return service
 
     @field_validator("someip_sd_timings_profile", mode="after")
@@ -219,6 +217,8 @@ class SOMEIPServiceConsumer(SOMEIPServiceDeployment):
     def _check_consumed_eventgroups_are_provided(cls, value, values):
 
         consumed_eventgroups = value
+        if "service" not in values.data:
+            return
         service = values.data["service"]
 
         if consumed_eventgroups is not None:

@@ -3,7 +3,7 @@ from pydantic import Field, model_validator
 from typing import Optional, Dict, Literal
 from semver import Version as SemVersion
 from packaging.version import Version as Pep440Version, InvalidVersion
-
+from flync.core.datatypes.exceptions import err_major
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -41,7 +41,7 @@ class BaseVersion(FLYNCBaseModel):
                     else Pep440Version(str(raw_version))
                 )
             except InvalidVersion as e:
-                raise ValueError(
+                raise err_major(
                     f"Version '{raw_version}' is not valid PEP 440"
                 ) from e
 
@@ -53,7 +53,7 @@ class BaseVersion(FLYNCBaseModel):
                     else SemVersion.parse(str(raw_version))
                 )
             except ValueError as e:
-                raise ValueError(
+                raise err_major(
                     f"Version '{raw_version}' is not valid Semantic Version"
                 ) from e
 

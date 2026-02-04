@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 import flync.core.utils.base_utils as utils
 from flync.core.base_models import UniqueName
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_ecu.phy import (
     BASET,
     BASET1,
@@ -106,7 +107,7 @@ class ECUPort(FLYNCBaseModel, UniqueName):
             self.mii_config is not None
             and self.mii_config.speed != self.mdi_config.speed
         ):
-            raise ValueError(
+            raise err_major(
                 f"MII and MDI config should have the same speed "
                 f"in ECU Ports. Port {self.name}"
             )

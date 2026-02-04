@@ -10,6 +10,7 @@ from flync.model.flync_4_ecu import (
     VirtualControllerInterface,
     VLANEntry,
 )
+from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_general_configuration import FLYNCGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
 from flync.model.flync_4_topology import FLYNCTopology
@@ -89,7 +90,7 @@ class FLYNCModel(FLYNCBaseModel):
                 if ip not in all_ips:
                     all_ips.append(ip)
                 else:
-                    raise ValueError(
+                    raise err_major(
                         f"The IP {ip} is repeated in ECU {ecu.name}"
                     )
         return self
