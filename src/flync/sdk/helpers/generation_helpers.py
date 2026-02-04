@@ -23,7 +23,5 @@ def dump_flync_workspace(
         None
     """
 
-    ws = FLYNCWorkspace.load_from_model(
-        flync_model, workspace_name, output_path
-    )
-    ws.save_to_disk()
+    ws = FLYNCWorkspace.load_model(flync_model, workspace_name, output_path)
+    ws.generate_configs()

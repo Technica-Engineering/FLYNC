@@ -18,12 +18,10 @@ def test_generate_workspace_from_flync_object(static_flync_object):
     )
 
 
-@pytest.mark.parametrize("load_name", ["flync_example"])
-def test_load_workspace_from_flync_object(load_name):
+def test_load_workspace_from_flync_object(get_flync_example_path):
     workspace_name_object = "flync_workspace_from_folder"
-    example_path = current_dir / "assets" / load_name
-    loaded_ws = FLYNCWorkspace.load_from_path(
-        workspace_name_object, example_path
+    loaded_ws = FLYNCWorkspace.load_workspace(
+        workspace_name_object, get_flync_example_path
     )
     assert loaded_ws is not None
     # To be improved.
@@ -42,7 +40,7 @@ def test_load_workspace_from_flync_object(load_name):
 def test_roundtrip_conversion(load_name):
     workspace_name_object = "flync_workspace_from_folder"
     example_path = current_dir / "assets" / load_name
-    loaded_ws = FLYNCWorkspace.load_from_path(
+    loaded_ws = FLYNCWorkspace.load_workspace(
         workspace_name_object, example_path
     )
     assert loaded_ws is not None

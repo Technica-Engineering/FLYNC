@@ -76,7 +76,7 @@ for example_dir in list(EXAMPLES_DIR.iterdir()):
     )
 
     try:
-        loaded_ws = FLYNCWorkspace.load_from_path(
+        loaded_ws = FLYNCWorkspace.load_workspace(
             "flync_example", example_dir.resolve()
         )
     except Exception as e:

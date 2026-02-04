@@ -5,7 +5,7 @@ Provides classes and functions to manage workspace operations.
 """
 
 from pathlib import Path
-from typing import Dict, Optional, Set, Union, get_args, get_origin
+from typing import Dict, Optional, Union, get_args, get_origin
 
 import yaml
 
@@ -22,12 +22,7 @@ from flync.model.flync_model import FLYNCModel
 from flync.sdk.context.workspace_config import WorkspaceConfiguration
 from flync.sdk.core.utils import get_metadata, get_name
 
-from .analysis import analyze_document
-from .diagnostics import Diagnostic
 from .document import Document
-from .ids import ObjectId
-from .objects import SemanticObject
-from .source import SourceRef
 
 
 class FLYNCWorkspace:
@@ -70,12 +65,6 @@ class FLYNCWorkspace:
         self.configuration = configuration or WorkspaceConfiguration()
         # documents
         self.documents: Dict[str, Document] = {}
-
-        # semantic graph
-        self.objects: Dict[ObjectId, SemanticObject] = {}
-        self.sources: Dict[ObjectId, SourceRef] = {}
-        self.dependencies: Dict[ObjectId, Set[ObjectId]] = {}
-        self.reverse_deps: Dict[ObjectId, Set[ObjectId]] = {}
         # root information (if any)
         self.flync_model: Optional[FLYNCModel] = None
         self.workspace_root: Optional[Path] = None
@@ -87,12 +76,10 @@ class FLYNCWorkspace:
                 )
             workspace_path = Path(workspace_path)
         self.workspace_root = workspace_path
-        # diagnostics
-        self._diagnostics: list[Diagnostic] = []
 
     # region creator
     @classmethod
-    def load_from_model(
+    def load_model(
         cls,
         flync_model: FLYNCModel,
         workspace_name: str | None = "generated_workspace",
@@ -107,7 +94,7 @@ class FLYNCWorkspace:
         return output
 
     @classmethod
-    def load_from_path(
+    def load_workspace(
         cls, workspace_name: str, workspace_path: Path | str
     ) -> "FLYNCWorkspace":
         output = FLYNCWorkspace(
@@ -125,8 +112,7 @@ class FLYNCWorkspace:
 
     # endregion
     # region ingestion
-
-    def open_document(self, uri: Path | str, text: str):
+    def _open_document(self, uri: Path | str, text: str):
         """Open a document, parse it, and add it to the workspace.
 
         Args:
@@ -141,9 +127,8 @@ class FLYNCWorkspace:
         doc = Document(uri, text)
         doc.parse()
         self.documents[uri] = doc
-        self.apply_document(doc)
 
-    def update_document_text(self, uri: str, text: str):
+    def _update_document_text(self, uri: str, text: str):
         """Update the text of an existing document and re-apply analysis.
 
         Args:
@@ -155,7 +140,6 @@ class FLYNCWorkspace:
         """
         doc = self.documents[uri]
         doc.update_text(text)
-        self.apply_document(doc)
 
     def __load_flync_model(
         self, flync_model: FLYNCBaseModel, file_path: Path | str = ""
@@ -184,8 +168,7 @@ class FLYNCWorkspace:
         )
         doc = Document(uri, content)
         self.documents[str(uri)] = doc
-        self.apply_document(doc)
-        self.save_to_disk(uri)
+        self.generate_configs(uri)
 
     def __get_model_content(self, flync_model: FLYNCBaseModel, file_path):
         exclude = set()
@@ -499,7 +482,7 @@ class FLYNCWorkspace:
         if path.is_file():
             with open(path, "r", encoding="utf-8") as direct_data:
                 content = yaml.safe_load(direct_data)
-                self.open_document(path, direct_data.read())
+                self._open_document(path, direct_data.read())
                 if output_strategy:
                     if OutputStrategy.OMMIT_ROOT in output_strategy:
                         modle_load_info[field_name] = content
@@ -509,7 +492,7 @@ class FLYNCWorkspace:
                         return
                 modle_load_info.update(content)
 
-    def save_to_disk(self, uri: Path | str | None = None):
+    def generate_configs(self, uri: Path | str | None = None):
         """Save the workspace to the given path.
 
         Creates the output directory (if it does not exist) and writes a simple
@@ -540,154 +523,3 @@ class FLYNCWorkspace:
                     )
 
     # endregion
-
-    # region analysis
-
-    def apply_document(self, doc: Document):
-        """Apply analysis results from a document to the workspace.
-
-        Args:
-            doc (Document): The document that has been parsed and analyzed.
-
-        Returns: None
-        """
-
-        self._remove_objects_from_uri(doc.uri)
-
-        objects, sources, deps, diags = analyze_document(doc)
-
-        for obj in objects:
-            self.objects[obj.id] = obj
-
-        for oid, src in sources.items():
-            self.sources[oid] = src
-
-        for oid, d in deps.items():
-            self.dependencies[oid] = d
-            for dep in d:
-                self.reverse_deps.setdefault(dep, set()).add(oid)
-
-        self._diagnostics.extend(diags)
-
-    def _remove_objects_from_uri(self, uri: Path | str):
-        """Remove all objects, sources and dependencies that belong to the
-        given URI.
-
-        Args:
-            uri (str): The URI of the document whose related data should be \
-            removed.
-
-        Returns: None
-        """
-        to_remove = [
-            oid for oid, src in self.sources.items() if src.uri == uri
-        ]
-        for oid in to_remove:
-            self.objects.pop(oid, None)
-            self.sources.pop(oid, None)
-            self.dependencies.pop(oid, None)
-            self.reverse_deps.pop(oid, None)
-
-    # endregion
-
-    # region semantic APIs (SDK)
-
-    def get_object(self, id: ObjectId) -> SemanticObject:
-        """Retrieve a semantic object by its ObjectId.
-
-        Args:
-            id (ObjectId): Identifier of the semantic object.
-
-        Returns:
-            SemanticObject: The requested semantic object.
-        """
-        return self.objects[id]
-
-    def list_objects(self) -> list[ObjectId]:
-        """Return a list of all ObjectIds present in the workspace.
-
-        Returns:
-            list[ObjectId]:
-                List of object identifiers.
-        """
-        return list(self.objects.keys())
-
-    def get_dependencies(self, id: ObjectId) -> Set[ObjectId]:
-        """Get the set of ObjectIds that the given object depends on.
-
-        Args:
-            id (ObjectId): Identifier of the object whose dependencies \
-            are requested.
-
-        Returns:
-            Set[ObjectId]: Set of dependent object identifiers.
-        """
-        return self.dependencies.get(id, set())
-
-    # endregion
-
-    # region source APIs (LSP)
-
-    def get_source(self, id: ObjectId) -> SourceRef:
-        """Retrieve the source reference for a given ObjectId.
-
-        Args:
-            id (ObjectId): Identifier of the object.
-
-        Returns:
-            SourceRef: The source reference associated with the object.
-        """
-        return self.sources[id]
-
-    def objects_at(
-        self, uri: Path | str, line: int, character: int
-    ) -> list[ObjectId]:
-        """Return the list of ObjectIds located at the specified position in a
-        document.
-
-        Args:
-            uri (str): Document URI.
-
-            line (int): Line number (0-based).
-
-            character (int): Character offset within the line (0-based).
-
-        Returns:
-            list[ObjectId]: List of object identifiers at the given position.
-        """
-        result = []
-        for oid, src in self.sources.items():
-            if src.uri != uri:
-                continue
-            r = src.range
-            if (
-                line > r.start.line
-                or (line == r.start.line and character >= r.start.character)
-            ) and (
-                line < r.end.line
-                or (line == r.end.line and character <= r.end.character)
-            ):
-                result.append(oid)
-        return result
-
-    # endregion
-
-    # region diagnostics
-
-    def diagnostics(self, uri: Path | str | None = None) -> list[Diagnostic]:
-        """Return diagnostics for a specific URI or all diagnostics if no URI
-        is provided.
-
-        Args:
-            uri (str | None, optional): The document URI to filter diagnostics.
-            If ``None``, returns all diagnostics.
-
-        Returns:
-            list[Diagnostic]: List of diagnostics matching the criteria.
-        """
-        if uri is None:
-            return self._diagnostics
-        return [d for d in self._diagnostics if d.range and d.range.start]
-
-
-# endregion

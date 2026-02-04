@@ -1,4 +1,0 @@
-[run]
-omit =
-    # omit anything in a the sdk directory for now
-    src/flync/sdk/*

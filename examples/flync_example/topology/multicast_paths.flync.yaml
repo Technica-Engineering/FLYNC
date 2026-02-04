@@ -1,6 +1,6 @@
 paths:
- - vlan: 10
+ - vlan: 40
    address: 239.0.0.1
-   src_interface: ecu1_controller1_iface1
+   src_interface: eth_ecu_c1_iface1
    dst_interface:
-   - ecu2_controller1_iface1
+   - hpc_c1_iface1

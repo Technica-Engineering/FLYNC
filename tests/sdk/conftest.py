@@ -1,25 +1,15 @@
-import pathlib
-
 import pytest
 
 import flync.sdk.legacy.flync_parser as flync_parser
+from flync.model.flync_4_ecu import BASET1, ECU, MII, ECUPort, VLANEntry
 from flync.model.flync_4_someip import SOMEIPServiceInterface
 from flync.model.flync_4_topology.system_topology import SystemTopology
-from flync.model.flync_4_ecu import (
-    BASET1,
-    ECU,
-    MII,
-    ECUPort,
-    VLANEntry,
-)
 from flync.model.flync_model import (
     FLYNCGeneralConfig,
     FLYNCModel,
     FLYNCTopology,
     SystemMetadata,
 )
-from flync.sdk.workspace.document import Document
-from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 
 
 @pytest.fixture
@@ -92,34 +82,13 @@ def static_flync_object():
 
 
 @pytest.fixture
-def folder_flync_object():
-    basic_example_path = str(
-        (
-            pathlib.Path(__file__).resolve().parent
-            / "input"
-            / "flync_basic_example"
-        )
-    )
+def folder_flync_object(pytestconfig):
+    project_root = pytestconfig.rootpath
+    basic_example_path = str((project_root / "examples", "flync_example"))
     return flync_parser.load_model(basic_example_path)
 
 
-def create_yaml_document(uri: str, content: str) -> Document:
-    doc = Document(uri, content)
-    doc.parse()
-    return doc
-
-
 @pytest.fixture
-def static_workspace():
-    """
-    Returns a FLYNCWorkspace pre-loaded with a simple static YAML document.
-    This can be used in tests that need a workspace containing known objects.
-    """
-    ws = FLYNCWorkspace(name="static_workspace")
-    yaml_content = """
-    root:
-      child: static_value
-    """
-    doc = create_yaml_document(uri="file://static.yaml", content=yaml_content)
-    ws.open_document(uri=doc.uri, text=doc.text)
-    return ws
+def get_flync_example_path(pytestconfig):
+    project_root = pytestconfig.rootpath
+    return str((project_root / "examples" / "flync_example"))
