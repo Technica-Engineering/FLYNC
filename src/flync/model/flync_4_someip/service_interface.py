@@ -26,7 +26,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from pydantic.networks import IPv4Address
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import External, OutputStrategy
@@ -651,15 +650,6 @@ class SDTimings(FLYNCBaseModel):
         default=3,
     )
 
-    @classmethod
-    def load_from_folder(cls, someip_sd_time_files):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading SOME/IP SD timings profile")
-        data = utils.read_yaml(someip_sd_time_files)
-        timings = data.get("someip_sd_timings_profiles", [])
-        timings = [cls.model_validate(t) for t in timings]
-        return timings
-
     def model_post_init(self, __context):
         self.INSTANCES[(self.profile_id)] = self
         return super().model_post_init(__context)
@@ -691,6 +681,14 @@ class SDConfig(FLYNCBaseModel):
         description="port which the service discovery operates on",
     )
     sd_timings: List[SDTimings] = Field()
+
+    @classmethod
+    def load_from_folder(cls, someip_sd_files):
+        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
+        logger.info("Loading SOME/IP SD timings profile")
+        data = utils.read_yaml(someip_sd_files)
+        sd_config = cls.model_validate(data)
+        return sd_config
 
 
 class SOMEIPConfig(FLYNCBaseModel):
@@ -752,11 +750,8 @@ class SOMEIPConfig(FLYNCBaseModel):
                     f" added to  config. {e} {color.RESET.value}"
                 )
 
-        sd_timings_path = Path(path_someip_config, "sd_timings.flync.yaml")
-        sd_timings = SDTimings.load_from_folder(sd_timings_path)
-        sd_config = SDConfig(
-            ip_address=IPv4Address("224.224.224.255"), sd_timings=sd_timings
-        )
+        sd_config_path = Path(path_someip_config, "sd_config.flync.yaml")
+        sd_config = SDConfig.load_from_folder(sd_config_path)
         someip_config = cls.model_validate(
             dict(
                 services=service_interfaces,

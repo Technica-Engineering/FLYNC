@@ -96,7 +96,7 @@ def load_general_config(base_dir):
     try:
         general_config = FLYNCGeneralConfig.load_from_folder(base_dir)
         logging.info("Successfully loaded General config")
-    except ValueError as e:
+    except (ValueError, FileNotFoundError) as e:
         logging.warning(
             f"{color.RED.value}"
             f"Validation error in General Config: {e} "
