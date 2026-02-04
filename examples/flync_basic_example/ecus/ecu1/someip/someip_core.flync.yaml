@@ -1,6 +1,0 @@
-someip_core: #per method/services
-  client_id_prefix_mode: configurable
-  client_id_prefix_value: 0xAB
-  client_id_prefix_length: 1
-someip_error_handling:  #should be per ECU
-  use_exception_message_for_errors: false #false: 0x80, true: 0X81
