@@ -29,8 +29,6 @@ Authoring configurations with FLYNC is fully YAML-based using the extension ``.f
 
 The built-in loaders and validators expect a specific repository structure that we'll explore in this next section.
 
-.. tip:: Use our templater (#TODO add section) to setup the repo or certain directories & files.
-
 
 Repository Structure for FLYNC configs
 ############################################
@@ -181,11 +179,18 @@ This is a **non-mandatory** directory for the FLYNC configuration.
 Validate your configuration
 ****************************
 
-After writing your FLYNC config you can use the built-in loader of the SDK for validating and using the config.
+After writing your FLYNC config you can use the built-in loader of the FLYNC SDK to **validate** it.
 
-... #TODO instructions on loading
+.. code-block::
+
+   from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
+   from pathlib import Path
+
+   loaded_ws = FLYNCWorkspace.load_from_path(
+      "name_of_config",
+      Path("path/to/your/flync_config_directory"),
+   )
 
 .. seealso::
-
-   For further resources on the FLYNC loader, go to :ref:`flync_loader`.
-
+   The function will return a FLYNCWorkspace object that can be used further.
+   More details can be found in the :doc:`flync_reference/sdk` Reference.

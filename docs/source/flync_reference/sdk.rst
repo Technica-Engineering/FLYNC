@@ -6,24 +6,22 @@ SDK
 
 ----
 
-.. _flync_loader:
-
-FLYNC Loader
-================
-
-As part of the FLYNC SDK we provide a loader to use a FLYNC configuration as a **Python Object**.
-Understand how the loader is using field annotations to load the objects: :ref:`field_annotations`
-
-Based on that we are working on custom toolings, such as code or config generators.
-
-.. image:: ../_static/images/tooling/flync_loader_public.png
+.. image:: ../_static/images/tooling/sdk_toolchain.png
    :scale: 30 %
    :align: center
 
+.. tip::
+   The FLYNC SDK uses pydantic field annotations as part of the Model to load a configuration.
+   Contributors should consider the page :ref:`field_annotations`.
 
 ----
 
 .. toctree::
 
    sdk_core/sdk_reference
+
+
+.. toctree::
+   :hidden:
+
    sdk_core/field_annotations
