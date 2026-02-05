@@ -278,14 +278,14 @@ Single controller, single (virtual) interface, external PHY
    .. code-block:: yaml
 
       ports:
-         - name: ecu1_port1
-         mdi_config:
+         -  name: ecu1_port1
+            mdi_config:
                mode: base_t1
                speed: 100
                duplex: full
                role: master
                autonegotiation: false
-         mii_config:
+            mii_config:
                type: rmii
                speed: 100
                mode: phy
@@ -302,21 +302,21 @@ Single controller, single (virtual) interface, external PHY
          target_system: flync_os
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
-         mac_address: 00:11:22:33:44:55
-         mii_config:
+         -  name: ecu1_controller1_iface1
+            mac_address: 00:11:22:33:44:55
+            mii_config:
                type: rmii
                speed: 100
                mode: mac
-         virtual_interfaces:
-               - name: ecu1_controller1_iface1_viface1
-               vlanid: 0
-               addresses:
-                     - address: 10.0.10.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
-                     - 239.0.0.1
-                     - 239.0.0.2
+            virtual_interfaces:
+               -  name: ecu1_controller1_iface1_viface1
+                  vlanid: 0
+                  addresses:
+                     -  address: 10.0.10.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
+                     -  239.0.0.1
+                     -  239.0.0.2
 
 .. dropdown:: 📄 ``ecu1_internal_topology.flync.yaml``
 
@@ -324,9 +324,9 @@ Single controller, single (virtual) interface, external PHY
 
       connections:
          - type: ecu_port_to_controller_interface
-         id: conn1
-         ecu_port: ecu1_port1
-         controller_interface: ecu1_controller1_iface1
+           id: conn1
+           ecu_port: ecu1_port1
+           controller_interface: ecu1_controller1_iface1
 
 --------------
 
@@ -345,14 +345,14 @@ Single controller, single (virtual) interface, integrated PHY
    .. code-block:: yaml
 
       ports:
-      - name: ecu1_port1
-        mdi_config:
+      -  name: ecu1_port1
+         mdi_config:
             mode: base_t1
             speed: 100
             duplex: full
             role: master
             autonegotiation: false
-        mii_config: null
+         mii_config: null
 
 .. note:: Since PHY is integrated into the host controller, no MII configuration is needed in the controller either.
 
@@ -368,28 +368,28 @@ Single controller, single (virtual) interface, integrated PHY
          target_system: flync_os
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
-         mac_address: 00:11:22:33:44:55
-         mii_config: null
-         virtual_interfaces:
-               - name: ecu1_controller1_iface1_viface1
-               vlanid: 0
-               addresses:
-                     - address: 10.0.10.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
-                  - 239.0.0.1
-                  - 239.0.0.2
+         -  name: ecu1_controller1_iface1
+            mac_address: 00:11:22:33:44:55
+            mii_config: null
+            virtual_interfaces:
+               -  name: ecu1_controller1_iface1_viface1
+                  vlanid: 0
+                  addresses:
+                     -  address: 10.0.10.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
+                     - 239.0.0.1
+                     - 239.0.0.2
 
 .. dropdown:: 📄 ``ecu1_internal_topology.flync.yaml``
 
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_controller_interface
-         id: conn1
-         ecu_port: ecu1_port1
-         controller_interface: ecu1_controller1_iface1
+         -  type: ecu_port_to_controller_interface
+            id: conn1
+            ecu_port: ecu1_port1
+            controller_interface: ecu1_controller1_iface1
 
 --------------
 
@@ -406,8 +406,8 @@ Single controller, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
       ports:
-      - name: ecu1_port1
-        mdi_config:
+      -  name: ecu1_port1
+         mdi_config:
             mode: base_t1
             speed: 100
             duplex: full
@@ -430,27 +430,27 @@ Single controller, multiple (virtual) interfaces, external PHY
          target_system: flync_os
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
-         mac_address: 00:11:22:33:44:55
-         mii_config:
+         -  name: ecu1_controller1_iface1
+            mac_address: 00:11:22:33:44:55
+            mii_config:
                type: rmii
                speed: 100
                mode: mac
-         virtual_interfaces:
-               - name: ecu1_controller1_iface1_viface1
-               vlanid: 10
-               addresses:
-                     - address: 10.0.10.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
+            virtual_interfaces:
+               -  name: ecu1_controller1_iface1_viface1
+                  vlanid: 10
+                  addresses:
+                     -  address: 10.0.10.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
                      - 239.0.0.1
                      - 239.0.0.2
-               - name: ecu1_controller1_iface1_viface2
-               vlanid: 20
-               addresses:
-                     - address: 10.0.20.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
+               -  name: ecu1_controller1_iface1_viface2
+                  vlanid: 20
+                  addresses:
+                     -  address: 10.0.20.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
                      - 239.0.0.3
 
 .. dropdown:: 📄 ``ecu1_internal_topology.flync.yaml``
@@ -458,10 +458,10 @@ Single controller, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_controller_interface
-         id: conn1
-         ecu_port: ecu1_port1
-         controller_interface: ecu1_controller1_iface1
+         -  type: ecu_port_to_controller_interface
+            id: conn1
+            ecu_port: ecu1_port1
+            controller_interface: ecu1_controller1_iface1
 
 --------------
 
@@ -478,14 +478,14 @@ Single controller, multiple (virtual) interfaces, integrated PHY
    .. code-block:: yaml
 
       ports:
-         - name: ecu1_port1
-         mdi_config:
+         -  name: ecu1_port1
+            mdi_config:
                mode: base_t1
                speed: 100
                duplex: full
                role: master
                autonegotiation: false
-         mii_config: null
+            mii_config: null
 
 .. dropdown:: 📄 ``ecu1_controller1.flync.yaml``
 
@@ -499,35 +499,35 @@ Single controller, multiple (virtual) interfaces, integrated PHY
          target_system: flync_os
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
-         mac_address: 00:11:22:33:44:55
-         mii_config: null
-         virtual_interfaces:
-               - name: ecu1_controller1_iface1_viface1
-               vlanid: 10
-               addresses:
-                     - address: 10.0.10.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
+         -  name: ecu1_controller1_iface1
+            mac_address: 00:11:22:33:44:55
+            mii_config: null
+            virtual_interfaces:
+               -  name: ecu1_controller1_iface1_viface1
+                  vlanid: 10
+                  addresses:
+                     -  address: 10.0.10.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
                      - 239.0.0.1
                      - 239.0.0.2
-               - name: ecu1_controller1_iface1_viface2
-               vlanid: 20
-               addresses:
-                     - address: 10.0.20.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
-                     - 239.0.0.3
+               -  name: ecu1_controller1_iface1_viface2
+                  vlanid: 20
+                  addresses:
+                     -  address: 10.0.20.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
+                        - 239.0.0.3
 
 .. dropdown:: 📄 ``ecu1_internal_topology.flync.yaml``
 
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_controller_interface
-         id: conn1
-         ecu_port: ecu1_port1
-         controller_interface: ecu1_controller1_iface1
+         -  type: ecu_port_to_controller_interface
+            id: conn1
+            ecu_port: ecu1_port1
+            controller_interface: ecu1_controller1_iface1
 
 
 --------------
@@ -545,25 +545,25 @@ Switch ECU, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
       ports:
-         - name: ecu1_port1
-         mdi_config:
+         -  name: ecu1_port1
+            mdi_config:
                mode: base_t1
                speed: 100
                duplex: full
                role: master
                autonegotiation: false
-         mii_config:
+            mii_config:
                type: rmii
                speed: 100
                mode: phy
-         - name: ecu1_port2
-         mdi_config:
+         -  name: ecu1_port2
+            mdi_config:
                mode: base_t1
                speed: 100
                duplex: full
                role: master
                autonegotiation: false
-         mii_config:
+            mii_config:
                type: rmii
                speed: 100
                mode: phy
@@ -581,27 +581,27 @@ Switch ECU, multiple (virtual) interfaces, external PHY
          target_system: flync_os
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
-         mac_address: 00:11:22:33:44:55
-         mii_config:
-               type: rmii
-               speed: 100
-               mode: phy
-         virtual_interfaces:
-               - name: ecu1_controller1_iface1_viface1
-               vlanid: 10
-               addresses:
-                     - address: 10.0.10.1
-                     ipv4_netmask: 255.255.255.0
-               multicast:
+         -  name: ecu1_controller1_iface1
+            mac_address: 00:11:22:33:44:55
+            mii_config:
+                  type: rmii
+                  speed: 100
+                  mode: phy
+            virtual_interfaces:
+               -  name: ecu1_controller1_iface1_viface1
+                  vlanid: 10
+                  addresses:
+                     -  address: 10.0.10.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast:
                      - 224.0.0.11
                      - 224.0.0.13
-               - name: ecu1_controller1_iface1_viface2
-               vlanid: 20
-               addresses:
-                     - address: 10.0.20.1
-                     ipv4_netmask: 255.255.255.0
-               multicast: null
+               -  name: ecu1_controller1_iface1_viface2
+                  vlanid: 20
+                  addresses:
+                     -  address: 10.0.20.1
+                        ipv4_netmask: 255.255.255.0
+                  multicast: null
 
 .. dropdown:: 📄 ``ecu1_switch1.flync.yaml``
 
@@ -615,53 +615,53 @@ Switch ECU, multiple (virtual) interfaces, external PHY
          target_system: flync_os
       name: ecu1_switch1
       ports:
-         - name: switch1_port1
-         silicon_port_no: 1
-         default_vlan_id: 1
-         mii_config:
+         -  name: switch1_port1
+            silicon_port_no: 1
+            default_vlan_id: 1
+            mii_config:
                type: rmii
                speed: 100
                mode: mac
-         - name: switch1_port2
-         silicon_port_no: 2
-         default_vlan_id: 1
-         mii_config:
+         -  name: switch1_port2
+            silicon_port_no: 2
+            default_vlan_id: 1
+            mii_config:
                type: rmii
                speed: 100
                mode: mac
-         - name: switch1_port0
-         silicon_port_no: 0
-         default_vlan_id: 1
-         mii_config:
+         -  name: switch1_port0
+            silicon_port_no: 0
+            default_vlan_id: 1
+            mii_config:
                type: rmii
                speed: 100
                mode: mac
       vlans:
-         - name: vlan10
-         id: 10
-         default_priority: 0
-         ports:
+         -  name: vlan10
+            id: 10
+            default_priority: 0
+            ports:
                - switch1_port0
                - switch1_port1
                - switch1_port2
-         multicast:
-               - address: 224.0.0.11
-               ports:
+            multicast:
+               -  address: 224.0.0.11
+                  ports:
                      - switch1_port0
                      - switch1_port1
-               - address: 224.0.0.13
-               ports:
-                     - switch1_port0
-                     - switch1_port2
-         - name: vlan20
-         id: 20
-         default_priority: 0
-         ports:
+               -  address: 224.0.0.13
+                  ports:
+                        - switch1_port0
+                        - switch1_port2
+         -  name: vlan20
+            id: 20
+            default_priority: 0
+            ports:
                - switch1_port1
                - switch1_port2
-         multicast:
-               - address: 224.0.0.12
-               ports:
+            multicast:
+               -  address: 224.0.0.12
+                  ports:
                      - switch1_port1
                      - switch1_port2
 
@@ -672,18 +672,18 @@ Switch ECU, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_switch_port
-         id: conn1
-         ecu_port: ecu1_port1
-         switch_port: switch1_port1
-         - type: ecu_port_to_switch_port
-         id: conn2
-         ecu_port: ecu1_port2
-         switch_port: switch1_port2
-         - type: switch_port_to_controller_interface
-         id: conn3
-         switch_port: switch1_port0
-         controller_interface: ecu1_controller1_iface1
+         -  type: ecu_port_to_switch_port
+            id: conn1
+            ecu_port: ecu1_port1
+            switch_port: switch1_port1
+         -  type: ecu_port_to_switch_port
+            id: conn2
+            ecu_port: ecu1_port2
+            switch_port: switch1_port2
+         -  type: switch_port_to_controller_interface
+            id: conn3
+            switch_port: switch1_port0
+            controller_interface: ecu1_controller1_iface1
 
 --------------
 
@@ -700,25 +700,25 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
          ports:
-            - name: ecu1_port1
-            mdi_config:
+            -  name: ecu1_port1
+               mdi_config:
                   mode: base_t1
                   speed: 100
                   duplex: full
                   role: master
                   autonegotiation: false
-            mii_config:
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: phy
-            - name: ecu1_port2
-            mdi_config:
+            -  name: ecu1_port2
+               mdi_config:
                   mode: base_t1
                   speed: 100
                   duplex: full
                   role: master
                   autonegotiation: false
-            mii_config:
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: phy
@@ -735,33 +735,32 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
          target_system: flync_os
          name: ecu1_controller1
          interfaces:
-            - name: ecu1_controller1_iface1
-            mac_address: 00:11:22:33:44:55
-            mii_config:
+            -  name: ecu1_controller1_iface1
+               mac_address: 00:11:22:33:44:55
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: phy
-            virtual_interfaces:
-                  - name: ecu1_controller1_iface1_viface1
-                  vlanid: 10
-                  addresses:
-                        - address: 10.0.10.1
-                        ipv4_netmask: 255.255.255.0
-                  multicast:
+               virtual_interfaces:
+                  -  name: ecu1_controller1_iface1_viface1
+                     vlanid: 10
+                     addresses:
+                        -  address: 10.0.10.1
+                           ipv4_netmask: 255.255.255.0
+                     multicast:
                         - 224.0.0.11
                         - 224.0.0.13
-                  - name: ecu1_controller1_iface1_viface2
-                  vlanid: 20
-                  addresses:
-                        - address: 10.0.20.1
-                        ipv4_netmask: 255.255.255.0
-                  multicast: null
-                  - name: ecu1_controller1_iface1_viface3
-                  vlanid: 30
-                  addresses:
-                        - address: 10.0.30.1
-                        ipv4_netmask: 255.255.255.0
-                  multicast: null
+                  -  name: ecu1_controller1_iface1_viface2
+                     vlanid: 20
+                     addresses:
+                        -  address: 10.0.20.1
+                           ipv4_netmask: 255.255.255.0
+                  -  name: ecu1_controller1_iface1_viface3
+                     vlanid: 30
+                     addresses:
+                        -  address: 10.0.30.1
+                           ipv4_netmask: 255.255.255.0
+                     
 
 
 .. dropdown:: 📄 ``ecu1_switch1.flync.yaml``
@@ -775,71 +774,69 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
                version: 0.9.0
          name: ecu1_switch1
          ports:
-            - name: switch1_port1
-            silicon_port_no: 1
-            default_vlan_id: 1
-            mii_config:
+            -  name: switch1_port1
+               silicon_port_no: 1
+               default_vlan_id: 1
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: mac
-            - name: switch1_port2
-            silicon_port_no: 2
-            default_vlan_id: 1
-            mii_config:
+            -  name: switch1_port2
+               silicon_port_no: 2
+               default_vlan_id: 1
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: mac
-            - name: switch1_port0
-            silicon_port_no: 0
-            default_vlan_id: 1
-            mii_config:
+            -  name: switch1_port0
+               silicon_port_no: 0
+               default_vlan_id: 1
+               mii_config:
                   type: rmii
                   speed: 100
                   mode: mac
-            ptp_config: null
          vlans:
-            - name: vlan10
-            id: 10
-            default_priority: 0
-            ports:
+            -  name: vlan10
+               id: 10
+               default_priority: 0
+               ports:
                   - switch1_port0
                   - switch1_port1
                   - switch1_port2
-            multicast:
-                  - address: 224.0.0.11
-                  ports:
+               multicast:
+                  -  address: 224.0.0.11
+                     ports:
                         - switch1_port0
                         - switch1_port1
-                  - address: 224.0.0.13
-                  ports:
-                        - switch1_port0
-                        - switch1_port2
-            - name: vlan20
-            id: 20
-            default_priority: 0
-            ports:
+                  -  address: 224.0.0.13
+                     ports:
+                           - switch1_port0
+                           - switch1_port2
+            -  name: vlan20
+               id: 20
+               default_priority: 0
+               ports:
                   - switch1_port1
                   - switch1_port2
-            multicast:
-                  - address: 224.0.0.12
-                  ports:
+               multicast:
+                  -  address: 224.0.0.12
+                     ports:
                         - switch1_port1
                         - switch1_port2
-            - name: vlan30
-            id: 30
-            default_priority: 0
-            ports:
+            -  name: vlan30
+               id: 30
+               default_priority: 0
+               ports:
                   - switch1_port0
-            multicast: null
          host_controller:
             name: ecu1_switch1_controlleriface1
             mac_address: 00:11:22:33:44:66
             virtual_interfaces:
-            - name: vlan30
-            vlanid: 30
-            addresses:
-                  - address: 10.0.30.100
-                  ipv4_netmask: 255.255.255.0
+            -  name: vlan30
+               vlanid: 30
+               addresses:
+                  -  address: 10.0.30.100
+                     ipv4_netmask: 255.255.255.0
                multicast: null
 
 .. note:: The MII ``mode`` of the ``switch1_port0`` must oppose the one of the ``ecu1_controller1_iface1``.
@@ -851,18 +848,18 @@ Switch ECU with Host controller, multiple (virtual) interfaces, external PHY
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_switch_port
-         id: conn1
-         ecu_port: ecu1_port1
-         switch_port: switch1_port1
-         - type: ecu_port_to_switch_port
-         id: conn2
-         ecu_port: ecu1_port2
-         switch_port: switch1_port2
-         - type: switch_port_to_controller_interface
-         id: conn3
-         switch_port: switch1_port0
-         controller_interface: ecu1_controller1_iface1
+         -  type: ecu_port_to_switch_port
+            id: conn1
+            ecu_port: ecu1_port1
+            switch_port: switch1_port1
+         -  type: ecu_port_to_switch_port
+            id: conn2
+            ecu_port: ecu1_port2
+            switch_port: switch1_port2
+         -  type: switch_port_to_controller_interface
+            id: conn3
+            switch_port: switch1_port0
+            controller_interface: ecu1_controller1_iface1
 
 
 --------------
@@ -886,42 +883,42 @@ The internal topology file of each configured ECU must contain the description o
    .. code-block:: yaml
 
       connections:
-         - type: ecu_port_to_switch_port
-         id: conn1
-         ecu_port: ecu1_port2
-         switch_port: switch1_port1
-         - type: ecu_port_to_switch_port
-         id: conn2
-         ecu_port: ecu1_port3
-         switch_port: switch1_port2
-         - type: ecu_port_to_switch_port
-         id: conn3
-         ecu_port: ecu1_port4
-         switch_port: switch2_port1
-         - type: ecu_port_to_switch_port
-         id: conn4
-         ecu_port: ecu1_port5
-         switch_port: switch2_port2
-         - type: ecu_port_to_controller_interface
-         id: conn5
-         ecu_port: ecu1_port1
-         controller_interface: ecu1_controller1_iface1
-         - type: switch_port_to_controller_interface
-         id: conn6
-         switch_port: switch1_port0
-         controller_interface: ecu1_controller1_iface2
-         - type: switch_port_to_controller_interface
-         id: conn7
-         switch_port: switch2_port0
-         controller_interface: ecu1_controller2_iface1
-         - type: controller_interface_to_controller_interface
-         id: conn8
-         controller_interface1: ecu1_controller1_iface2
-         controller_interface2: ecu1_controller2_iface1
-         - type: switch_port_to_switch_port
-         id: conn9
-         switch_port: switch1_port3
-         switch2_port: switch2_port3
+         -  type: ecu_port_to_switch_port
+            id: conn1
+            ecu_port: ecu1_port2
+            switch_port: switch1_port1
+         -  type: ecu_port_to_switch_port
+            id: conn2
+            ecu_port: ecu1_port3
+            switch_port: switch1_port2
+         -  type: ecu_port_to_switch_port
+            id: conn3
+            ecu_port: ecu1_port4
+            switch_port: switch2_port1
+         -  type: ecu_port_to_switch_port
+            id: conn4
+            ecu_port: ecu1_port5
+            switch_port: switch2_port2
+         -  type: ecu_port_to_controller_interface
+            id: conn5
+            ecu_port: ecu1_port1
+            controller_interface: ecu1_controller1_iface1
+         -  type: switch_port_to_controller_interface
+            id: conn6
+            switch_port: switch1_port0
+            controller_interface: ecu1_controller1_iface2
+         -  type: switch_port_to_controller_interface
+            id: conn7
+            switch_port: switch2_port0
+            controller_interface: ecu1_controller2_iface1
+         -  type: controller_interface_to_controller_interface
+            id: conn8
+            controller_interface1: ecu1_controller1_iface2
+            controller_interface2: ecu1_controller2_iface1
+         -  type: switch_port_to_switch_port
+            id: conn9
+            switch_port: switch1_port3
+            switch2_port: switch2_port3
 
 --------------
 
@@ -945,51 +942,50 @@ Each of these rules contains a pattern the packets are matched agaisnt, and an a
             version: 0.9.0
       name: ecu1_controller1
       interfaces:
-         - name: ecu1_controller1_iface1
+         -  name: ecu1_controller1_iface1
             mac_address: 00:11:22:33:44:88
             mii_config:
             type: rmii
             speed: 100
             mode: mac
             virtual_interfaces:
-            - name: ecu1_controller1_iface1_viface1
+            -  name: ecu1_controller1_iface1_viface1
                vlanid: 0
                addresses:
-                  - address: 10.0.10.3
-                  ipv4_netmask: 255.255.255.0
-               multicast: null
+                  -  address: 10.0.10.3
+                     ipv4_netmask: 255.255.255.0
             firewall:
-            default_action: drop
-            input_rules:
-               - name: allow_ssh
-                  action: accept
-                  pattern:
-                  src_ipv4: 10.0.0.2
-                  protocol: tcp
-                  dst_port: 22
-                  vlan_tagged: true
-            output_rules:
-               - name: drop_output_vlan_33
-                  action: drop
-                  pattern:
-                  dst_ipv4:
-                     address: 10.0.0.1
-                     ipv4netmask : 255.255.255.0
-                  vlanid: 33
-            forward_rules:
-               - name: allow_forwarded_udp
-                  action: accept
-                  pattern:
-                  src_ipv4:
-                     address: 10.0.0.2
-                     ipv4netmask : 255.255.255.0
-                  dst_ipv4:
-                     address: 10.0.0.3
-                     ipv4netmask : 255.255.255.0
-                  protocol: udp
-                  dst_port:
-                        from_value: 30490
-                        to_value: 30509
+               default_action: drop
+               input_rules:
+                  -  name: allow_ssh
+                     action: accept
+                     pattern:
+                     src_ipv4: 10.0.0.2
+                     protocol: tcp
+                     dst_port: 22
+                     vlan_tagged: true
+               output_rules:
+                  -  name: drop_output_vlan_33
+                     action: drop
+                     pattern:
+                     dst_ipv4:
+                        address: 10.0.0.1
+                        ipv4netmask : 255.255.255.0
+                     vlanid: 33
+               forward_rules:
+                  -  name: allow_forwarded_udp
+                     action: accept
+                     pattern:
+                     src_ipv4:
+                        address: 10.0.0.2
+                        ipv4netmask : 255.255.255.0
+                     dst_ipv4:
+                        address: 10.0.0.3
+                        ipv4netmask : 255.255.255.0
+                     protocol: udp
+                     dst_port:
+                           from_value: 30490
+                           to_value: 30509
 
 --------------
 
@@ -1012,7 +1008,7 @@ Switch TCAM Configuration
                version: 0.9.0
          name: ecu_switch1
          ports:
-         - name: switch_port0
+         -  name: switch_port0
             silicon_port_no: 1
             default_vlan_id: 1
             mii_config:
@@ -1020,7 +1016,7 @@ Switch TCAM Configuration
                speed: 100
                mode: mac
 
-         - name: switch_port1
+         -  name: switch_port1
             silicon_port_no: 2
             default_vlan_id: 1
             mii_config:
@@ -1028,7 +1024,7 @@ Switch TCAM Configuration
                speed: 100
                mode: mac
 
-         - name: switch_port2
+         -  name: switch_port2
             silicon_port_no: 3
             default_vlan_id: 1
             mii_config:
@@ -1037,11 +1033,11 @@ Switch TCAM Configuration
                mode: mac
 
          tcam_rules:
-            - name: Rule_1
+            -  name: Rule_1
                match_filter:
                src_mac:
-                     address: "10:10:10:22:22:22"
-                     macmask: "FF:FF:FF:FF:FF:FF"
+                  address: "10:10:10:22:22:22"
+                  macmask: "FF:FF:FF:FF:FF:FF"
                vlanid: 20
                pcp: 2
                protocol: udp
@@ -1050,14 +1046,14 @@ Switch TCAM Configuration
                   to_value: 33000
                match_ports: [switch_port1]
                action:
-               - type: drop
+               -  type: drop
                   ports: [switch_port2]
 
-            - name: Rule_2
+            -  name: Rule_2
                match_filter:
                src_mac:
-                     address: "10:10:10:20:20:20"
-                     macmask: "FF:FF:FF:FF:FF:EE"
+                  address: "10:10:10:20:20:20"
+                  macmask: "FF:FF:FF:FF:FF:EE"
                vlanid: 20
                pcp: 5
                protocol: udp
@@ -1066,13 +1062,13 @@ Switch TCAM Configuration
                   to_value: 33000
                match_ports: [switch_port0, switch_port1]
                action:
-               - type: vlan_overwrite
-                  overwrite_vlan_id: 10
-                  overwrite_vlan_pcp: 1
-                  ports: [switch_port2]
+                  -  type: vlan_overwrite
+                     overwrite_vlan_id: 10
+                     overwrite_vlan_pcp: 1
+                     ports: [switch_port2]
 
          vlans:
-         - name: VLAN10
+         -  name: VLAN10
             id: 10
             default_priority: 1
             ports:
@@ -1080,7 +1076,7 @@ Switch TCAM Configuration
                - switch_port1
                - switch_port2
 
-         - name: VLAN20
+         -  name: VLAN20
             id: 20
             default_priority: 1
             ports:
