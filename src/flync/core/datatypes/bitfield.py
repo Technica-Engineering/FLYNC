@@ -2,8 +2,9 @@
 
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from flync.core.datatypes.exceptions import err_minor
 from .base import Datatype
 
 
@@ -95,6 +96,28 @@ class Bitfield(Datatype):
         description="defines the possible length of the bitfield",
     )
 
-    fields: List[BitfieldEntry] = Field(
-        ..., description="List of bitfield entries"
+    fields: Optional[List[BitfieldEntry]] = Field(
+        default=None, description="List of bitfield entries"
     )
+
+    @model_validator(mode="after")
+    def validate_length_against_fields_size(self):
+        """Validate size of fields equals bitfield length"""
+        if self.fields is not None and len(self.fields) <= self.length:
+            err_minor(
+                f"Mismatch between length({self.length}) and "
+                f"number of defined fields ({len(self.fields)})"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def validate_bitfieldposition_of_entries(self):
+        """Validate bitfield position for all entries must be in range"""
+        if self.fields is not None:
+            for field in self.fields:
+                if field.bitposition < self.length:
+                    err_minor(
+                        f"Bitposition of {field.name} is out of range: "
+                        f"{field.bitposition} >= {self.length}"
+                    )
+        return self

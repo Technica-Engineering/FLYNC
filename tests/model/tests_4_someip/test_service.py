@@ -12,22 +12,24 @@ from flync.model.flync_4_someip import (
 )
 from flync.core.utils.base_utils import is_ip_multicast
 
-def test_service_check_for_fields_without_eg(metadata_entry):
-    f = SOMEIPField(name="a", parameters=[UInt8()])
+
+def test_service_check_for_events_without_eg(metadata_entry):
+    f = SOMEIPField(name="a", parameters=[UInt8()], notifier_id=1)
     e = SOMEIPEvent(
         name="t",
-        id=0x0001,
+        id=2,
         parameters=[Parameters(name="p1", type="uint8")],
     )
-
     s = SOMEIPServiceInterface(
         meta = metadata_entry,
         name="a",
-        id=0x1,
+        id=1,
+        events=[e],
         fields=[f],
-        eventgroups=[SOMEIPEventgroup(name="eg", id=1, events=[e], multicast_threshold=10)],
+        eventgroups=[SOMEIPEventgroup(name="eg", id=1, events=[f], multicast_threshold=10)],
     )
-    s.check_for_fields_without_eventgroup()
+    with pytest.warns(UserWarning, match="not assigned to an eventgroup") as w:
+        s.validate_for_notifiers_without_eventgroup()
 
 
 def test_is_multicast():
