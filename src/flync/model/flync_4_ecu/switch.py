@@ -1,22 +1,32 @@
+from __future__ import annotations
 import logging
-from typing import Annotated, ClassVar, Dict, List, Literal, Optional, Self
+from typing import (
+    Annotated,
+    ClassVar,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Self,
+    Type,
+)
 
 from pydantic import (
+    AfterValidator,
     Field,
     PrivateAttr,
-    model_validator,
     StrictInt,
-    AfterValidator,
+    model_validator,
     BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
-from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models import UniqueName
+from flync.core.base_models import NamedDictInstances, NamedListInstances
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_minor
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu.phy import (
     BASET,
@@ -32,13 +42,13 @@ from flync.model.flync_4_metadata import EmbeddedMetadata
 from flync.model.flync_4_security import MACsecConfig
 from flync.model.flync_4_tsn import (
     FrameFilter,
+    PTPConfig,
     Stream,
     TrafficClass,
-    PTPConfig,
 )
 
 
-class SwitchPort(FLYNCBaseModel, UniqueName):
+class SwitchPort(NamedDictInstances):
     """
     Represents a Switch Port and its configuration.
 
@@ -111,10 +121,6 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     _mdi_config: BASET1 | BASET1S | BASET | None = PrivateAttr(default=None)
     _connected_component = PrivateAttr(default=None)
     _type: Literal["switch_port"] = PrivateAttr(default="switch_port")
-
-    def model_post_init(self, __context):
-        self.__class__.INSTANCES[self.name] = self
-        return super().model_post_init(__context)
 
     @property
     def mdi_config(self):
@@ -405,7 +411,7 @@ class TCAMRule(FLYNCBaseModel):
         return self
 
 
-class Switch(FLYNCBaseModel, UniqueName):
+class Switch(NamedListInstances):
     """
     Represents an automotive Ethernet network switch configuration.
 
@@ -437,7 +443,7 @@ class Switch(FLYNCBaseModel, UniqueName):
 
     """
 
-    INSTANCES: ClassVar[List["Switch"]] = []
+    INSTANCES: ClassVar[List[Type["Switch"]]] = []
     name: str = Field()
     tcam_rules: Annotated[
         Optional[List[TCAMRule]],
@@ -447,10 +453,6 @@ class Switch(FLYNCBaseModel, UniqueName):
     vlans: List[VLANEntry] = Field()
     host_controller: Optional[ControllerInterface] = Field(default=None)
     meta: EmbeddedMetadata = Field()
-
-    def model_post_init(self, __context):
-        self.INSTANCES.append(self)
-        return super().model_post_init(__context)
 
     @model_validator(mode="after")
     def validate_unique_port_number(self):

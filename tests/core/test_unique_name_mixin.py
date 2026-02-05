@@ -2,14 +2,13 @@ import pytest
 from pydantic import ValidationError
 
 from flync.core.base_models import UniqueName
-from flync.model.flync_model import FLYNCBaseModel
 
 
-class TModel(FLYNCBaseModel, UniqueName):
+class TModel(UniqueName):
     pass
 
 
-class TModel2(FLYNCBaseModel, UniqueName):
+class TModel2(UniqueName):
     pass
 
 

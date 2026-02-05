@@ -16,13 +16,6 @@ from flync.model.flync_4_ecu import (
 )
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    SwitchPort.NAMES = set()
-    ECUPort.NAMES = set()
-    ControllerInterface.NAMES = set()
-
-
 def test_internal_topology_chooses_ecu_port_to_switch_port_if_type_expected():
     ecu_port = ECUPort(name="a", mdi_config=BASET1(speed=100, role="slave"))
     switch_port = SwitchPort(name="b", silicon_port_no=1, default_vlan_id=0)

@@ -1,12 +1,13 @@
 from pydantic import ValidationError
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
+from flync.core.base_models import (
+    UniqueName,
+    NamedListInstances,
+    ListInstances,
+    DictInstances,
+    NamedDictInstances,
+)
 import pytest
-
-
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    SwitchPort.NAMES = set()
-    Switch.NAMES = set()
 
 
 def test_positive_tcam_entries(
@@ -24,7 +25,10 @@ def test_positive_tcam_entries(
 
 
 def test_negative_match_port_not_a_switch_port_tcam(
-    embedded_metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_match_port
+    embedded_metadata_entry,
+    vlan_entry,
+    switch_port,
+    tcam_rule_invalid_match_port,
 ):
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(
@@ -40,7 +44,10 @@ def test_negative_match_port_not_a_switch_port_tcam(
 
 
 def test_negative_action_port_not_a_switch_port_tcam(
-    embedded_metadata_entry, vlan_entry, switch_port, tcam_rule_invalid_action_port
+    embedded_metadata_entry,
+    vlan_entry,
+    switch_port,
+    tcam_rule_invalid_action_port,
 ):
     with pytest.raises(ValidationError) as e:
         Switch.model_validate(

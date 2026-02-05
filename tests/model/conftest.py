@@ -39,6 +39,12 @@ from flync.model.flync_4_security.macsec import (
     IntegrityWithoutConfidentiality,
 )
 from flync.model.flync_4_metadata.metadata import BaseMetadata
+from flync.core.base_models import UniqueName
+
+
+@pytest.fixture(autouse=True)
+def reset_unique_name_cache():
+    UniqueName.NAMES = set()
 
 
 @pytest.fixture(scope="session")

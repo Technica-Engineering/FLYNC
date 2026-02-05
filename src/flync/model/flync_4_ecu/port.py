@@ -1,21 +1,14 @@
 from __future__ import annotations
-from typing import (
-    TYPE_CHECKING,
-    ClassVar,
-    Dict,
-    List,
-    Literal,
-    Optional,
-)
 
-from pydantic import PrivateAttr, Field, model_validator
+from typing import TYPE_CHECKING, List, Literal, Optional, ClassVar, Dict
+
+from pydantic import Field, PrivateAttr, model_validator
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import ECU
 
 import flync.core.utils.base_utils as utils
-from flync.core.base_models import UniqueName
-from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.base_models import NamedDictInstances
 from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_ecu.phy import (
     BASET,
@@ -29,7 +22,7 @@ from flync.model.flync_4_ecu.phy import (
 )
 
 
-class ECUPort(FLYNCBaseModel, UniqueName):
+class ECUPort(NamedDictInstances):
     """
     Represents an ECU port and its configuration.
 
@@ -91,10 +84,6 @@ class ECUPort(FLYNCBaseModel, UniqueName):
     @property
     def connected_components(self):
         return self._connected_components
-
-    def model_post_init(self, __context):
-        ECUPort.INSTANCES[self.name] = self
-        return super().model_post_init(__context)
 
     @model_validator(mode="after")
     def verify_mdi_and_mii_config_have_same_speed(self):

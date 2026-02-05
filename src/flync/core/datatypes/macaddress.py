@@ -1,4 +1,4 @@
-from pydantic import Field, AfterValidator
+from pydantic import Field, AfterValidator, ConfigDict
 from typing import Annotated
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -16,7 +16,7 @@ class MACAddressEntry(FLYNCBaseModel):
             The mask in MAC format. Format: "xx:xx:xx:xx:xx:xx"
     """
 
-    model_config = {"extra": "forbid"}
+    model_config = ConfigDict(extra="forbid")
     address: MacAddress = Field()
     macmask: str = Field()
 

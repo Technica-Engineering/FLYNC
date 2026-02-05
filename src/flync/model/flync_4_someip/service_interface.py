@@ -19,22 +19,23 @@ from typing import (
 
 from pydantic import (
     AfterValidator,
-    Field,
+    BeforeValidator,
     ConfigDict,
+    Field,
     IPvAnyAddress,
     conset,
     field_validator,
     model_validator,
-    BeforeValidator,
 )
+
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import External, OutputStrategy
-from flync.core.base_models import FLYNCBaseModel
+from flync.core.base_models import DictInstances, FLYNCBaseModel
 from flync.core.datatypes import AllTypes
+from flync.core.datatypes.exceptions import err_major, err_minor
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata import SOMEIPServiceMetadata
-from flync.core.datatypes.exceptions import err_major, err_minor
 
 
 class SOMEIPField(FLYNCBaseModel):
@@ -420,7 +421,7 @@ class SOMEIPFireAndForgetMethod(SOMEIPMethod):
         super().__init__(*args, **kwargs)
 
 
-class SOMEIPServiceInterface(FLYNCBaseModel):
+class SOMEIPServiceInterface(DictInstances):
     """
     Class to create a SOME/IP service interface definition.
 
@@ -496,9 +497,8 @@ class SOMEIPServiceInterface(FLYNCBaseModel):
     ] = Field(default=[], description="methods of the service")
     meta: SOMEIPServiceMetadata = Field()
 
-    def model_post_init(self, __context):
-        self.INSTANCES[(self.id)] = self
-        return super().model_post_init(__context)
+    def get_dict_key(self):
+        return self.id
 
     @model_validator(mode="after")
     def validate_for_notifiers_without_eventgroup(self):
@@ -572,7 +572,7 @@ class SOMEIPServiceInterface(FLYNCBaseModel):
         return service_interface
 
 
-class SDTimings(FLYNCBaseModel):
+class SDTimings(DictInstances):
     """
     Configurations for SOME/IP-SD Timings.
 
@@ -727,9 +727,8 @@ class SDTimings(FLYNCBaseModel):
         default=3,
     )
 
-    def model_post_init(self, __context):
-        self.INSTANCES[(self.profile_id)] = self
-        return super().model_post_init(__context)
+    def get_dict_key(self):
+        return self.profile_id
 
 
 class SDConfig(FLYNCBaseModel):

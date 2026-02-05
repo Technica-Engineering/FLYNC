@@ -10,12 +10,6 @@ from flync.model.flync_4_security.macsec import (
 )
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    SwitchPort.NAMES = set()
-    ControllerInterface.NAMES = set()
-
-
 def test_macsec_positive_vlan_bypass_entry(virtual_controller_interface):
     macsec_example = {
         "vlan_bypass": [1, 2, 3],

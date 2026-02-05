@@ -4,10 +4,6 @@ from pydantic import ValidationError
 from flync.model.flync_4_ecu.controller import ControllerInterface
 from flync.model.flync_4_ecu import Switch, SwitchPort
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    Switch.NAMES = set()
-    ControllerInterface.NAMES = set()
 
 def test_unique_silicon_port_number(
     metadata_entry, vlan_entry, switch_host_controller_example
@@ -34,7 +30,14 @@ def test_unique_silicon_port_number(
             e.value
         )
 
-def test_switch_host(vlan_entry, embedded_metadata_entry, switch_port, ipv4_entry, virtual_controller_interface):
+
+def test_switch_host(
+    vlan_entry,
+    embedded_metadata_entry,
+    switch_port,
+    ipv4_entry,
+    virtual_controller_interface,
+):
 
     host_controller_example = {
         "name": "iface1",

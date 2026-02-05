@@ -16,12 +16,6 @@ from flync.model.flync_4_tsn.qos import (
 from flync.core.datatypes import ValueRange
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    SwitchPort.NAMES = set()
-    Switch.NAMES = set()
-
-
 def test_positive_traffic_class_definition_cbs_shaper(
     CBSShaper_entry: CBSShaper,
 ):
@@ -632,6 +626,7 @@ def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
             }
         )
 
+
 def test_negative_pcp_for_frame_filter(
     ATSInstance_entry, vlan_entry, MII_entry
 ):
@@ -683,6 +678,7 @@ def test_negative_pcp_list_for_frame_filter(
             }
         )
 
+
 def test_negative_vlanid_int_for_frame_filter(
     ATSInstance_entry, vlan_entry, MII_entry
 ):
@@ -708,13 +704,16 @@ def test_negative_vlanid_int_for_frame_filter(
             }
         )
 
+
 def test_negative_vlanid_valuerange_for_frame_filter(
     ATSInstance_entry, vlan_entry, MII_entry
 ):
 
     stream_example = {
         "name": "Stream1",
-        "stream_identification": [{"vlanid": ValueRange(from_value= 4095, to_value= 4097)}],
+        "stream_identification": [
+            {"vlanid": ValueRange(from_value=4095, to_value=4097)}
+        ],
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
@@ -732,6 +731,7 @@ def test_negative_vlanid_valuerange_for_frame_filter(
                 "ingress_streams": [stream_example],
             }
         )
+
 
 def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
     ATSInstance_entry, vlan_entry, MII_entry
@@ -739,7 +739,9 @@ def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
 
     stream_example = {
         "name": "Stream1",
-        "stream_identification": [{"vlanid": [1, ValueRange(from_value= 4095, to_value= 4097)]}],
+        "stream_identification": [
+            {"vlanid": [1, ValueRange(from_value=4095, to_value=4097)]}
+        ],
         "drop_at_ingress": False,
         "max_sdu_size": 1400,
         "ipv": 5,
@@ -757,6 +759,7 @@ def test_negative_vlanid_list_of_vlanid_or_int_for_frame_filter(
                 "ingress_streams": [stream_example],
             }
         )
+
 
 def test_positive_cbs_should_be_greater_than_max_frame_size(
     embedded_metadata_entry, SingleRateTwoColorMarker_entry, vlan_entry

@@ -13,7 +13,7 @@ from flync.core.annotations import (
     OutputStrategy,
 )
 from flync.core.datatypes.exceptions import err_fatal, err_major
-from flync.core.base_models import FLYNCBaseModel, UniqueName
+from flync.core.base_models import UniqueName
 from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
@@ -28,7 +28,7 @@ def RESET_unique_name_cache():
     SwitchPort.NAMES = set()
 
 
-class ECU(FLYNCBaseModel, UniqueName):
+class ECU(UniqueName):
     """
     Represents an Electronic Control Unit (ECU) in the network.
 

@@ -11,11 +11,6 @@ from flync.model.flync_4_ecu.sockets import (
 )
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    ControllerInterface.NAMES = set()
-
-
 def test_positive_controller_viface_single_ipv4(
     ipv4_addressendpoint: IPv4AddressEndpoint,
 ):

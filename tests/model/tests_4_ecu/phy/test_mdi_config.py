@@ -7,11 +7,6 @@ from flync.model.flync_4_ecu.port import ECUPort
 # Positive MDI Tests
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    ECUPort.NAMES = set()
-
-
 def test_positive_100baset1_config():
     mdi_config = {
         "mode": "base_t1",

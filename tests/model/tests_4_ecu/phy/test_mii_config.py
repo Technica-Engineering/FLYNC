@@ -7,12 +7,6 @@ from flync.model.flync_4_ecu.port import ECUPort
 # Positive Tests for MII Config in ECU Ports
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    ECUPort.NAMES = set()
-    SwitchPort.NAMES = set()
-
-
 def test_positive_mii_config_ecu_port():
     mii_config1 = {"type": "MII", "mode": "mac", "speed": 100}
     mii_config2 = {"type": "MII", "mode": "phy", "speed": 100}

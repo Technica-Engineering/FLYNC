@@ -2,11 +2,11 @@ import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
 from pydantic import (
+    AfterValidator,
     Field,
     PrivateAttr,
-    model_validator,
-    AfterValidator,
     field_validator,
+    model_validator,
     BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
@@ -14,22 +14,22 @@ from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.datatypes.exceptions import err_minor, err_fatal
-from flync.core.base_models import FLYNCBaseModel, UniqueName
+from flync.core.base_models import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_fatal, err_minor
 from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
 )
-
+from flync.core.base_models import NamedDictInstances, NamedListInstances
+from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 from flync.model.flync_4_security import Firewall, MACsecConfig
 from flync.model.flync_4_tsn import (
     HTBInstance,
+    PTPConfig,
     Stream,
     TrafficClass,
-    PTPConfig,
 )
-from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 
 
 class VirtualControllerInterface(FLYNCBaseModel):
@@ -64,7 +64,7 @@ class VirtualControllerInterface(FLYNCBaseModel):
     ] = Field(default=[])
 
 
-class ControllerInterface(FLYNCBaseModel, UniqueName):
+class ControllerInterface(NamedDictInstances):
     """
     Represents a physical controller interface including virtual
     interfaces and optional PTP configuration.
@@ -156,10 +156,6 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     @property
     def connected_component(self):
         return self._connected_component
-
-    def model_post_init(self, __context):
-        self.__class__.INSTANCES[self.name] = self
-        return super().model_post_init(__context)
 
     @field_validator("ingress_streams", mode="after")
     def validate_ingress_streams(cls, value):
@@ -254,7 +250,7 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
         return self._connected_component
 
 
-class Controller(FLYNCBaseModel, UniqueName):
+class Controller(NamedListInstances["Controller"]):
     """
     Represents a controller device that contains multiple interfaces.
 
@@ -284,10 +280,6 @@ class Controller(FLYNCBaseModel, UniqueName):
     name: str = Field()
     interfaces: List[ControllerInterface] = Field()
     _type: Literal["controller"] = PrivateAttr(default="controller")
-
-    def model_post_init(self, __context):
-        self.INSTANCES.append(self)
-        return super().model_post_init(__context)
 
     def get_all_ips(self):
         """Helper function.

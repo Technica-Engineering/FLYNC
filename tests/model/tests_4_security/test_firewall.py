@@ -5,12 +5,6 @@ from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_security.firewall import *
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    ControllerInterface.NAMES = set()
-    Controller.NAMES = set()
-
-
 def test_firewall_config_positive_(virtual_controller_interface):
 
     firewall_example = {
@@ -37,7 +31,9 @@ def test_firewall_config_positive_(virtual_controller_interface):
     assert isinstance(controller_iface.firewall, Firewall)
 
 
-def test_firewall_config_positive_multiple_rules(embedded_metadata_entry,virtual_controller_interface):
+def test_firewall_config_positive_multiple_rules(
+    embedded_metadata_entry, virtual_controller_interface
+):
 
     firewall_example = {
         "default_action": "drop",
@@ -66,7 +62,11 @@ def test_firewall_config_positive_multiple_rules(embedded_metadata_entry,virtual
     )
 
     controller = Controller.model_validate(
-        {"meta": embedded_metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
+        {
+            "meta": embedded_metadata_entry,
+            "name": "controller_example",
+            "interfaces": [controller_iface],
+        }
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 
@@ -101,7 +101,9 @@ def test_negative_firewall_config_multiple_rules_same_filter(
                             "name": "iface1",
                             "mac_address": "00:11:22:33:44:55",
                             "mii_config": None,
-                            "virtual_interfaces": [virtual_controller_interface],
+                            "virtual_interfaces": [
+                                virtual_controller_interface
+                            ],
                             "firewall": firewall_example,
                         }
                     )
@@ -110,7 +112,9 @@ def test_negative_firewall_config_multiple_rules_same_filter(
         )
 
 
-def test_positive_only_dst_ipv4_in_frame_filter(embedded_metadata_entry,virtual_controller_interface):
+def test_positive_only_dst_ipv4_in_frame_filter(
+    embedded_metadata_entry, virtual_controller_interface
+):
 
     firewall_example = {
         "default_action": "drop",
@@ -139,12 +143,18 @@ def test_positive_only_dst_ipv4_in_frame_filter(embedded_metadata_entry,virtual_
     )
 
     controller = Controller.model_validate(
-        {"meta": embedded_metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
+        {
+            "meta": embedded_metadata_entry,
+            "name": "controller_example",
+            "interfaces": [controller_iface],
+        }
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 
 
-def test_positive_only_dst_ipv6_in_frame_filter(embedded_metadata_entry,virtual_controller_interface):
+def test_positive_only_dst_ipv6_in_frame_filter(
+    embedded_metadata_entry, virtual_controller_interface
+):
 
     firewall_example = {
         "default_action": "drop",
@@ -152,7 +162,9 @@ def test_positive_only_dst_ipv6_in_frame_filter(embedded_metadata_entry,virtual_
             {
                 "name": "allow_someip_vlan_multicast",
                 "action": "accept",
-                "pattern": {"dst_ipv6": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"},
+                "pattern": {
+                    "dst_ipv6": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+                },
             },
             {
                 "name": "allow_someip_vlan_multicast",
@@ -173,7 +185,11 @@ def test_positive_only_dst_ipv6_in_frame_filter(embedded_metadata_entry,virtual_
     )
 
     controller = Controller.model_validate(
-        {"meta": embedded_metadata_entry, "name": "controller_example", "interfaces": [controller_iface]}
+        {
+            "meta": embedded_metadata_entry,
+            "name": "controller_example",
+            "interfaces": [controller_iface],
+        }
     )
     assert isinstance(controller.interfaces[0].firewall, Firewall)
 
@@ -206,7 +222,9 @@ def test_negative_both_dst_ipv4_and_dst_ipv6_in_frame_filter(
                             "name": "iface1",
                             "mac_address": "00:11:22:33:44:55",
                             "mii_config": None,
-                            "virtual_interfaces": [virtual_controller_interface],
+                            "virtual_interfaces": [
+                                virtual_controller_interface
+                            ],
                             "firewall": firewall_example,
                         }
                     )

@@ -77,9 +77,7 @@ def delete_at_loc(data: Any, loc: Tuple):
 
 
 def validate_with_policy(
-    model: Type[FLYNCBaseModel],
-    data: Any,
-    previous_errors: List[ErrorDetails] = [],
+    model: Type[FLYNCBaseModel], data: Any
 ) -> Tuple[Optional[FLYNCBaseModel], List[ErrorDetails]]:
     """
     Helper function to perform model validation from the given data,
@@ -105,13 +103,16 @@ def validate_with_policy(
     """
 
     working = data
-    collected_errors: List[ErrorDetails] = previous_errors.copy()
+    collected_errors: List[ErrorDetails] = []
+    candidate: Optional[FLYNCBaseModel] = None
     try:
+        candidate = model.model_construct(**working)
         return model.model_validate(working), []
     except ValidationError as ve:
+        if candidate:
+            candidate.rollback()
         errs = ve.errors()
-        collected_errors.extend(errs)
-
+        collected_errors = errs
         if any(e.get("type") in FATAL_ERROR_TYPES for e in errs):
             # CASE: Fatal
             # Re-raise original ValidationError
@@ -129,6 +130,8 @@ def validate_with_policy(
     except Exception as e:
         # caught a random excpetion
         # should be added to the list of caught errors and reraised as fatal.
+        if candidate:
+            candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
             line_errors=errors_to_init_errors(collected_errors)
@@ -146,25 +149,28 @@ def validate_with_policy(
         )
 
     try:
-        model_object = model.model_validate(working)
-        return model_object, collected_errors
+        candidate = model.model_construct(**working)
+        return model.model_validate(working), collected_errors
     except ValidationError as ve2:
+        if candidate:
+            candidate.rollback()
         errs2 = ve2.errors()
         collected_errors.extend(errs2)
 
-        if any(e.get("type") in FATAL_ERROR_TYPES for e in errs):
+        if any(e.get("type") in FATAL_ERROR_TYPES for e in errs2):
             # CASE: Fatal
             # Re-raise original ValidationError
             raise ValidationError.from_exception_data(
                 title=ve2.title,
-                line_errors=errors_to_init_errors(collected_errors),
+                line_errors=errors_to_init_errors(errs2),
             )
-
-        # In case there are not majors, but some minor issues left
+        # return caught errors for logging
         return None, collected_errors
     except Exception as e:
         # caught a random excpetion
         # should be added to the list of caught errors and reraised as fatal.
+        if candidate:
+            candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
             line_errors=errors_to_init_errors(collected_errors)

@@ -4,6 +4,7 @@ T = TypeVar("T")
 
 
 def get_metadata(meta: Iterable[object], cls: type[T]) -> Optional[T]:
+    """"""
     for m in meta:
         if isinstance(m, cls):
             return m

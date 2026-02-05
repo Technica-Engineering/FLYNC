@@ -33,6 +33,7 @@ from flync.model.flync_4_someip import (
     SOMEIPServiceProvider,
 )
 from ipaddress import IPv4Address, IPv6Address
+from flync.core.base_models import DictInstances
 
 
 class IPv4AddressEndpoint(IPv4AddressEntry):
@@ -238,7 +239,7 @@ class Socket(FLYNCBaseModel):
         return sockets
 
 
-class TCPOption(FLYNCBaseModel):
+class TCPOption(DictInstances):
     """
     TCP options that can be enabled for a connection.
 
@@ -298,9 +299,8 @@ class TCPOption(FLYNCBaseModel):
     tcp_quickack: Optional[StrictBool] = Field(default=False)
     tcp_syncnt: Optional[int] = Field(default=6)
 
-    def model_post_init(self, __context):
-        self.INSTANCES[(self.tcp_profile_id)] = self
-        return super().model_post_init(__context)
+    def get_dict_key(self):
+        return self.tcp_profile_id
 
     @classmethod
     def load_from_folder(cls, path_tcp_options_profiles):

@@ -492,9 +492,7 @@ class FLYNCWorkspace:
         self.__append_to_info_dict(path, module_load_info)
 
         # collected_errors can be reused/reraised further
-        model, errors = validate_with_policy(
-            current_type, module_load_info, self.load_errors
-        )
+        model, errors = validate_with_policy(current_type, module_load_info)
         self.load_errors.extend(errors)
         return model
 
