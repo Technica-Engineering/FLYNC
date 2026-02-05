@@ -1,11 +1,33 @@
 from typing import Any, List, Optional, Tuple, Type
 
 from pydantic import ValidationError
-from pydantic_core import ErrorDetails
+from pydantic_core import ErrorDetails, InitErrorDetails, PydanticCustomError
 
 from flync.core.base_models.base_model import FLYNCBaseModel
 
 FATAL_ERROR_TYPES = {"extra_forbid", "fatal", "missing"}
+
+
+def errors_to_init_errors(
+    errors: list[ErrorDetails],
+) -> list[InitErrorDetails]:
+    """Function to convert Pydantic validation errors into init Errors to be reraised.
+
+    Args:
+        errors (list): the list of errors to be converted.
+
+    Returns:
+        the converted errors to be reraised.
+    """  # noqa
+    return [
+        InitErrorDetails(
+            type=PydanticCustomError(e.get("type"), e.get("msg", "")),
+            loc=e.get("loc"),
+            input=e.get("input"),
+            ctx=e.get("ctx", {}),
+        )
+        for e in errors
+    ]
 
 
 def delete_at_loc(data: Any, loc: Tuple):
@@ -46,8 +68,10 @@ def delete_at_loc(data: Any, loc: Tuple):
 
 
 def validate_with_policy(
-    model: Type[FLYNCBaseModel], data: Any
-) -> Tuple[Optional[FLYNCBaseModel], List]:
+    model: Type[FLYNCBaseModel],
+    data: Any,
+    previous_errors: List[ErrorDetails] = [],
+) -> Tuple[Optional[FLYNCBaseModel], List[ErrorDetails]]:
     """Helper function to perform model validation from the given data,
     collect errors with different severity and perform action
     based on severity.
@@ -66,8 +90,7 @@ def validate_with_policy(
     """
 
     working = data
-    collected_errors: List[ErrorDetails] = []
-
+    collected_errors: List[ErrorDetails] = previous_errors.copy()
     try:
         return model.model_validate(working), []
     except ValidationError as ve:
@@ -77,7 +100,10 @@ def validate_with_policy(
         if any(e.get("type") in FATAL_ERROR_TYPES for e in errs):
             # CASE: Fatal
             # Re-raise original ValidationError
-            raise
+            raise ValidationError.from_exception_data(
+                title=ve.title,
+                line_errors=errors_to_init_errors(collected_errors),
+            )
 
         minor_errs = [e for e in errs if e.get("type") == "minor"]
         for me in minor_errs:
@@ -85,6 +111,24 @@ def validate_with_policy(
             # Remove the failing field from original data object
             loc = tuple(me.get("loc") or ())
             delete_at_loc(working, loc)
+    except Exception as e:
+        # caught a random excpetion
+        # should be added to the list of caught errors and reraised as fatal.
+        raise ValidationError.from_exception_data(
+            title="Unhandled exception",
+            line_errors=errors_to_init_errors(collected_errors)
+            + [
+                InitErrorDetails(
+                    type=PydanticCustomError(
+                        "fatal",
+                        "unhanled exception caught: {ex}",
+                        {"ex": e.with_traceback(None)},
+                    ),
+                    ctx=e.__dict__,
+                    input="",
+                )
+            ],
+        )
 
     try:
         model_object = model.model_validate(working)
@@ -96,7 +140,28 @@ def validate_with_policy(
         if any(e.get("type") in FATAL_ERROR_TYPES for e in errs):
             # CASE: Fatal
             # Re-raise original ValidationError
-            raise
+            raise ValidationError.from_exception_data(
+                title=ve2.title,
+                line_errors=errors_to_init_errors(collected_errors),
+            )
 
         # In case there are not majors, but some minor issues left
         return None, collected_errors
+    except Exception as e:
+        # caught a random excpetion
+        # should be added to the list of caught errors and reraised as fatal.
+        raise ValidationError.from_exception_data(
+            title="Unhandled exception",
+            line_errors=errors_to_init_errors(collected_errors)
+            + [
+                InitErrorDetails(
+                    type=PydanticCustomError(
+                        "fatal",
+                        "unhanled exception caught: {ex}",
+                        {"ex": e.with_traceback(None)},
+                    ),
+                    ctx=e.__dict__,
+                    input="",
+                )
+            ],
+        )

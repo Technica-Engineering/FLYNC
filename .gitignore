@@ -131,3 +131,4 @@ exports/
 public/
 
 tests/sdk_tests/generated
+flake8-report/

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, Optional, Union, get_args, get_origin
 
 import yaml
+from pydantic_core import ErrorDetails, ValidationError
 
 from flync.core.annotations import (
     External,
@@ -17,10 +18,13 @@ from flync.core.annotations import (
     OutputStrategy,
 )
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.utils.exceptions_handling import validate_with_policy
+from flync.core.utils.exceptions_handling import (
+    errors_to_init_errors,
+    validate_with_policy,
+)
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.context.workspace_config import WorkspaceConfiguration
-from flync.sdk.core.utils import get_metadata, get_name
+from flync.sdk.utils.field_utils import get_metadata, get_name
 
 from .document import Document
 
@@ -76,6 +80,7 @@ class FLYNCWorkspace:
                 )
             workspace_path = Path(workspace_path)
         self.workspace_root = workspace_path
+        self.load_errors: list[ErrorDetails] = []
 
     # region creator
     @classmethod
@@ -85,6 +90,17 @@ class FLYNCWorkspace:
         workspace_name: str | None = "generated_workspace",
         file_path: Path | str = "",
     ) -> "FLYNCWorkspace":
+        """loads a workspace object from a FLYNC Object.
+
+        Args:
+            flync_model (str): the FLYNC object from which the workspace will be created.
+
+            workspace_name (str): The name of the workspace.
+
+            file_path (str | Path): The path of the workspace files.
+
+        Returns: FLYNCWorkspace
+        """  # noqa
         if not workspace_name:
             workspace_name = "generated_workspace"
         output = FLYNCWorkspace(name=workspace_name, workspace_path=file_path)
@@ -97,15 +113,23 @@ class FLYNCWorkspace:
     def load_workspace(
         cls, workspace_name: str, workspace_path: Path | str
     ) -> "FLYNCWorkspace":
+        """loads a workspace object from a location of the Yaml Configuration.
+
+        Args:
+            workspace_name (str): The name of the workspace.
+
+            workspace_path (str | Path): The path of the workspace files.
+
+        Returns: FLYNCWorkspace
+        """
         output = FLYNCWorkspace(
             name=workspace_name, workspace_path=workspace_path
         )
         model = output.__load_from_path(workspace_path)
         if not isinstance(model, FLYNCModel):
-            raise ValueError(
-                "Unable to load workspace {} from path {}",
-                workspace_name,
-                workspace_path,
+            raise ValidationError.from_exception_data(
+                title=f"Model ({workspace_name}) Creation Error",
+                line_errors=errors_to_init_errors(output.load_errors),
             )
         output.flync_model = model
         return output
@@ -438,7 +462,7 @@ class FLYNCWorkspace:
                 )
                 if OutputStrategy.SINGLE_FILE in external.output_structure:
                     external_path += self.configuration.flync_file_extension
-                    self.append_to_info_dict(
+                    self.__append_to_info_dict(
                         path / external_path,
                         module_load_info,
                         external.output_structure,
@@ -465,13 +489,16 @@ class FLYNCWorkspace:
                 continue
 
         # then group all the fields into the same object and return it
-        self.append_to_info_dict(path, module_load_info)
+        self.__append_to_info_dict(path, module_load_info)
 
         # collected_errors can be reused/reraised further
-        model, _ = validate_with_policy(current_type, module_load_info)
+        model, errors = validate_with_policy(
+            current_type, module_load_info, self.load_errors
+        )
+        self.load_errors.extend(errors)
         return model
 
-    def append_to_info_dict(
+    def __append_to_info_dict(
         self,
         path: Path,
         modle_load_info: dict,
@@ -498,6 +525,12 @@ class FLYNCWorkspace:
         Creates the output directory (if it does not exist) and writes a simple
         representation of the workspace. If a FLYNCModel has been loaded via
         ``load_flync_model``, it attempts to serialize the model to JSON.
+
+        Args:
+            uri (str | Path | None): Optional argument to save specific file
+                                    instead of the entire workspace.
+
+        Returns: None
         """
         if uri is not None:
             uri = str(uri)

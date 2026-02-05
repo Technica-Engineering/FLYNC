@@ -12,15 +12,15 @@ Overview
 
 In *FLYNC* a field can stray away from standard yaml serializiation by being:
 
-* **External** – the value is read from or written to a separate file / folder.
-* **Implied** – the value is not stored but calculated on the fly using a defined strategy.
+* **External** - the value is read from or written to a separate file / folder.
+* **Implied** - the value is not stored but calculated on the fly using a defined strategy.
 
 Both concepts are implemented by the ``External`` and ``Implied`` dataclasses.  The behaviour of
 these dataclasses is further refined by three ``IntEnum`` strategy classes:
 
-* ``NamingStrategy`` – how the external file / folder is named.
-* ``OutputStrategy`` – how the external representation is organised (single file vs folder).
-* ``ImpliedStrategy`` – how an implied field is calculated.
+* ``NamingStrategy`` - how the external file / folder is named.
+* ``OutputStrategy`` - how the external representation is organised (single file vs folder).
+* ``ImpliedStrategy`` - how an implied field is calculated.
 
 Using ``External`` in a model
 -----------------------------
@@ -41,10 +41,10 @@ Using ``External`` in a model
         ] = pydantic.Field()
 
 
-* ``path`` – location of the external resource relative to the current component, if left empty, this will be calculated from the naming_strategy attribute.
-* ``output_structure`` – ``SINGLE_FILE`` creates one file, ``FOLDER`` creates a directory
+* ``path`` - location of the external resource relative to the current component, if left empty, this will be calculated from the naming_strategy attribute.
+* ``output_structure`` - ``SINGLE_FILE`` creates one file, ``FOLDER`` creates a directory
   containing multiple files.
-* ``naming_strategy`` – ``FIXED_PATH`` uses the explicit ``path``; ``AUTO`` would derive the
+* ``naming_strategy`` - ``FIXED_PATH`` uses the explicit ``path``; ``AUTO`` would derive the
   name from the field name.
 
 Using ``Implied`` in a model
@@ -68,7 +68,7 @@ that contains the ECU definition.
 Combining both annotations
 --------------------------
 
-A field can be declared as either ``External`` **or** ``Implied`` – they are mutually exclusive.
+A field can be declared as either ``External`` **or** ``Implied`` - they are mutually exclusive.
 If both are needed, split the logic into separate helper properties.
 
 Example model
@@ -104,5 +104,5 @@ Key points
 * Choose the appropriate ``NamingStrategy`` to control file naming.
 * Use ``OutputStrategy.FOLDER`` when a field naturally maps to multiple files (e.g. controllers).
 * ``ImpliedStrategy.FOLDER_NAME`` is handy for identifiers that follow the directory layout.
-* All strategy classes are defined in ``src/flync/helper_models.py`` – keep them imported from that module
+* All strategy classes are defined in ``src/flync/helper_models.py`` - keep them imported from that module
   to avoid circular imports.
