@@ -46,17 +46,17 @@ Follow these steps to contribute to the FLYNC project:
      ```
 
 3. **Make Changes**:
-   
+
    - Implement your changes, ensuring they align with the project's coding standards.
    - Update or add tests to cover your changes (if applicable).
    - Update documentation by adding examples or extending the API reference (if applicable).
 
 4. **Commit Changes**:
-   
+
    - Write clear, concise commit messages following the format:
      ```
      scope: short description
-       
+
      Detailed Description
      Reference to issue
      ```
@@ -64,27 +64,27 @@ Follow these steps to contribute to the FLYNC project:
      Example:
      ```
      Validator: add support for new command
-      
-     Added a new command to validate SOME/IP configurations with enhanced error reporting.   
-       
+
+     Added a new command to validate SOME/IP configurations with enhanced error reporting.
+
      Closes: #123456
      ```
 
 5. **Push Changes**:
-   
+
    - Push your branch to your fork:
     ```bash
     git push origin your-branch-name
     ```
 
 6. **Submit a Pull Request**:
-   
+
    - Open a pull request (PR) against the main repository's ``main`` branch.
    - Provide a clear description of your changes, referencing any related issues (e.g., ``Closes: #123``).
    - Ensure your PR passes all automated checks (e.g., linting, tests).
 
 7. **Code Review**:
-   
+
    - The project maintainers will review your PR.
    - Address any feedback by making additional commits to the same branch.
    - Once approved, your changes will be merged.
@@ -100,17 +100,17 @@ Follow these steps to contribute to the FLYNC project:
 
 ## Coding Standards
 
-The FLYNC project adheres to strict coding standards to ensure consistency, maintainability, and readability across the codebase. 
+The FLYNC project adheres to strict coding standards to ensure consistency, maintainability, and readability across the codebase.
 
 These standards are particularly important when introducing new parts to the model, such as new classes, methods, or configuration validations, to ensure seamless integration with the existing architecture.
 
-This document outlines the coding standards for contributing to the FLYNC project, with a focus on Python conventions, Pydantic model development, and best practices for automotive configuration management. 
+This document outlines the coding standards for contributing to the FLYNC project, with a focus on Python conventions, Pydantic model development, and best practices for automotive configuration management.
 
 All contributors must follow these guidelines to maintain the project's quality and compatibility with its license.
 
 ### General Python conventions
 
-The FLYNC project follows [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code style, with specific conventions tailored to the project's needs. 
+The FLYNC project follows [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code style, with specific conventions tailored to the project's needs.
 
 Key guidelines include:
 
@@ -155,7 +155,7 @@ Key guidelines include:
 
 ### Pydantic Model Development
 
-FLYNC relies heavily on [Pydantic](https://docs.pydantic.dev/latest/) for data validation and model definition. 
+FLYNC relies heavily on [Pydantic](https://docs.pydantic.dev/latest/) for data validation and model definition.
 
 When introducing new parts to the model (e.g., new classes or fields), adhere to the following standards:
 
@@ -200,13 +200,14 @@ When introducing new parts to the model (e.g., new classes or fields), adhere to
     ```
 
     - The field defines how the workspace will look like for this model (read/write). So make sure you're using the correct types and annotations.
-      Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.        
+      Check out `field_annotations <guidelines/field_annotations.rst>` for more details on the annotations.
 
     ```python
         info: Annotated["MetadataECU", External(output_structure=OutputStrategy.SINGLE_FILE)] = pydantic.Field()
     ```
 
 - **Validators**:
+    - Preferable validators for the fields are validator classes like `BeforeValidator`, `AfterValidator`, `PlainValidator` etc. See [annotated validators](https://docs.pydantic.dev/latest/concepts/validators/#using-the-annotated-pattern).
     - Use Pydantic's ``@field_validator`` and ``@model_validator`` for field-specific and model-wide validations, respectively.
     - Place validators in the appropriate mode (``before``, ``after``) based on the validation needs.
     - Raise descriptive ``ValueError`` exceptions with context:
@@ -242,6 +243,8 @@ When introducing new parts to the model (e.g., new classes or fields), adhere to
     ```python
         logger.info(f"Parsed Service Interface: {service_interface}")
     ```
+- **Error propagation**
+    - Use the `err_minor(msg, **ctx)`, `err_major(msg, **ctx)`, `err_fatal(msg, **ctx)` to raise PydanticCustomError with respective severity.
 
 ## File and Directory Structure
 
@@ -307,9 +310,9 @@ We welcome ideas that improve usability, performance, or integration with automo
 
 When suggesting a feature, please describe:
 
-- The problem you are trying to solve  
-- Your expected workflow  
-- How the feature would integrate into SDV development processes  
+- The problem you are trying to solve
+- Your expected workflow
+- How the feature would integrate into SDV development processes
 
 ## Security Issues
 

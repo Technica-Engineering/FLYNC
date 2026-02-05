@@ -3,6 +3,7 @@ flync.sdk
 
 This page is a full reference of the SDK for developers and contributors to FLYNC.
 
+.. _flync_workspace:
 
 FLYNC Workspace
 ===================

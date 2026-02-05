@@ -9,15 +9,20 @@ FATAL_ERROR_TYPES = {"extra_forbid", "fatal", "missing"}
 
 
 def errors_to_init_errors(
-    errors: list[ErrorDetails],
-) -> list[InitErrorDetails]:
-    """Function to convert Pydantic validation errors into init Errors to be reraised.
+    errors: List[ErrorDetails],
+) -> List[InitErrorDetails]:
+    """
+    Function to convert Pydantic validation errors into init Errors to be reraised.
 
-    Args:
-        errors (list): the list of errors to be converted.
+    Parameters
+    ----------
+    errors : List[ErrorDetails]
+        The list of errors to be converted.
 
-    Returns:
-        the converted errors to be reraised.
+    Returns
+    -------
+    List[InitErrorDetails]
+        The converted errors to be reraised.
     """  # noqa
     return [
         InitErrorDetails(
@@ -31,13 +36,17 @@ def errors_to_init_errors(
 
 
 def delete_at_loc(data: Any, loc: Tuple):
-    """Helper function to remove the key/item by
-    loc(path to an element within the object).
+    """
+    Helper function to remove the key/item from original
+    object by loc(path to an element within the object).
 
-    Args:
-        data (Any): data to remove the item from.
+    Parameters
+    ----------
+    data : Any
+        Data to remove the item from. **Will be mutated**.
 
-        loc (Tuple): path to the location of item to remove.
+    loc : Tuple
+        Path to the location of item to remove.
     """
     if not loc:
         return
@@ -72,21 +81,27 @@ def validate_with_policy(
     data: Any,
     previous_errors: List[ErrorDetails] = [],
 ) -> Tuple[Optional[FLYNCBaseModel], List[ErrorDetails]]:
-    """Helper function to perform model validation from the given data,
+    """
+    Helper function to perform model validation from the given data,
     collect errors with different severity and perform action
     based on severity.
 
-    Args:
-        model (Type[FLYNCBaseModel]): Flync model class.
+    Parameters
+    ----------
+    model : Type[FLYNCBaseModel]
+        Flync model class.
 
-        data (Any): data to validate and instantiate the model with.
+    data : Any
+        Data to validate and instantiate the model with.
 
-    Returns:
-        Tuple[Optional[FLYNCBaseModel], List] - tuple with model instance
-        or None and list of errors.
+    Returns
+    -------
+    Tuple[Optional[FLYNCBaseModel], List]
+        Tuple with optional model instance and list of errors.
 
-    Raises:
-        ValidationError
+    Raises
+    ------
+    ValidationError
     """
 
     working = data

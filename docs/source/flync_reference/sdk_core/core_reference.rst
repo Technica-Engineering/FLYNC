@@ -114,6 +114,12 @@ flync.core.datatypes
 
 ----
 
+exceptions
+----------
+
+.. automodule:: flync.core.datatypes.exceptions
+   :members:
+
 .. autoattribute:: flync.core.datatypes.AllTypes()
 
 
@@ -133,9 +139,14 @@ common_validators
 .. automodule:: flync.core.utils.common_validators
    :members:
 
+exceptions_handling
+-------------------
+
+.. automodule:: flync.core.utils.exceptions_handling
+   :members:
+
 constants
 -----------
 
 .. automodule:: flync.core.utils.constants
    :members:
-
