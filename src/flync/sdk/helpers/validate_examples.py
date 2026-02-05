@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess
+from sys import executable
 
 idx = Path(__file__).resolve().parts.index("flync-library")
 
@@ -13,9 +14,7 @@ EXAMPLES_DIR = PROJECT_BASE / "examples"
 for example_dir in list(EXAMPLES_DIR.iterdir()):
     subprocess.run(
         [
-            "poetry",
-            "run",
-            "python",
+            executable,
             VALIDATE_WORKSPACE_SCRIPT,
             example_dir,
         ]

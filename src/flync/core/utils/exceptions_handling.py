@@ -105,10 +105,12 @@ def validate_with_policy(
     working = data
     collected_errors: List[ErrorDetails] = []
     candidate: Optional[FLYNCBaseModel] = None
+    first_validation_error: Optional[ValidationError] = None
     try:
         candidate = model.model_construct(**working)
         return model.model_validate(working), []
     except ValidationError as ve:
+        first_validation_error = ve
         if candidate:
             candidate.rollback()
         errs = ve.errors()
@@ -139,7 +141,7 @@ def validate_with_policy(
                 InitErrorDetails(
                     type=PydanticCustomError(
                         "fatal",
-                        "unhanled exception caught: {ex}",
+                        "unhandled exception caught: {ex}",
                         {"ex": e.with_traceback(None)},
                     ),
                     ctx=e.__dict__,
@@ -149,11 +151,13 @@ def validate_with_policy(
         )
 
     try:
-        candidate = model.model_construct(**working)
+        new_candidate = model.model_construct(**working)
+        if new_candidate == candidate:
+            raise first_validation_error
         return model.model_validate(working), collected_errors
     except ValidationError as ve2:
-        if candidate:
-            candidate.rollback()
+        if new_candidate != candidate:
+            new_candidate.rollback()
         errs2 = ve2.errors()
         collected_errors.extend(errs2)
 
@@ -162,15 +166,15 @@ def validate_with_policy(
             # Re-raise original ValidationError
             raise ValidationError.from_exception_data(
                 title=ve2.title,
-                line_errors=errors_to_init_errors(errs2),
+                line_errors=errors_to_init_errors(collected_errors),
             )
         # return caught errors for logging
         return None, collected_errors
     except Exception as e:
         # caught a random excpetion
         # should be added to the list of caught errors and reraised as fatal.
-        if candidate:
-            candidate.rollback()
+        if new_candidate != candidate:
+            new_candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
             line_errors=errors_to_init_errors(collected_errors)
@@ -178,7 +182,7 @@ def validate_with_policy(
                 InitErrorDetails(
                     type=PydanticCustomError(
                         "fatal",
-                        "unhanled exception caught: {ex}",
+                        "unhandled exception caught: {ex}",
                         {"ex": e.with_traceback(None)},
                     ),
                     ctx=e.__dict__,

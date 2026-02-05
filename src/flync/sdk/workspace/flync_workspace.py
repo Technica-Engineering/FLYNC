@@ -126,6 +126,7 @@ class FLYNCWorkspace:
             name=workspace_name, workspace_path=workspace_path
         )
         model = output.__load_from_path(workspace_path)
+
         if not isinstance(model, FLYNCModel):
             raise ValidationError.from_exception_data(
                 title=f"Model ({workspace_name}) Creation Error",
@@ -492,9 +493,15 @@ class FLYNCWorkspace:
         self.__append_to_info_dict(path, module_load_info)
 
         # collected_errors can be reused/reraised further
-        model, errors = validate_with_policy(current_type, module_load_info)
-        self.load_errors.extend(errors)
-        return model
+        try:
+            model, errors = validate_with_policy(
+                current_type, module_load_info
+            )
+            self.load_errors.extend(errors)
+            return model
+        except ValidationError as e:
+            self.load_errors.extend(e.errors())
+            return None
 
     def __append_to_info_dict(
         self,

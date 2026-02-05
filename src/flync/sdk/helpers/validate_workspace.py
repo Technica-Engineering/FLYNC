@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from pydantic import ValidationError
+from pydantic_core import ErrorDetails
 from rich.console import Console
 from rich.table import Table
 
@@ -19,20 +20,28 @@ def sanitize_error_message(error_msg: str) -> str:
     return ANSI_ESCAPE_RE.sub("", error_msg)
 
 
+def __add_pydantic_errors_to_report(
+    pydantic_validation_errors: list[ErrorDetails],
+    error_list: list,
+):
+    for err in pydantic_validation_errors:
+        location = ".".join(str(p) for p in err.get("loc", []))
+        err_type = err.get("type", "")
+        msg = err.get("msg", "")
+        ctx = ", ".join(f"{k}={v}" for k, v in err.get("ctx", {}).items())
+        error_list.append([err_type, msg, location, ctx])
+
+
 def add_errors_to_report(
     errors_report,
     config_name: str,
     exc: Exception,
 ):
-    errs = []
+    errs: list = []
 
     if isinstance(exc, ValidationError):
-        for err in exc.errors():
-            location = ".".join(str(p) for p in err.get("loc", []))
-            err_type = err.get("type", "")
-            msg = err.get("msg", "")
-            ctx = ", ".join(f"{k}={v}" for k, v in err.get("ctx", {}).items())
-            errs.append([err_type, msg, location, ctx])
+        pydantic_validation_errors = exc.errors()
+        __add_pydantic_errors_to_report(pydantic_validation_errors, errs)
     else:
         # Generic exception handling
         location = ""
@@ -91,7 +100,7 @@ if not path.exists():
 
 
 console.print(f"Validating {flync_name} ...")
-
+loaded_ws = None
 try:
     loaded_ws = FLYNCWorkspace.load_workspace(flync_name, path.resolve())
 except Exception as e:
@@ -99,7 +108,12 @@ except Exception as e:
         f"⚠️ [bold red] Validation of {flync_name} failed![/bold red]"
     )
     VALIDATION_ERRORS = add_errors_to_report(VALIDATION_ERRORS, flync_name, e)
-
+if loaded_ws and loaded_ws.load_errors:
+    if flync_name not in VALIDATION_ERRORS:
+        VALIDATION_ERRORS[flync_name] = []
+    __add_pydantic_errors_to_report(
+        loaded_ws.load_errors, VALIDATION_ERRORS[flync_name]
+    )
 render_validation_errors()
 
 if len(VALIDATION_ERRORS) == 0:
