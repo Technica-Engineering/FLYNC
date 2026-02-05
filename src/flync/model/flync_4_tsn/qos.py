@@ -1,7 +1,7 @@
 from ipaddress import IPv4Address, IPv6Address
-from typing import List, Literal, Optional, Self
+from typing import List, Literal, Optional, Self, Annotated
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator, BeforeValidator
 from pydantic_extra_types.mac_address import MacAddress
 from flync.core.datatypes.exceptions import err_minor
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -11,6 +11,7 @@ from flync.core.datatypes import (
     MACAddressEntry,
     ValueRange,
 )
+import flync.core.utils.common_validators as common_validators
 
 
 class ATSInstance(FLYNCBaseModel):
@@ -474,8 +475,14 @@ class TrafficClass(FLYNCBaseModel):
 
     name: str = Field()
     priority: int = Field(..., ge=0, le=7)
-    frame_priority_values: Optional[List[int]] = Field(default=[])
-    internal_priority_values: Optional[List[int]] = Field(default=[])
+    frame_priority_values: Annotated[
+        Optional[List[int]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
+    internal_priority_values: Annotated[
+        Optional[List[int]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
     selection_mechanisms: Optional[CBSShaper | ATSShaper] = Field(
         default=None, discriminator="type"
     )
@@ -550,8 +557,14 @@ class ChildClass(FLYNCBaseModel):
     classid: int = Field()
     rate: int = Field()
     ceil: int = Field()
-    filter: Optional[List[HTBFilter]] = Field(default=[])
-    child_classes: Optional[List["ChildClass"]] = Field(default=[])
+    filter: Annotated[
+        Optional[List[HTBFilter]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
+    child_classes: Annotated[
+        Optional[List["ChildClass"]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
 
 class HTBInstance(FLYNCBaseModel):
@@ -614,7 +627,7 @@ class HTBInstance(FLYNCBaseModel):
                     f"Validation Error in HTB Config. Removing"
                     f"config from the interface. "
                     f"Default class {default} should exist in"
-                    f"the HTB config."
+                    f" the HTB config."
                 )
 
         # Ceil must be greater than rate for every child class.

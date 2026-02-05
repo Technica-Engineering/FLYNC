@@ -535,3 +535,11 @@ def validate_traffic_classes(traffic_classes):
     # Check that same ipvs are not assigned to two different traffic classes
     check_ipvs_unique(traffic_classes)
     return traffic_classes
+
+
+def none_to_empty_list(v):
+    """
+    Make the field defined as optional [] if
+    accidentally declared by the user as None
+    """
+    return [] if v is None else v

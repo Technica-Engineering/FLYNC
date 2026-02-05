@@ -7,6 +7,7 @@ from pydantic import (
     model_validator,
     AfterValidator,
     field_validator,
+    BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
@@ -59,6 +60,7 @@ class VirtualControllerInterface(FLYNCBaseModel):
     multicast: Annotated[
         Optional[List[IPvAnyAddress | MacAddress]],
         AfterValidator(common_validators.validate_multicast_list),
+        BeforeValidator(common_validators.none_to_empty_list),
     ] = Field(default=[])
 
 
@@ -133,11 +135,15 @@ class ControllerInterface(FLYNCBaseModel, UniqueName):
     macsec_config: Optional[MACsecConfig] = Field(default=None)
     firewall: Optional[Firewall] = Field(default=None)
     htb: Optional[HTBInstance] = Field(default=None)
-    ingress_streams: Optional[List[Stream]] = Field(default=[])
+    ingress_streams: Annotated[
+        Optional[List[Stream]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
     traffic_classes: Annotated[
         Optional[List[TrafficClass]],
         AfterValidator(common_validators.validate_traffic_classes),
-    ] = Field(default=[])
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default_factory=list)
     _connected_component = PrivateAttr(default=None)
     _type: Literal["controller_interface"] = PrivateAttr(
         default="controller_interface"

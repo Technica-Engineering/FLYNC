@@ -1,10 +1,11 @@
-from typing import List, Literal, Optional
+from typing import List, Literal, Optional, Annotated
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator, BeforeValidator
 
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.model.flync_4_tsn.qos import FrameFilter
 from flync.core.datatypes.exceptions import err_minor
+import flync.core.utils.common_validators as common_validators
 
 
 class FirewallRule(FLYNCBaseModel):
@@ -73,9 +74,18 @@ class Firewall(FLYNCBaseModel):
     default_action: Optional[Literal["reject", "accept", "drop"]] = Field(
         default="reject"
     )
-    input_rules: List[FirewallRule] = Field(default=[])
-    output_rules: List[FirewallRule] = Field(default=[])
-    forward_rules: List[FirewallRule] = Field(default=[])
+    input_rules: Annotated[
+        Optional[List[FirewallRule]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
+    output_rules: Annotated[
+        Optional[List[FirewallRule]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
+    forward_rules: Annotated[
+        Optional[List[FirewallRule]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
     @field_validator("input_rules", "output_rules", "forward_rules")
     @classmethod

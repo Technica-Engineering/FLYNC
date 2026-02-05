@@ -1,8 +1,9 @@
-from typing import List, Optional, Literal
+from typing import List, Optional, Literal, Annotated
 
-from pydantic import Field
+from pydantic import Field, BeforeValidator
 
 from flync.core.base_models.base_model import FLYNCBaseModel
+import flync.core.utils.common_validators as common_validators
 
 
 class PTPTimeTransmitterConfig(FLYNCBaseModel):
@@ -32,7 +33,10 @@ class PTPTimeTransmitterConfig(FLYNCBaseModel):
     type: Literal["time_transmitter"] = Field(default="time_transmitter")
     log_tx_period: int = Field(..., ge=-7, le=1)
     two_step: Optional[bool] = Field(default=True)
-    tlv: Optional[List[str]] = Field(default=[])
+    tlv: Annotated[
+        Optional[List[str]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
 
 class PTPTimeReceiverConfig(FLYNCBaseModel):

@@ -1,5 +1,14 @@
 import logging
-from typing import Any, List, Optional, Union, ClassVar, Dict, Literal
+from typing import (
+    Any,
+    List,
+    Optional,
+    Union,
+    ClassVar,
+    Dict,
+    Literal,
+    Annotated,
+)
 
 from pydantic import (
     Field,
@@ -8,7 +17,10 @@ from pydantic import (
     model_validator,
     field_validator,
     RootModel,
+    BeforeValidator,
 )
+import flync.core.utils.common_validators as common_validators
+
 
 from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.base_utils as utils
@@ -34,9 +46,10 @@ class IPv4AddressEndpoint(IPv4AddressEntry):
         TCP and UDP sockets that are part of this IPv4 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
-        default=[], exclude=True
-    )
+    sockets: Annotated[
+        Optional[List[Union["SocketTCP", "SocketUDP"]]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[], exclude=True)
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
@@ -69,9 +82,10 @@ class IPv6AddressEndpoint(IPv6AddressEntry):
         TCP and UDP sockets that are part of this IPv6 address endpoint.
     """
 
-    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
-        default=[], exclude=True
-    )
+    sockets: Annotated[
+        Optional[List[Union["SocketTCP", "SocketUDP"]]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[], exclude=True)
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
@@ -138,7 +152,10 @@ class Socket(FLYNCBaseModel):
     name: str = Field()
     endpoint_address: IPv4Address | IPv6Address = Field()
     port_no: int = Field()
-    deployments: Optional[List[DeploymentUnion]] = Field(default=[])
+    deployments: Annotated[
+        Optional[List[DeploymentUnion]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
     @field_validator("deployments", mode="before")
     def drop_invalid_deployment(cls, deployment):

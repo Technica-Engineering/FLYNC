@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated, List, Optional
 
-from pydantic import Field
+from pydantic import Field, BeforeValidator
 
 from flync.core.annotations.external import (
     External,
@@ -11,6 +11,7 @@ from flync.core.annotations.external import (
 from flync.core.base_models import FLYNCBaseModel
 from flync.model.flync_4_ecu import TCPOption
 from flync.model.flync_4_someip import SOMEIPConfig
+import flync.core.utils.common_validators as common_validators
 
 
 class FLYNCGeneralConfig(FLYNCBaseModel):
@@ -32,7 +33,9 @@ class FLYNCGeneralConfig(FLYNCBaseModel):
     """
 
     tcp_profiles: Annotated[
-        List[TCPOption], External(output_structure=OutputStrategy.SINGLE_FILE)
+        List[TCPOption],
+        External(output_structure=OutputStrategy.SINGLE_FILE),
+        BeforeValidator(common_validators.none_to_empty_list),
     ] = Field(default=[])
     someip_config: Annotated[
         Optional[SOMEIPConfig],

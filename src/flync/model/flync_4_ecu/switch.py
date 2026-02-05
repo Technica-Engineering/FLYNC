@@ -7,6 +7,7 @@ from pydantic import (
     model_validator,
     StrictInt,
     AfterValidator,
+    BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
@@ -104,6 +105,7 @@ class SwitchPort(FLYNCBaseModel, UniqueName):
     traffic_classes: Annotated[
         Optional[List[TrafficClass]],
         AfterValidator(common_validators.validate_traffic_classes),
+        BeforeValidator(common_validators.none_to_empty_list),
     ] = Field(default=[])
     macsec_config: Optional[MACsecConfig] = Field(default=None)
     _mdi_config: BASET1 | BASET1S | BASET | None = PrivateAttr(default=None)
@@ -216,7 +218,10 @@ class VLANEntry(FLYNCBaseModel):
     id: int = Field(..., ge=0, le=4095)
     default_priority: int = Field(..., ge=0, le=7)
     ports: List[str] = Field()
-    multicast: Optional[List[MulticastGroup]] = Field(default=[])
+    multicast: Annotated[
+        Optional[List[MulticastGroup]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
 
 class Drop(FLYNCBaseModel):
@@ -434,7 +439,10 @@ class Switch(FLYNCBaseModel, UniqueName):
 
     INSTANCES: ClassVar[List["Switch"]] = []
     name: str = Field()
-    tcam_rules: Optional[List[TCAMRule]] = Field(default=[])
+    tcam_rules: Annotated[
+        Optional[List[TCAMRule]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
     ports: List[SwitchPort] = Field()
     vlans: List[VLANEntry] = Field()
     host_controller: Optional[ControllerInterface] = Field(default=None)
