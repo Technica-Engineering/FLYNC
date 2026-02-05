@@ -184,12 +184,12 @@ After writing your FLYNC config you can use the built-in loader of the FLYNC SDK
 .. code-block::
 
    from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
-   from pathlib import Path
 
-   loaded_ws = FLYNCWorkspace.load_from_path(
+   FLYNCWorkspace.load_workspace(
       "name_of_config",
-      Path("path/to/your/flync_config_directory"),
+      "/absolute/path/to/your/flync_config_directory"
    )
+
 
 .. seealso::
    The function will return a FLYNCWorkspace object that can be used further.

@@ -28,17 +28,20 @@ Using ``External`` in a model
 .. code-block:: python
 
     from flync.core.base_models import External, NamingStrategy, OutputStrategy
-    from flync.model.base_model import BaseModel, UniqueName
+    from flync.model.base_model import FLYNCBaseModel
 
-    class ECU(FLYNCBaseModel, UniqueName):
-        info: Annotated[
-            "MetadataECU",
-            External(
-                path="ecu_info",
-                naming_strategy=NamingStrategy.FIXED_PATH,
-                output_structure=OutputStrategy.SINGLE_FILE,
-            ),
-        ] = pydantic.Field()
+    class FLYNCGeneralConfig(FLYNCBaseModel):
+        someip_config: Annotated[
+                Optional[SOMEIPConfig],
+                External(
+                    output_structure=OutputStrategy.FOLDER,
+                    naming_strategy=NamingStrategy.FIXED_PATH,
+                    path="someip",
+                ),
+            ] = Field(
+                default=None,
+                description="contains the SOME/IP config for the entire system.",
+            )
 
 
 * ``path`` - location of the external resource relative to the current component, if left empty, this will be calculated from the naming_strategy attribute.
