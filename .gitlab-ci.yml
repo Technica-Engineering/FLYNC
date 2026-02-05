@@ -79,7 +79,7 @@ examples_validation:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
     - poetry install
-    - poetry run python scripts/validate_examples.py
+    - poetry run python src/flync/sdk/helpers/validate_examples.py
 
 pytest:
   extends: .base

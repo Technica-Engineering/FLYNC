@@ -179,18 +179,8 @@ This is a **non-mandatory** directory for the FLYNC configuration.
 Validate your configuration
 ****************************
 
-After writing your FLYNC config you can use the built-in loader of the FLYNC SDK to **validate** it.
+After writing your FLYNC config you can use this helper script from the FLYNC SDK to **validate** it.
 
 .. code-block::
 
-   from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
-
-   FLYNCWorkspace.load_workspace(
-      "name_of_config",
-      "/absolute/path/to/your/flync_config_directory"
-   )
-
-
-.. seealso::
-   The function will return a FLYNCWorkspace object that can be used further.
-   More details can be found in the :doc:`flync_reference/sdk` Reference.
+   python3 src/flync/sdk/helpers/validate_workspace.py --help

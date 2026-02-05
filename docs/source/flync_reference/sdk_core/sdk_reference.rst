@@ -24,8 +24,6 @@ Document
 
 Utils & Helpers
 ================
-.. automodule:: flync.sdk.core.utils
-   :members:
 
 .. automodule:: flync.sdk.helpers.generation_helpers
    :members:
