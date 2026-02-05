@@ -25,6 +25,7 @@ from pydantic import (
     conset,
     field_validator,
     model_validator,
+    BeforeValidator,
 )
 import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
@@ -377,7 +378,10 @@ class SOMEIPMethod(FLYNCBaseModel):
         default=None,
     )
 
-    input_parameters: list["AllTypes"] = Field(default=[])
+    input_parameters: Annotated[
+        Optional[List["AllTypes"]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[])
 
     @abc.abstractmethod
     def __init__(self, *args, **kwargs):
@@ -396,9 +400,10 @@ class SOMEIPRequestResponseMethod(SOMEIPMethod):
     """
 
     type: Literal["request_response"] = "request_response"
-    output_parameters: list["AllTypes"] = Field(
-        description="Describe the datatype of the response", default=[]
-    )
+    output_parameters: Annotated[
+        Optional[List["AllTypes"]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(description="Describe the datatype of the response", default=[])
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -473,17 +478,21 @@ class SOMEIPServiceInterface(FLYNCBaseModel):
             default=0,
         )
     )
-    fields: List[SOMEIPField] = Field(
-        default=[], description="fields of the service"
-    )
-    events: List[SOMEIPEvent] = Field(
-        default=[], description="events of the service"
-    )
-    eventgroups: List[SOMEIPEventgroup] = Field(
-        default=[], description="eventgroups of the service"
-    )
-    methods: List[
-        Union[SOMEIPFireAndForgetMethod, SOMEIPRequestResponseMethod]
+    fields: Annotated[
+        Optional[List[SOMEIPField]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[], description="fields of the service")
+    events: Annotated[
+        Optional[List[SOMEIPEvent]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[], description="events of the service")
+    eventgroups: Annotated[
+        Optional[List[SOMEIPEventgroup]],
+        BeforeValidator(common_validators.none_to_empty_list),
+    ] = Field(default=[], description="eventgroups of the service")
+    methods: Annotated[
+        List[Union[SOMEIPFireAndForgetMethod, SOMEIPRequestResponseMethod]],
+        BeforeValidator(common_validators.none_to_empty_list),
     ] = Field(default=[], description="methods of the service")
     meta: SOMEIPServiceMetadata = Field()
 
