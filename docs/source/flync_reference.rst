@@ -15,7 +15,7 @@ The source is structured in 3 main parts:
    flync_reference/sdk
 
 - :doc:`flync_reference/core`  -   Additional functionalities for the model, such as utils, field annotations and validators.
-- :doc:`flync_reference/model`  -   The heart of FLYNC is a pydantic model. Find a comprehensive reference of the model this section.
+- :doc:`flync_reference/model`  -   The heart of FLYNC is a pydantic model. Find a comprehensive reference of the model in this section.
 - :doc:`flync_reference/sdk`  -  Pythonic API for developers to interact with the project modules and integrating FLYNC capabilities into applications.
 
 
@@ -137,7 +137,7 @@ All components inside the ECU are then described in an internal_topology where t
    - :ref:`Controller Config <controller>`
    - :ref:`Switch Config <switch>`
    - :ref:`internal_topology`
-   - :ref:`ECUMetadata <ecu_meta>`
+   - :ref:`ECU Metadata <ecu_meta>`
 
 
 

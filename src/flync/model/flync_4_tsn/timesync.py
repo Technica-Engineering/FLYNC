@@ -102,7 +102,7 @@ class PTPPort(FLYNCBaseModel):
     :class:`PTPTimeReceiverConfig`
         Sync behavior configuration for this port.
 
-    pdelay_config : :class:`PTPPeerDelayConfig`, optional
+    pdelay_config : :class:`PTPPdelayConfig`, optional
         Configuration for peer delay (PDelay) measurements.
     """
 

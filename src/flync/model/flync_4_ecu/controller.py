@@ -75,7 +75,7 @@ class ControllerInterface(NamedDictInstances):
     name : str
         Interface name.
 
-    mac_address : str
+    mac_address : :class:`MacAddress`
         MAC address in standard notation.
 
     mii_config : :class:`~flync.model.flync_4_ecu.phy.MII` or \

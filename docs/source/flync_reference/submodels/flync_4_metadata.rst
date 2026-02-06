@@ -14,8 +14,8 @@ Metadata
 
 .. hint::
 
-    Components in a FLYNC configuration including the configuration itself hold additional metadata.
-    This helps keeping track of changes and compatabilities.
+    Components in a FLYNC configuration, including the configuration itself, hold additional metadata.
+    This helps keeping track of changes and compatibilities.
 
 .. autoclass:: flync.model.flync_4_metadata.BaseMetadata()
 

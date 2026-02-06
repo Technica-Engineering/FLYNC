@@ -24,12 +24,12 @@ Key Features
    Designed for automotive networks, the language models configurations across multiple abstraction layers to catch inconsistencies early.
 
 - **Configuration-as-Code paradigm to enable**
-      - Git-based version control and diff tracking.
+      - Git-based version control and workflows.
       - CI/CD pipeline integration.
       - Traceability and reproducibility
 
-- **Fast and Reliable Engine**
-   Optimized validation and parsing logic make the library suitable for large-scale configurations with low latency.
+- **Fast and Reliable Process**
+   Optimized validation and parsing logic make the library suitable for large-scale configurations with high performance.
 
 - **Developer-Friendly Design**
    Easy to learn and integrate, with intuitive syntax and clear documentation — ideal for both domain experts and software engineers.
@@ -50,7 +50,7 @@ Key Features
    +--------------------------+----------------------------+-----------------------------+
    |                          | Traditional Approach       | With FLYNC                  |
    +==========================+============================+=============================+
-   | Configuration storage    | Multiple formats & files   | One unified YAML model      |
+   | Configuration storage    | Multiple formats & files   | One unified YAML-based model|
    +--------------------------+----------------------------+-----------------------------+
    | Version control          | Partial / inconsistent     | Git-native                  |
    +--------------------------+----------------------------+-----------------------------+
@@ -69,8 +69,8 @@ Target Users
 
 FLYNC is designed for:
 
-- OEM E/E architecture teams.  
-- Tier 1 network and platform engineers.
+- E/E architecture teams.  
+- Network and platform engineers.
 - SDV DevOps and integration teams.  
 - Validation and test engineers.  
 - Toolchain and automation specialists.  
@@ -90,7 +90,7 @@ Read the quickstart guide (:doc:`quickstart`) and start exploring!
 About the Project
 -----------------
 
-This project is developed by **Technica Engineering GmbH**. FLYNC is open source under the **Apache-2.0** license, and thrives on community input! 
+FLYNC is open source under the **Apache-2.0** license, and thrives on community input! 
 
 We welcome:
 
@@ -102,7 +102,7 @@ We welcome:
 
 - **Documentation improvements** - Keep the docs up-to-date and user-friendly.
 
-Check out the repository's `CONTRIBUTING.md` for detailed guidelines, coding standards, and the review process.
+Check out the repository's ``CONTRIBUTING.md`` for detailed guidelines, coding standards, and the review process.
 
 ----
 

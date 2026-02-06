@@ -107,6 +107,9 @@ Service Deployment
 
 ----
 
+.. autoclass:: flync.model.flync_4_someip.Layer4Endpoint()
+.. autoclass:: flync.model.flync_4_someip.MulticastEndpoint()
+.. autoclass:: flync.model.flync_4_someip.MulticastSDEndpoint()
 .. autoclass:: flync.model.flync_4_someip.SOMEIPServiceDeployment()
 .. autoclass:: flync.model.flync_4_someip.BaseUDPDeployment()
 .. autoclass:: flync.model.flync_4_someip.UDPDeployment()

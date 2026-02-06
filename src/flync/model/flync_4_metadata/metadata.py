@@ -177,7 +177,7 @@ class ECUMetadata(BaseMetadata):
         Optional hardware metadata associated with the ECU.
 
     software : \
-        :class:`~flync.model.flync_4_metadata.metadata.ComponentSoftwareMetadata`\
+        :class:`~flync.model.flync_4_metadata.metadata.SoftwareBaseMetadata`\
         | None
         Optional software metadata associated with the ECU.
     """

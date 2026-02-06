@@ -67,7 +67,7 @@ class Firewall(FLYNCBaseModel):
         Can be one of ``'reject'``, ``'accept'``, or ``'drop'``.
 
     rules : list of :class:`FirewallRule`
-        A list of `FirewallRule` objects that define matching
+        A list of ``FirewallRule`` objects that define matching
         conditions and actions.
     """
 

@@ -303,7 +303,7 @@ class SocketUDP(Socket):
     ----------
     protocol : Literal["udp"]
         Transport protocol for the socket. Defaults to ``"udp"``.
-    udp_options : list of :class:`UDPOption`:
+    udp_options : :class:`UDPOption`, optional
         The UDP options that can be configured for this socket.
     """
 

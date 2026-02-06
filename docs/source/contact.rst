@@ -4,7 +4,7 @@
 Contact
 =======
 
-FLYNC is an open-source project maintained by **Technica Engineering** and supported by engineers with deep expertise in automotive E/E systems and Software-Defined Vehicles.
+FLYNC is an open-source project supported by engineers with deep expertise in automotive E/E systems and Software-Defined Vehicles.
 
 We welcome questions, feedback, and collaboration from the community.
 

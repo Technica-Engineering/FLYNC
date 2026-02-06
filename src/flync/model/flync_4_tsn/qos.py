@@ -229,7 +229,7 @@ class FrameFilter(FLYNCBaseModel):
 
     Parameters
     ----------
-    src_mac : MacAddress or \
+    src_mac : :class:`MacAddress` or \
     :class:`~flync.core.datatypes.MACAddressEntry` \
     or list of  \
     (MacAddress | :class:`~flync.core.datatypes.MACAddressEntry`), \
@@ -238,7 +238,7 @@ class FrameFilter(FLYNCBaseModel):
         Acceptable formats are ``xx:xx:xx:xx:xx:xx`` or
         ``xx-xx-xx-xx-xx-xx`` (hexadecimal).
 
-    dst_mac : MacAddress or \
+    dst_mac : :class:`MacAddress` or \
     :class:`~flync.core.datatypes.MACAddressEntry` \
     or list of \
     (MacAddress | :class:`~flync.core.datatypes.MACAddressEntry`), \
