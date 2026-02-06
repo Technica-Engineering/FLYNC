@@ -30,6 +30,7 @@ lint:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "web"'
   script:
     - poetry install --no-root --only static-analysis
+    - poetry run flake8 src
     - poetry run flake8 src --format=html --htmldir=flake8-report
   artifacts:
     expire_in: 2 days
