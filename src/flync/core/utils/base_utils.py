@@ -51,7 +51,7 @@ def write_to_file(data, outfile: str = "exports/generated.yaml"):
     """
 
     try:
-        with open(outfile, "w") as f:
+        with open(outfile, "w", encoding="utf-8") as f:
             f.write(data)
     except Exception as e:
         rprint(f"[red]{e}[/red]")

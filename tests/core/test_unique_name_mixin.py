@@ -14,11 +14,6 @@ class TModel2(UniqueName):
 
 class TestUniqueNames:
 
-    @pytest.fixture(autouse=True, scope="function")
-    def clear_test_model_names(self):
-        yield
-        UniqueName.NAMES = set()
-
     def test_ecu_port_name_must_be_unique(self):
         with pytest.raises(ValidationError):
             t1 = TModel(name="1")

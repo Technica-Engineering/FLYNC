@@ -64,13 +64,13 @@ def __fuzz_remove_key(obj: dict, probability=0.2):
 
 
 def __fuzz_yaml_file(path: Path) -> None:
-    with path.open() as f:
+    with path.open("r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
     fuzzed = __fuzz_yaml(data)
     fuzzed = __fuzz_keys(fuzzed)
 
-    with path.open("w") as f:
+    with path.open("w", encoding="utf-8") as f:
         yaml.safe_dump(fuzzed, f, sort_keys=False)
 
 

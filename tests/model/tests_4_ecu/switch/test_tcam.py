@@ -1,12 +1,5 @@
 from pydantic import ValidationError
-from flync.model.flync_4_ecu.switch import Switch, SwitchPort
-from flync.core.base_models import (
-    UniqueName,
-    NamedListInstances,
-    ListInstances,
-    DictInstances,
-    NamedDictInstances,
-)
+from flync.model.flync_4_ecu.switch import Switch
 import pytest
 
 
