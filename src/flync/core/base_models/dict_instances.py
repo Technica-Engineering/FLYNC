@@ -27,11 +27,6 @@ class DictInstances(FLYNCBaseModel, Generic[T], BaseRegistry):
         self._added_to_instances = True
         return self
 
-    def rollback(self):
-        if self._added_to_instances:
-            self.__class__.INSTANCES.pop(self.get_dict_key())
-        return super().rollback()
-
     @classmethod
     def reset(cls):
         cls.INSTANCES.clear()
@@ -52,11 +47,6 @@ class NamedDictInstances(UniqueName, Generic[T]):
 
     def get_instance_key(self):
         return self.name
-
-    def rollback(self):
-        if self._added_to_instances:
-            self.__class__.INSTANCES.pop(self.get_instance_key())
-        return super().rollback()
 
     @classmethod
     def reset(cls):
