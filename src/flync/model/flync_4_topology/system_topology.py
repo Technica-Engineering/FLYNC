@@ -1,19 +1,16 @@
-import logging
-from pathlib import Path
 from typing import Annotated, List, Literal, Optional
 
 from pydantic import Field, PrivateAttr, model_validator
 
-import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import (
     External,
     OutputStrategy,
 )
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
-from flync.core.datatypes.exceptions import err_major
 
 
 class ExternalConnection(FLYNCBaseModel):
@@ -194,35 +191,6 @@ class SystemTopology(FLYNCBaseModel):
 
     connections: List[ExternalConnection] = Field()
 
-    @classmethod
-    def load_from_folder(cls, topology_path) -> "SystemTopology":
-        """Load System Topology from its folder."""
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-
-        logger.info("\nLoading System Topology")
-        logger.info(f"Checking directory: {topology_path.resolve()}")
-        logger.info(
-            f"System Topology: {topology_path.resolve()} "
-            f"(Exists? {topology_path.exists()})"
-        )
-
-        topology_conns = []
-        # FIXME this should be a validation rule
-        # Parse Topology (Single File Expected)
-        if topology_path.exists():
-            yaml_file = topology_path / "system_topology.flync.yaml"
-
-        data = utils.read_yaml(yaml_file)
-        topology_conns = data.get("connections", [])
-
-        system_topology = cls.model_validate(dict(connections=topology_conns))
-
-        logger.info("Finished Parsing System Topology")
-        return system_topology
-
-    def get_all_connections(self):
-        return self.connections
-
 
 class FLYNCTopology(FLYNCBaseModel):
     """
@@ -255,19 +223,3 @@ class FLYNCTopology(FLYNCBaseModel):
             | OutputStrategy.OMMIT_ROOT
         ),
     ] = Field(default=None)
-
-    @classmethod
-    def load_from_folder(cls, base_dir: Path) -> "FLYNCTopology":
-        """Load System Topology from its folder."""
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        topology_path = base_dir / "topology"
-
-        logger.info("Loading FLYNC Topology")
-        system_topology = SystemTopology.load_from_folder(topology_path)
-        multicast_paths = MulticastConfig.load_from_folder(topology_path)
-        return cls.model_validate(
-            dict(
-                system_topology=system_topology,
-                multicast_paths=multicast_paths,
-            )
-        )

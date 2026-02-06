@@ -1,8 +1,8 @@
-import logging
 from typing import Annotated, List, Optional
 
-from pydantic import Field, BeforeValidator
+from pydantic import BeforeValidator, Field
 
+import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import (
     External,
     NamingStrategy,
@@ -11,7 +11,6 @@ from flync.core.annotations.external import (
 from flync.core.base_models import FLYNCBaseModel
 from flync.model.flync_4_ecu import TCPOption
 from flync.model.flync_4_someip import SOMEIPConfig
-import flync.core.utils.common_validators as common_validators
 
 
 class FLYNCGeneralConfig(FLYNCBaseModel):
@@ -48,35 +47,3 @@ class FLYNCGeneralConfig(FLYNCBaseModel):
         default=None,
         description="contains the SOME/IP config for the entire system.",
     )
-
-    @classmethod
-    def load_from_folder(cls, flync_general_path) -> "FLYNCGeneralConfig":
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading general Config")
-
-        # Load TCP profiles
-
-        tcp_profiles = []
-        path_tcp_profiles = (
-            flync_general_path / "general" / "tcp_profiles.flync..yml"
-        )
-        if not path_tcp_profiles.exists():
-            path_tcp_profiles = (
-                flync_general_path / "general" / "tcp_profiles.flync.yaml"
-            )
-            if path_tcp_profiles.exists():
-                tcp_profiles = TCPOption.load_from_folder(path_tcp_profiles)
-
-        someip_config = None
-        path_someip = flync_general_path / "general" / "someip"
-        if path_someip.exists():
-            someip_config = SOMEIPConfig.load_from_folder(path_someip)
-
-        general_config = None
-        general_config = cls.model_validate(
-            dict(
-                tcp_profiles=tcp_profiles,
-                someip_config=someip_config,
-            )
-        )
-        return general_config

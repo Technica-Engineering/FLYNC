@@ -1,6 +1,6 @@
+import argparse
 import re
 import sys
-import argparse
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -59,7 +59,7 @@ def render_validation_errors() -> None:
     Display FLYNC project validation errors as a table.
     """
 
-    for config_name, errs in VALIDATION_ERRORS.items():
+    for _, errs in VALIDATION_ERRORS.items():
         table = Table(
             show_lines=True,
         )

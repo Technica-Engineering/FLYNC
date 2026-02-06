@@ -11,7 +11,6 @@ from pydantic import (
     model_validator,
 )
 
-import flync.core.utils.base_utils as utils
 from flync.core.base_models import DictInstances, FLYNCBaseModel
 from flync.core.datatypes.exceptions import err_minor
 from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
@@ -165,16 +164,6 @@ class Socket(FLYNCBaseModel):
         return valid_deployment
 
     @classmethod
-    def load_from_folder(cls, socket_files_path) -> List["Socket"]:
-
-        sockets = []
-        for file in socket_files_path:
-            socket = utils.read_yaml(file)
-            sockets.append(socket)
-        cls.add_sockets_to_ip(sockets)
-        return sockets
-
-    @classmethod
     def add_sockets_to_ip(cls, sockets):
         """
         Associate the given socket definitions with the match
@@ -283,28 +272,6 @@ class TCPOption(DictInstances):
 
     def get_dict_key(self):
         return self.tcp_profile_id
-
-    @classmethod
-    def load_from_folder(cls, path_tcp_options_profiles):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info(f"Found TCP Profiles: {path_tcp_options_profiles} ")
-        tcp_profiles = []
-        tcp_options = utils.read_yaml(path_tcp_options_profiles)
-        tcp_profiles.extend(tcp_options["tcp_profiles"])
-        validated_tcp_profiles = []
-        for profile in tcp_profiles:
-            try:
-                profile = cls.model_validate(profile)
-                validated_tcp_profiles.append(profile)
-            except ValueError as e:
-                logger.warning(
-                    f"{color.ORANGE.value} "
-                    f"Validation error in TCP Profile, "
-                    f"not added to the config {e}. "
-                    f"{color.RESET.value}"
-                )
-        logger.info("Successfully loaded TCP profiles")
-        return validated_tcp_profiles
 
 
 class UDPOption(FLYNCBaseModel):

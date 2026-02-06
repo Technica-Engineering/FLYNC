@@ -1,27 +1,28 @@
-import logging
 from typing import Annotated, ClassVar, Dict, List, Literal, Optional
 
 from pydantic import (
     AfterValidator,
+    BeforeValidator,
     Field,
     PrivateAttr,
     field_validator,
     model_validator,
-    BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
-import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
-from flync.core.base_models import FLYNCBaseModel
+from flync.core.base_models import (
+    FLYNCBaseModel,
+    NamedDictInstances,
+    NamedListInstances,
+)
 from flync.core.datatypes.exceptions import err_fatal, err_minor
 from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
 )
-from flync.core.base_models import NamedDictInstances, NamedListInstances
 from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 from flync.model.flync_4_security import Firewall, MACsecConfig
 from flync.model.flync_4_tsn import (
@@ -291,11 +292,3 @@ class Controller(NamedListInstances["Controller"]):
                 for address in vi.addresses:
                     all_ips.append(address.address)
         return all_ips
-
-    @classmethod
-    def load_from_folder(cls, controller_file_path):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        controller = utils.read_yaml(controller_file_path)
-        controller = cls.model_validate(controller)
-        logger.info(f"Parsed Controller: {controller.name}")
-        return controller

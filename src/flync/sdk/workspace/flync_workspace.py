@@ -357,7 +357,7 @@ class FLYNCWorkspace:
                 success_union = True
                 break
             # What exception are you trying to catch?
-            except:  # noqa: E722
+            except:  # noqa: E722, B001
                 pass
         return success_union
 

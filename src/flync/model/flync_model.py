@@ -4,13 +4,13 @@ from pydantic import Field, model_validator
 
 from flync.core.annotations import External, NamingStrategy, OutputStrategy
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_ecu import (
     ECU,
     ECUPort,
     VirtualControllerInterface,
     VLANEntry,
 )
-from flync.core.datatypes.exceptions import err_major
 from flync.model.flync_4_general_configuration import FLYNCGeneralConfig
 from flync.model.flync_4_metadata import SystemMetadata
 from flync.model.flync_4_topology import FLYNCTopology
@@ -94,19 +94,6 @@ class FLYNCModel(FLYNCBaseModel):
                         f"The IP {ip} is repeated in ECU {ecu.name}"
                     )
         return self
-
-    @classmethod
-    def build_model(
-        cls,
-        general: "FLYNCGeneralConfig",
-        ecus: List["ECU"],
-        flync_topology: "FLYNCTopology",
-        info: "SystemMetadata",
-    ):
-        flync = cls(
-            general=general, ecus=ecus, topology=flync_topology, metadata=info
-        )
-        return cls.model_validate(flync)
 
     def get_all_ecus(self):
         """Return a list of all ECU names."""

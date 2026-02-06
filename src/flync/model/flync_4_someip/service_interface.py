@@ -3,7 +3,6 @@
 import abc
 import logging
 import warnings
-from pathlib import Path
 from typing import (
     Annotated,
     Any,
@@ -28,13 +27,11 @@ from pydantic import (
     model_validator,
 )
 
-import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import External, OutputStrategy
 from flync.core.base_models import DictInstances, FLYNCBaseModel
 from flync.core.datatypes import AllTypes
 from flync.core.datatypes.exceptions import err_major, err_minor
-from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_metadata import SOMEIPServiceMetadata
 
 
@@ -186,9 +183,7 @@ def validate_unique_e2e_data_id(
 ) -> list[SOMEIPEvent | SOMEIPField]:
     """Validate that E2E Events in one Service are uniquely identified."""
     only_events = [
-        e
-        for e in events
-        if hasattr(e, "e2e") and getattr(e, "e2e") is not None
+        e for e in events if hasattr(e, "e2e") and e.e2e is not None
     ]
     ensure_unique(
         only_events,
@@ -511,7 +506,8 @@ class SOMEIPServiceInterface(DictInstances):
             if notifier not in all_notifiers_in_eg:
                 warnings.warn(
                     f"Notifier '{notifier.name}' is not assigned"
-                    " to an eventgroup"
+                    " to an eventgroup",
+                    stacklevel=2,
                 )
         return self
 
@@ -561,15 +557,6 @@ class SOMEIPServiceInterface(DictInstances):
                     + " [feat_req_someip_56]"
                 )
         return self
-
-    @classmethod
-    def load_from_folder(
-        cls, service_interface_path: Path
-    ) -> "SOMEIPServiceInterface":
-        """Load ECU data from its folder."""
-        data = utils.read_yaml(service_interface_path)
-        service_interface = cls.model_validate(data)
-        return service_interface
 
 
 class SDTimings(DictInstances):
@@ -758,14 +745,6 @@ class SDConfig(FLYNCBaseModel):
     )
     sd_timings: List[SDTimings] = Field()
 
-    @classmethod
-    def load_from_folder(cls, someip_sd_files):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading SOME/IP SD timings profile")
-        data = utils.read_yaml(someip_sd_files)
-        sd_config = cls.model_validate(data)
-        return sd_config
-
 
 class SOMEIPConfig(FLYNCBaseModel):
     """
@@ -797,41 +776,3 @@ class SOMEIPConfig(FLYNCBaseModel):
             | OutputStrategy.OMMIT_ROOT
         ),
     ] = Field(description="configuration of the service discovery")
-
-    @classmethod
-    def load_from_folder(cls, path_someip_config: Path) -> "SOMEIPConfig":
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading SOME/IP Config")
-        someip_config = None
-
-        interface_dir = Path(path_someip_config, "services")
-        service_interfaces = []
-
-        for service_interface_path in interface_dir.iterdir():
-
-            try:
-                service_interface = SOMEIPServiceInterface.load_from_folder(
-                    service_interface_path
-                )
-                service_interfaces.append(service_interface)
-                logger.info(
-                    f"Successfully loaded service \
-                        interface {service_interface.name}"
-                )
-
-            except ValueError as e:
-                logger.warning(
-                    f"{color.ORANGE.value} Validation error in service"
-                    f"interface: {service_interface_path.name}. Not"
-                    f" added to  config. {e} {color.RESET.value}"
-                )
-
-        sd_config_path = Path(path_someip_config, "sd_config.flync.yaml")
-        sd_config = SDConfig.load_from_folder(sd_config_path)
-        someip_config = cls.model_validate(
-            dict(
-                services=service_interfaces,
-                sd_config=sd_config,
-            )
-        )
-        return someip_config

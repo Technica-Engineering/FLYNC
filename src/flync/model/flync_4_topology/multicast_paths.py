@@ -7,9 +7,8 @@ from pydantic_extra_types.mac_address import MacAddress
 
 import flync.core.utils.base_utils as utils
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.utils.constants import Colors as color
-from flync.model.flync_4_ecu import ControllerInterface, SwitchPort
 from flync.core.datatypes.exceptions import err_minor
+from flync.model.flync_4_ecu import ControllerInterface, SwitchPort
 
 
 class MulticastPath(FLYNCBaseModel):
@@ -314,23 +313,3 @@ class MulticastConfig(FLYNCBaseModel):
     """
 
     paths: list[MulticastPath] = Field()
-
-    @classmethod
-    def load_from_folder(cls, path_topology):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        logger.info("Loading Multicast Paths")
-        path_yaml = path_topology / "multicast_paths.flync.yml"
-        if not path_yaml.exists():
-            return None
-        multicast_paths = utils.read_yaml(path_yaml)
-        try:
-            multicast_paths = cls.model_validate(multicast_paths)
-            logger.info("Successfully loaded Multicast Paths")
-
-        except ValueError as e:
-            logging.warning(
-                f"{color.ORANGE.value} Validation error in Multicast Config. "
-                f"Not adding to topology. {e} {color.RESET.value}"
-            )
-            return None
-        return multicast_paths

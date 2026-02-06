@@ -1,10 +1,7 @@
-import logging
-from pathlib import Path
 from typing import Annotated, List, Optional
 
 from pydantic import Field, model_validator
 
-import flync.core.utils.base_utils as utils
 from flync.core.annotations import (
     External,
     Implied,
@@ -12,13 +9,10 @@ from flync.core.annotations import (
     NamingStrategy,
     OutputStrategy,
 )
-from flync.core.datatypes.exceptions import err_fatal, err_major
 from flync.core.base_models import UniqueName
-from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_ecu.port import ECUPort
-from flync.model.flync_4_ecu.sockets import Socket
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_4_metadata import ECUMetadata
@@ -116,188 +110,9 @@ class ECU(UniqueName):
         allows the children attributes to access ._ecu
         """
         RESET_unique_name_cache()
-        [setattr(p, "_ecu", self) for p in self.ports]
-        [setattr(c, "_ecu", self) for c in self.topology.connections]
+        [setattr(p, "_ecu", self) for p in self.ports]  # noqa
+        [setattr(c, "_ecu", self) for c in self.topology.connections]  # noqa
         return self
-
-    @classmethod
-    def load_ports(cls, ecu_ports_path, ecu_path):
-        try:
-            ecu_ports = ECUPort.load_from_folder(ecu_ports_path)
-        except ValueError as e:
-            raise err_fatal(
-                f"{color.YELLOW.value} Validation error in ECU Ports of "
-                f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
-                f"{color.RESET.value}"
-            )
-        return ecu_ports
-
-    @classmethod
-    def load_switches(cls, switches_path):
-        yaml_files = utils.get_yaml_paths(switches_path)
-        switches = []
-        if yaml_files:
-            for f in yaml_files:
-                try:
-                    switches.append(Switch.load_from_folder(f))
-                except ValueError as e:
-                    raise err_major(
-                        f"{color.YELLOW.value} "
-                        f"Validation error in Switches of {Path(f).name}. "
-                        f"Cannot Parse the ECU further: {e} "
-                        f"{color.RESET.value}"
-                    )
-        return switches
-
-    @classmethod
-    def load_controllers(cls, controllers_path, ecu_path):
-        yaml_files = utils.get_yaml_paths(controllers_path)
-        controllers = []
-        if yaml_files:
-            for f in yaml_files:
-                try:
-                    controllers.append(Controller.load_from_folder(f))
-                except ValueError as e:
-                    raise err_major(
-                        f"{color.YELLOW.value} "
-                        f"Validation error in Controller {Path(f).name} "
-                        f"of {ecu_path.name}. "
-                        f"Cannot Parse the ECU further: {e} "
-                        f"{color.RESET.value}"
-                    )
-        return controllers
-
-    @classmethod
-    def load_int_topology(cls, int_topology_path, ecu_path):
-
-        try:
-            int_topology = InternalTopology.load_from_folder(int_topology_path)
-        except ValueError as e:
-            raise err_major(
-                f"{color.YELLOW.value} "
-                f"Validation error in internal topology of "
-                f"{ecu_path.name}."
-                f"Cannot Parse the ECU further: {e} "
-                f"{color.RESET.value}"
-            )
-        return int_topology
-
-    @classmethod
-    def load_sockets(cls, path_sockets, ecu_path):
-        yaml_files = utils.get_yaml_paths(path_sockets)
-
-        if yaml_files:
-            try:
-                Socket.load_from_folder(yaml_files)
-            except ValueError as e:
-                raise err_major(
-                    f"{color.YELLOW.value} "
-                    f"Validation error in the sockets of {ecu_path.name}. "
-                    f"Cannot Parse the ECU further: {e} "
-                    f"{color.RESET.value}"
-                )
-
-    @classmethod
-    def load_metadata(cls, metadata_path, ecu_path):
-        yaml_files = list(metadata_path.glob("*.yaml")) + list(
-            metadata_path.glob("*.yml")
-        )
-        try:
-            metadata = ECUMetadata.load_from_folder(yaml_files)
-        except ValueError as e:
-            raise err_major(
-                f"{color.YELLOW.value} Validation error in Metadata of "
-                f"{ecu_path.name}. Cannot Parse the ECU further: {e} "
-                f"{color.RESET.value}"
-            )
-        return metadata
-
-    @classmethod
-    def load_from_folder(cls, ecu_name: str, base_dir: Path) -> "ECU":
-        """Load ECU data from its folder."""
-        RESET_unique_name_cache()
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        ecu_path = base_dir / "ecus" / ecu_name
-        controllers_path = ecu_path / "controllers"
-        switches_path = ecu_path / "switches"
-        ecu_ports_path = ecu_path / "ports.flync.yaml"
-        int_topology_path = ecu_path / "topology.flync.yaml"
-        path_sockets = ecu_path / "sockets"
-        metadata_path = ecu_path
-
-        logger.info(f"Loading ECU: {ecu_name}")
-        logger.info(f"Checking directory: {ecu_path.resolve()}")
-        logger.info(
-            f"Controllers: {controllers_path.resolve()} "
-            f"(Exists? {controllers_path.exists()})"
-        )
-        logger.info(
-            f"Ports: {ecu_ports_path.resolve()} "
-            f"(Exists? {ecu_ports_path.exists()})"
-        )
-        logger.info(
-            f"Switches: {switches_path.resolve()} "
-            f"(Exists? {switches_path.exists()})"
-        )
-        logger.info(
-            f"Internal Topology: {int_topology_path.resolve()} "
-            f"(Exists? {int_topology_path.exists()})"
-        )
-        logger.info(
-            f"Sockets: {path_sockets.resolve()} "
-            f"(Exists? {path_sockets.exists()})"
-        )
-        logger.info(
-            f"Metadata: {metadata_path.resolve()} "
-            f"(Exists? {metadata_path.exists()})"
-        )
-        # FIXME Why is this a comment and not a validation rule??
-        # Parse ECU Ports (Single File Expected)
-        ecu_ports = []
-        if ecu_ports_path.exists():
-            ecu_ports = cls.load_ports(ecu_ports_path, ecu_path)
-
-        switches = []
-        if switches_path.exists():
-            switches.extend(cls.load_switches(switches_path))
-
-        # FIXME Why is this a comment and not a validation rule??
-        # Parse Controllers (Multiple Files Possible)
-
-        controllers = []
-        if controllers_path.exists():
-            controllers.extend(
-                cls.load_controllers(controllers_path, ecu_path)
-            )
-
-        # Parse Internal Topology (Single File Expected)
-        int_topology = None
-        if int_topology_path.exists():
-            int_topology = cls.load_int_topology(int_topology_path, ecu_path)
-
-        # Parse Sockets (Multiple Files Possible)
-        if path_sockets.exists():
-            cls.load_sockets(path_sockets, ecu_path)
-
-        # Parse metadata
-        metadata = None
-        if metadata_path.exists():
-            metadata = cls.load_metadata(metadata_path, ecu_path)
-
-        ecu = cls.model_validate(
-            dict(
-                name=ecu_name,
-                controllers=controllers,
-                ports=ecu_ports,
-                switches=(switches),  # Avoid empty lists if no switches
-                topology=int_topology,
-                ecu_metadata=metadata,
-            )
-        )
-
-        logger.info(f"Finished Parsing ECU: {ecu_name}")
-
-        return ecu
 
     def get_all_controllers(self):
         """Return a list of all controllers of the ECU."""

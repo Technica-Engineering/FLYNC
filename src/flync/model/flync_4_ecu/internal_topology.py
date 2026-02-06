@@ -1,15 +1,12 @@
-import logging
 from typing import TYPE_CHECKING, List, Literal, Optional
 
 from pydantic import Field, PrivateAttr, RootModel, model_validator
 
-import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.datatypes.exceptions import err_major
-
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.controller import ControllerInterface
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import SwitchPort
 
 if TYPE_CHECKING:
@@ -588,11 +585,3 @@ class InternalTopology(FLYNCBaseModel):
     """
 
     connections: List[InternalConnectionUnion] = Field([])
-
-    @classmethod
-    def load_from_folder(cls, int_topology_file_path):
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-        int_topology = utils.read_yaml(int_topology_file_path)
-        int_topology = cls.model_validate(int_topology)
-        logger.info(f"Parsed Internal Topology file: {int_topology_file_path}")
-        return int_topology

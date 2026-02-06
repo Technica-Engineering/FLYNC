@@ -1,5 +1,5 @@
 from __future__ import annotations
-import logging
+
 from typing import (
     Annotated,
     ClassVar,
@@ -13,16 +13,15 @@ from typing import (
 
 from pydantic import (
     AfterValidator,
+    BeforeValidator,
     Field,
     PrivateAttr,
     StrictInt,
     model_validator,
-    BeforeValidator,
 )
 from pydantic.networks import IPvAnyAddress
 from pydantic_extra_types.mac_address import MacAddress
 
-import flync.core.utils.base_utils as utils
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models import NamedDictInstances, NamedListInstances
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -579,13 +578,3 @@ class Switch(NamedListInstances):
         )
 
         return self
-
-    @classmethod
-    def load_from_folder(cls, switch_file_path) -> "Switch":
-        logger = logging.getLogger(cls.__name__).getChild("load_from_folder")
-
-        switch_content = utils.read_yaml(switch_file_path)
-        switch = cls.model_validate(switch_content)
-
-        logger.info(f"Parsed Switch: {switch.name}")
-        return switch

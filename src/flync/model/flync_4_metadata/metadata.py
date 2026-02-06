@@ -1,12 +1,12 @@
-from logging import getLogger
-from pydantic import Field, model_validator
-from typing import Optional, Dict, Literal
-from semver import Version as SemVersion
-from packaging.version import Version as Pep440Version, InvalidVersion
-from flync.core.datatypes.exceptions import err_major
+from typing import Dict, Literal, Optional
 
-import flync.core.utils.base_utils as utils
+from packaging.version import InvalidVersion
+from packaging.version import Version as Pep440Version
+from pydantic import Field, model_validator
+from semver import Version as SemVersion
+
 from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_major
 
 
 class BaseVersion(FLYNCBaseModel):
@@ -157,13 +157,6 @@ class SystemMetadata(BaseMetadata):
     variant: Optional[str] = Field(default=None)
     release: BaseVersion = Field()
 
-    @classmethod
-    def load_from_folder(cls, Base_dir):
-        path_yaml = Base_dir / "system_metadata.flync.yaml"
-        info = utils.read_yaml(path_yaml)
-        info = cls.model_validate(info)
-        return info
-
 
 class ECUMetadata(BaseMetadata):
     """
@@ -192,16 +185,6 @@ class ECUMetadata(BaseMetadata):
     type: Literal["ecu"] = Field("ecu")
     hardware: Optional[HardwareBaseMetadata] = Field(default=None)
     software: Optional[SoftwareBaseMetadata] = Field(default=None)
-
-    @classmethod
-    def load_from_folder(cls, metadata_ecu_file_path):
-        logger = getLogger(cls.__name__).getChild("load_from_folder")
-
-        if metadata_ecu_file_path:
-            metadata = utils.read_yaml(metadata_ecu_file_path[0])
-            metadata = cls.model_validate(metadata)
-            logger.info(f"Parsed metadata: {metadata}")
-        return metadata
 
 
 class EmbeddedMetadata(BaseMetadata):
