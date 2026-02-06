@@ -6,7 +6,7 @@ variables:
   NEXUS_PUBLISH_URL: ${NEXUS_PUBLISH_URL}
 
 .base:
-  image: python:3.11
+  image: python:3.12
   tags:
     - docker-linux
   before_script:
@@ -90,7 +90,7 @@ pytest:
     - if: '$CI_COMMIT_TAG'
   script:
     - poetry install --with test
-    - poetry run pytest
+    - poetry run pytest -n 0
     - poetry run coverage xml
     - poetry run coverage report
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
