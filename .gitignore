@@ -130,5 +130,6 @@ exports/
 
 public/
 
-tests/sdk_tests/generated
+tests/sdk/generated
+tests/sdk/fuzzed
 flake8-report/

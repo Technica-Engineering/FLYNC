@@ -4,12 +4,13 @@ import pydantic
 from pydantic import PrivateAttr
 
 from .base_model import FLYNCBaseModel
+from .resettable_model import BaseRegistry
 from .unique_name import UniqueName
 
 T = TypeVar("T", bound="FLYNCBaseModel")
 
 
-class ListInstances(FLYNCBaseModel, Generic[T]):
+class ListInstances(FLYNCBaseModel, Generic[T], BaseRegistry):
     INSTANCES: ClassVar[List[T]] = []
     _added_to_instances: bool = PrivateAttr(False)
 
@@ -25,6 +26,11 @@ class ListInstances(FLYNCBaseModel, Generic[T]):
         if self._added_to_instances:
             self.__class__.INSTANCES.remove(self)
         return super().rollback()
+
+    @classmethod
+    def reset(cls):
+        cls.INSTANCES.clear()
+        return super().reset()
 
 
 class NamedListInstances(UniqueName, Generic[T]):
@@ -43,3 +49,8 @@ class NamedListInstances(UniqueName, Generic[T]):
         if self._added_to_instances:
             self.__class__.INSTANCES.remove(self)
         return super().rollback()
+
+    @classmethod
+    def reset(cls):
+        cls.INSTANCES.clear()
+        return super().reset()

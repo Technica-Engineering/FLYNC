@@ -56,7 +56,9 @@ def test_someip_service_deployment_profile_serialize(
     )
 
 
-def test_someip_service_consumer_deployment_empty_eventgroups(metadata_entry):
+def test_someip_service_consumer_deployment_empty_eventgroups(
+    metadata_entry, someip_sd_server_timings_profile_entry
+):
     s = SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     sd = SOMEIPServiceConsumer(
         service=1, instance_id=1, someip_sd_timings_profile="server_default"

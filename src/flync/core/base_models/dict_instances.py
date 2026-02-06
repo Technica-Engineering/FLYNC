@@ -5,12 +5,13 @@ import pydantic
 from pydantic import PrivateAttr
 
 from .base_model import FLYNCBaseModel
+from .resettable_model import BaseRegistry
 from .unique_name import UniqueName
 
 T = TypeVar("T", bound="FLYNCBaseModel")
 
 
-class DictInstances(FLYNCBaseModel, Generic[T]):
+class DictInstances(FLYNCBaseModel, Generic[T], BaseRegistry):
     INSTANCES: ClassVar[Dict[Any, T]] = {}
     _added_to_instances: bool = PrivateAttr(False)
 
@@ -30,6 +31,11 @@ class DictInstances(FLYNCBaseModel, Generic[T]):
         if self._added_to_instances:
             self.__class__.INSTANCES.pop(self.get_dict_key())
         return super().rollback()
+
+    @classmethod
+    def reset(cls):
+        cls.INSTANCES.clear()
+        return super().reset()
 
 
 class NamedDictInstances(UniqueName, Generic[T]):
@@ -51,3 +57,8 @@ class NamedDictInstances(UniqueName, Generic[T]):
         if self._added_to_instances:
             self.__class__.INSTANCES.pop(self.get_instance_key())
         return super().rollback()
+
+    @classmethod
+    def reset(cls):
+        cls.INSTANCES.clear()
+        return super().reset()

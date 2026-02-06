@@ -38,16 +38,9 @@ from flync.model.flync_4_security.macsec import (
     IntegrityWithConfidentiality,
     IntegrityWithoutConfidentiality,
 )
-from flync.model.flync_4_metadata.metadata import BaseMetadata
-from flync.core.base_models import UniqueName
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    UniqueName.NAMES = set()
-
-
-@pytest.fixture(scope="session")
+@pytest.fixture
 def metadata_entry():
     metadata_entry = dict(
         {
@@ -61,7 +54,7 @@ def metadata_entry():
     yield metadata_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def embedded_metadata_entry():
     embedded_metadata_entry = dict(
         {
@@ -76,7 +69,7 @@ def embedded_metadata_entry():
     yield embedded_metadata_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ipv4_entry():
     ipv4_entry = IPv4AddressEntry(
         address="10.0.0.1", ipv4netmask="255.255.255.0"
@@ -84,7 +77,7 @@ def ipv4_entry():
     yield ipv4_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ipv4_addressendpoint():
     ipv4_address_endpoint = IPv4AddressEndpoint(
         address="10.0.0.1", ipv4netmask="255.255.255.0"
@@ -92,7 +85,7 @@ def ipv4_addressendpoint():
     yield ipv4_address_endpoint
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ipv6_address_endpoint():
 
     ipv6_address_endpoint = IPv6AddressEndpoint(
@@ -101,19 +94,19 @@ def ipv6_address_endpoint():
     yield ipv6_address_endpoint
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def CBSShaper_entry():
     CBSShaper_entry = CBSShaper(type="cbs", idleslope=200000)
     yield CBSShaper_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ATSShaper_entry():
     ATSShaper_entry = ATSShaper(type="ats")
     yield ATSShaper_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def SingleRateTwoColorMarker_entry():
     SingleRateTwoColorMarker_entry = SingleRateTwoColorMarker(
         type="single_rate_two_color",
@@ -126,7 +119,7 @@ def SingleRateTwoColorMarker_entry():
     yield SingleRateTwoColorMarker_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def SingleRateThreeColorMarker_entry():
     SingleRateThreeColorMarker_entry = SingleRateThreeColorMarker(
         type="single_rate_three_color",
@@ -139,7 +132,7 @@ def SingleRateThreeColorMarker_entry():
     yield SingleRateThreeColorMarker_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def DoubleRateThreeColorMarker_entry():
     DoubleRateThreeColorMarker_entry = DoubleRateThreeColorMarker(
         type="double_rate_three_color",
@@ -152,7 +145,7 @@ def DoubleRateThreeColorMarker_entry():
     yield DoubleRateThreeColorMarker_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ATSInstance_entry():
     ATSShaper_entry = ATSInstance(
         committed_information_rate=100,
@@ -162,7 +155,7 @@ def ATSInstance_entry():
     yield ATSShaper_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def integrity_without_confidentiality_entry():
     integrity_without_confidentiality_entry = IntegrityWithoutConfidentiality(
         type="integrity_without_confidentiality", offset_preference=0
@@ -170,7 +163,7 @@ def integrity_without_confidentiality_entry():
     yield integrity_without_confidentiality_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def integrity_with_confidentiality_entry():
     integrity_with_confidentiality_entry = IntegrityWithConfidentiality(
         type="integrity_with_confidentiality", offset_preference=0
@@ -178,13 +171,13 @@ def integrity_with_confidentiality_entry():
     yield integrity_with_confidentiality_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def MII_entry():
     MII_entry = MII(type="MII", speed=100, mode="mac")
     yield MII_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ipv6_entry():
     ipv6_entry = IPv6AddressEntry(
         address="2001:0db8:85a3:0000:0000:8a2e:0370:7334", ipv6prefix=128
@@ -192,7 +185,7 @@ def ipv6_entry():
     yield ipv6_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def vlan_entry():
     vlan_entry = VLANEntry(
         name="vlan_test",
@@ -204,7 +197,7 @@ def vlan_entry():
     yield vlan_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def mcastv4_group():
     multicast_group = MulticastGroup(
         address="224.0.0.1", ports=["port1, port2"]
@@ -212,13 +205,13 @@ def mcastv4_group():
     yield multicast_group
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def mcastv6_group():
     multicast_group = MulticastGroup(address="FF02::1", ports=["port1, port2"])
     yield multicast_group
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def ecu_port():
     ecu_port = ECUPort(
         name="valid_ecu_port",
@@ -228,7 +221,7 @@ def ecu_port():
     yield ecu_port
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def virtual_controller_interface(ipv4_addressendpoint, ipv6_address_endpoint):
     virtual_controller_interface = VirtualControllerInterface(
         name="valid_virtual_ctrl_iface",
@@ -239,7 +232,7 @@ def virtual_controller_interface(ipv4_addressendpoint, ipv6_address_endpoint):
     yield virtual_controller_interface
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def switch_port():
     switch_port = SwitchPort(
         name="valid_switch_port", default_vlan_id=1, silicon_port_no=1
@@ -247,7 +240,7 @@ def switch_port():
     yield switch_port
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def switch_host_controller_example(virtual_controller_interface):
     host_ctrl = {
         "name": "iface1",
@@ -258,7 +251,7 @@ def switch_host_controller_example(virtual_controller_interface):
     yield host_ctrl
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def controller(virtual_controller_interface):
     ctrl = Controller(
         name="valid_controller",
@@ -274,7 +267,7 @@ def controller(virtual_controller_interface):
     yield ctrl
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def tcp_socket_entry_ipv4():
     tcp_options = TCPOption(tcp_profile_id=1)
     tcp_socket_entry_ipv4 = SocketTCP(
@@ -287,7 +280,7 @@ def tcp_socket_entry_ipv4():
     yield tcp_socket_entry_ipv4
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def udp_socket_entry_ipv4():
     udp_socket_entry_ipv4 = SocketUDP(
         endpoint_address="10.0.1.1",
@@ -299,7 +292,7 @@ def udp_socket_entry_ipv4():
     yield udp_socket_entry_ipv4
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def tcp_socket_entry_ipv6():
     tcp_options = TCPOption(tcp_profile_id=1)
     tcp_socket_entry_ipv6 = SocketTCP(
@@ -312,7 +305,7 @@ def tcp_socket_entry_ipv6():
     yield tcp_socket_entry_ipv6
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def udp_socket_entry_ipv6():
     udp_socket_entry_ipv6 = SocketUDP(
         endpoint_address="2001:db8:85a3::8a2e:370:7334",
@@ -324,7 +317,7 @@ def udp_socket_entry_ipv6():
     yield udp_socket_entry_ipv6
 
 
-# @pytest.fixture(scope="session")
+# @pytest.fixture
 # def someip_timings_profile_entry():
 #     someip_timings_profile_entry = SOMEIPTimings(
 #         time_domain=1, sd_timings=SDTimings()
@@ -332,7 +325,7 @@ def udp_socket_entry_ipv6():
 #     yield someip_timings_profile_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def someip_sd_server_timings_profile_entry():
     someip_sd_timings_profile_entry = SDTimings(
         profile_id="server_default",
@@ -348,7 +341,7 @@ def someip_sd_server_timings_profile_entry():
     yield someip_sd_timings_profile_entry
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def someip_sd_client_timings_profile_entry():
     someip_sd_timings_profile_entry = SDTimings(
         profile_id="client_default",

@@ -2,7 +2,7 @@ import pytest
 from flync.model.flync_4_ecu.switch import TCAMRule
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def two_good_tcam_rules(switch_port):
     tcam_1 = TCAMRule(
         name="tcam_rule_1",
@@ -38,7 +38,7 @@ def two_good_tcam_rules(switch_port):
     yield [tcam_1, tcam_2]
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def tcam_rule_invalid_match_port(switch_port):
     tcam_1 = TCAMRule(
         name="tcam_rule_1",
@@ -57,7 +57,7 @@ def tcam_rule_invalid_match_port(switch_port):
     yield tcam_1
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def tcam_rule_invalid_action_port(switch_port):
     tcam_1 = TCAMRule(
         name="tcam_rule_1",
@@ -77,7 +77,7 @@ def tcam_rule_invalid_action_port(switch_port):
     yield tcam_1
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def two_tcam_rules_same_name(switch_port):
     tcam_1 = TCAMRule(
         name="tcam_rule_1",
@@ -113,7 +113,7 @@ def two_tcam_rules_same_name(switch_port):
     yield [tcam_1, tcam_2]
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def two_tcam_rules_same_id(switch_port):
     tcam_1 = TCAMRule(
         name="tcam_rule_1",
