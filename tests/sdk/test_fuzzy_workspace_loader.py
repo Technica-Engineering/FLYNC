@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 import yaml
 
+ITERATIONS = 10
 current_dir = Path(__file__).resolve().parent
 
 
@@ -142,7 +143,11 @@ def __run_script(
     return result.returncode
 
 
-@pytest.mark.parametrize("seed", range(10))  # 10 fuzz runs
+@pytest.mark.parametrize(
+    "seed",
+    range(ITERATIONS),
+    ids=[f"fizzy_iteration_{i}" for i in range(ITERATIONS)],
+)  # 10 fuzz runs
 def test_fuzzed_yaml(seed, pytestconfig, get_flync_example_path):
     random.seed(seed)
 

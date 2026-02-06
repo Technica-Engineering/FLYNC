@@ -10,12 +10,6 @@ from flync.model.flync_4_someip import (
 from flync.core.datatypes import *
 
 
-@pytest.fixture(autouse=True)
-def reset_unique_name_cache():
-    SOMEIPMethod.NAMES = set()
-    Datatype.NAMES = set()
-
-
 def test_simple_method():
     # Method is a abstractclass, so we should not be able to instantiate it
     with pytest.raises(
