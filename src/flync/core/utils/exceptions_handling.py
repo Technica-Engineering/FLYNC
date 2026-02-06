@@ -1,4 +1,4 @@
-from typing import Any, List, Optional, Tuple, Type
+from typing import Any, List, Optional, Set, Tuple, Type
 
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails, InitErrorDetails, PydanticCustomError
@@ -26,10 +26,10 @@ def errors_to_init_errors(
     """  # noqa
     return [
         InitErrorDetails(
-            type=PydanticCustomError(e.get("type"), e.get("msg", "")),
-            loc=e.get("loc"),
+            type=PydanticCustomError(e.get("type", ""), e.get("msg", "")),
+            loc=e.get("loc", tuple()),
             input=e.get("input"),
-            ctx=e.get("ctx", {}),
+            ctx=e.get("ctx", dict()),
         )
         for e in errors
     ]
@@ -76,6 +76,57 @@ def delete_at_loc(data: Any, loc: Tuple):
         cur.pop(last)
 
 
+def _get_error_signature(error_details: ErrorDetails) -> Tuple:
+    """
+    A function to return hashable representation of ErrorDetails object or
+    dict taken from ValidationError.errors() list to then use it
+    for identification.
+
+    Parameters
+    ----------
+    error_details: ErrorDetails
+        The object with pydantic's error details
+
+    Returns
+    -------
+    Tuple
+    """
+
+    loc: Tuple[int | str, ...] = error_details.get("loc", tuple())
+    msg = error_details.get("msg")
+    eror_type = error_details.get("type")
+
+    return loc, str(msg), str(eror_type)
+
+
+def get_unique_errors(
+    errors: List[ErrorDetails],
+) -> List[ErrorDetails]:
+    """
+    A function to get the list of unique errors.
+
+    Parameters
+    ----------
+    errors: List[ErrorDetails]
+        The list of pydantic's error details
+
+    Returns
+    -------
+    List[ErrorDetails]
+    """
+    errors_seen: Set[Tuple[str, Tuple]] = set()
+    unique_errors: List[ErrorDetails] = []
+
+    for error in errors:
+        error_signature = _get_error_signature(error)
+
+        if error_signature not in errors_seen:
+            errors_seen.add(error_signature)
+            unique_errors.append(error)
+
+    return unique_errors
+
+
 def validate_with_policy(
     model: Type[FLYNCBaseModel], data: Any
 ) -> Tuple[Optional[FLYNCBaseModel], List[ErrorDetails]]:
@@ -120,7 +171,9 @@ def validate_with_policy(
             # Re-raise original ValidationError
             raise ValidationError.from_exception_data(
                 title=ve.title,
-                line_errors=errors_to_init_errors(collected_errors),
+                line_errors=errors_to_init_errors(
+                    get_unique_errors(collected_errors)
+                ),
             )
 
         minor_errs = [e for e in errs if e.get("type") == "minor"]
@@ -136,7 +189,9 @@ def validate_with_policy(
             candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
-            line_errors=errors_to_init_errors(collected_errors)
+            line_errors=errors_to_init_errors(
+                get_unique_errors(collected_errors)
+            )
             + [
                 InitErrorDetails(
                     type=PydanticCustomError(
@@ -154,7 +209,9 @@ def validate_with_policy(
         new_candidate = model.model_construct(**working)
         if new_candidate == candidate:
             raise first_validation_error
-        return model.model_validate(working), collected_errors
+        return model.model_validate(working), get_unique_errors(
+            collected_errors
+        )
     except ValidationError as ve2:
         if new_candidate != candidate:
             new_candidate.rollback()
@@ -166,10 +223,12 @@ def validate_with_policy(
             # Re-raise original ValidationError
             raise ValidationError.from_exception_data(
                 title=ve2.title,
-                line_errors=errors_to_init_errors(collected_errors),
+                line_errors=errors_to_init_errors(
+                    get_unique_errors(collected_errors)
+                ),
             )
         # return caught errors for logging
-        return None, collected_errors
+        return None, get_unique_errors(collected_errors)
     except Exception as e:
         # caught a random excpetion
         # should be added to the list of caught errors and reraised as fatal.
@@ -177,7 +236,9 @@ def validate_with_policy(
             new_candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
-            line_errors=errors_to_init_errors(collected_errors)
+            line_errors=errors_to_init_errors(
+                get_unique_errors(collected_errors)
+            )
             + [
                 InitErrorDetails(
                     type=PydanticCustomError(
