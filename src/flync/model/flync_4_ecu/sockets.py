@@ -1,39 +1,26 @@
 import logging
-from typing import (
-    Any,
-    List,
-    Optional,
-    Union,
-    ClassVar,
-    Dict,
-    Literal,
-    Annotated,
-)
+from ipaddress import IPv4Address, IPv6Address
+from typing import Any, ClassVar, Dict, List, Literal, Optional, Union
 
 from pydantic import (
     Field,
+    RootModel,
     StrictBool,
     ValidationError,
-    model_validator,
     field_validator,
-    RootModel,
-    BeforeValidator,
+    model_validator,
 )
-import flync.core.utils.common_validators as common_validators
 
-
-from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.base_utils as utils
-from flync.core.utils.constants import Colors as color
-from flync.core.base_models import FLYNCBaseModel
+from flync.core.base_models import DictInstances, FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_minor
 from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
+from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_someip import (
     SOMEIPSDDeployment,
     SOMEIPServiceConsumer,
     SOMEIPServiceProvider,
 )
-from ipaddress import IPv4Address, IPv6Address
-from flync.core.base_models import DictInstances
 
 
 class IPv4AddressEndpoint(IPv4AddressEntry):
@@ -47,10 +34,9 @@ class IPv4AddressEndpoint(IPv4AddressEntry):
         TCP and UDP sockets that are part of this IPv4 address endpoint.
     """
 
-    sockets: Annotated[
-        Optional[List[Union["SocketTCP", "SocketUDP"]]],
-        BeforeValidator(common_validators.none_to_empty_list),
-    ] = Field(default=[], exclude=True)
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
+        default_factory=list, exclude=True
+    )
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
@@ -83,10 +69,9 @@ class IPv6AddressEndpoint(IPv6AddressEntry):
         TCP and UDP sockets that are part of this IPv6 address endpoint.
     """
 
-    sockets: Annotated[
-        Optional[List[Union["SocketTCP", "SocketUDP"]]],
-        BeforeValidator(common_validators.none_to_empty_list),
-    ] = Field(default=[], exclude=True)
+    sockets: Optional[List[Union["SocketTCP", "SocketUDP"]]] = Field(
+        default_factory=list, exclude=True
+    )
 
     @model_validator(mode="after")
     def check_if_sockets_have_the_same_ip(self):
@@ -153,10 +138,7 @@ class Socket(FLYNCBaseModel):
     name: str = Field()
     endpoint_address: IPv4Address | IPv6Address = Field()
     port_no: int = Field()
-    deployments: Annotated[
-        Optional[List[DeploymentUnion]],
-        BeforeValidator(common_validators.none_to_empty_list),
-    ] = Field(default=[])
+    deployments: Optional[List[DeploymentUnion]] = Field(default_factory=list)
 
     @field_validator("deployments", mode="before")
     def drop_invalid_deployment(cls, deployment):
@@ -181,6 +163,16 @@ class Socket(FLYNCBaseModel):
                 )
             idx = idx + 1
         return valid_deployment
+
+    @classmethod
+    def load_from_folder(cls, socket_files_path) -> List["Socket"]:
+
+        sockets = []
+        for file in socket_files_path:
+            socket = utils.read_yaml(file)
+            sockets.append(socket)
+        cls.add_sockets_to_ip(sockets)
+        return sockets
 
     @classmethod
     def add_sockets_to_ip(cls, sockets):
@@ -227,16 +219,6 @@ class Socket(FLYNCBaseModel):
                         f"The IP {socket['endpoint_address']} for socket "
                         f"{socket['name']} does not exist in ecu"
                     )
-
-    @classmethod
-    def load_from_folder(cls, socket_files_path) -> List["Socket"]:
-
-        sockets = []
-        for file in socket_files_path:
-            socket = utils.read_yaml(file)
-            sockets.append(socket)
-        cls.add_sockets_to_ip(sockets)
-        return sockets
 
 
 class TCPOption(DictInstances):

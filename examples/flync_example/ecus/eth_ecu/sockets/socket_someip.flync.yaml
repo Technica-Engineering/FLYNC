@@ -1,10 +1,5 @@
 vlan_name: eth_ecu_c1_i1_viface1
 
-meta:
-  version: "1.0"
-  author: "Dev"
-  compatible_flync_version: "1.0"
-
 sockets:
   - name: sd_multicast_socket
     endpoint_address: 10.0.40.7

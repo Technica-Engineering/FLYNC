@@ -19,6 +19,7 @@ from flync.model.flync_4_ecu.controller import Controller, ControllerInterface
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import Socket
+from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_4_metadata import ECUMetadata
 
@@ -101,6 +102,13 @@ class ECU(UniqueName):
             | OutputStrategy.OMMIT_ROOT
         ),
     ] = Field()
+    sockets: Annotated[
+        Optional[List[SocketContainer]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def post_validation(self):

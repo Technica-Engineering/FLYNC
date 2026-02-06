@@ -42,6 +42,13 @@ class FLYNCModel(FLYNCBaseModel):
         Optional general configuration settings applicable system-wide.
     """
 
+    general: Annotated[
+        Optional[FLYNCGeneralConfig],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default=None)
     ecus: Annotated[
         List[ECU],
         External(
@@ -65,13 +72,6 @@ class FLYNCModel(FLYNCBaseModel):
             path="system_metadata",
         ),
     ]
-    general: Annotated[
-        Optional[FLYNCGeneralConfig],
-        External(
-            output_structure=OutputStrategy.FOLDER,
-            naming_strategy=NamingStrategy.FIELD_NAME,
-        ),
-    ] = Field(default=None)
 
     _EXCLUDED_NAME_CHECK_CLASSES: Tuple[type, ...] = (
         VirtualControllerInterface,

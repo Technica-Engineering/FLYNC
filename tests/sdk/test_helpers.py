@@ -33,6 +33,14 @@ def test_load_workspace_from_flync_object(get_flync_example_path):
     assert loaded_ws.flync_model.general.someip_config
     assert loaded_ws.flync_model.general.tcp_profiles
     assert loaded_ws.flync_model.metadata
+    assert (
+        loaded_ws.flync_model.ecus[0]
+        .controllers[0]
+        .interfaces[0]
+        .virtual_interfaces[0]
+        .addresses[0]
+        .sockets
+    )
 
 
 @pytest.mark.skip("Not implemented yet")
