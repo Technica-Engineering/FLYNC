@@ -22,6 +22,11 @@ class ListInstances(FLYNCBaseModel, Generic[T], BaseRegistry):
         self._added_to_instances = True
         return self
 
+    def rollback(self):
+        if self._added_to_instances:
+            self.__class__.INSTANCES.remove(self)
+        return super().rollback()
+
     @classmethod
     def reset(cls):
         cls.INSTANCES.clear()
@@ -39,6 +44,11 @@ class NamedListInstances(UniqueName, Generic[T]):
         self.__class__.INSTANCES.append(self)
         self._added_to_instances = True
         return self
+
+    def rollback(self):
+        if self._added_to_instances:
+            self.__class__.INSTANCES.remove(self)
+        return super().rollback()
 
     @classmethod
     def reset(cls):

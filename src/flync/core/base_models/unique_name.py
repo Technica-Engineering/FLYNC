@@ -27,6 +27,16 @@ class UniqueName(FLYNCBaseModel, BaseRegistry):
     def get_key(self):
         return f"{self.__class__.__name__}.{self.name}"
 
+    def rollback(self):
+        """Function to be executed in case the model is no longer being added."""  # noqa
+        self._unique_name_validated = False
+        instance_key = self.get_key()
+        if (
+            instance_key in UniqueName.NAMES
+        ):  # sometimes the name isn't added yet.
+            UniqueName.NAMES.remove(instance_key)
+        super().rollback()
+
     @classmethod
     def reset(cls):
         cls.NAMES.clear()
