@@ -1,0 +1,151 @@
+classDiagram
+
+    class NamingStrategy {
+        <<Enumeration>>
+        AUTO: int = 0
+        FIELD_NAME: int = 0
+        FIXED_PATH: int = 1
+    }
+
+    class SocketContainer {
+        vlan_name: str
+        sockets: list[SocketTCP | SocketUDP] | None = list
+    }
+
+    class UniqueName {
+        name: str
+    }
+
+    class ControllerInterface {
+        name: str
+        mac_address: MacAddress
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        virtual_interfaces: list[VirtualControllerInterface]
+        ptp_config: PTPConfig | None = None
+        macsec_config: MACsecConfig | None = None
+        firewall: Firewall | None = None
+        htb: HTBInstance | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = list
+    }
+
+    class InternalTopology {
+        connections: list[InternalConnectionUnion] = []
+    }
+
+    class Switch {
+        name: str
+        tcam_rules: list[TCAMRule] | None = []
+        ports: list[SwitchPort]
+        vlans: list[VLANEntry]
+        host_controller: ControllerInterface | None = None
+        meta: EmbeddedMetadata
+    }
+
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        ptp_config: PTPConfig | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+        macsec_config: MACsecConfig | None = None
+    }
+
+    class ECU {
+        name: str
+        ports: list[ECUPort] = list
+        controllers: list[Controller]
+        switches: list[Switch] | None = list
+        topology: InternalTopology
+        ecu_metadata: ECUMetadata
+        sockets: list[SocketContainer] | None = list
+    }
+
+    class ImpliedStrategy {
+        <<Enumeration>>
+        AUTO: int = 0
+        FOLDER_NAME: int = 0
+    }
+
+    class ECUPort {
+        name: str
+        mdi_config: BASET1 | BASET1S | BASET = BASET1
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+    }
+
+    class OutputStrategy {
+        <<Enumeration>>
+        AUTO: int = 1
+        FOLDER: int = 1
+        SINGLE_FILE: int = 2
+        OMMIT_ROOT: int = 4
+        FIXED_ROOT: int = 8
+    }
+
+    class ECUMetadata {
+        type: Literal['ecu'] = 'ecu'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        hardware: HardwareBaseMetadata | None = None
+        software: SoftwareBaseMetadata | None = None
+    }
+
+    class Controller {
+        name: str
+        meta: EmbeddedMetadata
+        interfaces: list[ControllerInterface]
+    }
+
+    Controller ..> EmbeddedMetadata
+    Controller ..> ControllerInterface
+    ControllerInterface ..> HTBInstance
+    ControllerInterface ..> RGMII
+    ControllerInterface ..> Firewall
+    ControllerInterface ..> PTPConfig
+    ControllerInterface ..> TrafficClass
+    ControllerInterface ..> SGMII
+    ControllerInterface ..> VirtualControllerInterface
+    ControllerInterface ..> MacAddress
+    ControllerInterface ..> RMII
+    ControllerInterface ..> Stream
+    ControllerInterface ..> MACsecConfig
+    ControllerInterface ..> MII
+    ControllerInterface ..> XFI
+    InternalTopology ..> InternalConnectionUnion
+    ECUPort ..> BASET1S
+    ECUPort ..> RGMII
+    ECUPort ..> BASET
+    ECUPort ..> SGMII
+    ECUPort ..> RMII
+    ECUPort ..> BASET1
+    ECUPort ..> MII
+    ECUPort ..> XFI
+    SocketContainer ..> SocketTCP
+    SocketContainer ..> SocketUDP
+    Switch ..> EmbeddedMetadata
+    Switch ..> SwitchPort
+    Switch ..> VLANEntry
+    Switch ..> ControllerInterface
+    Switch ..> TCAMRule
+    SwitchPort ..> RGMII
+    SwitchPort ..> PTPConfig
+    SwitchPort ..> TrafficClass
+    SwitchPort ..> SGMII
+    SwitchPort ..> RMII
+    SwitchPort ..> Stream
+    SwitchPort ..> MACsecConfig
+    SwitchPort ..> MII
+    SwitchPort ..> XFI
+    ECUMetadata ..> BaseVersion
+    ECUMetadata ..> HardwareBaseMetadata
+    ECUMetadata ..> SoftwareBaseMetadata
+    ECU ..> InternalTopology
+    ECU ..> Switch
+    ECU ..> SocketContainer
+    ECU ..> ECUPort
+    ECU ..> ECUMetadata
+    ECU ..> Controller
+

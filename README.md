@@ -14,7 +14,6 @@ By organizing system definitions in a central, version-controlled repository, th
 ### 🧩 Layered Configuration Validation
 Purpose-built for automotive networks, the language models configurations across multiple abstraction layers, enabling early detection of inconsistencies and integration issues.
 
----
 
 ### ⚙️ Configuration-as-Code Paradigm
 Bring modern software engineering practices to configuration management:
@@ -23,12 +22,10 @@ Bring modern software engineering practices to configuration management:
 - **CI/CD pipeline integration** for automated validation  
 - **Traceability and reproducibility** across releases  
 
----
 
 ### 🚀 Fast and Reliable Engine
 Highly optimized validation and parsing logic allow the library to handle **large-scale configurations** with **low latency** and predictable performance.
 
----
 
 ### 👩‍💻 Developer-Friendly Design
 Designed for usability and rapid adoption:
@@ -37,7 +34,6 @@ Designed for usability and rapid adoption:
 - Clear and structured documentation  
 - Suitable for both **domain experts** and **software engineers**
 
----
 
 ### 🌍 Open Source & Collaborative
 Released under an open license to encourage:
@@ -48,7 +44,6 @@ Released under an open license to encourage:
 
 Contributions and feedback are welcome.
 
----
 
 ### 🪶 Lightweight & Dependency-Free Core
 A minimal dependency footprint makes the library easy to:

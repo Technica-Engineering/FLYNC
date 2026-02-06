@@ -1,0 +1,42 @@
+classDiagram
+
+    class Firewall {
+        default_action: Literal['reject', 'accept', 'drop'] | None = 'reject'
+        input_rules: list[FirewallRule] | None = []
+        output_rules: list[FirewallRule] | None = []
+        forward_rules: list[FirewallRule] | None = []
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class FirewallRule {
+        name: str
+        action: Literal['reject', 'accept', 'drop']
+        pattern: FrameFilter
+    }
+
+    class FrameFilter {
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | ValueRange | list[int | ValueRange] | None = None
+        pcp: int | list[int] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        protocol: Literal['tcp'] | Literal['udp'] | None = None
+        src_port: int | ValueRange | list[int | ValueRange] | None = None
+        dst_port: int | ValueRange | list[int | ValueRange] | None = None
+    }
+
+    FrameFilter ..> ValueRange
+    FrameFilter ..> IPv6AddressEntry
+    FrameFilter ..> MACAddressEntry
+    FrameFilter ..> IPv4AddressEntry
+    FrameFilter ..> IPv6Address
+    FrameFilter ..> IPv4Address
+    FirewallRule ..> FrameFilter
+    Firewall ..> FirewallRule
+

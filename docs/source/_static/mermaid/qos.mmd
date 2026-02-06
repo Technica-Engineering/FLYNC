@@ -1,0 +1,156 @@
+classDiagram
+
+    class IPv4AddressEntry {
+        address: IPv4Address
+        ipv4netmask: IPv4Address
+    }
+
+    class TrafficClass {
+        name: str
+        priority: int
+        frame_priority_values: list[int] | None = []
+        internal_priority_values: list[int] | None = []
+        selection_mechanisms: CBSShaper | ATSShaper | None = None
+    }
+
+    class ATSShaper {
+        type: Literal['ats'] = 'ats'
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class SingleRateThreeColorMarker {
+        type: Literal['single_rate_three_color'] = 'single_rate_three_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[True] = True
+    }
+
+    class FrameFilter {
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | ValueRange | list[int | ValueRange] | None = None
+        pcp: int | list[int] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        protocol: Literal['tcp'] | Literal['udp'] | None = None
+        src_port: int | ValueRange | list[int | ValueRange] | None = None
+        dst_port: int | ValueRange | list[int | ValueRange] | None = None
+    }
+
+    class Stream {
+        name: str
+        stream_identification: list[FrameFilter] = []
+        drop_at_ingress: bool | None = False
+        max_sdu_size: int | None = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None = None
+        ipv: int | None = None
+        ats: ATSInstance | None = None
+    }
+
+    class IPv6AddressEntry {
+        address: IPv6Address
+        ipv6prefix: int
+    }
+
+    class ValueRange {
+        from_value: int
+        to_value: int
+    }
+
+    class MACAddressEntry {
+        address: MacAddress
+        macmask: str
+    }
+
+    class HTBInstance {
+        root_id: str
+        default_class: int | None = None
+        child_classes: list[ChildClass]
+    }
+
+    class ATSInstance {
+        committed_information_rate: int
+        committed_burst_size: int
+        max_residence_time: int
+    }
+
+    class CBSShaper {
+        type: Literal['cbs'] = 'cbs'
+        idleslope: int
+    }
+
+    class SingleRateTwoColorMarker {
+        type: Literal['single_rate_two_color'] = 'single_rate_two_color'
+        cir: int
+        cbs: int
+        eir: Literal[0] = 0
+        ebs: int
+        coupling: Literal[False] = False
+    }
+
+    class DoubleRateThreeColorMarker {
+        type: Literal['double_rate_three_color'] = 'double_rate_three_color'
+        cir: int
+        cbs: int
+        eir: int
+        ebs: int
+        coupling: bool = True
+    }
+
+    class HTBFilter {
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | ValueRange | list[int | ValueRange] | None = None
+        pcp: int | list[int] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        protocol: Literal['tcp'] | Literal['udp'] | None = None
+        src_port: int | ValueRange | list[int | ValueRange] | None = None
+        dst_port: int | ValueRange | list[int | ValueRange] | None = None
+        prio: int
+    }
+
+    class ChildClass {
+        classid: int
+        rate: int
+        ceil: int
+        filter: list[HTBFilter] | None = []
+        child_classes: list[ChildClass] | None = []
+    }
+
+    IPv4AddressEntry ..> IPv4Address
+    IPv6AddressEntry ..> IPv6Address
+    MACAddressEntry ..> MacAddress
+    FrameFilter ..> ValueRange
+    FrameFilter ..> IPv6AddressEntry
+    FrameFilter ..> MACAddressEntry
+    FrameFilter ..> IPv4AddressEntry
+    FrameFilter ..> IPv6Address
+    FrameFilter ..> IPv4Address
+    Stream ..> SingleRateThreeColorMarker
+    Stream ..> SingleRateTwoColorMarker
+    Stream ..> DoubleRateThreeColorMarker
+    Stream ..> FrameFilter
+    Stream ..> ATSInstance
+    TrafficClass ..> ATSShaper
+    TrafficClass ..> CBSShaper
+    HTBFilter ..> ValueRange
+    HTBFilter ..> IPv6AddressEntry
+    HTBFilter ..> MACAddressEntry
+    HTBFilter ..> IPv4AddressEntry
+    HTBFilter ..> IPv6Address
+    HTBFilter ..> IPv4Address
+    ChildClass ..> HTBFilter
+    ChildClass ..> ChildClass
+    HTBInstance ..> ChildClass
+

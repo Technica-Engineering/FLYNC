@@ -45,6 +45,12 @@ class ECU(UniqueName):
         Switches integrated within the ECU. If not provided, the ECU
         contains no internal switches.
 
+    sockets : list of \
+    :class:`~flync.model.flync_4_ecu.socket_container.SocketContainer`, \
+    optional
+        Socket containers within the ECU. If not provided, the ECU
+        has no socket deployments configured.
+
     topology : \
     :class:`~flync.model.flync_4_ecu.internal_topology.InternalTopology`
         Internal topology defining the connectivity between

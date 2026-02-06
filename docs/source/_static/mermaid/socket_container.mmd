@@ -1,0 +1,46 @@
+classDiagram
+
+    class FLYNCBaseModel {
+    }
+
+    class SocketContainer {
+        vlan_name: str
+        sockets: list[SocketTCP | SocketUDP] | None = list
+    }
+
+    class SocketTCP {
+        name: str
+        endpoint_address: IPv4Address | IPv6Address
+        port_no: int
+        deployments: list[DeploymentUnion] | None = list
+        protocol: Literal['tcp'] = 'tcp'
+        tcp_profile: int
+    }
+
+    class SocketUDP {
+        name: str
+        endpoint_address: IPv4Address | IPv6Address
+        port_no: int
+        deployments: list[DeploymentUnion] | None = list
+        protocol: Literal['udp'] = 'udp'
+        udp_options: UDPOption | None = udp_cork=False
+    }
+
+    class Controller {
+        name: str
+        meta: EmbeddedMetadata
+        interfaces: list[ControllerInterface]
+    }
+
+    Controller ..> EmbeddedMetadata
+    Controller ..> ControllerInterface
+    SocketTCP ..> IPv4Address
+    SocketTCP ..> DeploymentUnion
+    SocketTCP ..> IPv6Address
+    SocketUDP ..> IPv4Address
+    SocketUDP ..> DeploymentUnion
+    SocketUDP ..> IPv6Address
+    SocketUDP ..> UDPOption
+    SocketContainer ..> SocketTCP
+    SocketContainer ..> SocketUDP
+

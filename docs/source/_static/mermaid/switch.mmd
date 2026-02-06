@@ -1,0 +1,270 @@
+classDiagram
+
+    class Drop {
+        type: Literal['drop'] = 'drop'
+        ports: list[str]
+    }
+
+    class BASET1S {
+        mode: Literal['base_t1s'] = 'base_t1s'
+        speed: Literal[10] = 10
+        duplex: Literal['half'] = 'half'
+        role: Literal['master', 'slave']
+        autonegotiation: bool = False
+    }
+
+    class RGMII {
+        type: Literal['rgmii'] = 'rgmii'
+        speed: Literal[10, 100, 1000] | None = 1000
+        mode: Literal['mac', 'phy']
+    }
+
+    class TrafficClass {
+        name: str
+        priority: int
+        frame_priority_values: list[int] | None = []
+        internal_priority_values: list[int] | None = []
+        selection_mechanisms: CBSShaper | ATSShaper | None = None
+    }
+
+    class ControllerInterface {
+        name: str
+        mac_address: MacAddress
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        virtual_interfaces: list[VirtualControllerInterface]
+        ptp_config: PTPConfig | None = None
+        macsec_config: MACsecConfig | None = None
+        firewall: Firewall | None = None
+        htb: HTBInstance | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = list
+    }
+
+    class NamedDictInstances {
+        name: str
+    }
+
+    class RemoveVLAN {
+        type: Literal['remove_vlan'] = 'remove_vlan'
+        ports: list[str]
+    }
+
+    class SGMII {
+        type: Literal['sgmii'] = 'sgmii'
+        speed: Literal[10, 100, 1000, 2500] | None = 1000
+        mode: Literal['mac', 'phy']
+    }
+
+    class EmbeddedMetadata {
+        type: Literal['embedded'] = 'embedded'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        hardware: HardwareBaseMetadata | None = None
+        app: SoftwareBaseMetadata | None = None
+        bootloader: SoftwareBaseMetadata | None = None
+        target_system: str
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class Mirror {
+        type: Literal['mirror'] = 'mirror'
+        ports: list[str]
+    }
+
+    class FrameFilter {
+        src_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        dst_mac: str | MACAddressEntry | list[str | MACAddressEntry] | None = None
+        vlan_tagged: bool | None = None
+        vlanid: int | ValueRange | list[int | ValueRange] | None = None
+        pcp: int | list[int] | None = None
+        src_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        dst_ipv4: IPv4AddressEntry | IPv4Address | list[IPv4AddressEntry | IPv4Address] | None = None
+        src_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        dst_ipv6: IPv6AddressEntry | IPv6Address | list[IPv6AddressEntry | IPv6Address] | None = None
+        protocol: Literal['tcp'] | Literal['udp'] | None = None
+        src_port: int | ValueRange | list[int | ValueRange] | None = None
+        dst_port: int | ValueRange | list[int | ValueRange] | None = None
+    }
+
+    class RMII {
+        type: Literal['rmii'] = 'rmii'
+        speed: Literal[10, 100] | None = 100
+        mode: Literal['mac', 'phy']
+    }
+
+    class Stream {
+        name: str
+        stream_identification: list[FrameFilter] = []
+        drop_at_ingress: bool | None = False
+        max_sdu_size: int | None = 1522
+        policer: SingleRateTwoColorMarker | SingleRateThreeColorMarker | DoubleRateThreeColorMarker | None = None
+        ipv: int | None = None
+        ats: ATSInstance | None = None
+    }
+
+    class MulticastGroup {
+        address: IPvAnyAddress | MacAddress
+        ports: list[str]
+    }
+
+    class XFI {
+        type: Literal['xfi'] = 'xfi'
+        speed: Literal[10000] = 10000
+        mode: Literal['mac', 'phy']
+    }
+
+    class TCAMRule {
+        name: str
+        id: int
+        match_filter: FrameFilter
+        match_ports: list[str]
+        action: list[Drop | Mirror | VLANOverwrite | ForceEgress | RemoveVLAN]
+    }
+
+    class BASET {
+        mode: Literal['base_t'] = 'base_t'
+        speed: Literal[100, 1000]
+        duplex: Literal['full'] = 'full'
+        autonegotiation: bool = False
+    }
+
+    class PTPConfig {
+        cmlds_linkport_enabled: bool = False
+        ptp_ports: list[PTPPort] = []
+    }
+
+    class VLANOverwrite {
+        type: Literal['vlan_overwrite'] = 'vlan_overwrite'
+        overwrite_vlan_id: int | None = None
+        overwrite_vlan_pcp: int | None = None
+        ports: list[str]
+    }
+
+    class ForceEgress {
+        type: Literal['force_egress'] = 'force_egress'
+        ports: list[str]
+    }
+
+    class Switch {
+        name: str
+        tcam_rules: list[TCAMRule] | None = []
+        ports: list[SwitchPort]
+        vlans: list[VLANEntry]
+        host_controller: ControllerInterface | None = None
+        meta: EmbeddedMetadata
+    }
+
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        ptp_config: PTPConfig | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+        macsec_config: MACsecConfig | None = None
+    }
+
+    class NamedListInstances {
+        name: str
+    }
+
+    class BASET1 {
+        mode: Literal['base_t1'] = 'base_t1'
+        speed: Literal[100, 1000] = 100
+        duplex: Literal['full'] = 'full'
+        role: Literal['master', 'slave'] = 'slave'
+        autonegotiation: bool = False
+    }
+
+    class VLANEntry {
+        name: str
+        id: int
+        default_priority: int
+        ports: list[str]
+        multicast: list[MulticastGroup] | None = []
+    }
+
+    class MACsecConfig {
+        vlan_bypass: list[int]
+        mka_enabled: bool | None = True
+        hello_time: int
+        bounded_hello_time: int
+        life_time: int
+        sak_retire_time: int
+        hello_time_rampup: list[int] = []
+        sak_rekey_time: int | None = 3
+        macsec_mode: Literal['disabled', 'integrity', 'integrity_confidentiality']
+        kay_on: bool
+        key_role: Literal['key_server_always', 'key_server_never']
+        delay_protect: bool
+        participant_activation: Literal['disabled', 'onoperup', 'always']
+        sci_included: bool | None = False
+        cipher_preference: list[IntegrityWithoutConfidentiality | IntegrityWithConfidentiality] = <lambda>
+    }
+
+    class MII {
+        type: Literal['MII'] = 'MII'
+        speed: Literal[10, 100] | None = 100
+        mode: Literal['mac', 'phy']
+    }
+
+    ControllerInterface ..> HTBInstance
+    ControllerInterface ..> RGMII
+    ControllerInterface ..> Firewall
+    ControllerInterface ..> PTPConfig
+    ControllerInterface ..> TrafficClass
+    ControllerInterface ..> SGMII
+    ControllerInterface ..> VirtualControllerInterface
+    ControllerInterface ..> MacAddress
+    ControllerInterface ..> RMII
+    ControllerInterface ..> Stream
+    ControllerInterface ..> MACsecConfig
+    ControllerInterface ..> MII
+    ControllerInterface ..> XFI
+    EmbeddedMetadata ..> BaseVersion
+    EmbeddedMetadata ..> HardwareBaseMetadata
+    EmbeddedMetadata ..> SoftwareBaseMetadata
+    MACsecConfig ..> IntegrityWithConfidentiality
+    MACsecConfig ..> IntegrityWithoutConfidentiality
+    FrameFilter ..> ValueRange
+    FrameFilter ..> IPv6AddressEntry
+    FrameFilter ..> MACAddressEntry
+    FrameFilter ..> IPv4AddressEntry
+    FrameFilter ..> IPv6Address
+    FrameFilter ..> IPv4Address
+    PTPConfig ..> PTPPort
+    Stream ..> SingleRateThreeColorMarker
+    Stream ..> SingleRateTwoColorMarker
+    Stream ..> DoubleRateThreeColorMarker
+    Stream ..> FrameFilter
+    Stream ..> ATSInstance
+    TrafficClass ..> ATSShaper
+    TrafficClass ..> CBSShaper
+    SwitchPort ..> RGMII
+    SwitchPort ..> PTPConfig
+    SwitchPort ..> TrafficClass
+    SwitchPort ..> SGMII
+    SwitchPort ..> RMII
+    SwitchPort ..> Stream
+    SwitchPort ..> MACsecConfig
+    SwitchPort ..> MII
+    SwitchPort ..> XFI
+    MulticastGroup ..> MacAddress
+    MulticastGroup ..> IPvAnyAddress
+    VLANEntry ..> MulticastGroup
+    TCAMRule ..> Drop
+    TCAMRule ..> Mirror
+    TCAMRule ..> FrameFilter
+    TCAMRule ..> VLANOverwrite
+    TCAMRule ..> RemoveVLAN
+    TCAMRule ..> ForceEgress
+    Switch ..> EmbeddedMetadata
+    Switch ..> SwitchPort
+    Switch ..> VLANEntry
+    Switch ..> ControllerInterface
+    Switch ..> TCAMRule
+

@@ -250,6 +250,7 @@ Socket Config
    .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/sockets/socket_someip.flync.yaml
 
 
+.. autoclass:: flync.model.flync_4_ecu.socket_container.SocketContainer()
 .. autoclass:: flync.model.flync_4_ecu.sockets.Socket()
 .. autoclass:: flync.model.flync_4_ecu.sockets.SocketUDP()
 .. autoclass:: flync.model.flync_4_ecu.sockets.SocketTCP()

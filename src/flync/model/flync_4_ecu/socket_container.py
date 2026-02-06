@@ -20,8 +20,8 @@ class SocketContainer(FLYNCBaseModel):
         Name of the virtual interface.
 
     sockets : list of \
-    :class:`~flync.model.flync_4_ecu.sockets.TCPSocket` or \
-    :class:`~flync.model.flync_4_ecu.sockets.UDPSocket`
+    :class:`~flync.model.flync_4_ecu.sockets.SocketTCP` or \
+    :class:`~flync.model.flync_4_ecu.sockets.SocketUDP`
         Assigned TCP and UDP socket endpoints.
     """
 

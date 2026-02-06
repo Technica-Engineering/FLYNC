@@ -1,0 +1,137 @@
+classDiagram
+
+    class SwitchPortToSwitchPort {
+        type: Literal['switch_to_switch_same_ecu'] = 'switch_to_switch_same_ecu'
+        id: str
+        switch_port_name: str
+        switch2_port_name: str
+    }
+
+    class ECUPortToSwitchPort {
+        type: Literal['ecu_port_to_switch_port'] = 'ecu_port_to_switch_port'
+        id: str
+        ecu_port_name: str
+        switch_port_name: str
+    }
+
+    class InternalConnectionUnion {
+        root: ECUPortToSwitchPort | ECUPortToControllerInterface | SwitchPortToControllerInterface | SwitchPortToSwitchPort | ControllerInterfaceToControllerInterface
+    }
+
+    class InternalConnection {
+        type: str
+        id: str
+    }
+
+    class ECUPortToXConnection {
+        type: str
+        id: str
+        ecu_port_name: str
+    }
+
+    class ControllerInterface {
+        name: str
+        mac_address: MacAddress
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        virtual_interfaces: list[VirtualControllerInterface]
+        ptp_config: PTPConfig | None = None
+        macsec_config: MACsecConfig | None = None
+        firewall: Firewall | None = None
+        htb: HTBInstance | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = list
+    }
+
+    class SwitchPortToControllerInterface {
+        type: Literal['switch_port_to_controller_interface'] = 'switch_port_to_controller_interface'
+        id: str
+        switch_port_name: str
+        iface_name: str
+    }
+
+    class ControllerInterfaceToControllerInterface {
+        type: Literal['controller_interface_to_controller_interface'] = 'controller_interface_to_controller_interface'
+        id: str
+        iface_name: str
+        iface2_name: str
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class SwitchPortToXConnection {
+        type: str
+        id: str
+        switch_port_name: str
+    }
+
+    class SwitchPort {
+        name: str
+        silicon_port_no: int
+        default_vlan_id: int
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+        ptp_config: PTPConfig | None = None
+        ingress_streams: list[Stream] | None = []
+        traffic_classes: list[TrafficClass] | None = []
+        macsec_config: MACsecConfig | None = None
+    }
+
+    class InternalTopology {
+        connections: list[InternalConnectionUnion] = []
+    }
+
+    class ECUPort {
+        name: str
+        mdi_config: BASET1 | BASET1S | BASET = BASET1
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+    }
+
+    class ECUPortToControllerInterface {
+        type: Literal['ecu_port_to_controller_interface'] = 'ecu_port_to_controller_interface'
+        id: str
+        ecu_port_name: str
+        iface_name: str
+    }
+
+    class RootModel {
+        root: RootModelRootType
+    }
+
+    RootModel ..> RootModelRootType
+    ControllerInterface ..> HTBInstance
+    ControllerInterface ..> RGMII
+    ControllerInterface ..> Firewall
+    ControllerInterface ..> PTPConfig
+    ControllerInterface ..> TrafficClass
+    ControllerInterface ..> SGMII
+    ControllerInterface ..> VirtualControllerInterface
+    ControllerInterface ..> MacAddress
+    ControllerInterface ..> RMII
+    ControllerInterface ..> Stream
+    ControllerInterface ..> MACsecConfig
+    ControllerInterface ..> MII
+    ControllerInterface ..> XFI
+    ECUPort ..> BASET1S
+    ECUPort ..> RGMII
+    ECUPort ..> BASET
+    ECUPort ..> SGMII
+    ECUPort ..> RMII
+    ECUPort ..> BASET1
+    ECUPort ..> MII
+    ECUPort ..> XFI
+    SwitchPort ..> RGMII
+    SwitchPort ..> PTPConfig
+    SwitchPort ..> TrafficClass
+    SwitchPort ..> SGMII
+    SwitchPort ..> RMII
+    SwitchPort ..> Stream
+    SwitchPort ..> MACsecConfig
+    SwitchPort ..> MII
+    SwitchPort ..> XFI
+    InternalConnectionUnion ..> SwitchPortToSwitchPort
+    InternalConnectionUnion ..> ECUPortToSwitchPort
+    InternalConnectionUnion ..> ECUPortToControllerInterface
+    InternalConnectionUnion ..> ControllerInterfaceToControllerInterface
+    InternalConnectionUnion ..> SwitchPortToControllerInterface
+    InternalTopology ..> InternalConnectionUnion
+

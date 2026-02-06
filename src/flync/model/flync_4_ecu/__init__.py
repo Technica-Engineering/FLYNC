@@ -12,6 +12,7 @@ from .sockets import (
     SocketTCP,
     SocketUDP,
 )
+from .socket_container import SocketContainer
 from .ecu import ECU
 from .internal_topology import (
     InternalTopology,
@@ -38,6 +39,7 @@ __all__ = [
     "UDPOption",
     "SocketTCP",
     "SocketUDP",
+    "SocketContainer",
     "ECU",
     "InternalTopology",
     "MII",

@@ -1,0 +1,85 @@
+classDiagram
+
+    class BaseVersion {
+        version_schema: Literal['semver', 'pep440'] | None = 'semver'
+        version: str
+    }
+
+    class HardwareBaseMetadata {
+        version_schema: Literal['semver', 'pep440'] | None = 'semver'
+        version: str
+        supplier: str | None = None
+        product_id: str | None = None
+    }
+
+    class SocketsPerVLANMetadata {
+        type: Literal['sockets_per_vlan'] = 'sockets_per_vlan'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+    }
+
+    class SOMEIPServiceMetadata {
+        type: Literal['someip_service'] = 'someip_service'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+    }
+
+    class SoftwareBaseMetadata {
+        version_schema: Literal['semver', 'pep440'] | None = 'semver'
+        version: str
+    }
+
+    class SystemMetadata {
+        type: Literal['system'] = 'system'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        oem: str | None = None
+        platform: str | None = None
+        variant: str | None = None
+        release: BaseVersion
+    }
+
+    class EmbeddedMetadata {
+        type: Literal['embedded'] = 'embedded'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        hardware: HardwareBaseMetadata | None = None
+        app: SoftwareBaseMetadata | None = None
+        bootloader: SoftwareBaseMetadata | None = None
+        target_system: str
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class BaseMetadata {
+        type: str
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+    }
+
+    class ECUMetadata {
+        type: Literal['ecu'] = 'ecu'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        hardware: HardwareBaseMetadata | None = None
+        software: SoftwareBaseMetadata | None = None
+    }
+
+    BaseMetadata ..> BaseVersion
+    SystemMetadata ..> BaseVersion
+    ECUMetadata ..> BaseVersion
+    ECUMetadata ..> HardwareBaseMetadata
+    ECUMetadata ..> SoftwareBaseMetadata
+    EmbeddedMetadata ..> BaseVersion
+    EmbeddedMetadata ..> HardwareBaseMetadata
+    EmbeddedMetadata ..> SoftwareBaseMetadata
+    SocketsPerVLANMetadata ..> BaseVersion
+    SOMEIPServiceMetadata ..> BaseVersion
+

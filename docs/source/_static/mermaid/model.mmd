@@ -1,0 +1,109 @@
+classDiagram
+
+    class NamingStrategy {
+        <<Enumeration>>
+        AUTO: int = 0
+        FIELD_NAME: int = 0
+        FIXED_PATH: int = 1
+    }
+
+    class FLYNCTopology {
+        system_topology: SystemTopology
+        multicast_paths: MulticastConfig | None = None
+    }
+
+    class FLYNCModel {
+        general: FLYNCGeneralConfig | None = None
+        ecus: list[ECU]
+        topology: FLYNCTopology
+        metadata: SystemMetadata
+    }
+
+    class SystemMetadata {
+        type: Literal['system'] = 'system'
+        author: str
+        compatible_flync_version: BaseVersion
+        extensions: dict[str, str] | None = None
+        oem: str | None = None
+        platform: str | None = None
+        variant: str | None = None
+        release: BaseVersion
+    }
+
+    class VirtualControllerInterface {
+        name: str
+        vlanid: int
+        addresses: list[IPv6AddressEndpoint | IPv4AddressEndpoint]
+        multicast: list[IPvAnyAddress | MacAddress] | None = []
+    }
+
+    class FLYNCBaseModel {
+    }
+
+    class ECU {
+        name: str
+        ports: list[ECUPort] = list
+        controllers: list[Controller]
+        switches: list[Switch] | None = list
+        topology: InternalTopology
+        ecu_metadata: ECUMetadata
+        sockets: list[SocketContainer] | None = list
+    }
+
+    class FLYNCGeneralConfig {
+        tcp_profiles: list[TCPOption] = []
+        someip_config: SOMEIPConfig | None = None
+    }
+
+    class VLANEntry {
+        name: str
+        id: int
+        default_priority: int
+        ports: list[str]
+        multicast: list[MulticastGroup] | None = []
+    }
+
+    class ECUPort {
+        name: str
+        mdi_config: BASET1 | BASET1S | BASET = BASET1
+        mii_config: MII | RMII | SGMII | RGMII | XFI | None = None
+    }
+
+    class OutputStrategy {
+        <<Enumeration>>
+        AUTO: int = 1
+        FOLDER: int = 1
+        SINGLE_FILE: int = 2
+        OMMIT_ROOT: int = 4
+        FIXED_ROOT: int = 8
+    }
+
+    ECU ..> InternalTopology
+    ECU ..> Switch
+    ECU ..> SocketContainer
+    ECU ..> ECUPort
+    ECU ..> ECUMetadata
+    ECU ..> Controller
+    ECUPort ..> BASET1S
+    ECUPort ..> RGMII
+    ECUPort ..> BASET
+    ECUPort ..> SGMII
+    ECUPort ..> RMII
+    ECUPort ..> BASET1
+    ECUPort ..> MII
+    ECUPort ..> XFI
+    VirtualControllerInterface ..> IPv4AddressEndpoint
+    VirtualControllerInterface ..> MacAddress
+    VirtualControllerInterface ..> IPv6AddressEndpoint
+    VirtualControllerInterface ..> IPvAnyAddress
+    VLANEntry ..> MulticastGroup
+    FLYNCGeneralConfig ..> TCPOption
+    FLYNCGeneralConfig ..> SOMEIPConfig
+    SystemMetadata ..> BaseVersion
+    FLYNCTopology ..> MulticastConfig
+    FLYNCTopology ..> SystemTopology
+    FLYNCModel ..> SystemMetadata
+    FLYNCModel ..> FLYNCTopology
+    FLYNCModel ..> FLYNCGeneralConfig
+    FLYNCModel ..> ECU
+

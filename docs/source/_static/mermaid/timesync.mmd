@@ -1,0 +1,39 @@
+classDiagram
+
+    class FLYNCBaseModel {
+    }
+
+    class PTPPdelayConfig {
+        log_tx_period: int
+    }
+
+    class PTPTimeTransmitterConfig {
+        type: Literal['time_transmitter'] = 'time_transmitter'
+        log_tx_period: int
+        two_step: bool | None = True
+        tlv: list[str] | None = []
+    }
+
+    class PTPPort {
+        domain_id: int
+        src_port_identity: int
+        sync_config: PTPTimeTransmitterConfig | PTPTimeReceiverConfig
+        pdelay_config: PTPPdelayConfig | None = None
+    }
+
+    class PTPTimeReceiverConfig {
+        type: Literal['time_receiver'] = 'time_receiver'
+        sync_timeout: int
+        sync_followup_timeout: int
+    }
+
+    class PTPConfig {
+        cmlds_linkport_enabled: bool = False
+        ptp_ports: list[PTPPort] = []
+    }
+
+    PTPPort ..> PTPTimeTransmitterConfig
+    PTPPort ..> PTPTimeReceiverConfig
+    PTPPort ..> PTPPdelayConfig
+    PTPConfig ..> PTPPort
+
