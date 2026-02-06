@@ -223,6 +223,8 @@ def validate_optional_mii_config_compatibility(comp1, comp2, id):
         err_major: Both components have an MII config but the *type*
         values are different.
     """
+    if not comp1 or not comp2 or not comp1.mii_config or not comp2.mii_config:
+        return
     mii_comp1 = comp1.mii_config
     mii_comp2 = comp2.mii_config
     # Look for wrong config variants: neither external nor internal PHYs
@@ -281,7 +283,7 @@ def validate_compulsory_mii_config_compatibility(comp1, comp2, id):
         :func:`validate_optional_mii_config_compatibility`
         when the optional checks fail.
     """
-    if comp1.mii_config is None or comp2.mii_config is None:
+    if not comp1.mii_config or not comp2.mii_config:
         raise err_major(
             f"Invalid MII config in connection {id}: "
             f"{comp1.name} ↔ {comp2.name} "
@@ -304,7 +306,8 @@ def validate_htb(comp, speed):
         err_major: The sum of the ``rate`` values of all child classes exceeds
         the provided ``speed``.
     """
-
+    if not comp or not speed or not comp.htb:
+        return
     sum_child_rates = 0
     for child in comp.htb.child_classes:
         sum_child_rates = sum_child_rates + child.rate
@@ -335,13 +338,20 @@ def validate_macsec(comp1, comp2, id):
 
         err_major: ``macsec_mode`` differs between the two components.
     """
+    if (
+        not comp1
+        or not comp2
+        or not comp1.macsec_config
+        or not comp2.macsec_config
+    ):
+        return
     macsec1 = comp1.macsec_config
     macsec2 = comp2.macsec_config
 
     if (macsec1 and not macsec2) or (macsec2 and not macsec1):
         raise err_major(
-            f"Incomplete MACsec Config. Both {comp1.get_type()} "
-            f"{comp1.name} and {comp2.get_type()} {comp2.name} "
+            f"Incomplete MACsec Config. "
+            f"{comp1.name} and {comp2.name} "
             f"in connection {id} should have a macsec config"
         )
     if macsec1 and macsec2:
@@ -350,13 +360,13 @@ def validate_macsec(comp1, comp2, id):
         ):
             raise err_major(
                 f"MACsec should be enabled in both - "
-                f"{comp1.get_type()} {comp1.name} and "
-                f"{comp2.get_type()} {comp2.name} in connection {id} "
+                f"{comp1.name} and "
+                f"{comp2.name} in connection {id} "
             )
 
         if macsec1.macsec_mode != macsec2.macsec_mode:
             raise err_major(
-                f"Both {comp1.get_type()} {comp1.name} and {comp2.get_type()} "
+                f"Both {comp1.name} and "
                 f"{comp2.name} should have the same macsec_mode. "
                 f"in connection {id} "
             )
@@ -382,13 +392,16 @@ def validate_gptp(comp1, comp2, id):
         err_major: Propagated from :func:`validate_gptp_domains` when domain
         level checks fail.
     """
+    if not comp1 or not comp2 or not comp1.ptp_config or not comp2.ptp_config:
+        return
+
     ptp1 = comp1.ptp_config
     ptp2 = comp2.ptp_config
 
     if (ptp1 and ptp2 is None) or (ptp2 and ptp1 is None):
         raise err_major(
             f"Incompatible PTP config. PTP config not present in "
-            f"either {comp1.get_type()} {comp1.name} or {comp2.get_type()} "
+            f"either {comp1.name} or  "
             f"{comp2.name} in connection {id} "
         )
 
@@ -399,10 +412,10 @@ def validate_gptp(comp1, comp2, id):
 
         if ptp1.cmlds_linkport_enabled != ptp2.cmlds_linkport_enabled:
             raise err_major(
-                f"CMLDS mismatch: {comp1.get_type()} {comp1.name} has "
+                f"CMLDS mismatch: {comp1.name} has "
                 f"cmlds_linkport_enabled="
                 f"{ptp1.cmlds_linkport_enabled}, but "
-                f"{comp2.get_type()} {comp2.name} has "
+                f"{comp2.name} has "
                 f"{ptp2.cmlds_linkport_enabled}"
             )
 
@@ -428,6 +441,9 @@ def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
         err_major: The ``sync_config.type`` of a matching domain is identical
         on both sides (they must differ for a valid configuration).
     """
+    if not comp1 or not comp2 or not ptp1 or not ptp2:
+        return
+
     for ptp_port_iface in ptp1.ptp_ports:
         domain = ptp_port_iface.domain_id
         ptp_port_iface2 = next(
@@ -437,14 +453,14 @@ def validate_gptp_domains(comp1, comp2, ptp1, ptp2, id):
         if ptp_port_iface2 is None:
             raise err_major(
                 f"Incompatible PTP Config: Domain {domain} "
-                f"not present in {comp2.get_type()} {comp2.name}"
+                f"not present in {comp2.name}"
                 f" in connection {id}"
             )
         if ptp_port_iface.sync_config.type == ptp_port_iface2.sync_config.type:
             raise err_major(
                 f"Incompatible PTP Config: Domain ID {domain} "
-                f"in {comp1.get_type()} {comp1.name} and "
-                f"{comp2.get_type()} {comp2.name} in connection {id}"
+                f"in {comp1.name} and "
+                f" {comp2.name} in connection {id}"
             )
 
 
@@ -476,6 +492,8 @@ def check_prio_unique(traffic_classes):
     Check if the traffic class prios are unique across
     various traffic classes in a controller interface or switch.
     """
+    if not traffic_classes:
+        return
     traffic_class_prios = []
     for traffic_class in traffic_classes:
         if traffic_class.priority not in traffic_class_prios:
@@ -491,6 +509,8 @@ def check_pcps_different(traffic_classes):
     """
     Check if the PCPs are different across traffic classes.
     """
+    if not traffic_classes:
+        return
     pcp_list = []
     for traffic_class in traffic_classes:
         if traffic_class.frame_priority_values is not None:
@@ -508,6 +528,8 @@ def check_ipvs_unique(traffic_classes):
     """
     Check if ipvs across traffic classes are unique
     """
+    if not traffic_classes:
+        return
     ipv_list = []
     for traffic_class in traffic_classes:
         if traffic_class.internal_priority_values is not None:
@@ -528,6 +550,8 @@ def validate_traffic_classes(traffic_classes):
     ipv or traffic class prio is reused or nor
 
     """
+    if not traffic_classes:
+        return
     # Check if priorities of traffic classes are unique
     check_prio_unique(traffic_classes)
     # Check that same pcps are not assigned to two different traffic classes

@@ -13,12 +13,12 @@
             "justMyCode": false
         },
         {
-            "name": "Validate flync basic example",
+            "name": "Validate flync example",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/flync/sdk/legacy/flync_parser.py",
+            "program": "src/flync/sdk/helpers/validate_workspace.py",
             "console": "integratedTerminal",
-            "args": "examples/flync_basic_example"
+            "args": "${cwd}/examples/flync_example/"
         }
     ]
 }
