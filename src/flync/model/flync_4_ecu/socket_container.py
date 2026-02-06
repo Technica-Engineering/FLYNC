@@ -58,7 +58,7 @@ class SocketContainer(FLYNCBaseModel):
                                         f"virtual_interace "
                                         f"{self.vlan_name}"
                                     )
-                                ip_addr.sockets.append(self)
+                                ip_addr.sockets.append(socket)
                                 exists_ok = True
                                 break
             if not exists_ok:
