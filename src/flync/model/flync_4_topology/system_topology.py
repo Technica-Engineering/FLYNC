@@ -147,10 +147,6 @@ class ExternalConnection(FLYNCBaseModel):
                 f"({mdi_ecu2_port.autonegotiation})"
             )
         # Check mdi speed
-
-        self.logger.info(
-            f"Connection {self.id} " f"passed MDI compatibility check."
-        )
         comp1 = self.ecu1_port.get_internal_connected_component(
             [self.ecu1_port.ecu]
         )
@@ -159,15 +155,7 @@ class ExternalConnection(FLYNCBaseModel):
         )
         # Check timesync validity
         common_validators.validate_macsec(comp1, comp2, self.id)
-        self.logger.info(
-            f"MACSec Config for connection {self.id} "
-            f"in system is correct and compatible"
-        )
         common_validators.validate_gptp(comp1, comp2, self.id)
-        self.logger.info(
-            f"PTP Config for connection {self.id} "
-            f"in system is correct and compatible"
-        )
         return self
 
 

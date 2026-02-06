@@ -1,4 +1,3 @@
-import logging
 from ipaddress import IPv4Address, IPv6Address
 from typing import Any, ClassVar, Dict, List, Literal, Optional, Union
 
@@ -14,7 +13,6 @@ from pydantic import (
 from flync.core.base_models import DictInstances, FLYNCBaseModel
 from flync.core.datatypes.exceptions import err_minor
 from flync.core.datatypes.ipaddress import IPv4AddressEntry, IPv6AddressEntry
-from flync.core.utils.constants import Colors as color
 from flync.model.flync_4_someip import (
     SOMEIPSDDeployment,
     SOMEIPServiceConsumer,
@@ -144,9 +142,6 @@ class Socket(FLYNCBaseModel):
         """
         Drop invalid deployments from the list of deployments.
         """
-        logger = logging.getLogger(cls.__name__).getChild(
-            "filter_invalid_deployments"
-        )
         valid_deployment = []
         idx = 0
         for dep in deployment:
@@ -154,60 +149,12 @@ class Socket(FLYNCBaseModel):
                 DeploymentUnion.model_validate(dep)
                 valid_deployment.append(dep)
             except ValidationError as e:
-                logger.warning(
-                    f"{color.ORANGE.value} Warning: "
+                raise err_minor(
                     f"Validation error in deployment {idx} of socket "
                     f"Skipping to the next deployment - {e}"
-                    f"{color.RESET.value}"
                 )
             idx = idx + 1
         return valid_deployment
-
-    @classmethod
-    def add_sockets_to_ip(cls, sockets):
-        """
-        Associate the given socket definitions with the match
-        ing ECU IP objects.
-
-        Raises:
-            err_minor: If a socket’s endpoint address does not belong to any
-                virtual interface in the ECU, or if the address is found on a
-                virtual interface whose VLAN name differs
-                from the one supplied.
-        """
-        from flync.model.flync_4_ecu.controller import Controller
-
-        controllers = Controller.INSTANCES
-        for vlans in sockets:
-            for socket in vlans["sockets"]:
-                exists_ok = False
-                if socket["protocol"] == "tcp":
-                    validated_socket = SocketTCP.model_validate(socket)
-                else:
-                    validated_socket = SocketUDP.model_validate(socket)
-                for controller in controllers:
-                    for interface in controller.interfaces:
-                        for v_int in interface.virtual_interfaces:
-                            for ip_addr in v_int.addresses:
-                                if (
-                                    str(ip_addr.address)
-                                    == socket["endpoint_address"]
-                                ):
-                                    if v_int.name != vlans["vlan_name"]:
-                                        raise err_minor(
-                                            f"The endpoint address for the "
-                                            f"socket is not a part of the "
-                                            f"virtual_interace "
-                                            f"{vlans['vlan_name']}"
-                                        )
-                                    ip_addr.sockets.append(validated_socket)
-                                    exists_ok = True
-                                    break
-                if not exists_ok:
-                    raise err_minor(
-                        f"The IP {socket['endpoint_address']} for socket "
-                        f"{socket['name']} does not exist in ecu"
-                    )
 
 
 class TCPOption(DictInstances):

@@ -180,10 +180,6 @@ class ECUPortToSwitchPort(ECUPortToXConnection):
         common_validators.validate_optional_mii_config_compatibility(
             self.ecu_port, self.switch_port, self.id
         )
-        self.logger.info(
-            f"MII Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         if self.ecu_port.mdi_config and self.switch_port.traffic_classes:
             common_validators.validate_cbs_idleslopes_fit_portspeed(
                 self.switch_port.traffic_classes,
@@ -249,17 +245,9 @@ class ECUPortToControllerInterface(ECUPortToXConnection):
         common_validators.validate_optional_mii_config_compatibility(
             self.ecu_port, self.iface, self.id
         )
-        self.logger.info(
-            f"MII Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         if self.iface.htb is not None:
             common_validators.validate_htb(
                 self.iface, self.ecu_port.mdi_config.speed
-            )
-            self.logger.info(
-                f"HTB Config for connection {self.id} "
-                f"are correct and compatible"
             )
         return self
 
@@ -320,31 +308,17 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection):
         common_validators.validate_compulsory_mii_config_compatibility(
             self.switch_port, self.iface, self.id
         )
-        self.logger.info(
-            f"MII Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         if self.iface.htb is not None:
             common_validators.validate_htb(
                 self.iface, self.iface.mii_config.speed
             )
-            self.logger.info(
-                f"HTB Config for connection {self.id} "
-                f"are correct and compatible"
-            )
+
         common_validators.validate_macsec(
             self.switch_port, self.iface, self.id
         )
-        self.logger.info(
-            f"MACSec Config for connection {self.id} "
-            f"are correct and compatible"
-        )
+
         common_validators.validate_gptp(self.switch_port, self.iface, self.id)
 
-        self.logger.info(
-            f"PTP Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         return self
 
 
@@ -403,25 +377,14 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
         common_validators.validate_compulsory_mii_config_compatibility(
             self.switch_port, self.switch2_port, self.id
         )
-        self.logger.info(
-            f"MII Config for connection {self.id} "
-            f"are correct and compatible"
-        )
+
         common_validators.validate_macsec(
             self.switch_port, self.switch2_port, self.id
-        )
-        self.logger.info(
-            f"MACSec Config for connection {self.id} "
-            f"are correct and compatible"
         )
         common_validators.validate_gptp(
             self.switch_port, self.switch2_port, self.id
         )
 
-        self.logger.info(
-            f"PTP Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         return self
 
 
@@ -505,37 +468,17 @@ class ControllerInterfaceToControllerInterface(InternalConnection):
         common_validators.validate_compulsory_mii_config_compatibility(
             self.iface, self.iface2, self.id
         )
-        self.logger.info(
-            f"MII Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         if self.iface.htb is not None:
             common_validators.validate_htb(
                 self.iface, self.iface.mii_config.speed
-            )
-            self.logger.info(
-                f"HTB Config for connection {self.id} "
-                f"are correct and compatible"
             )
         if self.iface2.htb is not None:
             common_validators.validate_htb(
                 self.iface2, self.iface2.mii_config.speed
             )
-            self.logger.info(
-                f"HTB Config for connection {self.id} "
-                f"are correct and compatible"
-            )
         common_validators.validate_macsec(self.iface, self.iface2, self.id)
-        self.logger.info(
-            f"MACSec Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         common_validators.validate_gptp(self.iface, self.iface2, self.id)
 
-        self.logger.info(
-            f"PTP Config for connection {self.id} "
-            f"are correct and compatible"
-        )
         return self
 
 
