@@ -98,7 +98,10 @@ Option 2 — Full Developer Installation
 
 .. code-block:: bash
 
-   git clone https://github.com/Technica-Engineering/FLYNC.git
+   # You should have forked the repo on github first.
+   # Let's assume it is at github.com:insert-your-name-here/FLYNC
+
+   git clone git@github.com:insert-your-name-here/FLYNC.git
    cd flync-library
    poetry install --with dev,test,docs,static-analysis
 
