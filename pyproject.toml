@@ -11,9 +11,9 @@ authors = [
 ]
 readme = "README.md"
 license = "Apache 2.0"
-homepage = "https://git.technica-engineering.net/flync/flync-library"
-repository = "https://git.technica-engineering.net/flync/flync-library"
-documentation = "https://git.technica-engineering.net/flync/flync-library"
+homepage = "https://flync-language.com"
+repository = "https://github.com/Technica-Engineering/FLYNC"
+documentation = "https://github.com/Technica-Engineering/FLYNC"
 keywords = ["automotive", "network", "someip", "topology", "flync"]
 classifiers = [
     "Programming Language :: Python :: 3",

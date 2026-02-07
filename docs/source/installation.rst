@@ -65,7 +65,7 @@ Clone the repository:
 
 .. code-block:: bash
 
-   git clone https://public_repo.git
+   git clone https://github.com/Technica-Engineering/FLYNC.git
    cd flync-library
 
 Install dependencies using Poetry:
@@ -98,7 +98,7 @@ Option 2 — Full Developer Installation
 
 .. code-block:: bash
 
-   git clone https://public_repo.git
+   git clone https://github.com/Technica-Engineering/FLYNC.git
    cd flync-library
    poetry install --with dev,test,docs,static-analysis
 
@@ -119,7 +119,7 @@ Option 3 — Documentation-Only Environment
 
 .. code-block:: bash
 
-   git clone https://git.technica-engineering.net/flync/flync-library.git
+   git clone https://github.com/Technica-Engineering/FLYNC.git
    cd flync-library
    poetry install --with docs
 
@@ -148,7 +148,7 @@ Option 4 — Testing Environment
 
 .. code-block:: bash
 
-   git clone https://git.technica-engineering.net/flync/flync-library.git
+   git clone https://github.com/Technica-Engineering/FLYNC.git
    cd flync-library
    poetry install --with test
 
