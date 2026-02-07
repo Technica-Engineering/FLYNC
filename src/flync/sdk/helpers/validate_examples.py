@@ -2,9 +2,7 @@ from pathlib import Path
 import subprocess
 from sys import executable
 
-idx = Path(__file__).resolve().parts.index("flync-library")
-
-PROJECT_BASE = Path(__file__).resolve().parents[idx + 1]
+PROJECT_BASE = Path(__file__).resolve().parents[4]
 VALIDATE_WORKSPACE_SCRIPT = Path.joinpath(
     Path(__file__).resolve().parent, Path("validate_workspace.py")
 )
