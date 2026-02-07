@@ -10,7 +10,6 @@ from .metadata import (
     SOMEIPServiceMetadata,
 )
 
-
 __all__ = [
     "BaseMetadata",
     "BaseVersion",

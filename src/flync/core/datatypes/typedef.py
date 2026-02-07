@@ -31,4 +31,4 @@ class Typedef(ComplexDatatype):
     name: str = Field(description="Name of the typedef reference")
     datatyperef: "AllTypes" = Field(
         description="Referenced datatype definition"
-    )  # type:ignore
+    )  # type: ignore
