@@ -155,66 +155,11 @@ def validate_with_policy(
 
     working = data
     collected_errors: List[ErrorDetails] = []
-    candidate: Optional[FLYNCBaseModel] = None
-    first_validation_error: Optional[ValidationError] = None
     try:
-        candidate = model.model_construct(**working)
-        return model.model_validate(working), []
-    except ValidationError as ve:
-        first_validation_error = ve
-        if candidate:
-            candidate.rollback()
-        errs = ve.errors()
-        collected_errors = errs
-        if any(e.get("type") in FATAL_ERROR_TYPES for e in errs):
-            # CASE: Fatal
-            # Re-raise original ValidationError
-            raise ValidationError.from_exception_data(
-                title=ve.title,
-                line_errors=errors_to_init_errors(
-                    get_unique_errors(collected_errors)
-                ),
-            )
-
-        minor_errs = [e for e in errs if e.get("type") == "minor"]
-        for me in minor_errs:
-            # CASE: Minor
-            # Remove the failing field from original data object
-            loc = tuple(me.get("loc") or ())
-            delete_at_loc(working, loc)
-    except Exception as e:
-        # caught a random excpetion
-        # should be added to the list of caught errors and reraised as fatal.
-        if candidate:
-            candidate.rollback()
-        raise ValidationError.from_exception_data(
-            title="Unhandled exception",
-            line_errors=errors_to_init_errors(
-                get_unique_errors(collected_errors)
-            )
-            + [
-                InitErrorDetails(
-                    type=PydanticCustomError(
-                        "fatal",
-                        "unhandled exception caught: {ex}",
-                        {"ex": e.with_traceback(None)},
-                    ),
-                    ctx=e.__dict__,
-                    input="",
-                )
-            ],
-        )
-
-    try:
-        new_candidate = model.model_construct(**working)
-        if new_candidate == candidate:
-            raise first_validation_error
         return model.model_validate(working), get_unique_errors(
             collected_errors
         )
     except ValidationError as ve2:
-        if new_candidate != candidate:
-            new_candidate.rollback()
         errs2 = ve2.errors()
         collected_errors.extend(errs2)
 
@@ -232,8 +177,6 @@ def validate_with_policy(
     except Exception as e:
         # caught a random excpetion
         # should be added to the list of caught errors and reraised as fatal.
-        if new_candidate != candidate:
-            new_candidate.rollback()
         raise ValidationError.from_exception_data(
             title="Unhandled exception",
             line_errors=errors_to_init_errors(
