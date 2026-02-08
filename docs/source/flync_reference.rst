@@ -33,11 +33,11 @@ The built-in loaders and validators expect a specific repository structure that 
 Repository Structure for FLYNC configs
 ############################################
 
-The root of a FLYNC config repository holds four main parts: System Metadata, Topology, ECUs and a General part.
+The root of a FLYNC config repository holds four main parts: System Metadata, Topology, ECUs, and General.
 
 .. rubric:: Guidelines
 
-- For better usability of any FLYNC configuration, the **📂directories** and **📄files** are expected to follow a certain structure.
+- For better usability of any FLYNC configuration, the **📂directories**, and **📄files** are expected to follow a certain structure.
 - In this section any directory or file with ❗is **mandatory**.
 - Certain files should adhere to naming conventions, so make sure to follow the checklists below. ✔
 
@@ -45,7 +45,7 @@ The root of a FLYNC config repository holds four main parts: System Metadata, To
 System Metadata
 ****************
 
-The system metadata file defines the system context for the configuration, such as platform, system variant and config release.
+The system metadata file defines the system context for the configuration, such as platform, system variant, and config release.
 
 .. code-block::
 
@@ -91,7 +91,7 @@ ECUs
 ****
 
 The ecus directory contains several sub-directories describing all the ECUs in the system and their configuration.
-This includes controllers of the ECU, Port configuration, switches and sockets.
+This includes controllers of the ECU, Port configuration, switches, and sockets.
 All components inside the ECU are then described in an internal_topology where the structure inside an ECU is described.
 
 .. code-block::
@@ -122,9 +122,9 @@ All components inside the ECU are then described in an internal_topology where t
 
 .. important::
 
-   ✔ The directory names ``ecus/``, ``controllers/``, ``sockets/`` and ``switches/`` must be respected.
+   ✔ The directory names ``ecus/``, ``controllers/``, ``sockets/``, and ``switches/`` must be respected.
 
-   ✔ The file names ``ports``, ``topology`` and ``ecu_metadata`` must be respected.
+   ✔ The file names ``ports``, ``topology``, and ``ecu_metadata`` must be respected.
    All others are suggested.
 
 

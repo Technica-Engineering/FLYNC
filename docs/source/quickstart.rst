@@ -15,7 +15,7 @@ Where to Find FLYNC
 
 FLYNC is distributed as an open-source project and can be accessed via its official repository and package distribution channels.
 
-This public project contains the latest:
+The public project contains:
 
 - **FLYNC configuration models**.
 - **FLYNC SDK**

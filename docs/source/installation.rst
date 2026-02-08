@@ -3,7 +3,7 @@
 Installation Guide
 ==================
 
-This guide explains how to install **FLYNC** and its SDK in different environments.  
+This guide explains how to install **FLYNC** and its SDK in different environments.
 FLYNC is a Python-based tool distributed as a package and built using **Poetry**.
 
 -------
@@ -45,7 +45,7 @@ Install Poetry (if not already installed) and verify installation:
 Installation Options
 --------------------
 
-FLYNC can be installed in different ways depending on whether you are a user, contributor, or documentation builder. 
+FLYNC can be installed in different ways depending on whether you are a user, contributor, or documentation builder.
 
 All installation methods use **Poetry** as the dependency and environment manager.
 
@@ -126,7 +126,7 @@ Option 3 — Documentation-Only Environment
    cd flync-library
    poetry install --with docs
 
-Build docs — Linux users:
+Build docs — Linux and macOS users:
 
 .. code-block:: bash
 
@@ -135,10 +135,10 @@ Build docs — Linux users:
 
 Build docs — Windows users:
 
-.. code-block:: bash
+.. code-block:: powershell
 
    cd docs
-   .\make.bat html
+   make.bat html
 
 -------
 
@@ -163,7 +163,7 @@ Run tests:
 
 --------
 
-Python Compatibility 
+Python Compatibility
 --------------------
 
 .. important::
@@ -172,7 +172,7 @@ Python Compatibility
 
 If you have multiple Python versions, use ``python3.11`` or create a virtual environment with:
 
-**For Linux**
+**For Linux and macOSx**
 
 .. code-block:: bash
 
@@ -181,11 +181,10 @@ If you have multiple Python versions, use ``python3.11`` or create a virtual env
 
 **For Windows**
 
-.. code-block:: bash
+.. code-block:: powershell
 
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
 
 
 Happy coding! For issues, contributions, or questions, reach out to the authors listed in the project metadata.
-
