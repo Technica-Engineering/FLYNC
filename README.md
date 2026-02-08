@@ -1,5 +1,6 @@
 # FLYNC Library
 
+
 ## Description
 FLYNC (FLexible Yaml-based Network Configuration), an open-source, repository-native solution that turns vehicle network configuration into clean, version-controlled code.
 
@@ -7,9 +8,9 @@ The heart of FLYNC is a single, human-readable model schema together with a comp
 
 By organizing system definitions in a central, version-controlled repository, this tool helps engineering teams manage complexity, enable reuse, and maintain consistency across domains.
 
----
 
 ## Key Features
+
 
 ### 🧩 Layered Configuration Validation
 Purpose-built for automotive networks, the language models configurations across multiple abstraction layers, enabling early detection of inconsistencies and integration issues.
@@ -18,9 +19,9 @@ Purpose-built for automotive networks, the language models configurations across
 ### ⚙️ Configuration-as-Code Paradigm
 Bring modern software engineering practices to configuration management:
 
-- **Git-based version control** with meaningful diff tracking  
-- **CI/CD pipeline integration** for automated validation  
-- **Traceability and reproducibility** across releases  
+- **Git-based version control** with meaningful diff tracking
+- **CI/CD pipeline integration** for automated validation
+- **Traceability and reproducibility** across releases
 
 
 ### 🚀 Fast and Reliable Engine
@@ -30,17 +31,17 @@ Highly optimized validation and parsing logic allow the library to handle **larg
 ### 👩‍💻 Developer-Friendly Design
 Designed for usability and rapid adoption:
 
-- Intuitive, readable syntax  
-- Clear and structured documentation  
+- Intuitive, readable syntax
+- Clear and structured documentation
 - Suitable for both **domain experts** and **software engineers**
 
 
 ### 🌍 Open Source & Collaborative
 Released under an open license to encourage:
 
-- Community contributions  
-- Ecosystem integrations  
-- Extensibility for emerging automotive needs  
+- Community contributions
+- Ecosystem integrations
+- Extensibility for emerging automotive needs
 
 Contributions and feedback are welcome.
 
@@ -48,11 +49,10 @@ Contributions and feedback are welcome.
 ### 🪶 Lightweight & Dependency-Free Core
 A minimal dependency footprint makes the library easy to:
 
-- Embed into existing tooling  
-- Distribute across environments  
-- Automate within automotive development pipelines  
+- Embed into existing tooling
+- Distribute across environments
+- Automate within automotive development pipelines
 
----
 
 ## Target Users
 FLYNC is designed for:
@@ -63,10 +63,8 @@ FLYNC is designed for:
 - Validation and test engineers.
 - Toolchain and automation specialists.
 
----
 
-## About the project
-
+## About the Project
 FLYNC is open source under the Apache-2.0 license, and thrives on community input!
 We welcome:
 
@@ -75,13 +73,6 @@ We welcome:
 - Pull requests - Follow the standard GitHub flow: fork, feature branch, commit, PR.
 - Documentation improvements - Keep the docs up-to-date and user-friendly.
 
----
-
-## Project Mainteners
-
-Technica Engineering GmbH
-
----
 
 ## License
 Apache License Version 2.0

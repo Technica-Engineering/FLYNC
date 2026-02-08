@@ -12,7 +12,7 @@ All contributions must comply with the **Apache-2.0 license**. Ensure you unders
 
 Before contributing, familiarize yourself with the project:
 
-- **Repository**: The source code is hosted at Technica Engineering's repository (insert repository URL here).
+- **Repository**: The source code is hosted at <https://github.com/Technica-Engineering/FLYNC>.
 - **Documentation**: Read the main documentation to understand the project's functionality and structure.
 - **Issue Tracker**: Check the issue tracker for open issues, bugs, or feature requests.
 
@@ -121,7 +121,7 @@ Key guidelines include:
     - Use explicit imports (e.g., ``from typing import List`` instead of ``import typing``).
 - **Naming Conventions**:
     - **Classes**: Use **PascalCase** (e.g., ``SwitchPort``, ``MulticastGroup``).
-    - **Methods and Functions**: Use **snake_case** (e.g., ``validate_macsec_config``, ``get_mdi_config``).
+    - **Methods and Functions**: Use **snake_case** (e.g., ``validate_config``, ``get_config``).
     - **Variables**: Use **snake_case** for variables and attributes (e.g., ``silicon_port_no``, ``default_vlan_id``).
     - **Constants**: Use **UPPER_SNAKE_CASE** for constants (e.g., ``INSTANCES``).
     - **Private Attributes**: Prefix with a single underscore for protected attributes (e.g., ``_mdi_config``) and use ``PrivateAttr`` for Pydantic private attributes.
@@ -285,7 +285,7 @@ Update documentation for any changes that affect usage or contribution guideline
 
 - **Project Documentation**:
     - Update any RST file to reflect new model components or changes to existing ones.
-    - Update ``docs\source\contributing.rst`` if new contribution processes are introduced.
+    - Update ``docs/source/contributing.rst`` if new contribution processes are introduced.
     - Use reStructuredText (RST) for all documentation files.
 
 > **NOTE**: Preview RST files using a tool like Sphinx or an RST viewer to ensure correct rendering.
