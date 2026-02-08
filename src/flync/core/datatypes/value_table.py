@@ -1,5 +1,6 @@
-from .base import ComplexDatatype
 from pydantic import Field
+
+from .base import ComplexDatatype
 
 
 class ValueTable(ComplexDatatype):

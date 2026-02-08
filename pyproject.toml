@@ -66,9 +66,11 @@ pytest-xdist = "^3.8.0"
 
 [tool.poetry.group.static-analysis.dependencies]
 black = "^26.1.0"
-mypy = "^1.18.2"
+colorama = "^0.4.6"
 flake8 = "^7.3.0"
 flake8-html = "^0.4.3"
+isort = "^7.0.0"
+mypy = "^1.18.2"
 types-pyyaml = "^6.0.12.20250915"
 
 [tool.poetry.group.deploy.dependencies]
@@ -85,6 +87,9 @@ style = "semver"
 
 [tool.black]
 line-length = 79
+
+[tool.isort]
+profile = "black"
 
 [build-system]
 requires = ["poetry-core>=2.1.3,<2.2.0", "poetry-dynamic-versioning>=1.0.0,<2.0.0"]

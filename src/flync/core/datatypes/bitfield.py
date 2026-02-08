@@ -5,6 +5,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 from flync.core.datatypes.exceptions import err_minor
+
 from .base import Datatype
 
 

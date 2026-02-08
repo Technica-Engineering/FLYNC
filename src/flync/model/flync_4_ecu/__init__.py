@@ -3,29 +3,27 @@ from .controller import (
     ControllerInterface,
     VirtualControllerInterface,
 )
+from .ecu import ECU
+from .internal_topology import InternalTopology
+from .phy import BASET, BASET1, BASET1S, MII, RGMII, RMII, SGMII, XFI
+from .port import ECUPort
+from .socket_container import SocketContainer
 from .sockets import (
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
     Socket,
-    TCPOption,
-    UDPOption,
     SocketTCP,
     SocketUDP,
+    TCPOption,
+    UDPOption,
 )
-from .socket_container import SocketContainer
-from .ecu import ECU
-from .internal_topology import (
-    InternalTopology,
-)
-from .phy import BASET1, BASET1S, BASET, MII, RGMII, RMII, SGMII, XFI
-from .port import ECUPort
 from .switch import (
     MulticastGroup,
     Switch,
     SwitchPort,
-    VLANEntry,
     TCAMRule,
     TrafficClass,
+    VLANEntry,
 )
 
 __all__ = [

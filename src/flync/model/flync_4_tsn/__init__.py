@@ -2,23 +2,22 @@ from .qos import (
     ATSInstance,
     ATSShaper,
     CBSShaper,
-    SingleRateTwoColorMarker,
-    SingleRateThreeColorMarker,
+    ChildClass,
     DoubleRateThreeColorMarker,
     FrameFilter,
+    HTBFilter,
+    HTBInstance,
+    SingleRateThreeColorMarker,
+    SingleRateTwoColorMarker,
     Stream,
     TrafficClass,
-    HTBFilter,
-    ChildClass,
-    HTBInstance,
 )
-
 from .timesync import (
-    PTPTimeTransmitterConfig,
-    PTPTimeReceiverConfig,
+    PTPConfig,
     PTPPdelayConfig,
     PTPPort,
-    PTPConfig,
+    PTPTimeReceiverConfig,
+    PTPTimeTransmitterConfig,
 )
 
 __all__ = [

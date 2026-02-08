@@ -1,9 +1,9 @@
-from typing import List, Optional, Literal, Annotated
+from typing import Annotated, List, Literal, Optional
 
-from pydantic import Field, BeforeValidator
+from pydantic import BeforeValidator, Field
 
-from flync.core.base_models.base_model import FLYNCBaseModel
 import flync.core.utils.common_validators as common_validators
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class PTPTimeTransmitterConfig(FLYNCBaseModel):

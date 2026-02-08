@@ -1,7 +1,9 @@
 """contains the definition types for structs"""
 
-from typing import Literal, List, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Literal
+
 from pydantic import Field
+
 from .base import ComplexDatatype
 
 if TYPE_CHECKING:

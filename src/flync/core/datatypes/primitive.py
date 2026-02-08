@@ -1,7 +1,9 @@
 """contains the primitive datatypes"""
 
-from typing import ClassVar, Literal, Annotated
+from typing import Annotated, ClassVar, Literal
+
 from pydantic import Field
+
 from .base import PrimitiveDatatype
 
 

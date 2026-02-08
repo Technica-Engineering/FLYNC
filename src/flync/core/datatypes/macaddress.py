@@ -1,8 +1,10 @@
-from pydantic import Field, AfterValidator, ConfigDict
 from typing import Annotated
+
+from pydantic import AfterValidator, ConfigDict, Field
+from pydantic_extra_types.mac_address import MacAddress
+
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
-from pydantic_extra_types.mac_address import MacAddress
 
 
 class MACAddressEntry(FLYNCBaseModel):

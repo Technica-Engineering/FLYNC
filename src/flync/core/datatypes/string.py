@@ -1,7 +1,9 @@
 """defines string datatypes"""
 
-from typing import Literal, Annotated
+from typing import Annotated, Literal
+
 from pydantic import Field
+
 from .base import Datatype
 
 

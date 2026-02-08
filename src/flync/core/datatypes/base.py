@@ -1,7 +1,9 @@
 """defines the base class each datatype shares"""
 
-from typing import Optional, Literal
-from pydantic import Field, ConfigDict
+from typing import Literal, Optional
+
+from pydantic import ConfigDict, Field
+
 from flync.core.base_models.base_model import FLYNCBaseModel
 
 

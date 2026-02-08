@@ -9,6 +9,7 @@ from typing import Tuple
 import yaml
 from pydantic_extra_types.mac_address import MacAddress
 from rich import print as rprint
+
 from flync.core.datatypes.exceptions import err_fatal
 
 

@@ -1,9 +1,12 @@
 """contains definition types for arrays"""
 
+from typing import TYPE_CHECKING, List, Literal, Optional
+
 from pydantic import Field
-from .base import ComplexDatatype
-from typing import Literal, Optional, List, TYPE_CHECKING
+
 from flync.core.base_models import FLYNCBaseModel
+
+from .base import ComplexDatatype
 
 if TYPE_CHECKING:
     from . import AllTypes

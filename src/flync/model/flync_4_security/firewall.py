@@ -1,11 +1,11 @@
-from typing import List, Literal, Optional, Annotated
+from typing import Annotated, List, Literal, Optional
 
-from pydantic import Field, field_validator, model_validator, BeforeValidator
+from pydantic import BeforeValidator, Field, field_validator, model_validator
 
-from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.model.flync_4_tsn.qos import FrameFilter
-from flync.core.datatypes.exceptions import err_minor
 import flync.core.utils.common_validators as common_validators
+from flync.core.base_models.base_model import FLYNCBaseModel
+from flync.core.datatypes.exceptions import err_minor
+from flync.model.flync_4_tsn.qos import FrameFilter
 
 
 class FirewallRule(FLYNCBaseModel):

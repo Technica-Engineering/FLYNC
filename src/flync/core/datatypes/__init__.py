@@ -1,11 +1,26 @@
 """this module contains classes to model datatypes for SOME/IP services"""
 
 import typing
+
 import pydantic
+
+from .array import ArrayDimension, ArrayType
+from .base import ComplexDatatype, Datatype, PrimitiveDatatype
+from .bitfield import Bitfield, BitfieldEntry, BitfieldEntryValue
+from .bitrange import BitRange
+from .enum import Enum, EnumEntry
+from .ipaddress import IPv4AddressEntry, IPv6AddressEntry
+from .macaddress import (
+    MACAddressEntry,
+    MulticastMACAddressEntry,
+    UnicastMACAddressEntry,
+)
 from .primitive import (
-    Boolean,
-    BaseInt,
     BaseFloat,
+    BaseInt,
+    Boolean,
+    Float32,
+    Float64,
     SInt8,
     SInt16,
     SInt32,
@@ -14,24 +29,11 @@ from .primitive import (
     UInt16,
     UInt32,
     UInt64,
-    Float32,
-    Float64,
 )
-from .base import ComplexDatatype, PrimitiveDatatype, Datatype
-from .bitfield import BitfieldEntryValue, BitfieldEntry, Bitfield
-from .bitrange import BitRange
-from .enum import Enum, EnumEntry
-from .array import ArrayType, ArrayDimension
-from .string import DynamicLengthString, FixedLengthString, BaseString
+from .string import BaseString, DynamicLengthString, FixedLengthString
 from .struct import Struct
-from .union import Union, UnionMember
-from .ipaddress import IPv4AddressEntry, IPv6AddressEntry
-from .macaddress import (
-    MACAddressEntry,
-    UnicastMACAddressEntry,
-    MulticastMACAddressEntry,
-)
 from .typedef import Typedef
+from .union import Union, UnionMember
 from .value_range import ValueRange
 from .value_table import ValueTable
 

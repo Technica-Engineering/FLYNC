@@ -1,10 +1,13 @@
 """defines a SOME/IP enum"""
 
-from typing import TYPE_CHECKING, Literal, ClassVar, Union, List
-from pydantic import Field, BaseModel, field_validator, ValidationInfo
+from typing import TYPE_CHECKING, ClassVar, List, Literal, Union
+
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
+
+from flync.core.datatypes.exceptions import err_minor
+
 from .base import Datatype
 from .primitive import UInt8
-from flync.core.datatypes.exceptions import err_minor
 
 if TYPE_CHECKING:
     from . import Ints

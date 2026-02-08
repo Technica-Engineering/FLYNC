@@ -1,8 +1,9 @@
 """defines a union"""
 
-from typing import Literal, TYPE_CHECKING, List, Annotated
+from typing import TYPE_CHECKING, Annotated, List, Literal
 
 from pydantic import Field, field_validator
+
 from .base import Datatype
 
 if TYPE_CHECKING:

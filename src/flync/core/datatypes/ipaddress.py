@@ -1,6 +1,8 @@
-from pydantic import Field
-from flync.core.base_models.base_model import FLYNCBaseModel
 from ipaddress import IPv4Address, IPv6Address
+
+from pydantic import Field
+
+from flync.core.base_models.base_model import FLYNCBaseModel
 
 
 class IPv4AddressEntry(FLYNCBaseModel):

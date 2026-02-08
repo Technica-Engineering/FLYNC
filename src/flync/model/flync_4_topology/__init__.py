@@ -1,13 +1,5 @@
-from .multicast_paths import (
-    MulticastPath,
-    MulticastConfig,
-)
-
-from .system_topology import (
-    ExternalConnection,
-    SystemTopology,
-    FLYNCTopology,
-)
+from .multicast_paths import MulticastConfig, MulticastPath
+from .system_topology import ExternalConnection, FLYNCTopology, SystemTopology
 
 __all__ = [
     "MulticastPath",

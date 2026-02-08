@@ -1,9 +1,10 @@
 from ipaddress import IPv4Address, IPv6Address
-from typing import List, Literal, Optional, Self, Annotated
+from typing import Annotated, List, Literal, Optional, Self
 
-from pydantic import Field, field_validator, model_validator, BeforeValidator
+from pydantic import BeforeValidator, Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
-from flync.core.datatypes.exceptions import err_minor
+
+import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
 from flync.core.datatypes import (
     IPv4AddressEntry,
@@ -11,7 +12,7 @@ from flync.core.datatypes import (
     MACAddressEntry,
     ValueRange,
 )
-import flync.core.utils.common_validators as common_validators
+from flync.core.datatypes.exceptions import err_minor
 
 
 class ATSInstance(FLYNCBaseModel):

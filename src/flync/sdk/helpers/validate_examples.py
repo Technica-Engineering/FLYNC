@@ -1,5 +1,5 @@
-from pathlib import Path
 import subprocess
+from pathlib import Path
 from sys import executable
 
 PROJECT_BASE = Path(__file__).resolve().parents[4]

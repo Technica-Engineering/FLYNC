@@ -1,5 +1,6 @@
-from .base import Datatype
 from pydantic import Field
+
+from .base import Datatype
 
 
 class BitRange(Datatype):
