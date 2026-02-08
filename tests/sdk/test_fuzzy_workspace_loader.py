@@ -153,7 +153,7 @@ def test_fuzzed_yaml(seed, pytestconfig, get_flync_example_path):
 
     original = Path(get_flync_example_path)
     working = current_dir / "fuzzed"
-    fuzzed = working / f"iterataion_{seed}"
+    fuzzed = working / f"iteration_{seed}"
     output_file = working / f"iteration_{seed}_output.txt"
     # cleanup iteration just in case
     if fuzzed.exists():
