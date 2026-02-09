@@ -119,15 +119,3 @@ Resources
    license
    contact
 
-----
-
-Join the Movement
--------------------
-
-Configuration chaos is a thing of the past. By embracing Configuration-as-Code with FLYNC, you align your vehicle development with modern software practices, 
-accelerate time-to-market, and reduce costly rework.
-
-.. epigraph:: *“FLYNC is our answer to the configuration chaos we see in SDV programs today,” — Iago Alvarez, Lead Engineer, Technica Engineering.*
-
-.. epigraph:: *"FLYNC bridges architecture, development, and testing through a lightweight, repository-native approach." — Dr. Lars Völker, Technical Fellow, Technica Engineering.*
-
