@@ -61,9 +61,9 @@ The :ref:`flync_workspace` provides a loader that uses following validation poli
    * - **Error Level**
      - Error Handling
    * - **minor**
-     - During model validation the field is being removed from the data and the validation is retried without this field's data.
-       If the field is mandatory, it will raise Pydantic's 'missing' type error and the issue becomes major.
-       The validation continues and in case there are only minor issues, a tuple will be returned with the FLYNC model and a list of all collected errors.
+     - Minor errors are usually realted to an indivdual field value and are easy to fix.
+       in the current version of FLYNC, the component with the minor error will not be created.
+       But the validation continues and in case there are only minor issues, the FLYNC model might be created with the list of all collected errors.
    * - **major**
      - Major errors are being collected along with minor ones.
        The validation returns a tuple with **no** FLYNC model (None) and a list of all collected errors.
