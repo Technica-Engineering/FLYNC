@@ -19,7 +19,6 @@ from flync.model.flync_4_ecu.phy import MII, BASET1
 from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
-    Socket,
     SocketTCP,
     SocketUDP,
     TCPOption,
@@ -47,7 +46,7 @@ def metadata_entry():
             "author": "Dev",
             "compatible_flync_version": {
                 "version_schema": "semver",
-                "version": "1.0.0",
+                "version": "0.9.0",
             },
         }
     )
@@ -61,7 +60,7 @@ def embedded_metadata_entry():
             "author": "Dev",
             "compatible_flync_version": {
                 "version_schema": "semver",
-                "version": "1.0.0",
+                "version": "0.9.0",
             },
             "target_system": "every",
         }
