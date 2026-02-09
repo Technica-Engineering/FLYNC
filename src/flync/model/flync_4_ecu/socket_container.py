@@ -4,7 +4,7 @@ import pydantic
 from pydantic import Field
 
 from flync.core.base_models import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_minor
+from flync.core.utils.exceptions import err_minor
 
 from .controller import Controller
 from .sockets import SocketTCP, SocketUDP

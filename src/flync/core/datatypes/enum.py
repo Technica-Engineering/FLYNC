@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, List, Literal, Union
 
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
-from flync.core.datatypes.exceptions import err_minor
+from flync.core.utils.exceptions import err_minor
 
 from .base import Datatype
 from .primitive import UInt8

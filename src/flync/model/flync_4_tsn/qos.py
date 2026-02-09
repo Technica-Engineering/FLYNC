@@ -12,7 +12,7 @@ from flync.core.datatypes import (
     MACAddressEntry,
     ValueRange,
 )
-from flync.core.datatypes.exceptions import err_minor
+from flync.core.utils.exceptions import err_minor
 
 
 class ATSInstance(FLYNCBaseModel):

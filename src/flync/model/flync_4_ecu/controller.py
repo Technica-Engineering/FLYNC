@@ -17,7 +17,7 @@ from flync.core.base_models import (
     NamedDictInstances,
     NamedListInstances,
 )
-from flync.core.datatypes.exceptions import err_fatal, err_minor
+from flync.core.utils.exceptions import err_fatal, err_minor
 from flync.model.flync_4_ecu.phy import MII, RGMII, RMII, SGMII, XFI
 from flync.model.flync_4_ecu.sockets import (
     IPv4AddressEndpoint,

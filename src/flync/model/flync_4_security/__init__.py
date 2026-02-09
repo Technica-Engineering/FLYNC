@@ -1,7 +1,4 @@
-from .firewall import (
-    Firewall,
-    FirewallRule,
-)
+from .firewall import Firewall, FirewallRule
 from .macsec import (
     IntegrityWithConfidentiality,
     IntegrityWithoutConfidentiality,

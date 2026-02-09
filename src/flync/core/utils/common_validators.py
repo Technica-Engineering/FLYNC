@@ -9,7 +9,7 @@ from ipaddress import IPv4Address, IPv6Address
 from typing import Any, Iterable, Optional
 
 import flync.core.utils.base_utils as utils
-from flync.core.datatypes.exceptions import err_major, err_minor
+from flync.core.utils.exceptions import err_major, err_minor
 
 
 def validate_mac_unicast(input: str) -> str:

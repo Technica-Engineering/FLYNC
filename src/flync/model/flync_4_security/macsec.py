@@ -3,7 +3,7 @@ from typing import Annotated, List, Literal, Optional, Union
 from pydantic import Field, model_validator
 
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_minor
+from flync.core.utils.exceptions import err_minor
 
 
 class IntegrityWithoutConfidentiality(FLYNCBaseModel):

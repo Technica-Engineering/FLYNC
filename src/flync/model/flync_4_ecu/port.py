@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from flync.model.flync_4_ecu.ecu import ECU
 
 from flync.core.base_models import NamedDictInstances
-from flync.core.datatypes.exceptions import err_major
+from flync.core.utils.exceptions import err_major
 from flync.model.flync_4_ecu.phy import (
     BASET,
     BASET1,

@@ -10,7 +10,7 @@ import yaml
 from pydantic_extra_types.mac_address import MacAddress
 from rich import print as rprint
 
-from flync.core.datatypes.exceptions import err_fatal
+from flync.core.utils.exceptions import err_fatal
 
 
 def read_yaml(path: str | os.PathLike | Path):

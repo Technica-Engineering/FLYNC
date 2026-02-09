@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from semver import Version as SemVersion
 
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_major
+from flync.core.utils.exceptions import err_major
 
 
 class BaseVersion(FLYNCBaseModel):

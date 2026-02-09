@@ -5,7 +5,7 @@ from pydantic import Field, PrivateAttr, model_validator
 import flync.core.utils.common_validators as common_validators
 from flync.core.annotations.external import External, OutputStrategy
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_major
+from flync.core.utils.exceptions import err_major
 from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.multicast_paths import MulticastConfig
 

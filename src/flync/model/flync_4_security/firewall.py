@@ -4,7 +4,7 @@ from pydantic import BeforeValidator, Field, field_validator, model_validator
 
 import flync.core.utils.common_validators as common_validators
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_minor
+from flync.core.utils.exceptions import err_minor
 from flync.model.flync_4_tsn.qos import FrameFilter
 
 

@@ -4,7 +4,7 @@ from pydantic import Field, model_validator
 
 from flync.core.annotations import External, NamingStrategy, OutputStrategy
 from flync.core.base_models.base_model import FLYNCBaseModel
-from flync.core.datatypes.exceptions import err_major
+from flync.core.utils.exceptions import err_major
 from flync.model.flync_4_ecu import (
     ECU,
     ECUPort,
