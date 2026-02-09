@@ -19,13 +19,13 @@ Purpose-built for automotive networks, the language models configurations across
 ### ⚙️ Configuration-as-Code Paradigm
 Bring modern software engineering practices to configuration management:
 
-- **Git-based version control** with meaningful diff tracking
+- **Git-based version** control and workflows
 - **CI/CD pipeline integration** for automated validation
 - **Traceability and reproducibility** across releases
 
 
 ### 🚀 Fast and Reliable Engine
-Highly optimized validation and parsing logic allow the library to handle **large-scale configurations** with **low latency** and predictable performance.
+Highly optimized validation and parsing logic allow the library to handle large-scale configurations with **high and predictable** performance.
 
 
 ### 👩‍💻 Developer-Friendly Design
@@ -33,7 +33,7 @@ Designed for usability and rapid adoption:
 
 - Intuitive, readable syntax
 - Clear and structured documentation
-- Suitable for both **domain experts** and **software engineers**
+- Suitable for **domain experts, software & network engineers**
 
 
 ### 🌍 Open Source & Collaborative
@@ -57,8 +57,8 @@ A minimal dependency footprint makes the library easy to:
 ## Target Users
 FLYNC is designed for:
 
-- OEM E/E architecture teams.
-- Tier1 network and platform engineers.
+- E/E architecture teams.
+- Network and platform engineers.
 - SDV DevOps and integration teams.
 - Validation and test engineers.
 - Toolchain and automation specialists.
