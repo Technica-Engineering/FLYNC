@@ -15,7 +15,7 @@ There are 3 types of errors defined:
 * Major
 * Fatal
 
-All of them can be retrieved from the factory functions from :mod:`flync.core.datatypes.exceptions`
+All of them can be retrieved from the factory functions from :mod:`flync.core.utils.exceptions`
 and raised directly.
 
 Example:
