@@ -144,9 +144,3 @@ exceptions_handling
 
 .. automodule:: flync.core.utils.exceptions_handling
    :members:
-
-constants
------------
-
-.. automodule:: flync.core.utils.constants
-   :members:
