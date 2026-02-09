@@ -809,13 +809,14 @@ def test_positive_ebs_should_be_greater_than_max_frame_size(
         default_vlan_id=35,
         ingress_streams=[stream_example],
     )
-    switch_example = Switch(
-        meta=embedded_metadata_entry,
-        name="switch1",
-        ports=[ports],
-        vlans=[vlan_entry],
+    switch_example = Switch.model_validate(
+        {
+            "meta": embedded_metadata_entry,
+            "name": "switch1",
+            "ports": [ports],
+            "vlans": [vlan_entry],
+        }
     )
-    Switch.validate(switch_example)
 
 
 def test_negative_ebs_greater_than_cbs(vlan_entry):
