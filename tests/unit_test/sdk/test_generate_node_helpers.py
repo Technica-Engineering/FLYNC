@@ -678,3 +678,16 @@ def test_attach_to_owner_initializes_optional_list_default_none(tmp_path):
     assert success is True
     assert model is owner
     assert owner.children == [child]
+
+
+def test_generate_node_overrides_a_version_on_existing_metadata(get_flync_example_path, tmp_path):
+    """Overriding the release of the existing system metadata keeps the new version (FLYNC-1855)."""
+    workspace_path = tmp_path / "test_version_override"
+    shutil.copytree(get_flync_example_path, workspace_path)
+    config = WorkspaceConfiguration(map_objects=True)
+    ws = FLYNCWorkspace.load_workspace("test_version_override", workspace_path, config)
+
+    generate_node(ws, ["metadata"], release={"version_schema": "semver", "version": "1.2.3"})
+
+    ws2 = FLYNCWorkspace.load_workspace("test_version_override", workspace_path, config)
+    assert str(ws2.flync_model.metadata.release.version) == "1.2.3"

@@ -25,6 +25,14 @@ sender is removed, and the time a reload takes no longer grows with each save. M
 are kept.
 
 
+Generating a node keeps a version override
+''''''''''''''''''''''''''''''''''''''''''
+
+``generate_node`` no longer fails with ``Input should be a valid string`` when it overrides a version field, such as the
+``release`` of the system metadata, with a valid version. ``BaseVersion`` keeps the parsed version object, and validating
+the model's own values again now accepts it. The workspace format does not change: the version is still written as text.
+
+
 Saved switch files keep only the authored multicast groups
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
