@@ -35,3 +35,17 @@ def test_baseversion_unsupported_schema():
         BaseVersion.model_validate({"version_schema": "unknown", "version": "1.0.0"})
     assert "semver" in str(exc.value)
     assert "pep440" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "schema, parsed",
+    [
+        ("semver", SemVersion.parse("1.2.3-rc.1+build.5")),
+        ("pep440", Pep440Version("1.2.3rc1")),
+    ],
+)
+def test_baseversion_accepts_its_parsed_version(schema, parsed):
+    # Validating the model's own values again (as ``generate_node`` does on assignment) hands back the parsed object.
+    v = BaseVersion.model_validate({"version_schema": schema, "version": parsed})
+    assert v.version == parsed
+    assert v.model_dump()["version"] == str(parsed)

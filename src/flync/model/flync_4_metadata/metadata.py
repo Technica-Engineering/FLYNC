@@ -4,7 +4,7 @@ from typing import Dict, Literal, Optional, Self
 
 from packaging.version import InvalidVersion
 from packaging.version import Version as Pep440Version
-from pydantic import Field, field_serializer, model_validator
+from pydantic import Field, field_serializer, field_validator, model_validator
 from semver import Version as SemVersion
 
 from flync.core.base_models.base_model import FLYNCBaseModel
@@ -31,6 +31,15 @@ class BaseVersion(FLYNCBaseModel):
     @field_serializer("version")
     def serialize_version(self, v: str | Pep440Version | SemVersion) -> str:
         return str(v)
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def accept_parsed_version(cls, v: object) -> object:
+        # ``validate_and_parse_version`` stores the parsed version object; validating the model's own values again (e.g. when
+        # ``generate_node`` assigns a generated ``BaseVersion``) hands that object to this ``str`` field, so turn it back into text.
+        if isinstance(v, (Pep440Version, SemVersion)):
+            return str(v)
+        return v
 
     @model_validator(mode="after")
     def validate_and_parse_version(self) -> Self:
