@@ -1,5 +1,6 @@
 """Defines the ECU model for FLYNC."""
 
+from ipaddress import IPv4Network
 from typing import Annotated, ClassVar, Iterator, List, Literal, Optional, Self, TypeVar
 
 from pydantic import BeforeValidator, Field, model_validator
@@ -12,6 +13,7 @@ from flync.core.annotations import (
     OutputStrategy,
 )
 from flync.core.base_models import FLYNCBaseModel
+from flync.core.datatypes.ipaddress import IPv4AddressEntry
 from flync.core.datatypes.macaddress import FLYNCMacAddress
 from flync.core.utils.base_utils import find_all
 from flync.core.utils.exceptions import Category, err_major, err_minor, warn
@@ -44,8 +46,11 @@ from flync.model.flync_4_nm import StateMembershipRef
 from flync.model.flync_4_nm.state_management import EffectiveMember
 from flync.model.flync_4_someip import (  # noqa: F401
     SOMEIPServiceConsumer,
+    SOMEIPServiceConsumerInfo,
     SOMEIPServiceDeployment,
+    SOMEIPServiceInterface,
     SOMEIPServiceProvider,
+    SOMEIPServiceProviderInfo,
 )
 
 _T_Service = TypeVar("_T_Service", bound=SOMEIPServiceDeployment)
@@ -731,29 +736,94 @@ class ECU(FLYNCBaseModel):
                     service_instances.append(deployment.root)
         return service_instances
 
-    def get_consumed_services(self) -> list[SOMEIPServiceConsumer]:
+    def get_consumed_services(self) -> list[SOMEIPServiceConsumerInfo]:
         """
-        Return all SOME/IP service consumer deployments of the ECU.
+        Return endpoint information for all SOME/IP consumer deployments.
 
         Returns
         -------
-        list[SOMEIPServiceConsumer]
-            All :class:`~flync.model.flync_4_someip.SOMEIPServiceConsumer` instances found across the ECU's socket containers.
+        list[SOMEIPServiceConsumerInfo]
+            Consumer deployments with their referenced service, ECU/controller/interface names, transport, VLAN, IP address, and port.
         """
 
-        return self.__get_services_of_type(SOMEIPServiceConsumer)
+        services: list[SOMEIPServiceConsumerInfo] = []
+        seen_controllers: set[int] = set()
+        for controller in self.iter_controllers_and_switch_hosts():
+            if id(controller) in seen_controllers:
+                continue
+            seen_controllers.add(id(controller))
+            for eth_iface in controller.iter_subtree_interfaces():
+                owner = eth_iface.get_controller()
+                for container in eth_iface.sockets or []:
+                    for socket, deployment in container.iter_deployments_of_type(SOMEIPServiceConsumer):
+                        services.append(
+                            SOMEIPServiceConsumerInfo(
+                                service=deployment._service_ref,
+                                deployment=deployment,
+                                ecu_name=self.name,
+                                controller_name=owner.name,
+                                interface_name=eth_iface.name,
+                                protocol=socket.protocol,
+                                endpoint_type=socket.endpoint_type,
+                                vlan_id=container.vlan_id,
+                                ip_address=self.__format_socket_ip(socket, eth_iface.interface_config, container.vlan_id),
+                                port=socket.port_no,
+                            )
+                        )
+        return services
 
-    def get_provided_services(self) -> list[SOMEIPServiceProvider]:
+    @staticmethod
+    def __format_socket_ip(socket: Socket, iface_config: EthernetInterfaceConfig, vlan_id: int | None) -> str:
+        """Return the socket's local IP address for display, including the subnet
+        prefix when it is available from the configured virtual interface."""
+        for vci in iface_config.virtual_interfaces or []:
+            if vci.vlanid != vlan_id:
+                continue
+            for address in vci.addresses or []:
+                if str(address.address) != str(socket.endpoint_address):
+                    continue
+                if isinstance(address, IPv4AddressEntry):
+                    prefix = IPv4Network(f"0.0.0.0/{address.ipv4netmask}").prefixlen
+                else:
+                    prefix = address.ipv6prefix
+                return f"{address.address}/{prefix}"
+        return str(socket.endpoint_address)
+
+    def get_provided_services(self) -> list[SOMEIPServiceProviderInfo]:
         """
-        Return all SOME/IP service provider deployments of the ECU.
+        Return endpoint information for all SOME/IP provider deployments.
 
         Returns
         -------
-        list[SOMEIPServiceProvider]
-            All :class:`~flync.model.flync_4_someip.SOMEIPServiceProvider` instances found across the ECU's socket containers.
+        list[SOMEIPServiceProviderInfo]
+            Provider deployments with their referenced service, ECU/controller/interface names, transport, VLAN, IP address, and port.
         """
 
-        return self.__get_services_of_type(SOMEIPServiceProvider)
+        services: list[SOMEIPServiceProviderInfo] = []
+        seen_controllers: set[int] = set()
+        for controller in self.iter_controllers_and_switch_hosts():
+            if id(controller) in seen_controllers:
+                continue
+            seen_controllers.add(id(controller))
+            for eth_iface in controller.iter_subtree_interfaces():
+                owner = eth_iface.get_controller()
+                for container in eth_iface.sockets or []:
+                    for socket, deployment in container.iter_deployments_of_type(SOMEIPServiceProvider):
+                        services.append(
+                            SOMEIPServiceProviderInfo(
+                                service=deployment._service_ref,
+                                deployment=deployment,
+                                ecu_name=self.name,
+                                controller_name=owner.name,
+                                interface_name=eth_iface.name,
+                                protocol=socket.protocol,
+                                endpoint_type=socket.endpoint_type,
+                                vlan_id=container.vlan_id,
+                                ip_address=self.__format_socket_ip(socket, eth_iface.interface_config, container.vlan_id),
+                                port=socket.port_no,
+                            )
+                        )
+        return services
 
     @model_validator(mode="after")
     def validate_unique_someip_service_instances(self) -> Self:

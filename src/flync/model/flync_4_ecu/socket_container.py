@@ -1,6 +1,6 @@
 """Defines the socket container model in an ECU."""
 
-from typing import Annotated, List, Optional
+from typing import Annotated, Iterator, List, Optional, TypeVar
 
 from pydantic import AfterValidator, BeforeValidator, Field
 
@@ -10,6 +10,8 @@ from flync.core.validators.address import validate_vlan_id
 from flync.core.validators.generic import validate_list_items_and_remove
 
 from .sockets import SocketTCP, SocketUDP
+
+_T_Deployment = TypeVar("_T_Deployment")
 
 
 class SocketContainer(FLYNCBaseModel):
@@ -51,3 +53,11 @@ class SocketContainer(FLYNCBaseModel):
             )
         ),
     ] = Field(default_factory=list)
+
+    def iter_deployments_of_type(self, deployment_type: type[_T_Deployment]) -> Iterator[tuple[SocketTCP | SocketUDP, _T_Deployment]]:
+        """Yield sockets paired with deployments matching the requested type."""
+        for socket in self.sockets or []:
+            for deployment_union in socket.deployments or []:
+                deployment = deployment_union.root
+                if isinstance(deployment, deployment_type):
+                    yield socket, deployment

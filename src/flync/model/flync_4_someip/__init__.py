@@ -12,6 +12,7 @@ from flync.model.flync_4_someip.deployment import (
     TCPDeployment,
     UDPDeployment,
 )
+from flync.model.flync_4_someip.service_info import SOMEIPServiceConsumerInfo, SOMEIPServiceProviderInfo
 from flync.model.flync_4_someip.service_interface import (
     SOMEIPTP,
     SDConfig,
@@ -86,6 +87,8 @@ __all__ = [
     "SOMEIPServiceDeployment",
     "SOMEIPServiceConsumer",
     "SOMEIPServiceProvider",
+    "SOMEIPServiceConsumerInfo",
+    "SOMEIPServiceProviderInfo",
     "BaseUDPDeployment",
     "UDPDeployment",
     "TCPDeployment",
