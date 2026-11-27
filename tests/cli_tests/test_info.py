@@ -353,29 +353,3 @@ class TestInfoCommandsCli:
         with patch("flync_cli.commands.info.load_workspace", side_effect=typer.Exit(code=1)):
             result = runner.invoke(app, ["ecus", str(tmp_path)])
         assert_cli_error(result, 1, "")
-
-
-class TestDeprecatedInfoAliases:
-    @pytest.mark.parametrize(
-        "old, new",
-        [
-            ("list-ecus", "ecus"),
-            ("list-controllers", "controllers"),
-            ("list-switches", "switches"),
-            ("list-ports", "ports"),
-            ("list-ips", "ip"),
-            ("list-sockets", "sockets"),
-            ("list-services", "services"),
-        ],
-    )
-    def test_alias_runs_and_warns(self, tmp_path, old, new):
-        ws = _workspace(make_model())
-        with patch("flync_cli.commands.info.load_workspace", return_value=ws):
-            result = runner.invoke(app, [old, str(tmp_path)])
-        assert_cli_ok(result)
-        assert new in result.output
-
-    def test_aliases_are_hidden_from_help(self):
-        result = runner.invoke(app, ["--help"])
-        for old in ("list-ecus", "list-controllers", "list-switches", "list-ports", "list-ips", "list-sockets", "list-services"):
-            assert old not in result.output

@@ -8,7 +8,6 @@ from typing_extensions import Annotated
 
 from flync.model.flync_4_someip import SOMEIPServiceProvider
 from flync_cli.utils.console import console, print_error
-from flync_cli.utils.deprecation import warn_deprecated
 from flync_cli.utils.model_views import (
     ecus_for,
     format_ip,
@@ -439,64 +438,3 @@ def vlans(
     """Show VLAN membership grouped by VLAN, across the workspace or one ECU."""
     ws = load_workspace(path, variant)
     _show_vlans(ws.flync_model, ecu_name, vlan_id)
-
-
-# ---------------------------------------------------------------------------
-# Deprecated aliases (hidden from --help)
-# ---------------------------------------------------------------------------
-
-
-@app.command(name="list-ecus", hidden=True, deprecated=True)
-def _list_ecus_alias(path: WorkspacePathArg = None):
-    """Deprecated alias for ``flync info ecus``."""
-    warn_deprecated("info list-ecus", "info ecus")
-    ws = load_workspace(path)
-    _show_ecus(ws.flync_model)
-
-
-@app.command(name="list-controllers", hidden=True, deprecated=True)
-def _list_controllers_alias(path: WorkspacePathArg = None, ecu_name: EcuNameOpt = None):
-    """Deprecated alias for ``flync info controllers``."""
-    warn_deprecated("info list-controllers", "info controllers")
-    ws = load_workspace(path)
-    _show_controllers(ws.flync_model, ecu_name)
-
-
-@app.command(name="list-switches", hidden=True, deprecated=True)
-def _list_switches_alias(path: WorkspacePathArg = None, ecu_name: EcuNameOpt = None):
-    """Deprecated alias for ``flync info switches``."""
-    warn_deprecated("info list-switches", "info switches")
-    ws = load_workspace(path)
-    _show_switches(ws.flync_model, ecu_name)
-
-
-@app.command(name="list-ports", hidden=True, deprecated=True)
-def _list_ports_alias(path: WorkspacePathArg = None, ecu_name: EcuNameOpt = None):
-    """Deprecated alias for ``flync info ports``."""
-    warn_deprecated("info list-ports", "info ports")
-    ws = load_workspace(path)
-    _show_ports(ws.flync_model, ecu_name)
-
-
-@app.command(name="list-ips", hidden=True, deprecated=True)
-def _list_ips_alias(path: WorkspacePathArg = None, ecu_name: EcuNameOpt = None):
-    """Deprecated alias for ``flync info ip``."""
-    warn_deprecated("info list-ips", "info ip")
-    ws = load_workspace(path)
-    _show_ip(ws.flync_model, ecu_name)
-
-
-@app.command(name="list-sockets", hidden=True, deprecated=True)
-def _list_sockets_alias(path: WorkspacePathArg = None, ecu_name: EcuNameOpt = None):
-    """Deprecated alias for ``flync info sockets``."""
-    warn_deprecated("info list-sockets", "info sockets")
-    ws = load_workspace(path)
-    _show_sockets(ws.flync_model, ecu_name)
-
-
-@app.command(name="list-services", hidden=True, deprecated=True)
-def _list_services_alias(path: WorkspacePathArg = None):
-    """Deprecated alias for ``flync info services``."""
-    warn_deprecated("info list-services", "info services")
-    ws = load_workspace(path)
-    _show_services(ws.flync_model)
