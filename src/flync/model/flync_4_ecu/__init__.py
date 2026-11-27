@@ -3,6 +3,8 @@ This package provides models for representing an ECU in the FLYNC architecture, 
 and internal topology definitions.
 """
 
+from flync.model.flync_4_someip import SOMEIPServiceConsumerInfo, SOMEIPServiceProviderInfo
+
 from . import controller as _controller_module
 from .compute_node import ComputeNode
 from .controller import (
@@ -91,6 +93,8 @@ __all__ = [
     "SocketContainer",
     "SocketTCP",
     "SocketUDP",
+    "SOMEIPServiceConsumerInfo",
+    "SOMEIPServiceProviderInfo",
     "Switch",
     "SwitchConfig",
     "SwitchPort",

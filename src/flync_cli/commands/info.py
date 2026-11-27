@@ -6,7 +6,7 @@ import typer
 from rich.markup import escape
 from typing_extensions import Annotated
 
-from flync.model.flync_4_someip import SOMEIPServiceConsumer, SOMEIPServiceProvider
+from flync.model.flync_4_someip import SOMEIPServiceProvider
 from flync_cli.utils.console import console, print_error
 from flync_cli.utils.deprecation import warn_deprecated
 from flync_cli.utils.model_views import (
@@ -286,7 +286,16 @@ def _show_services(model) -> None:
         console.print("No SOME/IP configuration in this workspace.")
         return
 
-    deployments = someip_deployments_by_service(model)
+    consumers_by_service: dict[tuple[int, int], set[str]] = {}
+    providers_by_service: dict[tuple[int, int], set[str]] = {}
+    for ecu in model.ecus:
+        for service_info in ecu.get_consumed_services():
+            key = (service_info.deployment.service, service_info.deployment.major_version)
+            consumers_by_service.setdefault(key, set()).add(service_info.ecu_name)
+        for service_info in ecu.get_provided_services():
+            key = (service_info.deployment.service, service_info.deployment.major_version)
+            providers_by_service.setdefault(key, set()).add(service_info.ecu_name)
+
     table = make_table()
     table.add_column("Service Name", style=STYLE_SERVICE_NAME)
     table.add_column("Service ID", style=STYLE_SERVICE_ID)
@@ -294,10 +303,16 @@ def _show_services(model) -> None:
     table.add_column("Providers", style=STYLE_PROVIDERS)
     table.add_column("Consumers", style=STYLE_CONSUMERS)
     for service in services:
-        entries = deployments.get((service.id, service.major_version), [])
-        providers = sorted({endpoint.ecu.name for endpoint, dep in entries if isinstance(dep, SOMEIPServiceProvider)})
-        consumers = sorted({endpoint.ecu.name for endpoint, dep in entries if isinstance(dep, SOMEIPServiceConsumer)})
-        table.add_row(service.name, f"{service.id:#06x}", str(service.major_version), ", ".join(providers) or "-", ", ".join(consumers) or "-")
+        key = (service.id, service.major_version)
+        providers = sorted(providers_by_service.get(key, set()))
+        consumers = sorted(consumers_by_service.get(key, set()))
+        table.add_row(
+            service.name,
+            f"{service.id:#06x}",
+            str(service.major_version),
+            ", ".join(providers) or "-",
+            ", ".join(consumers) or "-",
+        )
     console.print(table)
 
 
@@ -306,6 +321,17 @@ def services(path: WorkspacePathArg = None, variant: VariantOpt = None):
     """List every SOME/IP service, its ID/version, and its providing/consuming ECUs."""
     ws = load_workspace(path, variant)
     _show_services(ws.flync_model)
+
+
+def _format_someip_endpoint(endpoint) -> str:
+    """Return one endpoint as ``UDP unicast, VLAN 20, 10.0.20.5/24, port 30501``."""
+    socket = endpoint.socket
+    vlan = endpoint.container.vlan_id
+    return (
+        f"{socket.protocol.upper()} {socket.endpoint_type}, "
+        f"VLAN {vlan if vlan is not None else 'untagged'}, "
+        f"{socket_ip(socket, endpoint.vci)}, port {socket.port_no}"
+    )
 
 
 def _show_instances(model, service_id: int, major_version: int) -> None:
@@ -322,28 +348,25 @@ def _show_instances(model, service_id: int, major_version: int) -> None:
         raise typer.Exit(code=1)
 
     deployments = someip_deployments_by_service(model).get(key, [])
-    table = make_table(title=f"Service {service.name}  (id={service.id:#06x}, major_version={service.major_version})")
+    # One row per (ECU, controller, interface, role, instance): its endpoints are listed together in the last cell.
+    groups: dict[tuple[str, str, str, str, int], list[str]] = {}
+    for endpoint, deployment in deployments:
+        role = "Provider" if isinstance(deployment, SOMEIPServiceProvider) else "Consumer"
+        group = (endpoint.ecu.name, endpoint.controller.name, endpoint.eth_iface.name, role, deployment.instance_id)
+        groups.setdefault(group, []).append(_format_someip_endpoint(endpoint))
+    table = make_table(
+        title=f"Service {service.name}  (id={service.id:#06x}, major_version={service.major_version}, minor_version={service.minor_version})"
+    )
     table.add_column("ECU", style=STYLE_ECU)
     table.add_column("Controller", style=STYLE_CONTROLLER)
     table.add_column("Interface", style=STYLE_INTERFACE)
     table.add_column("Role", style=STYLE_ROLE)
-    table.add_column("VLAN", style=STYLE_VLAN)
-    table.add_column("IP", style=STYLE_IP)
-    table.add_column("Port", style=STYLE_PORT_NO)
-    table.add_column("Instance ID", style=STYLE_SERVICE_ID)
-    for endpoint, deployment in deployments:
-        role = "Provider" if isinstance(deployment, SOMEIPServiceProvider) else "Consumer"
-        vlan = endpoint.container.vlan_id
-        table.add_row(
-            endpoint.ecu.name,
-            endpoint.controller.name,
-            endpoint.eth_iface.name,
-            role,
-            str(vlan) if vlan is not None else "untagged",
-            socket_ip(endpoint.socket, endpoint.vci),
-            str(endpoint.socket.port_no),
-            str(deployment.instance_id),
-        )
+    table.add_column("Instance ID", style=STYLE_SERVICE_ID, justify="right")
+    table.add_column("Endpoints")
+    # providers before consumers, then by instance id, ECU, controller and interface
+    for group in sorted(groups, key=lambda g: (g[3] != "Provider", g[4], g[0], g[1], g[2])):
+        ecu_name, controller_name, iface_name, role, instance_id = group
+        table.add_row(ecu_name, controller_name, iface_name, role, str(instance_id), "\n".join(groups[group]))
     console.print(table)
     if not deployments:
         console.print("[dim]No consumer/provider deployments found for this service instance.[/dim]")

@@ -8,8 +8,8 @@ from typer.testing import CliRunner
 
 import flync_cli.commands.info as info
 from flync.model.flync_4_ecu.ecu import ECU
-from flync.model.flync_4_ecu.sockets import SocketUDP
-from flync.model.flync_4_someip.deployment import SOMEIPServiceProvider
+from flync.model.flync_4_ecu.sockets import SocketTCP, SocketUDP
+from flync.model.flync_4_someip.deployment import SOMEIPServiceConsumer, SOMEIPServiceProvider
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from flync_cli.commands.info import (
@@ -65,9 +65,28 @@ def _deployed_someip_model(*, service_id: int = 0x0101, major_version: int = 1) 
     spec'd double; the ECU/socket/deployment tree underneath is entirely real.
     """
     provider = SOMEIPServiceProvider(service=service_id, major_version=major_version, instance_id=5, someip_sd_timings_profile="server_default")
-    sock = SocketUDP(name="s0", endpoint_address="10.0.20.5", port_no=30500, deployments=[provider])
+    consumer = SOMEIPServiceConsumer(
+        service=service_id,
+        major_version=major_version,
+        instance_id=5,
+        someip_sd_timings_profile="client_default",
+    )
+    sock = SocketUDP(name="s0", endpoint_address="10.0.20.5", port_no=30500, deployments=[provider, consumer])
+    tcp_provider = SOMEIPServiceProvider(
+        service=service_id,
+        major_version=major_version,
+        instance_id=5,
+        someip_sd_timings_profile="server_default",
+    )
+    tcp_sock = SocketTCP(
+        name="s1",
+        endpoint_address="10.0.20.5",
+        port_no=30501,
+        tcp_profile=1,
+        deployments=[tcp_provider],
+    )
     vci = make_vci(vlanid=10, addresses=[make_ipv4_address(address="10.0.20.5")])
-    container = make_socket_container(vlan_id=10, sockets=[sock])
+    container = make_socket_container(vlan_id=10, sockets=[sock, tcp_sock])
     iface = make_eth_interface(mac="aa:bb:cc:dd:ee:03", vcis=[vci], sockets=[container])
     ecu = make_ethernet_ecu(name="ECU1", controllers=[make_controller(name="CTRL0", ethernet_interfaces=[iface])])
 
@@ -202,13 +221,18 @@ class TestShowServicesAndInstances:
         model = _deployed_someip_model()
         with capture(info) as out:
             _show_services(model)
-        assert out.rows[1] == ["MyService", "0x0101", "1", "ECU1", "-"]
+        assert out.rows[1] == ["MyService", "0x0101", "1", "ECU1", "ECU1"]
 
     def test_instances_found(self):
         model = _deployed_someip_model()
         with capture(info) as out:
             _show_instances(model, 0x0101, 1)
-        assert out.rows[1] == ["ECU1", "CTRL0", "ETH0", "Provider", "10", "10.0.20.5/24", "30500", "5"]
+        # one row per ECU/role/instance with its endpoints stacked in the last cell, providers first
+        assert out.rows[1:] == [
+            ["ECU1", "CTRL0", "ETH0", "Provider", "5", "UDP unicast, VLAN 10, 10.0.20.5/24, port 30500"],
+            ["", "", "", "", "", "TCP unicast, VLAN 10, 10.0.20.5/24, port 30501"],
+            ["ECU1", "CTRL0", "ETH0", "Consumer", "5", "UDP unicast, VLAN 10, 10.0.20.5/24, port 30500"],
+        ]
 
     def test_instances_not_found_lists_alternatives(self):
         model = _deployed_someip_model()
