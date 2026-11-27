@@ -19,10 +19,10 @@ class ConverterFactoryRegistry(dict[str, BaseConverter]):
     """Registry mapping converter names to their BaseConverter instances."""
 
     def load_builtin(self):
-        """Register the built-in json, yaml, flync, and dbc converters via pluggy."""
-        from .converters import dbc, flync_converter, json_converter, yaml_converter
+        """Register the built-in json, yaml, flync, dbc, and ldf converters via pluggy."""
+        from .converters import dbc, flync_converter, json_converter, ldf, yaml_converter
 
-        for mod in (json_converter, yaml_converter, flync_converter, dbc):
+        for mod in (json_converter, yaml_converter, flync_converter, dbc, ldf):
             if not pm.is_registered(mod):
                 logger.debug("Registering built-in plugin: %s", mod.__name__)
                 pm.register(mod)

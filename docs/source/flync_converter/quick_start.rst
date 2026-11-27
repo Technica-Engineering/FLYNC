@@ -63,7 +63,7 @@ List available converters
 
 .. note::
 
-   Built-in converters (flync, yaml, json, dbc) are always available. Additional converters from plugins are automatically discovered if the plugin package is installed via ``pip install``. For plugin development and debugging, see :doc:`plugin_guide/local_development`.
+   Built-in converters (flync, yaml, json, dbc, ldf) are always available. Additional converters from plugins are automatically discovered if the plugin package is installed via ``pip install``. For plugin development and debugging, see :doc:`plugin_guide/local_development`.
 
 Desktop GUI
 ^^^^^^^^^^^
