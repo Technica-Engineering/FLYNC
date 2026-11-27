@@ -128,68 +128,11 @@ Uniqueness is enforced **on the owner**, not on the owned item — a child model
 The error catalog
 =================
 
-Never raise bare ``ValueError`` / ``assert`` from a model — every finding carries a globally
-unique, documented id:
-
-.. code-block:: text
-
-    FLYNC-<MODULE>-<SEVERITY>-<CATEGORY>-<NUMBER>      e.g.  FLYNC-ECU-MAJ-VAL-001
-
-* **MODULE** — auto-resolved from the ``KEY`` variable in the domain package's ``__init__.py``
-  (``ECU``, ``SOM``, ``TSN`` ...). Never pass it manually.
-* **SEVERITY** — ``WARN`` / ``MIN`` / ``MAJ`` / ``FAT``, from the factory you choose.
-* **CATEGORY** — the code for the ``Category`` member you pass. The two spellings differ: you
-  write the *member*, the id carries the *code* (:mod:`flync.core.utils.exceptions`).
-
-  .. list-table::
-     :header-rows: 1
-
-     * - You pass
-       - Id shows
-     * - ``Category.VALUE_RANGE``
-       - ``VAL``
-     * - ``Category.REQUIRED``
-       - ``REQ``
-     * - ``Category.CONSISTENCY``
-       - ``CONS``
-     * - ``Category.UNIQUENESS``
-       - ``UNIQ``
-     * - ``Category.REFERENCE``
-       - ``REF``
-     * - ``Category.FORMAT``
-       - ``FMT``
-     * - ``Category.COMPATIBILITY``
-       - ``COMP``
-     * - ``Category.STRUCTURAL``
-       - ``STRUCT``
-     * - ``Category.LIFECYCLE``
-       - ``LIFE``
-
-* **NUMBER** — three digits, unique across the whole codebase, never reused.
-
-.. code-block:: python
-
-    from flync.core.utils.exceptions import Category, err_major, err_minor, warn
-
-    # the offending object is rejected, loading continues — raise the returned PydanticCustomError
-    raise err_major(
-        "Port name '{port_name}' is not unique within ECU '{ecu_name}'",
-        category=Category.UNIQUENESS,
-        error_number="042",
-        port_name=port_name,
-        ecu_name=ecu_name,
-    )
-
-    # field stays usable — warn() is a side effect, do NOT raise it
-    warn(
-        "Deprecated field '{field}' used",
-        category=Category.LIFECYCLE,
-        error_number="099",
-        field=field,
-    )
-
-Message arguments are interpolated into both the message and the catalog entry — name the
-offending value, not just the rule.
+Never raise a bare ``ValueError`` or ``assert`` from a model. Every finding comes from
+``err_minor``, ``err_major``, ``err_fatal``, or ``warn`` in :mod:`flync.core.utils.exceptions`
+and carries a globally unique, documented ``FLYNC-<MODULE>-<SEVERITY>-<CATEGORY>-<NUMBER>`` id.
+The id format, the factory calls, and the catalog tooling are described in
+:ref:`error_catalog_workflow`.
 
 Choosing a severity
 ===================
@@ -229,15 +172,8 @@ documented at :ref:`error_propagation`.
 Adding or changing an error
 ===========================
 
-.. code-block:: bash
-
-    flync errors get-next-number    # claim the next free number
-    # ... use it in your err_*/warn factory call ...
-    flync errors sync               # renumber collisions + regenerate error_catalog.rst
-
-``docs/source/error_catalog.rst`` is generated from the source — never hand-edit it. On a branch
-that collided with an id on the base branch, ``flync errors sync --base <ref>`` keeps the base's
-number and rewrites yours (including ids pinned in tests).
+Claim a number with ``flync errors get-next-number`` and finish with ``flync errors sync``. The
+full workflow is in :ref:`error_catalog_workflow`.
 
 Testing a rule
 ==============

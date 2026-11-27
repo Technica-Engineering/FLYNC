@@ -104,6 +104,9 @@ a workspace and computes/executes the migration chain.
 Writing a migration
 ===================
 
+.. tip:: Contributing a migration to FLYNC itself? Follow the workflow in
+   :ref:`schema_migrations_workflow`.
+
 Subclass :class:`~flync.core.version_migrators._base.FLYNCMigration`, set a stable ``unique_id`` and
 the ``target_version`` the change ships in, and implement ``apply`` (and optionally ``should_apply``)
 to transform the in-memory documents. Register it with the built-in registry via the
