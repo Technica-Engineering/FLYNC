@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import cantools.database
+import pytest
 
 from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
@@ -12,11 +13,13 @@ from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
-from flync.model.flync_4_signal import CANFrame, MultiplexedPDU, MuxGroup, PDUInstance, SignalInstance, StandardPDU
+from flync.model.flync_4_signal import CANFDFrame, CANFrame, MultiplexedPDU, MuxGroup, PDUInstance, SignalInstance, StandardPDU
 from flync.model.flync_4_signal.signal import Signal
 from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
+from flync_converter.converters.dbc.decoder import decode_dbc_files
 from flync_converter.converters.dbc.encoder import write_dbc_files
+from flync_converter.converters.dbc.loading import load_dbc_files
 
 FLYNC_VERSION = "0.13.0"
 
@@ -121,6 +124,55 @@ def _build_model() -> FLYNCModel:
     )
 
 
+def _build_fd_model(length: int) -> FLYNCModel:
+    """Build a minimal FLYNCModel with one CAN FD frame on an FD-enabled CAN bus."""
+    status = Signal(name="Status", bit_length=8, data_type="uint8")
+    response_pdu = StandardPDU(
+        name="PDU_EngineDiagResponse",
+        length=length,
+        signals=[SignalInstance(signal=status, bit_position=0)],
+    )
+    response_frame = CANFDFrame(
+        name="Frame_EngineDiagResponse",
+        length=length,
+        can_id=2024,
+        id_format="standard_11bit",
+        packed_pdus=[PDUInstance(pdu_ref="PDU_EngineDiagResponse", bit_position=0)],
+    )
+    can_bus = CANBus(
+        name="CAN_FD_BUS",
+        baud_rate=500000,
+        fd_enabled=True,
+        fd_baud_rate=2_000_000,
+        frames=[response_frame],
+    )
+    can_interface = CANInterface(
+        name="CAN_FD_IF",
+        bus_ref="CAN_FD_BUS",
+        sender_frames=[CANFrameRef(frame_ref=2024, id_format="standard_11bit")],
+        receiver_frames=[],
+        forwarder_frames=[],
+    )
+    controller = Controller(
+        name="CTRL_FD",
+        controller_metadata=EmbeddedMetadata(type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=_make_version()),
+        can_interfaces=[can_interface],
+        ethernet_interfaces=[],
+    )
+    ecu = ECU(
+        name="ECU_FD",
+        controllers=[controller],
+        topology=InternalTopology(),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
+    )
+
+    return FLYNCModel(
+        ecus=[ecu],
+        metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
+        communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[response_pdu])),
+    )
+
+
 def test_standard_and_multiplexed_pdu_convert_to_valid_dbc(tmp_path):
     """
     End-to-end: a FLYNCModel with one StandardPDU CAN message and one MultiplexedPDU CAN message is written to
@@ -194,3 +246,26 @@ def test_standard_and_multiplexed_pdu_convert_to_valid_dbc(tmp_path):
     assert decoded_torque["TorqueConverterSlipSpeed"] == 200.0
     assert "CurrentGear" not in decoded_torque
     assert isinstance(flync_model, FLYNCModel)
+
+
+@pytest.mark.parametrize("length", [8, 64], ids=["fd_8byte", "fd_64byte"])
+def test_can_fd_frame_round_trip(tmp_path, length):
+    """A CAN FD frame survives FLYNC -> DBC -> FLYNC, including payloads of 8 bytes or less."""
+    flync_model = _build_fd_model(length)
+
+    written = write_dbc_files(flync_model, str(tmp_path))
+    assert len(written) == 1
+
+    # The VFrameFormat marker is what makes the reloaded message CAN FD; a length-only
+    # heuristic cannot tell an 8-byte CAN FD frame from a Classic CAN one.
+    assert "VFrameFormat" in written[0].read_text(encoding="utf-8")
+    exported = cantools.database.load_file(written[0]).get_message_by_name("Frame_EngineDiagResponse")
+    assert exported.is_fd is True
+    assert exported.length == length
+
+    imported = decode_dbc_files(load_dbc_files(str(tmp_path)))
+    bus = imported.communication.channels.can_buses[0]
+    assert bus.fd_enabled is True
+    frame = next(f for f in bus.frames if f.name == "Frame_EngineDiagResponse")
+    assert isinstance(frame, CANFDFrame)
+    assert frame.length == length

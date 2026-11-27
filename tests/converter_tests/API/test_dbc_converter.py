@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from flync.model.flync_4_signal.frame import J1939Frame
+from flync.model.flync_4_signal.frame import CANFDFrame, J1939Frame
 from flync.model.flync_4_signal.pdu import ContainerPDU, MultiplexedPDU, StandardPDU
 from flync.model.flync_4_signal.signal import SignalDataType
 from flync_converter.base import ConverterConfig
@@ -68,6 +68,19 @@ BU_: NODE3 NODE4
 
 BO_ 512 TempMsg: 8 NODE3
  SG_ Temp : 0|16@1- (0.1,0) [-40|120] "degC" NODE4
+"""
+
+_FD_LEGACY_DBC = """\
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: NODE1
+
+BO_ 2024 Frame_EngineDiagResponse: 64 NODE1
+ SG_ Status : 0|8@1+ (1,0) [0|255] "" NODE1
 """
 
 _J1939_DBC = """\
@@ -874,6 +887,19 @@ class TestDecodeDbcFiles:
         assert temp.upper_limit == 120.0
         assert temp.unit == "degC"
 
+    def test_decodes_legacy_can_fd_frame_without_vframeformat(self, tmp_path):
+        # Older FLYNC exports (and some third-party DBCs) only signal CAN FD through a
+        # payload length above the Classic CAN maximum, with no VFrameFormat attribute.
+        _write_dbc(tmp_path, "FD.dbc", _FD_LEGACY_DBC)
+        model = decode_dbc_files(load_dbc_files(str(tmp_path)))
+
+        bus = model.communication.channels.can_buses[0]
+        assert bus.fd_enabled is True
+        assert bus.fd_baud_rate == 2_000_000
+        frame = next(f for f in bus.frames if f.name == "Frame_EngineDiagResponse")
+        assert isinstance(frame, CANFDFrame)
+        assert frame.length == 64
+
     def test_ecus_synthesized_with_sender_receiver_refs(self, tmp_path):
         _write_dbc(tmp_path, "BusA.dbc", _BUS_A_DBC)
         _write_dbc(tmp_path, "BusB.dbc", _BUS_B_DBC)
@@ -948,6 +974,18 @@ class TestBuildPduForMessage:
         assert frame.type == "can_fd"
         assert frame.id_format == "extended_29bit"
         assert frame.description == "hi"
+
+    def test_to_flync_frame_infers_fd_from_length(self):
+        msg = MagicMock()
+        msg.name = "M3"
+        msg.length = 64
+        msg.frame_id = 0x300
+        msg.is_extended_frame = False
+        msg.is_fd = False
+        msg.comment = None
+        frame = _to_flync_frame(msg, "BUS_M3")
+        assert isinstance(frame, CANFDFrame)
+        assert frame.length == 64
 
     @pytest.mark.parametrize(
         "raw_initial,data_type,expected",
