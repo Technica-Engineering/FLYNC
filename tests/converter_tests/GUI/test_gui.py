@@ -8,17 +8,18 @@ The offscreen platform is used so no display server is required.
 import enum
 import logging
 import os
+import re
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 # Must be set before any Qt import so tests run headless in CI.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 PySide6 = pytest.importorskip("PySide6", reason="PySide6 not installed")
 
-from PySide6.QtWidgets import QApplication, QComboBox, QPushButton  # noqa: E402
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QPushButton  # noqa: E402
 
 from flync_converter.base import ConverterConfig  # noqa: E402
 from flync_converter.base.base_converter import BaseConverter  # noqa: E402
@@ -164,6 +165,198 @@ def test_panel_enum_combo_contains_all_members(qapp_instance):
     assert isinstance(combo, QComboBox)
     names = [combo.itemText(i) for i in range(combo.count())]
     assert names == ["RED", "GREEN", "BLUE"]
+
+
+# ---------------------------------------------------------------------------
+# enum.Flag config fields: one checkbox per atomic member.
+# ---------------------------------------------------------------------------
+
+
+class _Extracts(enum.Flag):
+    SYSTEM = enum.auto()
+    BUS = enum.auto()
+    ECU = enum.auto()
+    ALL = SYSTEM | BUS | ECU
+
+
+class _SenderOutputs(enum.Flag):
+    WORKSPACE = enum.auto()
+    REGENERATED = enum.auto()
+    OVERLAY = enum.auto()
+    MERGED = enum.auto()
+    ALL = WORKSPACE | REGENERATED | OVERLAY | MERGED
+
+
+class _DisabledProtocols(enum.Flag):
+    NONE = 0
+    CAN = enum.auto()
+    CAN_FD = enum.auto()
+    ETHERNET = enum.auto()
+    LIN = enum.auto()
+
+
+class _OutputTypes(enum.Enum):
+    CLASSIC = "CLASSIC"
+    ADAPTIVE = "ADAPTIVE"
+    ALL = "ALL"
+
+
+def _flag_names(flag_type, field, value):
+    """Mirror the ARXML config's ``flag_names`` validator."""
+    if isinstance(value, str):
+        value = [name for name in re.split(r"[|,]", value) if name.strip()]
+    if not isinstance(value, (list, tuple)):
+        return value
+    flags = flag_type(0)
+    for name in value:
+        flags |= flag_type[str(name).strip().upper()]
+    return flags
+
+
+class _FlagConfig(ConverterConfig):
+    """A config that mirrors the ARXML converter's Flag fields and validators."""
+
+    extracts: _Extracts = _Extracts.ALL
+    sender_outputs: _SenderOutputs = _SenderOutputs.ALL
+    disabled_protocols: _DisabledProtocols = _DisabledProtocols.NONE
+    combined: _Extracts = _Extracts.SYSTEM | _Extracts.ECU
+    output_types: _OutputTypes = _OutputTypes.ALL
+
+    @field_validator("extracts", mode="before")
+    @classmethod
+    def read_extract_names(cls, value):
+        return _flag_names(_Extracts, "extracts", value)
+
+    @field_validator("extracts")
+    @classmethod
+    def validate_extracts(cls, value):
+        if not value:
+            raise ValueError("extracts: select at least one of SYSTEM, BUS, ECU")
+        return value
+
+    @field_validator("sender_outputs", mode="before")
+    @classmethod
+    def read_sender_output_names(cls, value):
+        return _flag_names(_SenderOutputs, "sender_outputs", value)
+
+
+@pytest.fixture
+def flag_registry():
+    """A converter whose config has four Flag fields and one plain Enum field."""
+
+    class FlagConverter(MagicMock):
+        def __init__(self, config: _FlagConfig = None):
+            pass
+
+    reg = {"flagconv": FlagConverter()}
+    with patch(_PANEL_REGISTRY, reg), patch(_UTILS_REGISTRY, reg):
+        yield reg
+
+
+def _open_flag_panel():
+    """Build a panel for the Flag config and set its required path."""
+    panel = ConverterPanel("Source", default="flagconv")
+    panel._field_widgets["config_path"].setText("/tmp/input")
+    return panel
+
+
+def _flag_boxes(panel, field_name):
+    """Return the checkboxes of a Flag field, keyed by member name."""
+    widget = panel._field_widgets[field_name]
+    return {box.text(): box for box in widget.findChildren(QCheckBox)}
+
+
+def test_panel_flag_fields_render_as_checkbox_groups(qapp_instance, flag_registry):
+    """Flag fields render one checkbox per atomic member, initialised from the default."""
+    panel = _open_flag_panel()
+
+    for name, labels, checked in (
+        ("extracts", {"SYSTEM", "BUS", "ECU"}, {"SYSTEM", "BUS", "ECU"}),
+        (
+            "sender_outputs",
+            {"WORKSPACE", "REGENERATED", "OVERLAY", "MERGED"},
+            {"WORKSPACE", "REGENERATED", "OVERLAY", "MERGED"},
+        ),
+        ("disabled_protocols", {"CAN", "CAN_FD", "ETHERNET", "LIN"}, set()),
+        ("combined", {"SYSTEM", "BUS", "ECU"}, {"SYSTEM", "ECU"}),
+    ):
+        assert not isinstance(panel._field_widgets[name], QComboBox)
+        boxes = _flag_boxes(panel, name)
+        assert set(boxes) == labels
+        assert "ALL" not in boxes
+        assert "NONE" not in boxes
+        assert {label for label, box in boxes.items() if box.isChecked()} == checked
+
+
+def test_panel_flag_defaults_are_omitted_when_untouched(qapp_instance, flag_registry):
+    """An untouched Flag field is left out of the config, so the converter default applies."""
+    panel = _open_flag_panel()
+
+    cfg = panel.read_config()
+
+    assert cfg.extracts == _Extracts.ALL
+    assert cfg.sender_outputs == _SenderOutputs.ALL
+    assert cfg.disabled_protocols == _DisabledProtocols.NONE
+    assert cfg.combined == _Extracts.SYSTEM | _Extracts.ECU
+    assert {"extracts", "sender_outputs", "disabled_protocols", "combined"}.isdisjoint(cfg.model_fields_set)
+
+
+def test_panel_flag_combination_reaches_config(qapp_instance, flag_registry):
+    """A multi-member selection reaches the config as the combined Flag value."""
+    panel = _open_flag_panel()
+    _flag_boxes(panel, "extracts")["BUS"].setChecked(False)
+
+    cfg = panel.read_config()
+
+    assert cfg.extracts == _Extracts.SYSTEM | _Extracts.ECU
+    assert "extracts" in cfg.model_fields_set
+
+
+def test_panel_flag_single_member_reaches_config(qapp_instance, flag_registry):
+    """A single-member selection reaches the config as that member."""
+    panel = _open_flag_panel()
+    boxes = _flag_boxes(panel, "extracts")
+    boxes["SYSTEM"].setChecked(False)
+    boxes["BUS"].setChecked(False)
+
+    cfg = panel.read_config()
+
+    assert cfg.extracts == _Extracts.ECU
+    assert "extracts" in cfg.model_fields_set
+
+
+def test_panel_flag_empty_selection_reaches_the_model(qapp_instance, flag_registry):
+    """An explicitly empty selection is sent as NONE and validated by the model."""
+    panel = _open_flag_panel()
+    boxes = _flag_boxes(panel, "disabled_protocols")
+    boxes["CAN"].setChecked(True)
+    boxes["CAN"].setChecked(False)
+
+    cfg = panel.read_config()
+
+    assert cfg.disabled_protocols == _DisabledProtocols.NONE
+    assert "disabled_protocols" in cfg.model_fields_set
+
+
+def test_panel_flag_empty_extracts_is_rejected_by_the_model(qapp_instance, flag_registry):
+    """An empty selection on a field that forbids it fails model validation."""
+    panel = _open_flag_panel()
+    for box in _flag_boxes(panel, "extracts").values():
+        box.setChecked(False)
+
+    with pytest.raises(ValidationError, match="extracts: select at least one"):
+        panel.read_config()
+
+
+def test_panel_plain_enum_with_all_keeps_the_combo_box(qapp_instance, flag_registry):
+    """A plain Enum is unchanged and still selects its ALL member by default."""
+    panel = _open_flag_panel()
+
+    combo = panel._field_widgets["output_types"]
+    assert isinstance(combo, QComboBox)
+    assert [combo.itemText(i) for i in range(combo.count())] == ["CLASSIC", "ADAPTIVE", "ALL"]
+    assert combo.currentText() == "ALL"
+    assert panel.read_config().output_types == _OutputTypes.ALL
 
 
 def test_panel_config_path_renders_browse_button(qapp_instance, fake_registry):

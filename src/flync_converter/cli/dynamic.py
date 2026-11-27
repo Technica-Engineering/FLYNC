@@ -9,7 +9,7 @@ from typing import Any, Self
 import click
 
 from flync_converter.base.converter_config import DESTINATION_ONLY_FIELDS
-from flync_converter.utils import get_config_model
+from flync_converter.utils import flag_names, get_config_model
 
 from .types import _annotation_to_click_type, field_default, format_default
 
@@ -64,9 +64,10 @@ def config_option_flag(prefix: str, name: str) -> str:
 def serialize_option_value(value: Any) -> str:
     """Serialize a config value back to the form its option accepts.
 
-    Enum members are given by name (see ``_EnumNameType``), mappings and
-    sequences as JSON (see ``_JsonParamType``), and everything else by its
-    string form.
+    Flag values are given by their single-bit member names joined with ``|``,
+    an empty string for the zero value (see ``_FlagNameType``), other enum
+    members by name (see ``_EnumNameType``), mappings and sequences as JSON
+    (see ``_JsonParamType``), and everything else by its string form.
 
     Args:
         value: Parsed option or config field value.
@@ -74,11 +75,15 @@ def serialize_option_value(value: Any) -> str:
     Returns:
         The command-line form of ``value``.
     """
-    if isinstance(value, enum.Enum):
-        return value.name
-    if isinstance(value, (dict, list, tuple)):
-        return json.dumps(value)
-    return str(value)
+    if isinstance(value, enum.Flag):
+        text = "|".join(flag_names(value))
+    elif isinstance(value, enum.Enum):
+        text = value.name
+    elif isinstance(value, (dict, list, tuple)):
+        text = json.dumps(value)
+    else:
+        text = str(value)
+    return text
 
 
 class DynamicConverterCommand(click.Command):

@@ -11,7 +11,7 @@ import threading
 from contextlib import contextmanager
 
 import pytest
-from textual.widgets import Input, Select
+from textual.widgets import Input, Select, SelectionList
 
 from flync_converter.registry import registry
 from flync_converter.utils import get_config_model
@@ -83,7 +83,7 @@ class Helpers:
         deadline = _time.monotonic() + 5.0
         while _time.monotonic() < deadline:
             container = panel.query_one("#fields")
-            current_ids = {getattr(c, "id", None) for c in container.children if isinstance(c, (Input, Select))}
+            current_ids = {getattr(c, "id", None) for c in container.children if isinstance(c, (Input, Select, SelectionList))}
             expected_ids = {f"field-{panel.id}-{name}" for name in expected_names}
             if panel.converter_type == fmt and current_ids == expected_ids:
                 return
