@@ -196,6 +196,11 @@ Pass ``-f`` together with ``--help`` to see the options of that converter:
      source -p workspace/ -f flync --some-flag true \
      destination -p converted/ -f flync --output-type EXTENDED
 
+   # Flag fields accept member names joined with | or , (quoted), an alias such as ALL, or "" for none
+   flync-converter convert \
+     source -p workspace/ -f flync \
+     destination -p out/ -f arxml --extracts "SYSTEM|ECU"
+
 Deprecated: the flat one-to-one form
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -288,7 +293,7 @@ The TUI is built with `Textual <https://textual.textualize.io/>`_ and presents S
 - **Log panel** - displays Python log output from the library in real time. Level is controlled by the selector bottom-left. On short terminals the log shrinks to as little as three rows.
 - **Log level selector** - choose DEBUG / INFO / WARNING / ERROR to filter what appears in the log panel. Defaults to WARNING.
 - **Convert button** - enabled only when every configured endpoint has a format selected. Validates all endpoints inline, then runs the conversion in a background thread with live output in the log panel.
-- Config fields are generated automatically from each converter's Pydantic model. If a plugin defines extra fields such as ``output_structure``, ``encoding``, or ``indent``, they appear without any TUI changes. **Enum fields render as a dropdown** rather than a text box.
+- Config fields are generated automatically from each converter's Pydantic model. If a plugin defines extra fields such as ``output_structure``, ``encoding``, or ``indent``, they appear without any TUI changes. **Enum fields render as a dropdown** rather than a text box, and **flag fields as a list with one checkbox per member**, checked from the default.
 
 **Keyboard shortcut:**
 
@@ -329,7 +334,9 @@ The GUI provides a native multi-endpoint conversion workflow:
 - **Endpoint management** - remove any endpoint while at least one endpoint of the same role remains; remaining panels are renumbered automatically.
 - **Independent configuration** - every source and destination keeps its own format, path, and converter-specific values.
 - **Resizable split panels** - drag the divider to adjust the source/destination ratio.
-- **Dynamic config fields** - text inputs for scalar fields, dropdowns for enum fields. Required fields are marked ``*`` in red.
+- **Dynamic config fields** - text inputs for scalar fields, dropdowns for plain enum fields, and one
+  checkbox per member for flag fields. Any combination of members can be selected, including an empty
+  selection where the converter configuration permits ``NONE``. Required fields are marked ``*`` in red.
 - **Real-time log output** - Python log records from the library appear in the log panel. The log level selector controls verbosity.
 - **Threaded conversion** - the complete request runs in the background; output streams live into the log panel. Configuration and request errors are shown inline on the affected endpoints.
 

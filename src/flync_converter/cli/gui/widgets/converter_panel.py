@@ -9,6 +9,7 @@ from typing import Optional, Union
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QHBoxLayout,
@@ -24,7 +25,7 @@ from PySide6.QtWidgets import (
 from flync_converter.base import ConverterConfig
 from flync_converter.cli.types import field_default, format_default, parse_field_input
 from flync_converter.registry import registry
-from flync_converter.utils import get_config_model
+from flync_converter.utils import flag_members, flag_names, get_config_model
 
 
 def _resolve_field_type(annotation):
@@ -41,6 +42,70 @@ ENDPOINT_ACTION_WIDTH = 98
 
 #: Config fields managed by the stored configuration file or elsewhere, not edited in the panel.
 _NON_EDITABLE_FIELDS = frozenset({"version", "report_enabled", "report_min_log_level", "report_dir", "persist_config"})
+
+
+def _flag_default_names(flag_type: type[enum.Flag], default: object) -> set[str]:
+    """Return the single-bit member names selected by a Flag field's *default*."""
+    if default is None:
+        return set()
+    return set(flag_names(default if isinstance(default, flag_type) else flag_type(default)))
+
+
+class _FlagCheckboxGroup(QWidget):
+    """One checkbox per canonical single-bit member of an ``enum.Flag`` field.
+
+    The group starts from the field's default: ``ALL`` checks every member and
+    ``NONE`` checks none. It records whether the user toggled a box, so an
+    untouched field can be left out of the config and the converter applies its
+    own declared default.
+    """
+
+    def __init__(self, flag_type: type[enum.Flag], default: object, parent=None) -> None:
+        """Build the group for *flag_type*, initialised from *default*.
+
+        Args:
+            flag_type: The config field's ``enum.Flag`` type.
+            default: The field's default, a Flag member, an integer value or
+                ``None`` for a required field.
+            parent: Parent widget.
+        """
+        super().__init__(parent)
+        self._flag_type = flag_type
+        self._members = flag_members(flag_type)
+        initial = _flag_default_names(flag_type, default)
+        self._changed = False
+        self._checkboxes: list[tuple[enum.Flag, QCheckBox]] = []
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
+        for member in self._members:
+            box = QCheckBox(member.name)
+            box.setChecked(member.name in initial)
+            layout.addWidget(box)
+            self._checkboxes.append((member, box))
+        for _member, box in self._checkboxes:
+            box.toggled.connect(self._on_toggled)
+
+    def _on_toggled(self, _checked: bool) -> None:
+        """Mark the field as changed after the user toggles a member."""
+        self._changed = True
+
+    @property
+    def changed(self) -> bool:
+        """Whether the user toggled any member of the group."""
+        return self._changed
+
+    def selected_names(self) -> list[str]:
+        """Return the checked members by name, in declaration order."""
+        return [typing.cast(str, member.name) for member, box in self._checkboxes if box.isChecked()]
+
+    def selected_value(self) -> enum.Flag:
+        """Return the checked members as one ``enum.Flag`` value."""
+        value = self._flag_type(0)
+        for name in self.selected_names():
+            value |= self._flag_type[name]
+        return value
 
 
 class ConverterPanel(QWidget):
@@ -208,7 +273,11 @@ class ConverterPanel(QWidget):
                 label.setStyleSheet("color: #888888;")
             self._fields_layout.addWidget(label)
 
-            if isinstance(field_type, type) and issubclass(field_type, enum.Enum):
+            if isinstance(field_type, type) and issubclass(field_type, enum.Flag):
+                group = _FlagCheckboxGroup(field_type, default)
+                self._fields_layout.addWidget(group)
+                self._field_widgets[name] = group
+            elif isinstance(field_type, type) and issubclass(field_type, enum.Enum):
                 combo = QComboBox()
                 for member in field_type:
                     combo.addItem(member.name, member.value)
@@ -352,7 +421,12 @@ class ConverterPanel(QWidget):
             widget = self._field_widgets.get(name)
             if widget is None:
                 continue
-            if isinstance(field_type, type) and issubclass(field_type, enum.Enum):
+            if isinstance(widget, _FlagCheckboxGroup):
+                if widget.changed:
+                    # Pass the concrete combined Flag to the Pydantic model; CLI name
+                    # serialization is a separate concern.
+                    config_dict[name] = widget.selected_value()
+            elif isinstance(field_type, type) and issubclass(field_type, enum.Enum):
                 value = widget.currentData()  # type: ignore[attr-defined]
                 if value is not None:
                     config_dict[name] = field_type(value)

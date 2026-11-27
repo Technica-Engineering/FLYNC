@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import enum
 import logging
+import re
 import typing
 from typing import Type, Union, get_type_hints
 
@@ -114,6 +116,73 @@ def get_config_model(converter_type: str) -> Type[ConverterConfig]:  # NOSONAR
     return ConverterConfig
 
 
+def flag_members(flag_type: type[enum.Flag]) -> list[enum.Flag]:
+    """Return the single-bit members of an ``enum.Flag`` type, in declaration order.
+
+    Aliases that combine members (such as ``ALL``) and the zero member (such
+    as ``NONE``) are left out.
+
+    Args:
+        flag_type: The ``enum.Flag`` type.
+
+    Returns:
+        The single-bit members.
+    """
+    members: list[enum.Flag] = []
+    seen: set[int] = set()
+    for member in flag_type.__members__.values():
+        value = member.value
+        if value and value & (value - 1) == 0 and value not in seen:
+            members.append(member)
+            seen.add(value)
+    return members
+
+
+def flag_names(value: enum.Flag) -> list[str]:
+    """Return the names of the single-bit members set in a Flag value.
+
+    The names follow the declaration order, so ``ALL`` gives every member and
+    a zero value gives an empty list.
+
+    Args:
+        value: The Flag value.
+
+    Returns:
+        The member names.
+    """
+    return [typing.cast(str, member.name) for member in flag_members(type(value)) if member in value]
+
+
+def parse_flag(flag_type: type[enum.Flag], text: str) -> enum.Flag:
+    """Parse member names joined with ``|`` or ``,`` into a Flag value.
+
+    A single name, an alias such as ``ALL`` and the zero member's name are
+    accepted, and the empty string is the zero value. Names are matched
+    without regard to case.
+
+    Args:
+        flag_type: The ``enum.Flag`` type.
+        text: The names, e.g. ``"SYSTEM|ECU"``.
+
+    Returns:
+        The combined Flag value.
+
+    Raises:
+        ValueError: A name is not a member of ``flag_type``.
+    """
+    by_name = {name.casefold(): member for name, member in flag_type.__members__.items()}
+    value = flag_type(0)
+    for name in (part.strip() for part in re.split(r"[|,]", text)):
+        if not name:
+            continue
+        member = by_name.get(name.casefold())
+        if member is None:
+            choices = [typing.cast(str, m.name) for m in flag_members(flag_type)]
+            raise ValueError(f"{name!r} is not one of {choices}")
+        value |= member
+    return value
+
+
 def cast_value(value: str, target_type):  # NOSONAR
     """Cast a string prompt value to a basic Python type.
 
@@ -126,12 +195,18 @@ def cast_value(value: str, target_type):  # NOSONAR
         target_type: Target Python type expected by the field.
 
     Returns:
-        The cast value (``int`` / ``float`` / ``bool`` / ``str``) or the
-        original string when casting is not possible.
+        The cast value (``int`` / ``float`` / ``bool`` / ``enum.Flag`` /
+        ``str``) or the original string when casting is not possible.
     """
     if value is None:
         return None
     logger.debug("Casting %r to type %s", value, target_type)
+    if isinstance(target_type, type) and issubclass(target_type, enum.Flag):
+        try:
+            return parse_flag(target_type, value)
+        except ValueError:
+            logger.debug("Could not parse %r as %s, keeping as string", value, target_type)
+            return value
     try:
         if target_type is bool:
             lower = value.strip().lower()

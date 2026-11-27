@@ -9,7 +9,7 @@ from typing import Any, Type, Union, get_args, get_origin
 import click
 from pydantic_core import PydanticUndefined
 
-from flync_converter.utils import cast_value
+from flync_converter.utils import cast_value, flag_members, parse_flag
 
 
 class _EnumNameType(click.ParamType):
@@ -36,6 +36,27 @@ class _EnumNameType(click.ParamType):
                 param,
                 ctx,
             )
+
+
+class _FlagNameType(click.ParamType):
+    """Click param type that accepts ``enum.Flag`` member names joined with ``|`` or ``,``."""
+
+    def __init__(self, flag_cls: Type[enum.Flag]) -> None:
+        self.flag_cls = flag_cls
+        self.name = flag_cls.__name__
+
+    def get_metavar(self, param, ctx=None) -> str:
+        """Return the metavar string listing the single-bit member names."""
+        return "[" + "|".join(str(m.name) for m in flag_members(self.flag_cls)) + "]"
+
+    def convert(self, value, param, ctx):
+        """Convert member names to the combined Flag value, failing with choices on error."""
+        if isinstance(value, self.flag_cls):
+            return value
+        try:
+            return parse_flag(self.flag_cls, str(value))
+        except ValueError as exc:
+            self.fail(str(exc), param, ctx)
 
 
 class _JsonParamType(click.ParamType):
@@ -175,8 +196,8 @@ def _annotation_to_click_type(annotation):  # NOSONAR
             mapping or sequence.
 
     Returns:
-        A Click param type: ``BOOL``/``INT``/``FLOAT`` for scalars, an enum-name type
-        for enums, a JSON type for mappings and sequences, and ``STRING`` otherwise.
+        A Click param type: ``BOOL``/``INT``/``FLOAT`` for scalars, a flag-names type
+        for ``enum.Flag``, an enum-name type for other enums, a JSON type for mappings and sequences, and ``STRING`` otherwise.
     """
     origin = get_origin(annotation)
     if origin is Union or origin is types.UnionType:
@@ -186,6 +207,8 @@ def _annotation_to_click_type(annotation):  # NOSONAR
     if json_kind is not None:
         return _JsonParamType(json_kind)
     if isinstance(annotation, type):
+        if issubclass(annotation, enum.Flag):
+            return _FlagNameType(annotation)
         if issubclass(annotation, bool):
             return click.BOOL
         if issubclass(annotation, int):

@@ -33,6 +33,10 @@ LABEL_WIDTH = 20
 _CLI_VALUE_TYPES = (str, int, float, bool, enum.Enum, PurePath, dict, list, tuple)
 
 
+#: Characters ``cmd`` reads as operators outside quotes.
+_CMD_OPERATORS = frozenset("|&<>^")
+
+
 @dataclass(frozen=True)
 class ConversionEndpoint:
     """One source or destination of a conversion.
@@ -94,7 +98,25 @@ def join_command(parts: Sequence[str], posix: bool | None = None) -> str:
     """
     if posix is None:
         posix = os.name != "nt"
-    return shlex.join(parts) if posix else subprocess.list2cmdline(parts)
+    if posix:
+        return shlex.join(parts)
+    return " ".join(_quote_windows(part) for part in parts)
+
+
+def _quote_windows(part: str) -> str:
+    """Quote one argument for Windows, also when it holds a ``cmd`` operator such as ``|``.
+
+    Args:
+        part: The argument.
+
+    Returns:
+        The quoted argument.
+    """
+    quoted = subprocess.list2cmdline([part])
+    if quoted.startswith('"') or not any(char in part for char in _CMD_OPERATORS):
+        return quoted
+    trailing = len(quoted) - len(quoted.rstrip("\\"))
+    return f'"{quoted}{"\\" * trailing}"'
 
 
 def build_command_line(

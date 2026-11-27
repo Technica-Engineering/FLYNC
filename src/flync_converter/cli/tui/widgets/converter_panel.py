@@ -11,11 +11,12 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, ScrollableContainer, Vertical
 from textual.events import Click, Key
 from textual.message import Message
-from textual.widgets import Button, Input, Label, Select, Static
+from textual.widgets import Button, Input, Label, Select, SelectionList, Static
 
 from flync_converter.base import ConverterConfig
 from flync_converter.cli.types import field_default, format_default, parse_field_input
 from flync_converter.registry import registry
+from flync_converter.utils import flag_members, flag_names
 
 from ..utils import get_config_model
 from .path_picker import PathPicker, PickMode
@@ -151,6 +152,12 @@ class ConverterPanel(Vertical):
         margin: 0;
     }
 
+    ConverterPanel SelectionList {
+        width: 100%;
+        height: auto;
+        margin: 0;
+    }
+
     ConverterPanel .path-row {
         width: 100%;
         height: auto;
@@ -216,6 +223,7 @@ class ConverterPanel(Vertical):
         self._removable = removable
         self._collapsed = False
         self._converter_type: Optional[str] = None
+        self._flag_defaults: dict[str, frozenset[str]] = {}
 
     def set_title(self, title: str) -> None:
         """Update the visible endpoint title."""
@@ -301,6 +309,7 @@ class ConverterPanel(Vertical):
     def _make_field_widgets(self, converter_type: str) -> list:  # NOSONAR
         model = get_config_model(converter_type)
         widgets: list = []
+        self._flag_defaults = {}
         for name, fld in model.model_fields.items():
             if name in _NON_EDITABLE_FIELDS:
                 continue
@@ -312,7 +321,16 @@ class ConverterPanel(Vertical):
             if not required and default is not None:
                 label_text += f" [dim](default: {format_default(default)})[/dim]"
             widgets.append(Label(label_text, classes="field-label", markup=True))
-            if isinstance(field_type, type) and issubclass(field_type, enum.Enum):
+            if isinstance(field_type, type) and issubclass(field_type, enum.Flag):
+                initial = frozenset(flag_names(default if isinstance(default, field_type) else field_type(default or 0)))
+                self._flag_defaults[name] = initial
+                widgets.append(
+                    SelectionList[str](
+                        *[(str(m.name), str(m.name), m.name in initial) for m in flag_members(field_type)],
+                        id=f"field-{self.id}-{name}",
+                    )
+                )
+            elif isinstance(field_type, type) and issubclass(field_type, enum.Enum):
                 options = [(m.name, m.value) for m in field_type]
                 if isinstance(default, enum.Enum):
                     select_value = default.value
@@ -383,7 +401,14 @@ class ConverterPanel(Vertical):
                 continue
             field_type = _resolve_field_type(fld.annotation)
             widget_id = f"#field-{self.id}-{name}"
-            if isinstance(field_type, type) and issubclass(field_type, enum.Enum):
+            if isinstance(field_type, type) and issubclass(field_type, enum.Flag):
+                selected = frozenset(self.query_one(widget_id, SelectionList).selected)
+                if selected != self._flag_defaults.get(name):
+                    value = field_type(0)
+                    for member_name in selected:
+                        value |= field_type[member_name]
+                    config_dict[name] = value
+            elif isinstance(field_type, type) and issubclass(field_type, enum.Enum):
                 widget = self.query_one(widget_id, Select)
                 if widget.value is not Select.BLANK:
                     config_dict[name] = field_type(widget.value)
