@@ -65,6 +65,7 @@ test = [
     "approvaltests>=21.1.0,<21.2.0",
     "pytest-benchmark>=5.2.3,<6.0.0",
     "junitparser>=5.0.1,<6.0.0",
+    "ldfparser>=0.26.0,<0.27.0",
 ]
 # pytest-qt aborts collection outright when no Qt binding is importable, so it
 # must not be part of `test` — a core-only `uv sync && uv run pytest` has to work.

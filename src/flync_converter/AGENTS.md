@@ -5,7 +5,7 @@
 | Subpackage / Module | Description |
 |---|---|
 | `base/` | ABC (`BaseConverter`) with `decode()`/`encode()` contract + `ConverterConfig` |
-| `converters/` | 4 built-in converters: `flync` (workspace), `json`, `yaml`, `dbc` (CAN via cantools) |
+| `converters/` | 5 built-in converters: `flync` (workspace), `json`, `yaml`, `dbc` (CAN via cantools), `ldf` (LIN, write only) |
 
 The `dbc` converter supports J1939 in both directions. It detects J1939 databases through cantools'
 `Message.protocol == "j1939"` (the `VFrameFormat=J1939PG` DBC attribute), decomposes the 29-bit ID into the

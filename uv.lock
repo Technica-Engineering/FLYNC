@@ -676,6 +676,7 @@ dev = [
     { name = "iniconfig" },
     { name = "isort" },
     { name = "junitparser" },
+    { name = "ldfparser" },
     { name = "mypy" },
     { name = "pip" },
     { name = "pre-commit" },
@@ -723,6 +724,7 @@ test = [
     { name = "coverage" },
     { name = "iniconfig" },
     { name = "junitparser" },
+    { name = "ldfparser" },
     { name = "pytest" },
     { name = "pytest-benchmark" },
     { name = "pytest-cov" },
@@ -765,6 +767,7 @@ dev = [
     { name = "iniconfig" },
     { name = "isort", specifier = ">=9.0.1,<9.1.0" },
     { name = "junitparser", specifier = ">=5.0.1,<6.0.0" },
+    { name = "ldfparser", specifier = ">=0.26.0,<0.27.0" },
     { name = "mypy", specifier = ">=2.0.0,<3.0.0" },
     { name = "pip", specifier = ">=26.2.2" },
     { name = "pre-commit", specifier = ">=4.4.0,<5.0.0" },
@@ -810,6 +813,7 @@ test = [
     { name = "coverage" },
     { name = "iniconfig" },
     { name = "junitparser", specifier = ">=5.0.1,<6.0.0" },
+    { name = "ldfparser", specifier = ">=0.26.0,<0.27.0" },
     { name = "pytest" },
     { name = "pytest-benchmark", specifier = ">=5.2.3,<6.0.0" },
     { name = "pytest-cov" },
@@ -1023,6 +1027,29 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/43/4b/674af6ef2f97d56f0ab5153bf0bfa28ccb6c3ed4d1babf4305449668807b/keyring-25.7.0.tar.gz", hash = "sha256:fe01bd85eb3f8fb3dd0405defdeac9a5b4f6f0439edbb3149577f244a2e8245b", size = 63516, upload-time = "2025-11-16T16:26:09.482Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/81/db/e655086b7f3a705df045bf0933bdd9c2f79bb3c97bfef1384598bb79a217/keyring-25.7.0-py3-none-any.whl", hash = "sha256:be4a0b195f149690c166e850609a477c532ddbfbaed96a404d4e43f8d5e2689f", size = 39160, upload-time = "2025-11-16T16:26:08.402Z" },
+]
+
+[[package]]
+name = "lark"
+version = "1.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/da/34/28fff3ab31ccff1fd4f6c7c7b0ceb2b6968d8ea4950663eadcb5720591a0/lark-1.3.1.tar.gz", hash = "sha256:b426a7a6d6d53189d318f2b6236ab5d6429eaf09259f1ca33eb716eed10d2905", size = 382732, upload-time = "2025-10-27T18:25:56.653Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/3d/14ce75ef66813643812f3093ab17e46d3a206942ce7376d31ec2d36229e7/lark-1.3.1-py3-none-any.whl", hash = "sha256:c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12", size = 113151, upload-time = "2025-10-27T18:25:54.882Z" },
+]
+
+[[package]]
+name = "ldfparser"
+version = "0.26.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bitstruct" },
+    { name = "jinja2" },
+    { name = "lark" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/14/a6/06f90c9519aced67c5b85392fb4227f37f22dce0efa09a9a91ef8ee7e1e7/ldfparser-0.26.0.tar.gz", hash = "sha256:dfc9ef0c4dd35d4e33d187b14cbc111f3b829eb8902a408391156cd59b16833a", size = 28790, upload-time = "2025-01-27T08:58:31.56Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/a1/27c234c74f338e367762837e1d9ddef9ba3bcb8066c1ccce028d7747eaa0/ldfparser-0.26.0-py3-none-any.whl", hash = "sha256:b8ac077653df30c27835ec5c0b0e5f9499d763eafb3834e6aab57b9b79f4d6a1", size = 32109, upload-time = "2025-01-27T08:58:29.997Z" },
 ]
 
 [[package]]
