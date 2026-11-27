@@ -41,6 +41,17 @@ def _comment_text(comment) -> Optional[str]:
     return comment
 
 
+def _is_fd_message(message: Message) -> bool:
+    """Return whether a message is CAN FD.
+
+    cantools sets ``Message.is_fd`` from the DBC ``VFrameFormat`` attribute, which
+    older FLYNC exports and some third-party DBCs omit. A non-J1939 payload longer
+    than the Classic CAN maximum of 8 bytes can only be CAN FD, so fall back to the
+    length in that case.
+    """
+    return bool(message.is_fd) or message.length > 8
+
+
 def _bit_width_index(bit_length: int) -> int:
     """Return the bucket index (0..3) for a 8/16/32/64-bit signal width."""
     index = 3
@@ -337,7 +348,7 @@ def _to_flync_frame(message: Message, pdu_name: str, is_j1939: bool = False, len
             **_j1939_frame_fields(message),
         )
     id_format: Literal["standard_11bit", "extended_29bit"] = "extended_29bit" if message.is_extended_frame else "standard_11bit"
-    if message.is_fd:
+    if _is_fd_message(message):
         return CANFDFrame(
             name=message.name,
             length=message.length,
@@ -432,8 +443,9 @@ def _decode_one_database(
     """
     bus_name = path.stem
     baud_rate = _nominal_baud_rate(db, config, bus_name, report)
-    fd_enabled = any(m.is_fd for m in db.messages)
     is_j1939 = is_j1939_database(db)
+    # J1939 Transport Protocol messages can exceed 8 bytes without being CAN FD.
+    fd_enabled = not is_j1939 and any(_is_fd_message(m) for m in db.messages)
     fd_baud_rate = _fd_baud_rate(db, config, bus_name, report) if fd_enabled else None
 
     declared_nodes.update(node.name for node in db.nodes)

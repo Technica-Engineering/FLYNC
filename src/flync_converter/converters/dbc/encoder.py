@@ -18,7 +18,7 @@ from cantools.j1939 import frame_id_pack
 
 from flync.model import FLYNCModel
 from flync.model.flync_4_signal import ContainerPDU, MultiplexedPDU, SignalInstance, StandardPDU
-from flync.model.flync_4_signal.frame import J1939Frame
+from flync.model.flync_4_signal.frame import CANFDFrame, J1939Frame
 from flync.model.flync_4_signal.pdu import PDU
 from flync.model.flync_4_signal.value_encoding import TextTable
 
@@ -418,6 +418,26 @@ def _report_non_can_content(channels, report: ConverterReport) -> None:
         report.unsupported(f"ethernet_pdu_containers.{container.name}", reason="DBC describes CAN buses only")
 
 
+def _dbc_specifics(can_bus) -> Optional[DbcSpecifics]:
+    """Return the DBC specifics ``can_bus`` needs, or None when the writer's defaults suffice."""
+    if not any(isinstance(frame, (J1939Frame, CANFDFrame)) for frame in can_bus.frames or []):
+        return None
+    # Emitting J1939PG or CAN-FD frames requires the DBC to declare the
+    # VFrameFormat attribute definition; the writer only auto-adds it when the
+    # bus declares BusType="CAN FD", which this encoder does not set, so declare
+    # it ourselves whenever the bus carries J1939 or CAN-FD frames.
+    return DbcSpecifics(attribute_definitions=OrderedDict({"VFrameFormat": ATTRIBUTE_DEFINITION_VFRAMEFORMAT}))
+
+
+def _output_file(configured_path: Path, output_directory: Path, exact_file: bool, bus_count: int, bus_name: str) -> Path:
+    """Return the DBC file a CAN bus is written to; see :func:`write_dbc_files`."""
+    if exact_file and bus_count == 1:
+        return configured_path
+    if exact_file:
+        return output_directory / f"{configured_path.stem}_{bus_name}.dbc"
+    return output_directory / f"{bus_name}.dbc"
+
+
 def write_dbc_files(flync_model: FLYNCModel, destination_path: str, report: ConverterReport = INACTIVE_REPORT) -> List[Path]:
     """Write DBC output to an exact file path or to a destination folder.
 
@@ -458,20 +478,8 @@ def write_dbc_files(flync_model: FLYNCModel, destination_path: str, report: Conv
     written: List[Path] = []
     for can_bus in can_buses:
         messages = _build_can_messages(flync_model, can_bus, pdus, frame_senders, frame_receivers, j1939_senders, j1939_receivers, report)
-        has_j1939 = any(isinstance(frame, J1939Frame) for frame in can_bus.frames or [])
-        dbc_specifics = None
-        if has_j1939:
-            # Emitting J1939PG requires the DBC to declare the VFrameFormat attribute
-            # definition; the writer only auto-adds it for CAN-FD buses, so declare it
-            # ourselves for J1939 buses.
-            dbc_specifics = DbcSpecifics(attribute_definitions=OrderedDict({"VFrameFormat": ATTRIBUTE_DEFINITION_VFRAMEFORMAT}))
-        db = Database(messages=messages, nodes=nodes, dbc_specifics=dbc_specifics)
-        if exact_file and len(can_buses) == 1:
-            output_file = configured_path
-        elif exact_file:
-            output_file = output_directory / f"{configured_path.stem}_{can_bus.name}.dbc"
-        else:
-            output_file = output_directory / f"{can_bus.name}.dbc"
+        db = Database(messages=messages, nodes=nodes, dbc_specifics=_dbc_specifics(can_bus))
+        output_file = _output_file(configured_path, output_directory, exact_file, len(can_buses), can_bus.name)
         cantools.database.dump_file(
             db,
             str(output_file),
