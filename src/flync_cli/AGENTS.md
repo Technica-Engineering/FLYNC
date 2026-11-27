@@ -4,7 +4,7 @@
 
 | Module | Description |
 |---|---|
-| `main.py` | Root Typer app that wires up commands from `commands/` via `add_typer`. `info`, `config`, and `errors` are registered as named subcommand groups; `validate`, `filetree`, `schema`, and `generate-system-uml` attach at the top level. Also hosts the hidden, deprecated top-level aliases (`display-vlan-info`, `display-service-info`, `display-repo-structure`, `debug`) |
+| `main.py` | Root Typer app that wires up commands from `commands/` via `add_typer`. `info`, `config`, and `errors` are registered as named subcommand groups; `validate`, `filetree`, `schema`, and `generate-system-uml` attach at the top level. |
 | `commands/validate.py` | Workspace validation (semantic checks, reference resolution); `--verbose` runs the layered debug checks from `flync.sdk.helpers.debug_layers` |
 | `commands/info.py` | The `info` command group: `ecus`, `controllers`, `switches`, `ports`, `ip`, `sockets`, `services`, `instances`, `vlans` — plus their hidden `list-*` aliases |
 | `commands/config.py` | The `config` command group: `set`/`show`/`clear` the session-persisted workspace path |

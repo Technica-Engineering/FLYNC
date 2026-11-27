@@ -133,6 +133,41 @@ New validation: ``FLYNC-TOP-MAJ-CONS-490``, a frame listed in a LIN interface's 
 scheduled frames, so such a frame would never be transmitted. Add the frame to a schedule table with a fitting
 period; the period is an authoring decision, so no migration is provided. See :doc:`../error_catalog`.
 
+Breaking — CLI
+--------------
+
+* CLI commands that were marked as deprecated in release 0.14.0 are now removed. Running a removed command fails with "No such command".
+  Use the replacement in the right-hand column instead.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - Removed command
+     - Use instead
+   * - ``flync info list-ecus``
+     - ``flync info ecus``
+   * - ``flync info list-controllers``
+     - ``flync info controllers``
+   * - ``flync info list-switches``
+     - ``flync info switches``
+   * - ``flync info list-ports``
+     - ``flync info ports``
+   * - ``flync info list-ips``
+     - ``flync info ip``
+   * - ``flync info list-sockets``
+     - ``flync info sockets``
+   * - ``flync info list-services``
+     - ``flync info services``
+   * - ``flync display-vlan-info <vlan_id>``
+     - ``flync info vlans --vlan-id <vlan_id>``
+   * - ``flync display-service-info <service>``
+     - ``flync info instances <service_id> <major_version>`` (takes the service ID and major version, not the name)
+   * - ``flync display-repo-structure``
+     - ``flync filetree``
+   * - ``flync debug``
+     - ``flync validate --verbose``
+
 Breaking — Python API
 ---------------------
 

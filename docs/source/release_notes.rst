@@ -178,6 +178,13 @@ the TUI and the GUI. An empty value leaves the field unset so its default applie
 against the offending field. Nested model fields are shown in the preview but are not offered as command-line
 options.
 
+Deprecated CLI commands are removed
+'''''''''''''''''''''''''''''''''''
+
+The hidden, deprecated ``flync info list-*`` commands and the ``display-vlan-info``, ``display-service-info``,
+``display-repo-structure`` and ``debug`` commands are removed; see the replacements in the
+:doc:`model_change_history`.
+
 CAN FD data-phase rates
 '''''''''''''''''''''''
 
@@ -193,3 +200,4 @@ Unrepresentable bit rates are reported as unsupported
 A ``Baudrate`` / ``BaudrateCANFD`` value the FLYNC model cannot hold is content the DBC target format cannot
 express, so the DBC loader now records it in the conversion report's ``unsupported`` group instead of
 ``skipped``. The bus still uses the configured fallback rate.
+
