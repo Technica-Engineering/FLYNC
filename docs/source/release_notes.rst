@@ -201,3 +201,18 @@ A ``Baudrate`` / ``BaudrateCANFD`` value the FLYNC model cannot hold is content 
 express, so the DBC loader now records it in the conversion report's ``unsupported`` group instead of
 ``skipped``. The bus still uses the configured fallback rate.
 
+Converter front ends keep flag defaults and combinations
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+The desktop converter GUI and the TUI show an ``enum.Flag`` option as one checkbox per atomic member, initialised from
+the field's default. An untouched option is left out of the configuration, so the converter applies its own
+default: a default selecting every member checks every box, one selecting no member checks none, and a
+combined default checks its members. Any combination of members can be selected, including an empty selection
+where the converter configuration permits ``NONE``; a field that rejects an empty selection reports the model
+error. Checking a subset, such as ``SYSTEM`` and ``ECU`` of ``extracts``, reaches the converter as that
+combination instead of the first member. Plain enums keep their dropdown.
+
+On the command line a flag option takes member names joined with ``|`` or ``,``, such as
+``--dst-extracts "SYSTEM|ECU"``, an alias such as ``ALL``, or ``""`` for none; before, only a single member name
+was accepted. The conversion preview writes a combination the same way, so a previewed command runs as shown,
+and quotes it for ``cmd`` on Windows. The interactive prompt reads the same format.
