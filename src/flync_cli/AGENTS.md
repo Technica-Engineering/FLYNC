@@ -18,4 +18,4 @@
 | `utils/deprecation.py` | `warn_deprecated()`, printed by every hidden deprecated alias |
 | `utils/` (remaining) | Error table rendering, error catalog scanning, connection mapping |
 
-For the error catalog workflow (`flync errors ...`), see the Error Catalog section in the root `AGENTS.md`.
+For the error catalog workflow (`flync errors ...`), see `docs/source/development/error_catalog_workflow.rst`.

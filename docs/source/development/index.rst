@@ -17,6 +17,8 @@ gate that backs it, so you can tell a checked rule from a convention.
    model_patterns
    structure_and_polymorphism
    validators_and_errors
+   error_catalog_workflow
+   schema_migrations
 
 .. grid:: 1 1 2 2
 
@@ -31,6 +33,14 @@ gate that backs it, so you can tell a checked rule from a convention.
    .. grid-item-card:: :doc:`validators_and_errors`
 
       Choosing a validator, raising cataloged errors, pinning them in tests.
+
+   .. grid-item-card:: :doc:`error_catalog_workflow`
+
+      Error id format, adding a new error, and the ``flync errors`` tooling.
+
+   .. grid-item-card:: :doc:`schema_migrations`
+
+      Shipping a migration with every breaking change to the workspace format.
 
 Rules at a glance
 -----------------
@@ -51,7 +61,8 @@ Rules at a glance
 * Validation failures raise ``err_minor`` / ``err_major`` / ``err_fatal`` from
   :mod:`flync.core.utils.exceptions` with a ``Category`` and a globally unique ``error_number``;
   warnings use ``warn`` and are *not* raised. New ids come from ``flync errors get-next-number``,
-  the catalog is brought in step with ``flync errors sync``.
+  the catalog is brought in step with ``flync errors sync`` (see :doc:`error_catalog_workflow`).
+* Breaking changes to the workspace format ship with a migration (see :doc:`schema_migrations`).
 * Negative tests pin the exact id with ``assert_single_error`` and ``assert_single_warning``
   from ``tests/error_assertions.py``.
 
