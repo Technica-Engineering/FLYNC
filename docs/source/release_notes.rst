@@ -225,6 +225,15 @@ A ``Baudrate`` / ``BaudrateCANFD`` value the FLYNC model cannot hold is content 
 express, so the DBC loader now records it in the conversion report's ``unsupported`` group instead of
 ``skipped``. The bus still uses the configured fallback rate.
 
+Deprecated ``system_topology`` key is removed
+'''''''''''''''''''''''''''''''''''''''''''''
+
+``FLYNCTopology`` no longer accepts the ``system_topology`` alias, which was deprecated in release 0.14 in favor of
+``ethernet_topology``. The system Ethernet topology must be stored in ``topology/ethernet_topology.flync.yaml``; a
+workspace that still uses ``topology/system_topology.flync.yaml`` must rename the file. The deprecation warning
+``FLYNC-TOP-WARN-LIFE-229`` is no longer raised. See the :doc:`model_change_history`.
+
+
 Converter front ends keep flag defaults and combinations
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 

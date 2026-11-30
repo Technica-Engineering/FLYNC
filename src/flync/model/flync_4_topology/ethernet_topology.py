@@ -293,17 +293,6 @@ class FLYNCTopology(FLYNCBaseModel):
     ethernet_topology: Annotated[
         Optional[EthernetTopology],
         External(output_structure=OutputStrategy.SINGLE_FILE | OutputStrategy.OMMIT_ROOT),
-    ] = Field(alias="system_topology", default=None)
+    ] = None
     can_bus_topology: List[CANBusTopology] = Field(default_factory=list, exclude=True)
     lin_bus_topology: List[LINBusTopology] = Field(default_factory=list, exclude=True)
-
-    @model_validator(mode="before")
-    @classmethod
-    def warn_deprecated(cls, data: object) -> object:
-        if isinstance(data, dict) and "system_topology" in data:
-            warn(
-                "The 'system_topology' attribute is deprecated and will be removed in a future release. Please use 'ethernet_topology' instead.",
-                category=Category.LIFECYCLE,
-                error_number="229",
-            )
-        return data

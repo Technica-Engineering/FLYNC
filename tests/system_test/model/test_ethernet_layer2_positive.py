@@ -39,7 +39,7 @@ def _system_metadata() -> SystemMetadata:
 
 
 def _topology() -> FLYNCTopology:
-    return FLYNCTopology(system_topology=EthernetTopology(connections=[]))
+    return FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
 
 
 def _default_ecu_port() -> ECUPort:

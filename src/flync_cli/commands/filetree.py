@@ -65,7 +65,7 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     "ethernet_pdu_containers": (FLYNCChannelConfig, "ethernet_pdu_containers"),
     # ── topology ──────────────────────────────────────────────────────
     "topology": FLYNCTopology,
-    "system_topology": (FLYNCTopology, "system_topology"),
+    "ethernet_topology": (FLYNCTopology, "ethernet_topology"),
     # ── metadata ──────────────────────────────────────────────────────
     "metadata": (FLYNCModel, "metadata"),
 }

@@ -85,7 +85,7 @@ def _make_model(channels: FLYNCChannelConfig, can_interfaces=None, lin_interface
     )
     return FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=channels),
     )
