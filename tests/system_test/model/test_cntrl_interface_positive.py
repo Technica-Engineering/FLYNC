@@ -75,7 +75,7 @@ def test_controller_with_ethernet_interface():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -107,7 +107,7 @@ def test_controller_with_can_interface():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -141,7 +141,7 @@ def test_controller_with_lin_interface():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -186,7 +186,7 @@ def test_controller_with_mixed_communication_interfaces():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -254,7 +254,7 @@ def test_multi_can_controller_support():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -331,7 +331,7 @@ def test_interface_name_scope_validation():
 
     flync_model = FLYNCModel(
         ecus=[ecu_1, ecu_2],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -399,7 +399,7 @@ def test_ethernet_vlan_configuration_support():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system",
             release=BaseVersion(version="0.13.0"),
@@ -492,7 +492,7 @@ def test_physical_and_virtual_ethernet_interface_support():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -621,7 +621,7 @@ def test_hpc_network_architecture_support():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -768,7 +768,7 @@ def test_ethernet_interface_serialization_deserialization(tmp_path):
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -815,7 +815,7 @@ def test_can_interface_serialization_deserialization(tmp_path):
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),
@@ -864,7 +864,7 @@ def test_lin_interface_serialization_deserialization(tmp_path):
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
         ),

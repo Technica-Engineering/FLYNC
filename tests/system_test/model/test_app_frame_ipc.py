@@ -118,7 +118,7 @@ def _model_data(app: App, ipc_channels=(), can_interfaces=None, bind: bool = Tru
     return dict(
         ecus=[ecu],
         apps=[app],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_version(), author="TestTeam", compatible_flync_version=_version()),
         communication=FLYNCCommunicationConfig(channels=_channels()),
     )

@@ -155,7 +155,7 @@ def test_invalid_lin_frame_in_can_interface():
         topology=InternalTopology(),
         ecu_metadata=ECUMetadata(type="ecu", author="test_team", compatible_flync_version=BaseVersion(version="0.11.0")),
     )
-    topology = FLYNCTopology(system_topology=EthernetTopology(connections=[]))
+    topology = FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
     metadata = SystemMetadata(
         type="system",
         release=BaseVersion(version="0.11.0"),
