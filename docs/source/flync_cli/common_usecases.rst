@@ -132,6 +132,21 @@ Produce a PlantUML diagram of the full ethernet topology for documentation or re
 
    flync generate-system-uml examples/flync_example --output topology.puml
 
+``--view`` selects ``ethernet`` (default), ``gptp``, ``macsec`` (the same layout, styled by gPTP role or MACsec
+configuration, with mismatched links flagged), or ``can`` / ``lin`` (each bus with its attached interfaces):
+
+.. code-block:: bash
+
+   flync generate-system-uml examples/flync_example --view gptp
+   flync generate-system-uml examples/ecu_variants/ecu_variant_10 --node ECU --compute-nodes
+
+Useful options (Ethernet views only unless noted):
+
+* ``--host-controllers``: draw each switch's host controller inside the switch.
+* ``--compute-nodes``: draw each controller's compute nodes and virtual switches inside the controller.
+* ``--node ECU``: ``PATH`` is a single ECU folder, validated on its own; no ECU-to-ECU wiring is drawn.
+* ``--no-generation-info``: omit the *Generation info* box, so the same workspace always gives the same file.
+
 Exporting the expected filetree
 ---------------------------------
 

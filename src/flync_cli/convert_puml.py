@@ -1,12 +1,29 @@
-"""Renders PlantUML files to SVG/HTML, downloading the PlantUML jar on demand."""
+"""Renders PlantUML files to SVG/PNG/PDF/HTML, downloading the PlantUML jar on demand. Used by ``flync generate-system-uml --format``."""
 
-import argparse
+import os
+import shutil
 import subprocess
-import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
+import platformdirs
+
 PLANTUML_JAR_URL = "https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar"
+#: Environment variable that overrides the directory holding ``plantuml.jar``.
+PLANTUML_DIR_ENV = "FLYNC_PLANTUML_DIR"
+#: Cache directory holding the jar. It is separate from FLYNC's own cache, whose cleanup would delete unknown files.
+PLANTUML_APP_NAME = "flync-plantuml"
+#: Largest PNG side in pixels PlantUML may render; its default of 4096 crops wide diagrams.
+PLANTUML_LIMIT_SIZE = 16384
+ORTHO_LINES = "skinparam linetype ortho"
+
+
+def plantuml_jar_path() -> Path:
+    """Return where ``plantuml.jar`` lives: the ``FLYNC_PLANTUML_DIR`` directory, else the per-user cache directory."""
+    override = os.environ.get(PLANTUML_DIR_ENV)
+    base = Path(override) if override else Path(platformdirs.user_cache_dir(PLANTUML_APP_NAME))
+    return base / "plantuml.jar"
 
 
 def download_jar(target_path: Path):
@@ -17,6 +34,7 @@ def download_jar(target_path: Path):
     try:
         # We use a user agent to avoid being blocked by some servers
         req = urllib.request.Request(PLANTUML_JAR_URL, headers={"User-Agent": "Mozilla/5.0"})
+        target_path.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(req) as response, open(target_path, "wb") as out_file:
             data = response.read()
             out_file.write(data)
@@ -36,15 +54,22 @@ def convert_puml(input_file, output_format):  # NOSONAR
         print(f"Error: Input file '{input_file}' does not exist.")
         return False
 
-    jar_path = Path("plantuml.jar").resolve()
+    # Checked before the jar is fetched: without Java there is no point downloading it, and a missing `java` would otherwise
+    # surface as an unrelated "No such file or directory" from the subprocess call.
+    if shutil.which("java") is None:
+        print("Error: Java was not found on your PATH. PlantUML needs Java (JRE 11 or newer); install it and check that `java -version` works.")
+        return False
+
+    jar_path = plantuml_jar_path()
     if not jar_path.exists() and not download_jar(jar_path):
-        print("Error: Could not obtain 'plantuml.jar'. Please download it manually to the project root.")
+        print(f"Error: Could not obtain 'plantuml.jar'. Download it manually to {jar_path}, or set {PLANTUML_DIR_ENV}.")
         return False
 
     # Define the output file path based on the input name and format
     # PlantUML by default names the output based on the input filename
 
-    cmd = ["java", "-jar", str(jar_path)]
+    # PlantUML crops raster output at 4096 pixels by default, which cuts off a wide system diagram.
+    cmd = ["java", f"-DPLANTUML_LIMIT_SIZE={PLANTUML_LIMIT_SIZE}", "-jar", str(jar_path)]
 
     if output_format == "pdf":
         cmd.append("-tpdf")
@@ -56,11 +81,11 @@ def convert_puml(input_file, output_format):  # NOSONAR
     else:
         cmd.append("-tpng")
 
-    cmd.append(str(input_path))
-
-    print(f"Running: {' '.join(cmd)}")
+    print(f"Running: {' '.join(cmd)} {input_path}")
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run([*cmd, str(input_path)], capture_output=True, text=True)
+        if result.returncode != 0 and ORTHO_LINES in input_path.read_text(encoding="utf-8"):
+            result = _render_with_polylines(cmd, input_path)
         if result.returncode != 0:
             print(f"PlantUML Error:\n{result.stderr}")
             return False
@@ -82,6 +107,20 @@ def convert_puml(input_file, output_format):  # NOSONAR
     except Exception as e:
         print(f"An error occurred: {str(e)}")
         return False
+
+
+def _render_with_polylines(cmd, input_path):
+    """
+    Render *input_path* again with polyline instead of orthogonal edges, writing the output next to it as usual.
+
+    Graphviz's orthogonal router fails on some layouts (``IllegalStateException`` in PlantUML); polylines always route. The input
+    file is left untouched: a copy with the one skinparam changed is rendered, and ``-o`` puts the result in the input's folder.
+    """
+    print("Graphviz could not route the diagram with orthogonal lines; rendering it with polylines instead.")
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / input_path.name
+        copy.write_text(input_path.read_text(encoding="utf-8").replace(ORTHO_LINES, "skinparam linetype polyline"), encoding="utf-8")
+        return subprocess.run([*cmd, "-o", str(input_path.parent), str(copy)], capture_output=True, text=True)
 
 
 def wrap_svg_in_html(svg_path):
@@ -265,21 +304,3 @@ def wrap_svg_in_html(svg_path):
 """
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html_template)
-
-
-def main():
-    """Entry point for the puml-to-html CLI: parse arguments and convert a .puml file to the chosen format."""
-    parser = argparse.ArgumentParser(description="Convert PlantUML files to PDF or HTML.")
-    parser.add_argument("input", help="Path to the .puml file")
-    parser.add_argument("--format", choices=["pdf", "html", "svg", "png"], default="html", help="Output format (default: html)")
-
-    args = parser.parse_args()
-
-    if convert_puml(args.input, args.format):
-        sys.exit(0)
-    else:
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
