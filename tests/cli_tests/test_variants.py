@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -10,7 +11,8 @@ from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from flync_cli.commands import info, validate, variants
 from flync_cli.main import app
 from flync_cli.utils import error_table
-from tests.cli_tests.cli_assertions import assert_cli_error, assert_cli_ok
+from flync_cli.utils.workspace import _NAMES_IN_MESSAGES, _require_declared_variant
+from tests.cli_tests.cli_assertions import assert_cli_error, assert_cli_ok, assert_exits
 from tests.cli_tests.rich_output import capture
 from tests.example_paths import FLYNC_EXAMPLE, FLYNC_VARIANTS_EXAMPLE
 from tests.system_test.sdk.helper import patch_yaml
@@ -294,3 +296,82 @@ def test_schema_with_variation_points(tmp_path):
         assert "variant_condition" not in _schema(tmp_path, name).get("properties", {}), name
     assert "anyOf" not in _schema(tmp_path, "ECUPort")["properties"]["name"]
     assert (tmp_path / "VariantCondition.schema.json").is_file()
+
+
+def _variant_names(count: int) -> list[str]:
+    return [f"variant_{index}" for index in range(count)]
+
+
+def _guard_result(names: list[str]) -> SimpleNamespace:
+    """A validation result whose workspace declares the variants *names*."""
+    return SimpleNamespace(workspace=SimpleNamespace(variability=SimpleNamespace(variant_names=lambda: names)))
+
+
+class TestRequireDeclaredVariant:
+    """Direct tests of the ``--variant`` guard in ``load_workspace``; the workspace and its variability model are stubbed."""
+
+    def test_rejects_any_variant_without_a_variability_folder(self, tmp_path):
+        with capture() as out, assert_exits(1):
+            _require_declared_variant(tmp_path, SimpleNamespace(workspace=None), "zonal_gen2")
+        assert out.text.splitlines() == [
+            "Error: Unknown variant 'zonal_gen2': the workspace defines no variants.",
+            "       Remove --variant, or add a variability/ folder that declares the product variants.",
+        ]
+
+    def test_declared_variant_passes(self):
+        with capture() as out:
+            _require_declared_variant(FLYNC_VARIANTS_EXAMPLE, _guard_result(["domain_gen1", "zonal_gen2"]), "zonal_gen2")
+        assert out.text == ""
+
+    @pytest.mark.parametrize(
+        ("names", "variant", "message", "hint"),
+        [
+            pytest.param(
+                ["domain_gen1", "domain_gen2", "zonal_gen2"],
+                "nobody",
+                "Unknown variant 'nobody'.",
+                "Available variants: domain_gen1, domain_gen2, zonal_gen2.",
+                id="lists-available",
+            ),
+            pytest.param(
+                [],
+                "nobody",
+                "Unknown variant 'nobody': the variability model declares no variants.",
+                "Declare the variants in variability/.",
+                id="no-variants-declared",
+            ),
+            pytest.param(
+                _variant_names(_NAMES_IN_MESSAGES),
+                "nobody",
+                "Unknown variant 'nobody'.",
+                f"Available variants: {', '.join(_variant_names(_NAMES_IN_MESSAGES))}.",
+                id="exactly-listing-limit",
+            ),
+            pytest.param(
+                _variant_names(_NAMES_IN_MESSAGES + 2),
+                "nobody",
+                "Unknown variant 'nobody'.",
+                f"Available variants: {', '.join(_variant_names(_NAMES_IN_MESSAGES))}, "
+                f"... ({_NAMES_IN_MESSAGES + 2} in total; see 'flync variants list').",
+                id="abbreviated-listing",
+            ),
+            pytest.param(["[bold]x"], "[bold]y", "Unknown variant '[bold]y'.", "Available variants: [bold]x.", id="markup-is-literal"),
+        ],
+    )
+    def test_unknown_variant_is_reported(self, names, variant, message, hint):
+        with capture() as out, assert_exits(1):
+            _require_declared_variant(FLYNC_VARIANTS_EXAMPLE, _guard_result(names), variant)
+        assert out.text.splitlines() == [f"Error: {message}", f"       {hint}"]
+
+    @pytest.mark.parametrize(
+        "workspace",
+        [
+            pytest.param(None, id="workspace-not-loaded"),
+            pytest.param(SimpleNamespace(variability=None), id="variability-broken"),
+        ],
+    )
+    def test_leaves_unloaded_or_broken_workspace_to_the_caller(self, workspace):
+        # ``load_workspace`` reports an unloaded workspace itself, and ``flync validate`` reports a broken variability model
+        with capture() as out:
+            _require_declared_variant(FLYNC_VARIANTS_EXAMPLE, SimpleNamespace(workspace=workspace), "zonal_gen2")
+        assert out.text == ""

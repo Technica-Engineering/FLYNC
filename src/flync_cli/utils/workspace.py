@@ -10,7 +10,8 @@ from rich.markup import escape
 from typing_extensions import Annotated
 
 from flync.model.flync_4_ecu import ECU
-from flync.sdk.helpers.validation_helpers import validate_external_node, validate_workspace
+from flync.sdk.context.diagnostics_result import DiagnosticsResult
+from flync.sdk.helpers.validation_helpers import validate_external_node, validate_workspace, workspace_has_variability
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from flync_cli.utils.console import print_error
 
@@ -88,6 +89,38 @@ def resolve_workspace_path(path: Optional[str]) -> Path:
     return resolved
 
 
+_NAMES_IN_MESSAGES = 10
+"""Variant names an error message lists before it abbreviates the rest."""
+
+
+def _require_declared_variant(resolved: Path, result: DiagnosticsResult, variant: str) -> None:
+    """Exit 1 with a message when *variant* is requested but the workspace has no such variant."""
+
+    if not workspace_has_variability(resolved):
+        print_error(
+            f"Unknown variant '{escape(variant)}': the workspace defines no variants.",
+            "Remove --variant, or add a variability/ folder that declares the product variants.",
+        )
+        raise typer.Exit(code=1)
+
+    variability = result.workspace.variability if result.workspace is not None else None
+    if variability is None:
+        # the variability model itself is broken; `flync validate` reports the findings
+        return
+
+    names = variability.variant_names()
+    if variant in names:
+        return
+    if not names:
+        print_error(f"Unknown variant '{escape(variant)}': the variability model declares no variants.", "Declare the variants in variability/.")
+    else:
+        listed = ", ".join(names[:_NAMES_IN_MESSAGES])
+        if len(names) > _NAMES_IN_MESSAGES:
+            listed += f", ... ({len(names):,} in total; see 'flync variants list')"
+        print_error(f"Unknown variant '{escape(variant)}'.", f"Available variants: {escape(listed)}.")
+    raise typer.Exit(code=1)
+
+
 def load_workspace(path: Optional[str], variant: Optional[str] = None) -> FLYNCWorkspace:
     """
     Resolve *path* (or the stored one), validate the workspace there, and return it - or exit 1 with a message.
@@ -96,6 +129,9 @@ def load_workspace(path: Optional[str], variant: Optional[str] = None) -> FLYNCW
     """
     resolved = resolve_workspace_path(path)
     result = validate_workspace(resolved, variant=variant)
+
+    if variant is not None:
+        _require_declared_variant(resolved, result, variant)
 
     if result.workspace is None:
         print_error("The workspace could not be loaded.", "Run `flync validate` to see why.")
