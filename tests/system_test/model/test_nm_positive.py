@@ -568,7 +568,7 @@ def _make_zonal_ecu(
 
 def _make_ethernet_topology(*port_pairs: tuple[str, str]) -> FLYNCTopology:
     connections = [ExternalConnection(id=f"link_{i}", ecu1_port=p1, ecu2_port=p2) for i, (p1, p2) in enumerate(port_pairs, start=1)]
-    return FLYNCTopology(system_topology=EthernetTopology(connections=connections))
+    return FLYNCTopology(ethernet_topology=EthernetTopology(connections=connections))
 
 
 def _make_system_metadata() -> SystemMetadata:
@@ -717,7 +717,7 @@ def _make_sleeping_ecu(
 
 def _make_can_topology(port1: str, port2: str) -> FLYNCTopology:
     return FLYNCTopology(
-        system_topology=EthernetTopology(
+        ethernet_topology=EthernetTopology(
             connections=[
                 ExternalConnection(
                     id="can_bus_link",

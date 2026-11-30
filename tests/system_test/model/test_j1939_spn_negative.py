@@ -75,7 +75,7 @@ def _wrap(pdus: list, buses: list, can_interfaces: list | None = None) -> FLYNCM
     )
     return FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(pdus=pdus, can_buses=buses)),
     )

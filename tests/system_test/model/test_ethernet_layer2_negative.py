@@ -141,7 +141,7 @@ def _ecu_with_topology(name: str, *, ports=None, controllers=None, switches=None
 
 
 def _system_model(ecus: list, external_connections: list | None = None) -> FLYNCModel:
-    topology = FLYNCTopology(system_topology=EthernetTopology(connections=external_connections or []))
+    topology = FLYNCTopology(ethernet_topology=EthernetTopology(connections=external_connections or []))
     return FLYNCModel(ecus=ecus, topology=topology, metadata=_system_metadata())
 
 
@@ -174,7 +174,7 @@ RULE / CONSTRAINT: Every ecu1_port /
 
      FLYNCModel
        |
-   topology.system_topology
+   topology.ethernet_topology
        |  connections=[ecu1_port_to_ecu_port]  <-- INVALID
    EthernetPointToPointConnection
        +-- ecu1_port="GHOST_PORT"  (does not exist)

@@ -53,6 +53,10 @@ Breaking — YAML schema
 
   **Migrated** by ``v0_15_to_0_16``: ``bus_ref`` is removed from every LIN frame reference.
 
+* :class:`~flync.model.flync_4_topology.ethernet_topology.FLYNCTopology` drops the ``system_topology`` alias of
+  ``ethernet_topology``, deprecated since 0.14 (see :ref:`chg__0_13__0_14`). The system Ethernet topology is read
+  only from ``topology/ethernet_topology.flync.yaml``, and the deprecation warning ``FLYNC-TOP-WARN-LIFE-229`` is
+  gone.
 
 Additive — YAML schema
 ----------------------

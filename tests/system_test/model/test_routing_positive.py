@@ -133,7 +133,7 @@ def test_forwarding_with_valid_can_sender_receiver_context(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2])),
     )
@@ -210,7 +210,7 @@ def test_forwarding_can_to_ethernet_simple(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -289,7 +289,7 @@ def test_multi_egress_forwarding_can_to_eth_and_can(tmpdir):
     )
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -362,7 +362,7 @@ def test_forwarding_ethernet_to_can_simple(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -440,7 +440,7 @@ def test_multi_hop_forwarding_ethernet_to_can(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -533,7 +533,7 @@ def test_container_pdu_extracted_and_routed_to_can(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -605,7 +605,7 @@ def test_pdu_forwarded_between_two_ethernet_sockets(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[vehicle_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -682,7 +682,7 @@ def test_container_pdu_fully_preserved_across_sockets(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[engine_status_pdu, thermal_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -765,7 +765,7 @@ def test_multi_egress_ethernet_forwarding(tmpdir):
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(system_topology=EthernetTopology(connections=[])),
+        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[vehicle_status_pdu], ethernet_pdu_containers=[container_pdu])
