@@ -241,10 +241,6 @@ After installation, the following console commands are available:
      - ``flync_cli:app``
      - flync_cli
      - —
-   * - ``puml-to-html``
-     - ``flync_cli.convert_puml:main``
-     - flync_cli
-     - —
    * - ``flync-converter``
      - ``flync_converter.cli:main``
      - flync_converter

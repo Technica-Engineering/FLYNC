@@ -13,6 +13,10 @@ def get_mapping():
             "switch_port",
             "iface",
         ),
+        "switch_port_to_host_controller_interface": (
+            "switch_port",
+            "iface",
+        ),
         "switch_to_switch_same_ecu": (
             "switch_port",
             "switch2_port",

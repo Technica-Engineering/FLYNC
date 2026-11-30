@@ -2,14 +2,15 @@
 
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Optional, cast
 
 import platformdirs
 import typer
 from rich.markup import escape
 from typing_extensions import Annotated
 
-from flync.sdk.helpers.validation_helpers import validate_workspace
+from flync.model.flync_4_ecu import ECU
+from flync.sdk.helpers.validation_helpers import validate_external_node, validate_workspace
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from flync_cli.utils.console import print_error
 
@@ -101,3 +102,18 @@ def load_workspace(path: Optional[str], variant: Optional[str] = None) -> FLYNCW
         raise typer.Exit(code=1)
 
     return result.workspace
+
+
+def load_ecu(path: Optional[str]) -> tuple[FLYNCWorkspace, ECU]:
+    """
+    Validate the ECU folder at *path* on its own, like ``flync validate <path> --node ECU``, and return its workspace and model.
+
+    Nothing outside that folder is read, so there is no system topology around it. Exits 1 with a message when the ECU does not validate.
+    """
+    resolved = resolve_workspace_path(path)
+    result = validate_external_node(ECU, resolved)
+    if result.workspace is None or result.model is None:
+        print_error(f"⚠️ [bold red] The ECU at {resolved} does not validate. Check it with `flync validate {resolved} --node ECU`.[/bold red]")
+        raise typer.Exit(code=1)
+
+    return result.workspace, cast(ECU, result.model)
