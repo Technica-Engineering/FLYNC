@@ -10,7 +10,7 @@
 | `commands/config.py` | The `config` command group: `set`/`show`/`clear` the session-persisted workspace path |
 | `commands/filetree.py` | Exports the expected filetree of a FLYNC configuration (or a model sub-tree) to a txt file |
 | `commands/schema.py` | Exports the FLYNC model as JSON Schema files, one per Pydantic model class, linked with `$ref` |
-| `commands/generate_system_uml.py` | PlantUML system diagram generation from workspace |
+| `commands/generate_system_uml/` | PlantUML system diagram generation from workspace (package: `command` entry point, `ethernet`/`bus_view` views, `collect` (model → nodes), `draw` (links, styling, ECU parts), `footer` (provenance + legend), `common` (enums, palette, helpers)) |
 | `commands/errors.py` | FLYNC error catalog inspection and maintenance (`get-next-number`, `validate-catalog`, `generate-catalog`, `fix-numbers`, `sync`) |
 | `utils/workspace.py` | Session-persisted workspace path (backing `config`) and `load_workspace()`, the shared "resolve path, validate, hand back the workspace" used by every command |
 | `utils/model_views.py` | Shared model-traversal generators (sockets, IP assignments, VLAN membership, SOME/IP deployments) behind the `info` reports |

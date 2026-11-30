@@ -88,17 +88,41 @@ required for every ECU. ``ports.flync.yaml`` is required only when the ECU has E
 and ``topology.flync.yaml`` only when it has internal connections. This matches the model defaults and
 ``examples/flync_example``, where CAN/LIN/J1939-only ECUs have neither file.
 
-``validate --verbose`` debugs a partial node
-'''''''''''''''''''''''''''''''''''''''''''''
+Conditional ECU ports and topology
+''''''''''''''''''''''''''''''''''
 
-``flync validate --verbose`` accepts ``--node`` and runs the same five layers (folder structure, YAML syntax,
-schema, field values, system-wide) against that node type as the root model, so a single ECU, switch or
-SOME/IP directory can be debugged layer by layer. Previously ``--verbose`` was silently ignored together with
-``--node`` and only the summary tables were printed. ``run_debug`` takes the node as its second argument.
+The reference documentation now states that only ``ecu_metadata.flync.yaml`` and ``controllers/`` are
+required for every ECU. ``ports.flync.yaml`` is required only when the ECU has Ethernet ports or a switch,
+and ``topology.flync.yaml`` only when it has internal connections. This matches the model defaults and
+``examples/flync_example``, where CAN/LIN/J1939-only ECUs have neither file.
 
-The example-validation gate (``scripts/ci/validate_examples.py``) runs ``--verbose``, so a failing example names
-the layer its problem came from.
+CLI Improvements
+'''''''''''''''''
 
+* ``flync validate --verbose`` accepts ``--node`` and runs the same five layers (folder structure, YAML syntax,
+  schema, field values, system-wide) against that node type as the root model, so a single ECU, switch or
+  SOME/IP directory can be debugged layer by layer. Previously ``--verbose`` was silently ignored together with
+  ``--node`` and only the summary tables were printed. ``run_debug`` takes the node as its second argument.
+
+* The example-validation gate (``scripts/ci/validate_examples.py``) runs ``--verbose``, so a failing example names the layer its problem came from.
+
+* ``generate-system-uml`` ends each diagram with a *Generation Info* box (``--no-generation-info`` omits it).
+
+* ``generate-system-uml --help`` groups the options into Output, Scope and Annotations for easier usage.
+
+* ``generate-system-uml`` draws each ECU port's PHY between the port and its MAC: ``PHY`` for an external chip, ``IntPHY`` for one
+  integrated in the controller, labelled with the xMII type, speed and role.
+
+* ``generate-system-uml --view`` adds ``gptp``, ``macsec``, ``can`` and ``lin`` next to the default ``ethernet`` view.
+  CAN/LIN-only workspaces can now be drawn.
+
+* ``generate-system-uml`` adds ``--host-controllers`` (switch host controllers), ``--compute-nodes`` (compute nodes and
+  virtual switches inside controllers) and ``--node ECU`` (draw one ECU folder, validated on its own).
+
+* ``generate-system-uml --qos-info`` no longer fails with ``AttributeError`` on real workspaces.
+
+* ``generate-system-uml`` drops ``--ptp-info`` and ``--macsec-info``; ``--view gptp`` and ``--view macsec`` show the same
+  configuration on the whole diagram.
 
 J1939 frames addressed by name or CAN id
 ''''''''''''''''''''''''''''''''''''''''

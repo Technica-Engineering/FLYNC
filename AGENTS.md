@@ -69,5 +69,6 @@ cd docs && make html
 | `src/flync/model/AGENTS.md` | Domain model packages, some of `FLYNCModel` |
 | `src/flync/sdk/AGENTS.md` | Structure of `flync.sdk` (workspace, helpers, context) |
 | `src/flync_cli/AGENTS.md` | CLI commands and utils; error catalog maintenance |
+| `src/flync_cli/commands/generate_system_uml/AGENTS.md` | UML diagram drawing rules: orthogonal lines, ports, waypoints, how to check a render |
 | `src/flync_converter/AGENTS.md` | Converter framework, plugins, TUI/GUI modes |
 | `tests/AGENTS.md` | Running tests, writing tests, validate examples |

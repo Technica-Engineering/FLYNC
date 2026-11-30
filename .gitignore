@@ -132,6 +132,9 @@ tags
 # exports
 exports/
 
+# PlantUML jar downloaded by `flync generate-system-uml --format` (normally lives in the user cache)
+plantuml.jar
+
 
 public/
 

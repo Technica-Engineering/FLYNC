@@ -38,7 +38,6 @@ all = ["flync[tui,gui]"]
 
 [project.scripts]
 flync = "flync_cli:app"
-puml-to-html = "flync_cli.convert_puml:main"
 flync-converter = "flync_converter.cli:main"
 flync-converter-interactive = "flync_converter.cli:main_interactive"
 flync-converter-gui = "flync_converter.cli:main_gui"

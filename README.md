@@ -186,7 +186,7 @@ flync info vlans
 
 ## CLI Tools
 
-FLYNC ships with five CLI entry points:
+FLYNC ships with four CLI entry points:
 
 | Command | Description |
 |---|---|
@@ -194,7 +194,6 @@ FLYNC ships with five CLI entry points:
 | `flync-converter` | Convert between formats (FLYNC ↔ JSON ↔ YAML ↔ DBC and custom plugins) |
 | `flync-converter-interactive` | Interactive terminal UI for conversions (requires `flync[tui]`) |
 | `flync-converter-gui` | Desktop GUI for conversions (requires `flync[gui]`) |
-| `puml-to-html` | Convert PlantUML diagrams to HTML |
 
 ## Architecture
 

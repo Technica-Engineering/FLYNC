@@ -1,10 +1,39 @@
 """Tests for flync_cli.convert_puml."""
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from flync_cli.convert_puml import convert_puml, download_jar, main, wrap_svg_in_html
+from flync_cli.convert_puml import PLANTUML_DIR_ENV, convert_puml, download_jar, plantuml_jar_path, wrap_svg_in_html
+
+
+@pytest.fixture(autouse=True)
+def _jar_dir_in_tmp_path(tmp_path, monkeypatch):
+    """Keep the jar lookup inside each test's tmp_path, so no test touches the real user cache."""
+    monkeypatch.setenv(PLANTUML_DIR_ENV, str(tmp_path))
+
+
+@pytest.fixture(autouse=True)
+def _java_on_path(monkeypatch):
+    """Pretend Java is installed, so the tests run the same on a machine without it."""
+    monkeypatch.setattr("flync_cli.convert_puml.shutil.which", lambda name: f"/usr/bin/{name}")
+
+
+class TestPlantumlJarPath:
+    def test_override_env_selects_directory(self, tmp_path, monkeypatch):
+        monkeypatch.setenv(PLANTUML_DIR_ENV, str(tmp_path / "jars"))
+        assert plantuml_jar_path() == tmp_path / "jars" / "plantuml.jar"
+
+    def test_default_is_user_cache_directory(self, monkeypatch):
+        monkeypatch.delenv(PLANTUML_DIR_ENV, raising=False)
+        path = plantuml_jar_path()
+        assert path.name == "plantuml.jar"
+        assert "flync-plantuml" in path.parts
+
+    def test_not_in_flync_cache_directory(self, monkeypatch):
+        monkeypatch.delenv(PLANTUML_DIR_ENV, raising=False)
+        assert "FLYNC" not in plantuml_jar_path().parts
 
 
 class TestDownloadJar:
@@ -70,6 +99,17 @@ class TestConvertPuml:
         assert result is False
         assert "does not exist" in capsys.readouterr().out
 
+    def test_missing_java_is_reported_before_anything_is_downloaded(self, tmp_path, monkeypatch, capsys):
+        puml = tmp_path / "test.puml"
+        puml.write_text("@startuml\n@enduml")
+        monkeypatch.setattr("flync_cli.convert_puml.shutil.which", lambda name: None)
+        with patch("flync_cli.convert_puml.download_jar") as mock_download, patch("subprocess.run") as mock_run:
+            result = convert_puml(str(puml), "svg")
+        assert result is False
+        assert "Java was not found on your PATH" in capsys.readouterr().out
+        mock_download.assert_not_called()
+        mock_run.assert_not_called()
+
     def test_jar_download_failure_returns_false(self, tmp_path, monkeypatch, capsys):
         monkeypatch.chdir(tmp_path)
         puml = tmp_path / "test.puml"
@@ -129,6 +169,26 @@ class TestConvertPuml:
             result = convert_puml(str(puml), output_format)
         assert result is True
         assert f"-t{output_format}" in mock_run.call_args[0][0]
+        # Wide system diagrams would otherwise be cropped at PlantUML's default 4096 pixels.
+        assert "-DPLANTUML_LIMIT_SIZE=16384" in mock_run.call_args[0][0]
+
+    def test_ortho_routing_failure_falls_back_to_polylines(self, tmp_path, monkeypatch):
+        """Graphviz's orthogonal router fails on some layouts; the diagram is rendered again with polylines, the source untouched."""
+        puml = tmp_path / "test.puml"
+        source = "@startuml\nskinparam linetype ortho\n@enduml"
+        puml.write_text(source)
+        (tmp_path / "plantuml.jar").write_bytes(b"fake")
+        rendered_sources = []
+
+        def run(cmd, **kwargs):
+            rendered_sources.append(Path(cmd[-1]).read_text())
+            return MagicMock(returncode=200 if len(rendered_sources) == 1 else 0, stderr="IllegalStateException")
+
+        with patch("subprocess.run", side_effect=run) as mock_run:
+            assert convert_puml(str(puml), "png") is True
+        assert ["skinparam linetype ortho" in text for text in rendered_sources] == [True, False]
+        assert mock_run.call_args[0][0][-3:-1] == ["-o", str(tmp_path)]
+        assert puml.read_text() == source
 
     def test_exception_in_subprocess_returns_false(self, tmp_path, monkeypatch, capsys):
         monkeypatch.chdir(tmp_path)
@@ -153,26 +213,3 @@ class TestConvertPuml:
         ):
             convert_puml(str(puml), "png")
         mock_dl.assert_not_called()
-
-
-class TestMain:
-    def test_success_exits_0(self, monkeypatch):
-        monkeypatch.setattr("sys.argv", ["puml-to-html", "test.puml"])
-        with patch("flync_cli.convert_puml.convert_puml", return_value=True):
-            with pytest.raises(SystemExit) as exc:
-                main()
-        assert exc.value.code == 0
-
-    def test_failure_exits_1(self, monkeypatch):
-        monkeypatch.setattr("sys.argv", ["puml-to-html", "test.puml"])
-        with patch("flync_cli.convert_puml.convert_puml", return_value=False):
-            with pytest.raises(SystemExit) as exc:
-                main()
-        assert exc.value.code == 1
-
-    def test_format_flag_passed_through(self, monkeypatch):
-        monkeypatch.setattr("sys.argv", ["puml-to-html", "test.puml", "--format", "svg"])
-        with patch("flync_cli.convert_puml.convert_puml", return_value=True) as mock_convert:
-            with pytest.raises(SystemExit):
-                main()
-        assert mock_convert.call_args[0][1] == "svg"
