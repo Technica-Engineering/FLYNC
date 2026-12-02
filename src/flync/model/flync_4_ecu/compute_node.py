@@ -29,6 +29,7 @@ from flync.core.utils.exceptions import Category, err_major
 from flync.model.flync_4_app.app_bindings import AppBindings
 from flync.model.flync_4_ecu.controller import EthernetInterface
 from flync.model.flync_4_ecu.switch import Switch
+from flync.model.flync_4_metadata.metadata import EmbeddedMetadata
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.controller import Controller
@@ -50,6 +51,10 @@ class ComputeNode(FLYNCBaseModel):
         Name of the compute node, implied from the folder name on disk. Must be unique across the
         whole controller subtree.
 
+    compute_node_metadata : :class:`~flync.model.flync_4_metadata.metadata.EmbeddedMetadata`, optional
+        Metadata describing the compute node, in the same format as a controller's
+        ``controller_metadata``. Stored in ``compute_node_metadata.flync.yaml``.
+
     ethernet_interfaces : list of :class:`~flync.model.flync_4_ecu.controller.EthernetInterface`, optional
         Virtual Ethernet interfaces exposed by this compute node. These carry no ``mii_config``: a
         virtual NIC has no PHY.
@@ -70,6 +75,13 @@ class ComputeNode(FLYNCBaseModel):
             strategy=ImpliedStrategy.FOLDER_NAME,
         ),
     ] = Field()
+    compute_node_metadata: Annotated[
+        Optional[EmbeddedMetadata],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default=None)
     ethernet_interfaces: Annotated[
         Optional[List[EthernetInterface]],
         External(

@@ -137,6 +137,25 @@ New validation: ``FLYNC-TOP-MAJ-CONS-490``, a frame listed in a LIN interface's 
 scheduled frames, so such a frame would never be transmitted. Add the frame to a schedule table with a fitting
 period; the period is an authoring decision, so no migration is provided. See :doc:`../error_catalog`.
 
+
+New field: ``compute_node_metadata`` on compute nodes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:class:`~flync.model.flync_4_ecu.compute_node.ComputeNode` gained an optional ``compute_node_metadata``
+(:class:`~flync.model.flync_4_metadata.metadata.EmbeddedMetadata`, default ``None``), the same metadata a
+controller declares in ``controller_metadata``. It is stored in ``compute_node_metadata.flync.yaml`` inside the
+compute node folder, at any nesting depth. Compute nodes without the file load unchanged.
+
+.. code-block:: yaml
+
+   # compute_nodes/<node>/compute_node_metadata.flync.yaml
+   compute_node_metadata:
+     author: Developer1
+     compatible_flync_version:
+       version_schema: semver
+       version: 0.16.0
+     target_system: linux
+
 Breaking — CLI
 --------------
 
