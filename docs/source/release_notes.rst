@@ -40,6 +40,13 @@ Multi-gigabit BASE-T and BASE-T1 speeds
 ``BASET`` and ``BASET1`` MDI configs now also accept 2500, 5000, and 10000 Mbit/s.
 
 
+Compute nodes can carry metadata
+''''''''''''''''''''''''''''''''
+
+A compute node may describe itself in an optional ``compute_node_metadata.flync.yaml``, with the same fields as a
+controller's ``controller_metadata``. This works at any nesting depth. Compute nodes without the file load unchanged.
+
+
 LIN frames can be published by slaves and received by the master
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
