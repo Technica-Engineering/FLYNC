@@ -1,0 +1,7 @@
+compute_node_metadata:
+  type: embedded
+  author: Developer1
+  compatible_flync_version:
+    version_schema: semver
+    version: 0.16.0
+  target_system: infotainment
