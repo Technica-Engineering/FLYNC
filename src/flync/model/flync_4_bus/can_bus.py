@@ -16,6 +16,8 @@ _ALLOWED_CAN_BAUD_RATES = frozenset(get_args(CANBaudRate.__value__))
 
 _ALLOWED_CAN_FD_DATA_RATES = frozenset(
     {
+        500_000,
+        1_000_000,
         2_000_000,
         4_000_000,
         5_000_000,
@@ -41,8 +43,8 @@ class CANBus(FLYNCBaseModel):
     fd_enabled : bool
         Whether CAN FD is enabled on this bus.  Defaults to ``False``.
     fd_baud_rate : int, optional
-        Data-phase bit rate in bits/s.  Required when ``fd_enabled`` is ``True``; must be ``None`` otherwise.  Must be one of: 2 000 000,
-        4 000 000, 5 000 000, or 8 000 000.
+        Data-phase bit rate in bits/s.  Required when ``fd_enabled`` is ``True``; must be ``None`` otherwise.  Must be one of: 500 000,
+        1 000 000, 2 000 000, 4 000 000, 5 000 000, or 8 000 000.
     frames : list of :class:`CANFrame` | :class:`CANFDFrame` | :class:`J1939Frame`
         Frames transmitted on this bus.  :class:`CANFDFrame` entries are only permitted when ``fd_enabled`` is ``True``.
         :class:`J1939Frame` names must be unique on the bus: a J1939 frame is addressed by name, so a

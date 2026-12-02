@@ -86,6 +86,8 @@ def test_positive_can_bus_all_valid_baud_rates(baud_rate):
 @pytest.mark.parametrize(
     "fd_baud_rate",
     [
+        pytest.param(500_000, id="500k"),
+        pytest.param(1_000_000, id="1M"),
         pytest.param(2_000_000, id="2M"),
         pytest.param(4_000_000, id="4M"),
         pytest.param(5_000_000, id="5M"),
@@ -164,7 +166,6 @@ def test_negative_can_bus_fd_baud_rate_without_fd_enabled():
 @pytest.mark.parametrize(
     "bad_fd_rate",
     [
-        pytest.param(1_000_000, id="1M"),
         pytest.param(3_000_000, id="3M"),
         pytest.param(6_000_000, id="6M"),
         pytest.param(10_000_000, id="10M"),
