@@ -186,3 +186,10 @@ bus with a 500 kbit/s data phase, or a 500 kbit/s nominal bus with 1 Mbit/s. Tho
 rejected, so a converter had to fall back to classical CAN (dropping every 64-byte frame) or to its default
 data phase; the DBC loader silently used 2 Mbit/s for a ``BaudrateCANFD`` of 500 kbit/s or 1 Mbit/s. Nominal
 bit rates of 250 kbit/s, 500 kbit/s and 1 Mbit/s were and remain supported.
+
+Unrepresentable bit rates are reported as unsupported
+'''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+A ``Baudrate`` / ``BaudrateCANFD`` value the FLYNC model cannot hold is content the DBC target format cannot
+express, so the DBC loader now records it in the conversion report's ``unsupported`` group instead of
+``skipped``. The bus still uses the configured fallback rate.

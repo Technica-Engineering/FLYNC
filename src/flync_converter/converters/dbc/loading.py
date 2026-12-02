@@ -94,7 +94,7 @@ def _baud_rate(db, attribute: str, allowed, default: int, bus_name: str, report:
     """Return the value of a ``Baudrate*`` attribute, or ``default`` when it is absent or not allowed.
 
     An attribute value outside the FLYNC allow-list is logged and recorded in
-    ``report`` as ``skipped``.
+    ``report`` as ``unsupported``.
     """
     value = _attribute_value(db, attribute)
     if value is None:
@@ -102,7 +102,7 @@ def _baud_rate(db, attribute: str, allowed, default: int, bus_name: str, report:
     if value in allowed:
         return value
     logger.warning("%s %d of bus '%s' is not an allowed FLYNC rate, using %d", attribute, value, bus_name, default)
-    report.skipped(f"{bus_name}.{attribute}", reason=f"{value} is not an allowed FLYNC rate, {default} used instead")
+    report.unsupported(f"{bus_name}.{attribute}", reason=f"{value} is not an allowed FLYNC rate, {default} used instead")
     return default
 
 
