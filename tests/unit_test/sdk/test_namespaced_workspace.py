@@ -123,7 +123,7 @@ def test_update_document_picks_up_a_new_nested_service_and_keeps_names(workspace
     workspace.update_document(target)
     assert sorted(_service_names(workspace)) == sorted([SERVICE_NAME, f"abc::{SERVICE_NAME}"])
 
-    target.write_text(target.read_text(encoding="utf-8").replace("minor_version: 1", "minor_version: 2", 1), encoding="utf-8")
+    target.write_text(target.read_text(encoding="utf-8").replace("minor_version: 0", "minor_version: 2", 1), encoding="utf-8")
     workspace.update_document(target)
     by_name = {s.name: s for s in workspace.flync_model.communication.someip_config.services}
     assert by_name[f"abc::{SERVICE_NAME}"].minor_version == 2
