@@ -784,6 +784,17 @@ class TestBaudRateAttributes:
         report = ConverterReport(active=True)
         assert _fd_baud_rate(db, cfg, report=report) == data_phase
         assert report.as_mapping().get("skipped", []) == []
+        assert report.as_mapping().get("unsupported", []) == []
+
+    def test_fd_baud_rate_disallowed_value_is_reported_unsupported(self):
+        db = self._db()
+        db.dbc.attribute_definitions["BaudrateCANFD"] = MagicMock(default_value=3_000_000)
+        cfg = DbcConverterConfig(config_path="")
+        report = ConverterReport(active=True)
+        assert _fd_baud_rate(db, cfg, bus_name="Bus", report=report) == 2_000_000
+        assert report.as_mapping() == {
+            "unsupported": [{"item": "Bus.BaudrateCANFD", "reason": "3000000 is not an allowed FLYNC rate, 2000000 used instead"}]
+        }
 
     def test_non_int_attribute_value_ignored(self):
         db = self._db()
