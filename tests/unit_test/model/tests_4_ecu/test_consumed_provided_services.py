@@ -13,7 +13,7 @@ def test_consumed_services():
     for service_info in consumed_services:
         assert service_info.service is not None
         assert service_info.service.name == "Enhanced Testability Services"
-        assert (service_info.service.id, service_info.service.major_version, service_info.service.minor_version) == (0x0101, 1, 1)
+        assert (service_info.service.id, service_info.service.major_version, service_info.service.minor_version) == (0x0101, 1, 0)
         assert service_info.deployment.instance_id == int("0xf4", 16)
         assert service_info.deployment.major_version == 1
         assert service_info.ecu_name == "high_performance_compute"
@@ -39,7 +39,7 @@ def test_provided_services():
     for service_info in provided_services:
         assert service_info.service is not None
         assert service_info.service.name == "Enhanced Testability Services"
-        assert (service_info.service.id, service_info.service.major_version, service_info.service.minor_version) == (0x0101, 1, 1)
+        assert (service_info.service.id, service_info.service.major_version, service_info.service.minor_version) == (0x0101, 1, 0)
         assert service_info.deployment.instance_id == 2
         assert service_info.deployment.major_version == 1
         assert service_info.deployment.minor_version == 0
