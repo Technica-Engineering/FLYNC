@@ -177,3 +177,16 @@ of the ARXML converter — are prompted, previewed and passed as JSON text in th
 the TUI and the GUI. An empty value leaves the field unset so its default applies, and invalid JSON is reported
 against the offending field. Nested model fields are shown in the preview but are not offered as command-line
 options.
+
+Standalone switches and the physical Ethernet topology
+''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+Switches no ECU owns now have their own place in the model (``standalone_switches``), as AUTOSAR keeps its top-level
+``COUPLING-ELEMENT``. Their ports carry the PHY and the VLAN memberships, so such a switch can be modelled without
+inventing an ECU to own it, and it survives a save/reload round trip.
+
+The system-wide Ethernet topology now holds **every** physical link in one list, ``EthernetTopology.connections``.
+Next to ``ecu_port_to_ecu_port`` and ``ethernet_multidrop`` it accepts ``ecu_port_to_switch_port`` and
+``switch_port_to_switch_port``: a switch port is named by its switch, and switch names are unique across standalone
+and ECU-owned switches, so a link needs no owner field. An ECU port wired to a switch port also counts as connected
+when FLYNC reports unconnected ports.

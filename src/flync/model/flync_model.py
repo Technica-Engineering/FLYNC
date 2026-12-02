@@ -37,6 +37,7 @@ from flync.model.flync_4_diagnostics import DoIPServerDeployment
 from flync.model.flync_4_ecu import (
     ECU,
     ECUPort,
+    Switch,
     VirtualControllerInterface,
     VLANEntry,
 )
@@ -55,7 +56,12 @@ from flync.model.flync_4_topology.ethernet_multidrop import (
     validate_multidrop_connections,
     wire_multidrop_connections,
 )
-from flync.model.flync_4_topology.ethernet_topology import validate_no_multidrop_in_point_to_point, warn_unconnected_ports
+from flync.model.flync_4_topology.ethernet_topology import (
+    ECUPortToSwitchPortConnection,
+    SwitchPortToSwitchPortConnection,
+    validate_no_multidrop_in_point_to_point,
+    warn_unconnected_ports,
+)
 from flync.model.flync_4_variability import Variability, VariantContext
 
 if TYPE_CHECKING:
@@ -76,6 +82,10 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
 
     ecus : list of :class:`~flync.model.flync_4_ecu.ecu.ECU`
         List of ECU definitions included in the system.
+
+    standalone_switches : list of :class:`~flync.model.flync_4_ecu.switch.Switch`, optional
+        Switches that no ECU owns, as AUTOSAR keeps them in a top-level ``COUPLING-ELEMENT``. Their names are unique
+        across standalone and ECU-owned switches, so a system-level connection can name a switch without its owner.
 
     topology : :class:`~flync.model.flync_4_topology.FLYNCTopology`
         The system-wide topology including external ECU connections and optional multicast paths.
@@ -125,6 +135,13 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
             naming_strategy=NamingStrategy.FIELD_NAME,
         ),
     ]
+    standalone_switches: Annotated[
+        Optional[List[Switch]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default_factory=list, description="Switches that are not owned by an ECU.")
     topology: Annotated[
         FLYNCTopology,
         External(
@@ -223,6 +240,13 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         return self
 
     @model_validator(mode="after")
+    def validate_unique_switch_names(self) -> Self:
+        names = [switch.name for ecu in self.ecus for switch in (ecu.switches or [])]
+        names += [switch.name for switch in (self.standalone_switches or [])]
+        validate_list_items_unique(names, "Switch names")
+        return self
+
+    @model_validator(mode="after")
     def validate_unique_port_names(self) -> Self:
         all_ports = [port.name for ecu in self.ecus for port in ecu.get_all_ports()]
         validate_list_items_unique(all_ports, "ECU port names")
@@ -239,12 +263,18 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         if self.topology.ethernet_topology is None:
             return self
         ports_by_name = self.get_all_ecu_ports_by_name()
+        switches_by_name = self._switches_by_name()
+        switch_bound = (ECUPortToSwitchPortConnection, SwitchPortToSwitchPortConnection)
         for conn in self.topology.ethernet_topology.connections:
             try:
-                conn.bind(ports_by_name)
+                if isinstance(conn, switch_bound):
+                    conn.bind(ports_by_name, switches_by_name)
+                else:
+                    conn.bind(ports_by_name)
             except PydanticCustomError as e:
-                # A multidrop connection reports a missing port as a hard error of its own, not as this warning.
-                if isinstance(conn, EthernetMultidropConnection):
+                # A multidrop connection reports a missing port as a hard error of its own, not as this warning.  So
+                # does a switch link, whose switch and switch-port references are resolved here.
+                if isinstance(conn, (EthernetMultidropConnection, *switch_bound)):
                     raise
                 warn(str(e), category=Category.REFERENCE, error_number="164")
 
@@ -264,6 +294,17 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
             for port in ecu.ports or []:
                 port._connected_components = [c for c in port._connected_components if not isinstance(c, ECUPort)]
 
+    def _switches_by_name(self) -> dict[str, Switch]:
+        """Every switch of the system by name: ECU-owned and standalone.
+
+        Switch names are unique across both, which is what lets a coupling-port link name its switch without also
+        naming an ECU.
+        """
+
+        switches = [switch for ecu in self.ecus for switch in (ecu.switches or [])]
+        switches += list(self.standalone_switches or [])
+        return {switch.name: switch for switch in switches}
+
     @model_validator(mode="after")
     def wire_multidrop_ports(self) -> Self:
         """
@@ -281,8 +322,8 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         """Must not require an ethernet topology: a workspace that wires only CAN/LIN has no ``topology/`` file, but its ports
         still deserve an unconnected report."""
 
-        claimed = {id(node.ecu_port) for conn in self.multidrop_connections for node in conn.nodes if node.ecu_port is not None}
-        warn_unconnected_ports(self.get_all_ecu_ports(), claimed)
+        connections = self.topology.ethernet_topology.connections if self.topology.ethernet_topology is not None else []
+        warn_unconnected_ports(self.get_all_ecu_ports(), connections)
         return self
 
     @model_validator(mode="after")

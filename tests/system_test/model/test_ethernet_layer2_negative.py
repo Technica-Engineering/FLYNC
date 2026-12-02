@@ -78,7 +78,7 @@ def _wired_ecu(name: str, port_name: str, switch_port_name: str, mdi: dict) -> d
         "controllers": [],
         "switches": [
             {
-                "name": "SW1",
+                "name": f"{name}_SW1",
                 "switch_config": {
                     "meta": _embedded_dict(),
                     "ports": [{"name": switch_port_name, "silicon_port_no": 0, "default_vlan_id": 1}],

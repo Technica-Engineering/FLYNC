@@ -133,11 +133,43 @@ New validation: ``FLYNC-TOP-MAJ-CONS-490``, a frame listed in a LIN interface's 
 scheduled frames, so such a frame would never be transmitted. Add the frame to a schedule table with a fitting
 period; the period is an authoring decision, so no migration is provided. See :doc:`../error_catalog`.
 
+New field: ``standalone_switches`` on ``FLYNCModel``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Switches that no ECU owns, stored in ``standalone_switches/<name>/``, as AUTOSAR keeps its top-level
+``COUPLING-ELEMENT``. Each entry is a full :class:`~flync.model.flync_4_ecu.switch.Switch` (ports, VLANs, multicast,
+port extenders). Switch names are unique across standalone and ECU-owned switches, so a switch can be named without
+also naming its owner.
+
+New connection types: ``ecu_port_to_switch_port`` and ``switch_port_to_switch_port``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The system-wide Ethernet topology (``EthernetTopology.connections``) now describes the physical links to a switch as
+well. ``ecu_port_to_switch_port`` (``id``, ``ecu_port``, ``switch``, ``switch_port``) runs a cable from an ECU port to
+a switch port; ``switch_port_to_switch_port`` (``id``, ``switch1``, ``switch1_port``, ``switch2``, ``switch2_port``)
+joins two switch ports. Together with ``ecu_port_to_ecu_port`` and ``ethernet_multidrop`` they are the whole
+system-wide Ethernet topology in one file (``topology/ethernet_topology.flync.yaml``), rather than mirroring AUTOSAR's
+split between coupling-port connections and ECU-to-ECU links. A link to a switch port resolves the switch by its
+system-unique name, derives the owning controller from the ECU's internal topology, copies the ECU port's PHY onto the
+switch port, and counts the ECU port as connected for the unconnected-port check.
+
+New validation: ``FLYNC-TOP-MAJ-REF-491`` to ``FLYNC-TOP-MAJ-REF-493``, a link that names an unknown ECU port, switch
+or switch port; ``FLYNC-TOP-MAJ-CONS-494``, a switch-to-switch link that joins a port to itself. See
+:doc:`../error_catalog`.
+
 Breaking — Python API
 ---------------------
+
+``warn_unconnected_ports`` now takes the system topology's connections instead of the claim sets of the
+multidrop and coupling-port branches: ``warn_unconnected_ports(all_ports, connections)`` reads the wired
+ports off the connections themselves. Callers that passed claim sets drop them.
 
 Deprecated — Python API
 -----------------------
 
 Additive — Python API
 ---------------------
+
+* :class:`~flync.model.flync_4_topology.ECUPortToSwitchPortConnection` and
+  :class:`~flync.model.flync_4_topology.SwitchPortToSwitchPortConnection`, re-exported from
+  ``flync.model.flync_4_topology``.
