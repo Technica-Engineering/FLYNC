@@ -177,3 +177,12 @@ of the ARXML converter — are prompted, previewed and passed as JSON text in th
 the TUI and the GUI. An empty value leaves the field unset so its default applies, and invalid JSON is reported
 against the offending field. Nested model fields are shown in the preview but are not offered as command-line
 options.
+
+CAN FD data-phase rates
+'''''''''''''''''''''''
+
+``CANBus.fd_baud_rate`` now also accepts 500 000 and 1 000 000 bit/s. Real systems pair a 250 kbit/s nominal
+bus with a 500 kbit/s data phase, or a 500 kbit/s nominal bus with 1 Mbit/s. Those values were previously
+rejected, so a converter had to fall back to classical CAN (dropping every 64-byte frame) or to its default
+data phase; the DBC loader silently used 2 Mbit/s for a ``BaudrateCANFD`` of 500 kbit/s or 1 Mbit/s. Nominal
+bit rates of 250 kbit/s, 500 kbit/s and 1 Mbit/s were and remain supported.

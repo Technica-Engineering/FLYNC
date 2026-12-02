@@ -9,6 +9,7 @@ from flync.model.flync_4_signal.frame import J1939Frame
 from flync.model.flync_4_signal.pdu import ContainerPDU, MultiplexedPDU, StandardPDU
 from flync.model.flync_4_signal.signal import SignalDataType
 from flync_converter.base import ConverterConfig
+from flync_converter.base.converter_report import ConverterReport
 from flync_converter.converters.dbc import DbcConverter, DbcConverterConfig
 from flync_converter.converters.dbc.decoder import (
     _build_pdu_for_message,
@@ -774,6 +775,15 @@ class TestBaudRateAttributes:
         db.dbc.attribute_definitions["BaudrateCANFD"] = MagicMock(default_value=2_000_000)
         cfg = DbcConverterConfig(config_path="")
         assert _fd_baud_rate(db, cfg) == 2_000_000
+
+    @pytest.mark.parametrize("data_phase", [500_000, 1_000_000])
+    def test_fd_baud_rate_accepts_low_data_phase_rates(self, data_phase):
+        db = self._db()
+        db.dbc.attribute_definitions["BaudrateCANFD"] = MagicMock(default_value=data_phase)
+        cfg = DbcConverterConfig(config_path="")
+        report = ConverterReport(active=True)
+        assert _fd_baud_rate(db, cfg, report=report) == data_phase
+        assert report.as_mapping().get("skipped", []) == []
 
     def test_non_int_attribute_value_ignored(self):
         db = self._db()
