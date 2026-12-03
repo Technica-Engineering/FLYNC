@@ -1,0 +1,34 @@
+ethernet_ports:
+  - name: zgw_p1
+    mdi_config:
+      mode: base_t1
+      speed: 1000
+      duplex: full
+      role: slave
+      autonegotiation: false
+    mii_config:
+      type: sgmii
+      speed: 1000
+      mode: mac
+  - name: zgw_p2
+    mdi_config:
+      mode: base_t1
+      speed: 1000
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config:
+      type: sgmii
+      speed: 1000
+      mode: mac
+  - name: zgw_p3
+    mdi_config:
+      mode: base_t1
+      speed: 1000
+      duplex: full
+      role: master
+      autonegotiation: false
+    mii_config:
+      type: sgmii
+      speed: 1000
+      mode: mac

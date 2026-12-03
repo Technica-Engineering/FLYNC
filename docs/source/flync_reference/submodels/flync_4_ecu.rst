@@ -27,16 +27,23 @@ ECU Ports Config
 
    .. mermaid:: ../../_static/mermaid/ecu_port.mmd
 
+.. autoclass:: flync.model.flync_4_ecu.port.ECUPort()
 
-.. admonition:: Expand for a YAML example - 📄 ``ports.flync.yaml``
+
+.. _ethernet_ports:
+
+Ethernet Ports
+==============
+
+.. admonition:: Expand for a YAML example - 📄 ``ports/ethernet_ports.flync.yaml``
    :collapsible: closed
 
    .. note::
-      The external physical ports (and PHYs) of the ECUs of the system are configured in one dedicated file.
+      The external Ethernet ports (and PHYs) of the ECUs of the system are configured in one dedicated file.
       The file is required for an ECU that declares Ethernet ports or a switch. A CAN/LIN/J1939-only ECU
-      needs no ECU ports and has no ``ports.flync.yaml``.
+      needs no Ethernet ports and has no ``ports/ethernet_ports.flync.yaml``.
 
-   .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/ports.flync.yaml
+   .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/ports/ethernet_ports.flync.yaml
       :language: yaml
 
 
@@ -44,7 +51,7 @@ ECU Ports Config
 
    In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`).
 
-.. autoclass:: flync.model.flync_4_ecu.port.ECUPort()
+.. autoclass:: flync.model.flync_4_ecu.ethernet_port.EthernetPort()
 
 
 .. _controller:

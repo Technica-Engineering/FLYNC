@@ -23,7 +23,7 @@ def test_interface_of_another_controller_is_not_the_same_component():
 def test_same_switch_port_and_ecu_port_are_found():
     ecu = make_ecu_with_switch()
     switch_port = ecu.get_all_switch_ports()[0]
-    ecu_port = ecu.ports[0]
+    ecu_port = ecu.ethernet_ports[0]
 
     assert check_obj_in_list(switch_port, [ecu_port, switch_port])
     assert check_obj_in_list(ecu_port, [switch_port, ecu_port])
@@ -32,7 +32,7 @@ def test_same_switch_port_and_ecu_port_are_found():
 def test_components_of_different_kinds_never_match():
     ecu = make_ecu_with_switch()
 
-    assert not check_obj_in_list(ecu.ports[0], ecu.get_all_switch_ports())
+    assert not check_obj_in_list(ecu.ethernet_ports[0], ecu.get_all_switch_ports())
 
 
 def test_none_is_never_found():

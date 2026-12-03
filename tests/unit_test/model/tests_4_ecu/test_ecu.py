@@ -6,7 +6,7 @@ from flync.model.flync_4_ecu import (
     ECU,
     MII,
     RGMII,
-    ECUPort,
+    EthernetPort,
     Switch,
     VLANEntry,
 )
@@ -16,7 +16,7 @@ from flync.model.flync_4_someip import (
 from tests.error_assertions import assert_single_error
 
 
-def test_ecu_parsing_from_dicts(metadata_entry, embedded_metadata_entry, ecu_port: ECUPort, MII_entry):
+def test_ecu_parsing_from_dicts(metadata_entry, embedded_metadata_entry, ecu_port: EthernetPort, MII_entry):
     SOMEIPServiceInterface(meta=metadata_entry, name="s", id=1)
     kwargs = dict(
         name="test",
@@ -49,8 +49,8 @@ def test_ecu_parsing_from_dicts(metadata_entry, embedded_metadata_entry, ecu_por
             )
         ],
         controllers=[],
-        ports=[
-            ECUPort(
+        ethernet_ports=[
+            EthernetPort(
                 name="test_ecu_port",
                 mdi_config=BASET1(speed=100, role="slave"),
                 mii_config=MII(mode="phy"),
@@ -89,7 +89,7 @@ def test_ecu_internal_topology_ambiguous_switch_port_name_across_switches(metada
 
     kwargs = dict(
         name="ECU_B",
-        ports=[ecu_port],
+        ethernet_ports=[ecu_port],
         controllers=[],
         switches=[
             dict(
@@ -176,7 +176,7 @@ def test_ecu_internal_topology_ambiguous_controller_interface_name_across_contro
 
     kwargs = dict(
         name="ECU_D",
-        ports=[ecu_port],
+        ethernet_ports=[ecu_port],
         switches=[],
         controllers=[
             dict(
@@ -242,7 +242,7 @@ def test_ecu_port_mdi_mii_speed_mismatch_invalid():
         mode="mac",
     )
     with pytest.raises(ValidationError) as exc_info:
-        ECUPort.model_validate(
+        EthernetPort.model_validate(
             {
                 "name": "p0",
                 "mdi_config": mdi_config,
@@ -260,7 +260,7 @@ def test_ecu_port_mdi_mii_speed_mismatch_invalid():
 def test_positive_ecu_port_mii_subports(metadata_entry):
     """The port carrying the link occupies channel 0 (the default); the subport takes channel 1."""
 
-    uplink = ECUPort(
+    uplink = EthernetPort(
         name="uplink",
         mii_config={
             "type": "usxgmii_10g_qxgmii",
@@ -268,22 +268,22 @@ def test_positive_ecu_port_mii_subports(metadata_entry):
             "channels": [{"subport_id": 0, "speed": 1000}, {"subport_id": 1, "speed": 1000}],
         },
     )
-    p1 = ECUPort(name="p1", mii_subport_of="uplink", mii_subport_id=1)
+    p1 = EthernetPort(name="p1", mii_subport_of="uplink", mii_subport_id=1)
 
     ecu = ECU.model_validate(
         {
             "name": "ecu1",
             "controllers": [],
-            "ports": [uplink, p1],
+            "ethernet_ports": [uplink, p1],
             "ecu_metadata": metadata_entry,
         }
     )
 
-    assert ecu.ports[1].mii_subport_id == 1
+    assert ecu.ethernet_ports[1].mii_subport_id == 1
 
 
 def test_ecu_port_mii_subport_id_not_a_channel_is_rejected(metadata_entry):
-    uplink = ECUPort(
+    uplink = EthernetPort(
         name="uplink",
         mii_config={
             "type": "usxgmii_10g_qxgmii",
@@ -291,14 +291,14 @@ def test_ecu_port_mii_subport_id_not_a_channel_is_rejected(metadata_entry):
             "channels": [{"subport_id": 0, "speed": 1000}],
         },
     )
-    p0 = ECUPort(name="p0", mii_subport_of="uplink", mii_subport_id=5)
+    p0 = EthernetPort(name="p0", mii_subport_of="uplink", mii_subport_id=5)
 
     with pytest.raises(ValidationError) as exc_info:
         ECU.model_validate(
             {
                 "name": "ecu1",
                 "controllers": [],
-                "ports": [uplink, p0],
+                "ethernet_ports": [uplink, p0],
                 "ecu_metadata": metadata_entry,
             }
         )
@@ -312,7 +312,7 @@ def _ecu_with_subports(metadata_entry, channel_speeds, host_mdi, subports):
     ``uplink`` occupies channel 0 with ``host_mdi``; ``subports`` maps a subport's name to ``(subport_id, mdi_config)``.
     """
 
-    uplink = ECUPort(
+    uplink = EthernetPort(
         name="uplink",
         mdi_config=host_mdi,
         mii_config={
@@ -321,8 +321,10 @@ def _ecu_with_subports(metadata_entry, channel_speeds, host_mdi, subports):
             "channels": [{"subport_id": idx, "speed": speed} for idx, speed in enumerate(channel_speeds)],
         },
     )
-    ports = [ECUPort(name=name, mdi_config=mdi, mii_subport_of="uplink", mii_subport_id=subport_id) for name, (subport_id, mdi) in subports.items()]
-    return ECU.model_validate({"name": "ecu1", "controllers": [], "ports": [uplink, *ports], "ecu_metadata": metadata_entry})
+    ports = [
+        EthernetPort(name=name, mdi_config=mdi, mii_subport_of="uplink", mii_subport_id=subport_id) for name, (subport_id, mdi) in subports.items()
+    ]
+    return ECU.model_validate({"name": "ecu1", "controllers": [], "ethernet_ports": [uplink, *ports], "ecu_metadata": metadata_entry})
 
 
 def _t1(speed):
@@ -332,7 +334,7 @@ def _t1(speed):
 def test_mdi_speed_matching_channel_is_accepted(metadata_entry):
     ecu = _ecu_with_subports(metadata_entry, (1000, 1000), _t1(1000), {"p1": (1, _t1(1000))})
 
-    assert len(ecu.ports) == 2
+    assert len(ecu.ethernet_ports) == 2
 
 
 def test_subport_mdi_faster_than_its_channel_is_rejected(metadata_entry):
@@ -366,8 +368,8 @@ def _ecu_with_switch(metadata_entry, embedded_metadata_entry, channel_speeds, up
         }
 
     ecu_ports = [
-        ECUPort(name="uplink", mdi_config=uplink_mdi, mii_config=link("phy")),
-        ECUPort(name="p1", mdi_config=p1_mdi, mii_subport_of="uplink", mii_subport_id=1),
+        EthernetPort(name="uplink", mdi_config=uplink_mdi, mii_config=link("phy")),
+        EthernetPort(name="p1", mdi_config=p1_mdi, mii_subport_of="uplink", mii_subport_id=1),
     ]
     switch_ports = [
         dict(name="s_uplink", silicon_port_no=1, default_vlan_id=1, mii_config=link("mac")),
@@ -377,7 +379,7 @@ def _ecu_with_switch(metadata_entry, embedded_metadata_entry, channel_speeds, up
         {
             "name": "ecu1",
             "controllers": [],
-            "ports": ecu_ports,
+            "ethernet_ports": ecu_ports,
             "switches": [
                 {
                     "name": "sw",

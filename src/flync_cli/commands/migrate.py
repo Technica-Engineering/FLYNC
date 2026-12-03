@@ -123,7 +123,9 @@ def migrate(
     console.print(f"[bold green]{result.message}[/bold green]")
     for uri in result.changed_uris:
         console.print(f"  [cyan]updated[/cyan] {uri}")
-    if result.changed_uris:
+    for uri in result.removed_uris:
+        console.print(f"  [cyan]removed[/cyan] {uri}")
+    if result.changed_uris or result.removed_uris:
         console.print("Recorded in .flync/migrations/history.yaml.")
     raise typer.Exit(code=0)
 

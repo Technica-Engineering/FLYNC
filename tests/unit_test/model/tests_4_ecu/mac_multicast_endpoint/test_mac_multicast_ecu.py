@@ -15,7 +15,7 @@ def _ecu_with_endpoint(endpoint: AVTPMulticastEndpoint) -> ECU:
     return ECU(
         name=template.name,
         controllers=template.controllers,
-        ports=template.ports,
+        ethernet_ports=template.ethernet_ports,
         topology=template.topology,
         ecu_metadata=template.ecu_metadata,
         mac_multicast_endpoints=MACMulticastEndpoints(endpoints=[MACEndpointUnion(root=endpoint)]),

@@ -137,7 +137,7 @@ def _collect_ecus(ecus, vlan_id, options, state):
     for ecu in ecus:
         ecu_nodes: dict = {"ports": set(), "controllers": {}, "switches": {}, "host_controllers": {}}
         # Ports and switches are optional: a CAN/LIN-only ECU has neither.
-        add_ecu_port_nodes(ecu.ports or [], ecu_nodes, state.node_types)
+        add_ecu_port_nodes(ecu.ethernet_ports or [], ecu_nodes, state.node_types)
         add_controller_nodes(ecu.controllers, vlan_id, ecu_nodes, state, options)
         add_switch_nodes(ecu.switches or [], vlan_id, ecu_nodes, state, options)
         if ecu_nodes["controllers"] or ecu_nodes["switches"]:
@@ -158,7 +158,7 @@ def _record_phys(ecu, state):
     connected = {}
     for src, dst, _ in filter(None, map(intra_ecu_endpoints, topology_connections(ecu))):
         connected[src], connected[dst] = dst, src
-    for port in ecu.ports or []:
+    for port in ecu.ethernet_ports or []:
         host = None if has_external_phy(port) else connected.get(port.name)
         state.phys[port.name] = (phy_label(port), host if state.node_types.get(host) == "controller_interface" else None)
 

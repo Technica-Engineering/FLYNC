@@ -31,7 +31,7 @@ from flync.model.flync_4_tsn import (
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.controller import EthernetInterface
-    from flync.model.flync_4_ecu.port import ECUPort
+    from flync.model.flync_4_ecu.ethernet_port import EthernetPort
     from flync.model.flync_4_ecu.switch import Switch
 
 
@@ -125,7 +125,7 @@ class SwitchPort(FLYNCBaseModel):
         BeforeValidator(validate_or_remove("MACsec config", MACsecConfig)),
     ] = Field(default=None)
     _mdi_config: BASET1 | BASET1S | BASET | None = None
-    _connected_component: ECUPort | EthernetInterface | SwitchPort | PortExtender | None = None
+    _connected_component: EthernetPort | EthernetInterface | SwitchPort | PortExtender | None = None
     _type: Literal["switch_port"] = "switch_port"
     _switch: Optional[Switch] = None
     _port_extender: Optional[PortExtender] = None
@@ -144,7 +144,7 @@ class SwitchPort(FLYNCBaseModel):
         return self._type
 
     @property
-    def connected_component(self) -> ECUPort | EthernetInterface | SwitchPort | PortExtender | None:
+    def connected_component(self) -> EthernetPort | EthernetInterface | SwitchPort | PortExtender | None:
         return self._connected_component
 
     @property

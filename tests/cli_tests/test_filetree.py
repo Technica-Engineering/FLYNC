@@ -30,9 +30,9 @@ class TestFiletreeCommand:
         assert (_exports_dir / "ECU_structure.txt").exists()
 
     def test_named_field_renders_a_leaf_subtree(self, _exports_dir):
-        result = runner.invoke(app, ["--class", "ports"])
+        result = runner.invoke(app, ["--class", "ethernet_ports"])
         assert_cli_ok(result)
-        assert (_exports_dir / "ports_structure.txt").exists()
+        assert (_exports_dir / "ethernet_ports_structure.txt").exists()
 
     def test_unknown_class_exits_nonzero(self):
         result = runner.invoke(app, ["--class", "bogus"])

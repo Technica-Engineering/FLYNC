@@ -16,6 +16,7 @@ from .controller import (
 from .controller_interface import ControllerInterface
 from .controller_topology import ControllerConnectionUnion, ControllerTopology
 from .ecu import ECU
+from .ethernet_port import EthernetPort
 from .internal_topology import InternalTopology
 from .mac_multicast_endpoint import (
     AVTPMulticastEndpoint,
@@ -71,6 +72,7 @@ __all__ = [
     "ControllerTopology",
     "ECU",
     "ECUPort",
+    "EthernetPort",
     "EthernetInterface",
     "EthernetInterfaceConfig",
     "FrameMask",

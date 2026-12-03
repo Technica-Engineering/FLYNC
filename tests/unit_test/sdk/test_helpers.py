@@ -62,8 +62,8 @@ TEST_REFERENCES_PATHS = {
     ],
 }
 TEST_OBJECTS_PATHS = [
-    "ecus.eth_ecu.ports.ports.eth_ecu_p1",
-    "ecus.high_performance_compute.ports.ports.hpc1_p3",
+    "ecus.eth_ecu.ethernet_ports.ethernet_ports.eth_ecu_p1",
+    "ecus.high_performance_compute.ethernet_ports.ethernet_ports.hpc1_p3",
     "ecus.high_performance_compute.controllers.hpc_controller1.ethernet_interfaces.hpc_c1_iface1",
     "ecus.high_performance_compute.switches.hpc_switch1.switch_config.ports.hpc_s1_p2",
     "ecus.zonal_platform2.controllers.z2_controller1.ethernet_interfaces.z2_c1_iface1",
@@ -223,7 +223,7 @@ def test_references_object_both_list_modes(get_relative_flync_example_path):
     )
 
     # A name-based path (only valid once NAME mode is active alongside INDEX).
-    refs = ws.get_references_of(ObjectId("ecus.eth_ecu.ports.ports.eth_ecu_p1"))
+    refs = ws.get_references_of(ObjectId("ecus.eth_ecu.ethernet_ports.ethernet_ports.eth_ecu_p1"))
 
     # The port is referenced by the topology connection that wires its ecu_port.
     assert ObjectId("ecus.eth_ecu.topology.connections.0.ecu_port") in refs
@@ -242,14 +242,14 @@ def test_revalidate_changed_model(get_relative_flync_example_path, tmp_path):
         workspace_path=output_path,
         workspace_config=config,
     )
-    object_id = "ecus.eth_ecu.ports.ports.eth_ecu_p1"
+    object_id = "ecus.eth_ecu.ethernet_ports.ethernet_ports.eth_ecu_p1"
     port = loaded_ws.get_object(object_id).model
     port.name = "changed_port"
     need_revalidate = loaded_ws.get_references_of(object_id)
     loaded_ws.revalidate_references_of(object_id)
 
     validated_ws = __assert_workspace_validation(output_path, config).workspace
-    validated_changed_port = validated_ws.get_object("ecus.eth_ecu.ports.ports.changed_port").model
+    validated_changed_port = validated_ws.get_object("ecus.eth_ecu.ethernet_ports.ethernet_ports.changed_port").model
 
     assert validated_changed_port.name == "changed_port"
 

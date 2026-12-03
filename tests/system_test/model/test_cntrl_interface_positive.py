@@ -16,20 +16,20 @@ from flync.model.flync_4_ecu.controller import (
 from flync.model.flync_4_ecu.controller_interface import ControllerInterface
 from flync.model.flync_4_ecu.controller_topology import ControllerTopology, VirtualSwitchPortToInterface
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology
 from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.router import RouteEntry
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_ecu.vlan_entry import VLANEntry
 
 
-def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[ECUPort], InternalTopology]:
+def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[EthernetPort], InternalTopology]:
     """Build the minimal ECU ports and internal topology required for an ECU with an Ethernet interface."""
 
-    port = ECUPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
+    port = EthernetPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
     topology = InternalTopology(
         connections=[
             ECUPortToControllerInterface(
@@ -68,7 +68,7 @@ def test_controller_with_ethernet_interface():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
@@ -179,7 +179,7 @@ def test_controller_with_mixed_communication_interfaces():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
@@ -315,7 +315,7 @@ def test_interface_name_scope_validation():
     ecu_1 = ECU(
         name="CAMERA_ECU",
         controllers=[controller_1],
-        ports=ports_1,
+        ethernet_ports=ports_1,
         topology=topology_1,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
@@ -324,7 +324,7 @@ def test_interface_name_scope_validation():
     ecu_2 = ECU(
         name="RADAR_ECU",
         controllers=[controller_2],
-        ports=ports_2,
+        ethernet_ports=ports_2,
         topology=topology_2,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
@@ -388,7 +388,7 @@ def test_ethernet_vlan_configuration_support():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(
             type="ecu",
@@ -485,7 +485,7 @@ def test_physical_and_virtual_ethernet_interface_support():
     ecu = ECU(
         name="ETH_ECU",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
@@ -614,7 +614,7 @@ def test_hpc_network_architecture_support():
     ecu = ECU(
         name="HPC_ECU",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )

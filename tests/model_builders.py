@@ -27,9 +27,9 @@ from flync.model.flync_4_ecu import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.controller_topology import ControllerTopology
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, ECUPortToSwitchPort, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1, BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.port_extender import PortExtender
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
@@ -68,10 +68,10 @@ def make_empty_topology() -> FLYNCTopology:
     return FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
 
 
-def make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[ECUPort], InternalTopology]:
+def make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[EthernetPort], InternalTopology]:
     """Build the minimal ECU port and internal topology wiring required for one Ethernet interface."""
 
-    port = ECUPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
+    port = EthernetPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
     topology = InternalTopology(
         connections=[
             ECUPortToControllerInterface(
@@ -176,7 +176,7 @@ def make_controller(
 def make_ethernet_ecu(*, name: str = "ECU1", controllers: Optional[list] = None) -> ECU:
     """Return an ECU with one controller, deriving the ECU ports/topology its Ethernet interfaces need."""
     controllers = controllers if controllers is not None else [make_controller()]
-    ports: list[ECUPort] = []
+    ports: list[EthernetPort] = []
     connections: list = []
     for controller in controllers:
         for iface in controller.ethernet_interfaces or []:
@@ -186,7 +186,7 @@ def make_ethernet_ecu(*, name: str = "ECU1", controllers: Optional[list] = None)
     return ECU(
         name=name,
         controllers=controllers,
-        ports=ports,
+        ethernet_ports=ports,
         topology=InternalTopology(connections=connections),
         ecu_metadata=make_ecu_metadata(),
     )
@@ -229,7 +229,7 @@ def make_ecu_with_switch(*, name: str = "ECU1", switch: Optional[Switch] = None)
     connections = []
     ports = []
     for switch_port in switch.switch_config.ports:
-        ecu_port = ECUPort(name=f"{switch_port.name}_port", mdi_config=BASET1())
+        ecu_port = EthernetPort(name=f"{switch_port.name}_port", mdi_config=BASET1())
         ports.append(ecu_port)
         connections.append(
             ECUPortToSwitchPort(id=f"conn_{switch_port.name}", ecu_port=ecu_port.name, switch_port=switch_port.name, switch=switch.name)
@@ -238,7 +238,7 @@ def make_ecu_with_switch(*, name: str = "ECU1", switch: Optional[Switch] = None)
         name=name,
         controllers=[],
         switches=[switch],
-        ports=ports,
+        ethernet_ports=ports,
         topology=InternalTopology(connections=connections),
         ecu_metadata=make_ecu_metadata(),
     )
@@ -286,7 +286,7 @@ def _make_instrumentation_ecu(name: str, port_name: str, mac: str, *, multidrop:
     )
     controller = Controller(name="ctrl1", controller_metadata=make_controller_metadata(), ethernet_interfaces=[interface])
     mdi = BASET1S(speed=10, duplex="half", topology="multidrop") if multidrop else BASET1()
-    port = ECUPort(name=port_name, mdi_config=mdi)
+    port = EthernetPort(name=port_name, mdi_config=mdi)
     connection = ECUPortToControllerInterface(
         id=f"conn_{port_name}",
         ecu_port=port_name,
@@ -294,7 +294,7 @@ def _make_instrumentation_ecu(name: str, port_name: str, mac: str, *, multidrop:
     )
     return ECU(
         name=name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[controller],
         topology=InternalTopology(connections=[connection]),
         ecu_metadata=make_ecu_metadata(),

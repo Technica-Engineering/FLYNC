@@ -9,7 +9,7 @@ example workspace, so the bind behavior is exercised without depending on the bu
 from pydantic import TypeAdapter
 
 from flync.model.flync_4_bus import CANBus, LINBus
-from flync.model.flync_4_ecu.port import ECUPort
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_instrumentation import (
     EthernetBusMeasurementPoint,
     EthernetPortsMeasurementPoint,
@@ -72,7 +72,7 @@ def test_ethernet_ports_point_resolves_both_ends_of_the_link():
 
     assert isinstance(link, EthernetPortsMeasurementPoint)
     assert [capture.ecu_port for capture in link.ports] == ["zgw_p1", "hpc1_p5"]
-    assert all(isinstance(capture.port, ECUPort) for capture in link.ports)
+    assert all(isinstance(capture.port, EthernetPort) for capture in link.ports)
     assert link.interface_ids() == [0x00010001, 0x00010002]
 
 

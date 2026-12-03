@@ -11,6 +11,7 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import (
     ECUPortToSwitchPort,
     InternalTopology,
@@ -18,7 +19,6 @@ from flync.model.flync_4_ecu.internal_topology import (
 )
 from flync.model.flync_4_ecu.mii import RGMII
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_ecu.vlan_entry import VLANEntry
@@ -74,7 +74,7 @@ def _wired_ecu(name: str, port_name: str, switch_port_name: str, mdi: dict) -> d
     reference warning under test is the only finding reported."""
     return {
         "name": name,
-        "ports": [{"name": port_name, "mdi_config": mdi}],
+        "ethernet_ports": [{"name": port_name, "mdi_config": mdi}],
         "controllers": [],
         "switches": [
             {
@@ -121,7 +121,7 @@ def _validate_external(ecu1: dict, ecu2: dict, connections: list) -> tuple:
 def _ecu(name: str, *, ports=None, controllers=None, switches=None) -> ECU:
     return ECU(
         name=name,
-        ports=ports or [],
+        ethernet_ports=ports or [],
         controllers=controllers or [],
         switches=switches or [],
         topology=InternalTopology(),
@@ -132,7 +132,7 @@ def _ecu(name: str, *, ports=None, controllers=None, switches=None) -> ECU:
 def _ecu_with_topology(name: str, *, ports=None, controllers=None, switches=None, connections=None) -> ECU:
     return ECU(
         name=name,
-        ports=ports or [],
+        ethernet_ports=ports or [],
         controllers=controllers or [],
         switches=switches or [],
         topology=InternalTopology(connections=connections or []),
@@ -168,7 +168,7 @@ def _controller_with_mac(name: str, mac: str, mii_config=None) -> Controller:
 TEST NAME: external connection referencing unknown ECU1 port
 RULE / CONSTRAINT: Every ecu1_port /
     ecu2_port_name of an EthernetPointToPointConnection in the system
-    topology must resolve to a real ECUPort somewhere in the
+    topology must resolve to a real EthernetPort somewhere in the
     system.
 ============================================================
 
@@ -245,12 +245,12 @@ def test_duplicate_mac_across_ecus_invalid():
     dup_mac = "00:11:22:33:44:55"
     ecu1 = _ecu(
         "ECU1",
-        ports=[ECUPort(name="ecu1_p1", mdi_config=BASET1(speed=1000, role="master"))],
+        ports=[EthernetPort(name="ecu1_p1", mdi_config=BASET1(speed=1000, role="master"))],
         controllers=[_controller_with_mac("CTRL1", dup_mac)],
     )
     ecu2 = _ecu(
         "ECU2",
-        ports=[ECUPort(name="ecu2_p1", mdi_config=BASET1(speed=1000, role="slave"))],
+        ports=[EthernetPort(name="ecu2_p1", mdi_config=BASET1(speed=1000, role="slave"))],
         controllers=[_controller_with_mac("CTRL1", dup_mac)],
     )
     conn = EthernetPointToPointConnection(type="ecu_port_to_ecu_port", id="conn1", ecu1_port="ecu1_p1", ecu2_port_name="ecu2_p1")
@@ -268,7 +268,7 @@ def test_duplicate_mac_across_ecus_invalid():
 TEST NAME: internal topology connection references unknown ECU port
 RULE / CONSTRAINT: every ecu_port_name in an
     internal topology connection must resolve to a real
-    ECUPort of the same ECU.
+    EthernetPort of the same ECU.
 ============================================================
 
        ECU1
@@ -298,7 +298,7 @@ def test_internal_topology_unknown_ecu_port_invalid():
         ),
     )
 
-    port = ECUPort(
+    port = EthernetPort(
         name="p1",
         mdi_config=BASET1(speed=1000, role="master"),
     )
@@ -367,7 +367,7 @@ def test_switch_port_to_controller_interface_mii_speed_mismatch_invalid():
         mii_config=RGMII(speed=100, mode="phy"),
     )
 
-    port = ECUPort(
+    port = EthernetPort(
         name="p1",
         mdi_config=BASET1(speed=1000, role="master"),
     )

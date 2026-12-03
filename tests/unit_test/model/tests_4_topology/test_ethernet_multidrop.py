@@ -5,8 +5,8 @@ from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
 
 from flync.core.utils.exceptions import _validation_warnings
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.phy import BASET1, BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import SwitchPort
 from flync.model.flync_4_topology.ethernet_multidrop import (
     EthernetMultidropConnection,
@@ -32,7 +32,8 @@ def _bind(conn, phys=None):
 
     phys = phys or {}
     ports = {
-        n.ecu_port_name: ECUPort(name=n.ecu_port_name, mdi_config=phys.get(n.ecu_port_name) or BASET1S(topology="multidrop")) for n in conn.nodes
+        n.ecu_port_name: EthernetPort(name=n.ecu_port_name, mdi_config=phys.get(n.ecu_port_name) or BASET1S(topology="multidrop"))
+        for n in conn.nodes
     }
     conn.bind(ports)
     return conn

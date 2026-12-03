@@ -175,8 +175,8 @@ class TestVariantsCommands:
         assert "FLYNC-VAR-MAJ-FMT-438" in out.text
 
     def test_check_reports_variation_points_inside_an_ecu(self, workspace_copy):
-        with patch_yaml(workspace_copy / "ecus/central_compute_gen2/ports.flync.yaml") as ports:
-            ports["ports"][1]["variant_condition"] = "zonal"
+        with patch_yaml(workspace_copy / "ecus/central_compute_gen2/ports/ethernet_ports.flync.yaml") as ports:
+            ports["ethernet_ports"][1]["variant_condition"] = "zonal"
         with capture(variants, error_table) as out:
             result = runner.invoke(app, ["variants", "check", str(workspace_copy)])
         assert result.exit_code == 1
@@ -292,9 +292,9 @@ def test_schema_with_variation_points(tmp_path):
     for name in ("ECUMetadata", "EthernetPointToPointConnection", "EthernetMultidropConnection", "EthernetMultidropNode"):
         assert _schema(tmp_path, name)["properties"]["variant_condition"]["$ref"] == "VariantCondition.schema.json", name
     # nothing else, and no value variation
-    for name in ("ECUPort", "EthernetTopology", "Feature", "ContainerPDU"):
+    for name in ("EthernetPort", "EthernetTopology", "Feature", "ContainerPDU"):
         assert "variant_condition" not in _schema(tmp_path, name).get("properties", {}), name
-    assert "anyOf" not in _schema(tmp_path, "ECUPort")["properties"]["name"]
+    assert "anyOf" not in _schema(tmp_path, "EthernetPort")["properties"]["name"]
     assert (tmp_path / "VariantCondition.schema.json").is_file()
 
 

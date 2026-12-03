@@ -92,7 +92,7 @@ def _make_ws(tmp_path=None):
     """A mocked workspace whose single ECU carries one Ethernet controller, so it lands on the diagram."""
     ws = MagicMock()
     ecu = make_ecu()
-    ecu.ports = []
+    ecu.ethernet_ports = []
     ecu.controllers = [make_controller()]
     ecu.switches = []
     ws.flync_model.get_ecu_by_name.return_value = ecu
@@ -172,7 +172,7 @@ def _declared_order(text, names):
 class TestCollect:
     @pytest.mark.parametrize("ports, expected", [([make_port("P0")], {"P0"}), ([], set()), (None, set())], ids=["port", "empty", "none"])
     def test_ecu_ports(self, ports, expected):
-        """CAN/LIN-only ECUs declare no ports, so ``ecu.ports`` is ``None``."""
+        """CAN/LIN-only ECUs declare no ports, so ``ecu.ethernet_ports`` is ``None``."""
         ecu_nodes, node_types = {"ports": set()}, {}
         add_ecu_port_nodes(ports, ecu_nodes, node_types)
         assert ecu_nodes["ports"] == expected
@@ -469,7 +469,7 @@ class TestNothingToDraw:
         """``ports`` and ``switches`` arrive as None, not as an empty list."""
         ws = _make_ws(tmp_path)
         ecu = ws.flync_model.ecus[0]
-        ecu.ports, ecu.switches, ecu.controllers = None, None, []
+        ecu.ethernet_ports, ecu.switches, ecu.controllers = None, None, []
         result, output = run_mocked(ws=ws)
         assert_cli_ok(result)
         assert "--view can or --view lin" in plain(result.output)

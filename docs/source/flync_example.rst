@@ -387,7 +387,7 @@ names a real file, the file is in one of the example folders above.
 Internal Topology (Configuration and Types)
 """"""""""""""""""""""""""""""""""""""""""""""
 
-An ECU with internal connections describes them in its internal topology file. An ECU without internal connections may omit the file, in which case the internal topology defaults to one without connections. In ``flync_example``, ``can_node_1`` has neither ``ports.flync.yaml`` nor ``topology.flync.yaml`` because it only attaches to a CAN bus. The following picture shows the connection types the FLYNC model supports. The snippet below uses three of them, taken from ``zonal_platform1``:
+An ECU with internal connections describes them in its internal topology file. An ECU without internal connections may omit the file, in which case the internal topology defaults to one without connections. In ``flync_example``, ``can_node_1`` has neither ``ports/ethernet_ports.flync.yaml`` nor ``topology.flync.yaml`` because it only attaches to a CAN bus. The following picture shows the connection types the FLYNC model supports. The snippet below uses three of them, taken from ``zonal_platform1``:
 
 .. important:: Be aware of the kind of connection that is added to the file, since the name of the components shall adjust to it accordingly.
 

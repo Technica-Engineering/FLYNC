@@ -36,7 +36,7 @@ def _plain_text(text: str) -> str:
     """
     Turn the reStructuredText markup of a docstring into Markdown friendly text.
 
-    Roles such as ``:class:`~flync.model.flync_4_ecu.port.ECUPort``` become the short target name, and double
+    Roles such as ``:class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort``` become the short target name, and double
     backtick literals become single backtick code spans.
 
     Args:

@@ -5,9 +5,9 @@ from pydantic import ValidationError
 
 from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToSwitchPort, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.port_extender import PortExtender
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_ecu.vlan_entry import MulticastGroup, VLANEntry
@@ -244,16 +244,16 @@ def ecu_data(uplink_mii: dict, *, wire_uplink: bool = False) -> dict:
     switch = Switch(
         **switch_data(native=[uplink_port(mii_config=mac)], ext_ports=ext_ports, vlans=vlans, uplink=tagged({**uplink_mii, "mode": "phy"}))
     )
-    ecu_ports = [ECUPort(name=f"E{n}", mdi_config=BASET1(speed=1000)) for n in range(1, 5)]
+    ecu_ports = [EthernetPort(name=f"E{n}", mdi_config=BASET1(speed=1000)) for n in range(1, 5)]
     connections = [ECUPortToSwitchPort(id=f"c{n}", ecu_port=f"E{n}", switch_port=f"PE0_P{n}", switch="SW0") for n in range(1, 5)]
     if wire_uplink:
-        ecu_ports.append(ECUPort(name="EU", mdi_config=BASET1()))
+        ecu_ports.append(EthernetPort(name="EU", mdi_config=BASET1()))
         connections.append(ECUPortToSwitchPort(id="cu", ecu_port="EU", switch_port="UP0", switch="SW0"))
     return {
         "name": "ECU1",
         "controllers": [],
         "switches": [switch],
-        "ports": ecu_ports,
+        "ethernet_ports": ecu_ports,
         "topology": InternalTopology(connections=connections),
         "ecu_metadata": make_ecu_metadata(),
     }

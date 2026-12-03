@@ -9,10 +9,10 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToSwitchPort, InternalTopology
 from flync.model.flync_4_ecu.mii import RGMII, RMII
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_ecu.vlan_entry import VLANEntry
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
@@ -42,8 +42,8 @@ def _topology() -> FLYNCTopology:
     return FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
 
 
-def _default_ecu_port() -> ECUPort:
-    return ECUPort(name="p0", mdi_config=BASET1(speed=100, role="master", duplex="full", autonegotiation=False))
+def _default_ecu_port() -> EthernetPort:
+    return EthernetPort(name="p0", mdi_config=BASET1(speed=100, role="master", duplex="full", autonegotiation=False))
 
 
 def _full_model(*, ports=None, controllers=None, switches=None) -> FLYNCModel:
@@ -53,7 +53,7 @@ def _full_model(*, ports=None, controllers=None, switches=None) -> FLYNCModel:
 
     ecu = ECU(
         name="ECU1",
-        ports=ports or [],
+        ethernet_ports=ports or [],
         controllers=controllers or [],
         switches=switches or [],
         topology=InternalTopology(),
@@ -269,7 +269,7 @@ Relationships:
 
 
 def test_ethernet_layer2_model_serialization_roundtrip():
-    port = ECUPort(name="p0", mdi_config=BASET1(speed=1000, role="slave"), mii_config=RGMII(speed=1000, mode="mac"))
+    port = EthernetPort(name="p0", mdi_config=BASET1(speed=1000, role="slave"), mii_config=RGMII(speed=1000, mode="mac"))
     model = _full_model(ports=[port])
 
     dumped = json.loads(model.model_dump_json(by_alias=True))
@@ -291,22 +291,22 @@ RULE / CONSTRAINT: An Ethernet port may declare
          |
         ECU1
          |  ports=[p0]
-      ECUPort p0
+      EthernetPort p0
          +-- mdi_config = BASE-T1 speed 100
          +-- mii_config = RMII     speed 100 (match)
 
 Relationships:
-- mdi and mii belong to the same ECUPort
+- mdi and mii belong to the same EthernetPort
 - Important configuration:
   - mii_config typed "rmii" at 100 Mbit/s
 """
 
 
 def test_ecu_port_mii_rmii_config():
-    port = ECUPort(name="p0", mdi_config=BASET1(speed=100, role="master"), mii_config=RMII(speed=100, mode="phy"))
+    port = EthernetPort(name="p0", mdi_config=BASET1(speed=100, role="master"), mii_config=RMII(speed=100, mode="phy"))
     model = _full_model(ports=[port])
 
-    p = model.ecus[0].ports[0]
+    p = model.ecus[0].ethernet_ports[0]
     assert p.mii_config is not None
     assert p.mii_config.type == "rmii"
     assert p.mii_config.speed == 100
@@ -420,7 +420,7 @@ Relationships:
 
 
 def test_internal_topology_ecu_to_switch_port():
-    port = ECUPort(name="p0", mdi_config=BASET1(speed=100, role="master"))
+    port = EthernetPort(name="p0", mdi_config=BASET1(speed=100, role="master"))
     switch = Switch(
         name="SW1",
         switch_config=SwitchConfig(
@@ -432,7 +432,7 @@ def test_internal_topology_ecu_to_switch_port():
     conn = ECUPortToSwitchPort(type="ecu_port_to_switch_port", id="conn1", ecu_port_name="p0", switch_port_name="sp0")
     ecu = ECU(
         name="ECU1",
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[],
         switches=[switch],
         topology=InternalTopology(connections=[conn]),

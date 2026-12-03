@@ -261,7 +261,7 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         """
 
         for ecu in self.ecus:
-            for port in ecu.ports or []:
+            for port in ecu.ethernet_ports or []:
                 port._connected_components = [c for c in port._connected_components if not isinstance(c, ECUPort)]
 
     @model_validator(mode="after")
@@ -304,7 +304,7 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
                 category=Category.REQUIRED,
                 error_number="219",
             )
-        if len([ecu for ecu in self.ecus if ecu.ports]) >= 2:
+        if len([ecu for ecu in self.ecus if ecu.ethernet_ports]) >= 2:
             warn(
                 "Multiple ECUs declare Ethernet ports but no ethernet topology (external connections) is defined.",
                 category=Category.CONSISTENCY,

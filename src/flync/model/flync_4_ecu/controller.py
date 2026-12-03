@@ -70,8 +70,8 @@ from flync.model.flync_4_tsn import (
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.compute_node import ComputeNode
     from flync.model.flync_4_ecu.controller_topology import ControllerTopology
+    from flync.model.flync_4_ecu.ethernet_port import EthernetPort
     from flync.model.flync_4_ecu.internal_topology import InternalConnection
-    from flync.model.flync_4_ecu.port import ECUPort
     from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 
 _PTPConfigField = Annotated[
@@ -346,7 +346,7 @@ class EthernetInterface(ControllerInterface):
             naming_strategy=NamingStrategy.FIELD_NAME,
         ),
     ] = Field(default_factory=list)
-    _connected_component: list[ECUPort | SwitchPort | EthernetInterface] = []
+    _connected_component: list[EthernetPort | SwitchPort | EthernetInterface] = []
     _type: Literal["controller_interface"] = "controller_interface"
     # A Controller for a physical interface, a ComputeNode for a virtual one. Both expose
     # ``name`` and ``ethernet_interfaces``, which is all the accessors below need.
@@ -357,7 +357,7 @@ class EthernetInterface(ControllerInterface):
         return self._type
 
     @property
-    def connected_component(self) -> list[ECUPort | SwitchPort | EthernetInterface]:
+    def connected_component(self) -> list[EthernetPort | SwitchPort | EthernetInterface]:
         return self._connected_component
 
     @property
@@ -374,7 +374,7 @@ class EthernetInterface(ControllerInterface):
             raise err_fatal("Fatal Error: The interface is not a part of any controller", category=Category.STRUCTURAL, error_number="065")
         return self._controller
 
-    def get_connected_components(self) -> list[ECUPort | SwitchPort | EthernetInterface]:
+    def get_connected_components(self) -> list[EthernetPort | SwitchPort | EthernetInterface]:
         """Return the component connected to this interface."""
         return self._connected_component
 
