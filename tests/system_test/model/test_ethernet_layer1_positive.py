@@ -19,7 +19,7 @@ from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropCon
 from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointConnection, EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 
-_VERSION = BaseVersion(version_schema="semver", version="0.14.0")
+_VERSION = BaseVersion(version_schema="semver", version="0.16.0")
 
 
 def _ecu(name, port_name, mdi, mac, ip, mii=None, mii_iface=None, vlan=55):

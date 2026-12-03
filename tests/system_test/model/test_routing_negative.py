@@ -24,7 +24,7 @@ from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLY
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 
 
 def _make_version() -> BaseVersion:

@@ -13,7 +13,7 @@ from tests.error_assertions import assert_single_error
 
 
 def _system_metadata_setup():
-    system_version = BaseVersion(version_schema="semver", version="0.11.0")
+    system_version = BaseVersion(version_schema="semver", version="0.16.0")
     system_metadata = SystemMetadata(
         author="System_Architect",
         compatible_flync_version=system_version,

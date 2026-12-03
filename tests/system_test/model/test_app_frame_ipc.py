@@ -30,7 +30,7 @@ from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import ValidationResult, assert_no_findings, assert_single_error, assert_single_warning
 
-FLYNC_VERSION = "0.15.0"
+FLYNC_VERSION = "0.16.0"
 APP_NAME = "can_app"
 CAN_BUS = "CAN0"
 J1939_BUS = "J1939_0"

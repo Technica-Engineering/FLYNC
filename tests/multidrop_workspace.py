@@ -22,7 +22,7 @@ from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
 
 SEGMENT = "RearLampSegment"
 
-_SYSTEM_VERSION = BaseVersion(version_schema="semver", version="0.11.0")
+_SYSTEM_VERSION = BaseVersion(version_schema="semver", version="0.16.0")
 
 # (ecu name, port name, MAC, IP, transmit opportunity)
 _NODES = [

@@ -21,7 +21,7 @@ from flync_converter.converters.dbc.decoder import decode_dbc_files
 from flync_converter.converters.dbc.encoder import write_dbc_files
 from flync_converter.converters.dbc.loading import load_dbc_files
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 
 
 def _make_version() -> BaseVersion:
