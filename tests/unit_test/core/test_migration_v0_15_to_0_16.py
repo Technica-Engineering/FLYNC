@@ -140,3 +140,48 @@ def test_inline_lin_interface_frame_ref_drops_bus_ref():
     documents = {controller_uri: {"name": "c1", "lin_interfaces": [lin_master({"bus_ref": "BodyLIN", "frame_ref": 0x10})]}}
 
     assert migrate(documents)[controller_uri]["lin_interfaces"][0]["sender_frames"] == [{"frame_ref": 0x10}]
+
+
+# --- the ECU's ports are called ethernet_ports ----------------------------------------------------------------------------
+
+ETH_PORT = {"name": "p1", "mdi_config": {"mode": "base_t1", "speed": 100}}
+ECU1_CONTROLLER = "ecus/ecu1/controllers/c1/controller.flync.yaml"
+
+
+def test_ecu_ports_file_becomes_ethernet_ports():
+    migrated = migrate({"ecus/ecu1/ports.flync.yaml": {"ports": [ETH_PORT]}, ECU1_CONTROLLER: {"name": "c1"}})
+
+    assert "ecus/ecu1/ports.flync.yaml" not in migrated
+    assert migrated["ecus/ecu1/ports/ethernet_ports.flync.yaml"] == {"ethernet_ports": [ETH_PORT]}
+
+
+def test_inline_ecu_ports_are_renamed():
+    ecu = "ecus/ecu1/ecu.flync.yaml"
+    migrated = migrate({ecu: {"ports": [ETH_PORT], "controllers": []}, ECU1_CONTROLLER: {"name": "c1"}})[ecu]
+
+    assert migrated == {"ethernet_ports": [ETH_PORT], "controllers": []}
+
+
+def test_ports_of_other_components_are_untouched():
+    switch_ports = "ecus/ecu1/switches/sw1/ports.flync.yaml"
+    switch = "ecus/ecu1/switches/sw1/switch.flync.yaml"
+    documents = {switch_ports: {"ports": [{"name": "sp1"}]}, switch: {"name": "sw1", "ports": []}, ECU1_CONTROLLER: {"name": "c1"}}
+
+    assert migrate(documents) == documents
+
+
+def test_ethernet_ports_file_of_an_ecu_at_the_workspace_root():
+    migrated = migrate({"ports.flync.yaml": {"ports": [ETH_PORT]}, "controllers/c1/controller.flync.yaml": {"name": "c1"}})
+
+    assert "ports.flync.yaml" not in migrated
+    assert migrated["ports/ethernet_ports.flync.yaml"] == {"ethernet_ports": [ETH_PORT]}
+
+
+def test_existing_ethernet_ports_file_is_kept():
+    documents = {
+        "ecus/ecu1/ports/ethernet_ports.flync.yaml": {"ethernet_ports": [ETH_PORT]},
+        "ecus/ecu1/ports.flync.yaml": {"ports": [{"name": "stale"}]},
+        ECU1_CONTROLLER: {"name": "c1"},
+    }
+
+    assert migrate(documents) == documents

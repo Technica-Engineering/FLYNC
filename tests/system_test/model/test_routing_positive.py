@@ -9,9 +9,9 @@ from flync.model.flync_4_ecu import Controller, EthernetInterfaceConfig, SocketT
 from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
@@ -24,10 +24,10 @@ from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 
 
-def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[ECUPort], InternalTopology]:
+def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[EthernetPort], InternalTopology]:
     """Build the minimal ECU ports and internal topology required for an ECU with an Ethernet interface."""
 
-    port = ECUPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
+    port = EthernetPort(name=f"{controller_name}_{iface_name}_port", mdi_config=BASET1())
     topology = InternalTopology(
         connections=[
             ECUPortToControllerInterface(
@@ -203,7 +203,7 @@ def test_forwarding_can_to_ethernet_simple(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -283,7 +283,7 @@ def test_multi_egress_forwarding_can_to_eth_and_can(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -355,7 +355,7 @@ def test_forwarding_ethernet_to_can_simple(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -433,7 +433,7 @@ def test_multi_hop_forwarding_ethernet_to_can(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -526,7 +526,7 @@ def test_container_pdu_extracted_and_routed_to_can(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -598,7 +598,7 @@ def test_pdu_forwarded_between_two_ethernet_sockets(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -675,7 +675,7 @@ def test_container_pdu_fully_preserved_across_sockets(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
@@ -758,7 +758,7 @@ def test_multi_egress_ethernet_forwarding(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=ports,
+        ethernet_ports=ports,
         topology=topology,
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )

@@ -79,7 +79,7 @@ and so carries full duplex only. New validation: ``FLYNC-CMN-WARN-COMP-431`` and
 New xMII type: QSGMII
 ~~~~~~~~~~~~~~~~~~~~~
 
-``mii_config`` on :class:`~flync.model.flync_4_ecu.port.ECUPort`, :class:`~flync.model.flync_4_ecu.switch.SwitchPort`
+``mii_config`` on :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`, :class:`~flync.model.flync_4_ecu.switch.SwitchPort`
 and :class:`~flync.model.flync_4_ecu.controller.EthernetInterfaceConfig` also accepts
 :class:`~flync.model.flync_4_ecu.mii.QSGMII` (``type: qsgmii``), four 10/100/1000 Mbps channels over one serial link, without
 a Packet Control Header. It is also accepted as a port extender uplink, including a channelized one.
@@ -191,8 +191,19 @@ Breaking — CLI
    * - ``flync debug``
      - ``flync validate --verbose``
 
+Moved and renamed: Ethernet ports
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The port files of an ECU now live in its ``ports/`` folder. ``ports.flync.yaml`` (root key ``ports``) becomes
+``ports/ethernet_ports.flync.yaml`` (root key ``ethernet_ports``), ``ECU.ports`` becomes ``ECU.ethernet_ports``, and the class ``ECUPort``
+becomes :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`. **Migrated** by ``v0_15_to_0_16``. Switch ports are not affected.
+
+
 Breaking — Python API
 ---------------------
+
+* ``ECU.ports`` is now ``ECU.ethernet_ports``, and ``ECUPort`` is now :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`.
+  ``ECUPort`` is the new base class of all ports (:class:`~flync.model.flync_4_ecu.port.ECUPort`).
 
 Deprecated — Python API
 -----------------------

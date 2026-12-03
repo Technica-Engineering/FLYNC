@@ -91,10 +91,10 @@ directory under the list is read as a namespace. Details: :ref:`field_annotation
     class ECUPortToXConnection(InternalConnection):
         ecu_port_name: Annotated[str, Reference(source="_ecu_port")] = Field(alias="ecu_port")
 
-        _ecu_port: ECUPort | None = None    # wired during workspace resolution
+        _ecu_port: EthernetPort | None = None    # wired during workspace resolution
 
         @property
-        def ecu_port(self) -> ECUPort:
+        def ecu_port(self) -> EthernetPort:
             return self._ecu_port
 
 The public field is the *string* that appears in YAML (hence ``alias``); the named private
@@ -136,7 +136,7 @@ the field points the union at that tag.
 
 .. code-block:: python
 
-    class ECUPort(FLYNCBaseModel):
+    class EthernetPort(ECUPort):
         mdi_config: BASET1 | BASET1S | BASET = Field(default_factory=BASET1, discriminator="mode")
         mii_config: MII | RMII | SGMII | RGMII | XFI | None = Field(default=None, discriminator="type")
 

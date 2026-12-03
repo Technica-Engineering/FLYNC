@@ -11,8 +11,8 @@ from flync.core.annotations.reference import Reference
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major, warn
 from flync.model.flync_4_ecu.controller import EthernetInterface
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.phy import BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import SwitchPort
 
 #: PHYs that can sit on a shared medium. 10BASE-T1M joins this tuple.
@@ -61,10 +61,10 @@ class EthernetMultidropNode(FLYNCBaseModel):
     burst_count: Annotated[int, Field(ge=0, le=255)] = Field(default=0)
     burst_timer: Annotated[int, Field(ge=0, le=255)] = Field(default=128)
 
-    _ecu_port: Optional[ECUPort] = None
+    _ecu_port: Optional[EthernetPort] = None
 
     @property
-    def ecu_port(self) -> Optional[ECUPort]:
+    def ecu_port(self) -> Optional[EthernetPort]:
         return self._ecu_port
 
     @property
@@ -216,7 +216,7 @@ class EthernetMultidropConnection(FLYNCBaseModel):
         payload["nodes"] = [node.serialize() for node in self.nodes]
         return payload
 
-    def bind(self, ports_by_name: Mapping[str, ECUPort]) -> None:
+    def bind(self, ports_by_name: Mapping[str, EthernetPort]) -> None:
         """Resolve every node's ``ecu_port`` against the model's ports."""
 
         for node in self.nodes:
@@ -396,7 +396,7 @@ def _warn_unused_opportunities(conn: EthernetMultidropConnection) -> None:
 
 def _iter_internal_components(
     conn: EthernetMultidropConnection,
-) -> Iterator[tuple[EthernetMultidropNode, SwitchPort | EthernetInterface | ECUPort]]:
+) -> Iterator[tuple[EthernetMultidropNode, SwitchPort | EthernetInterface | EthernetPort]]:
     """Yield ``(node, component)`` for what sits behind each port inside its own ECU: a switch port or a controller interface."""
 
     for node in conn.nodes:

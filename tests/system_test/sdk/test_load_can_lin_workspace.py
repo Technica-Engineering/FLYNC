@@ -7,7 +7,7 @@ from flync.model.flync_4_topology.bus_topology import CANBusTopology, LINBusTopo
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 
-# The can_lin_example is a deliberately non-Ethernet workspace: its single ECU has no ports.flync.yaml,
+# The can_lin_example is a deliberately non-Ethernet workspace: its single ECU has no ethernet_ports.flync.yaml,
 # no internal topology.flync.yaml, and the workspace has no topology/ folder. It exercises the CAN/LIN
 # bus-topology derivation and the optional-Ethernet handling on the load path.
 CAN_LIN_EXAMPLE = Path(__file__).parents[3] / "examples" / "can_lin_example"

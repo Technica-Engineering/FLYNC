@@ -21,7 +21,7 @@ from flync.core.validators.connection_compatibility import (
     validate_switch_port_mdi_speed,
 )
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface
-from flync.model.flync_4_ecu.port import ECUPort
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 
 if TYPE_CHECKING:
@@ -56,7 +56,7 @@ class InternalConnection(FLYNCBaseModel):
     def ecu(self) -> Optional[ECU]:
         return self._ecu
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         """Resolve all component references and wire connected-component back-refs. Called by ECU after all components are loaded."""
 
     def validate_compatibility(self) -> None:
@@ -74,21 +74,21 @@ class ECUPortToXConnection(InternalConnection):
 
     Private Attributes
     ------------------
-    _ecu_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
+    _ecu_port : :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`
         Internal reference to the actual ECU port object.
         Managed privately.
     """
 
     ecu_port_name: Annotated[str, Reference(source="_ecu_port")] = Field(alias="ecu_port")
-    _ecu_port: Optional[ECUPort] = None
+    _ecu_port: Optional[EthernetPort] = None
 
     @property
-    def ecu_port(self) -> ECUPort:
+    def ecu_port(self) -> EthernetPort:
         if self._ecu_port is None:
             raise AttributeError(f"Connection '{self.id}' has no resolved ECU port yet. Bind the connection before accessing 'ecu_port'.")
         return self._ecu_port
 
-    def resolve_ecu_port(self, ports: Sequence[ECUPort]) -> None:
+    def resolve_ecu_port(self, ports: Sequence[EthernetPort]) -> None:
         self._ecu_port = next((p for p in ports if p.name == self.ecu_port_name), None)
         if self._ecu_port is None:
             raise err_major(
@@ -288,7 +288,7 @@ class ECUPortToSwitchPort(ECUPortToXConnection, SwitchPortToXConnection):
 
     type: Literal["ecu_port_to_switch_port"] = Field("ecu_port_to_switch_port")
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_ecu_port(ports)
         self.resolve_switch_port(switches)
         if not any(c.name == self.switch_port.name for c in self.ecu_port._connected_components):
@@ -338,7 +338,7 @@ class ECUPortToControllerInterface(ECUPortToXConnection, ControllerInterfaceToXC
 
     type: Literal["ecu_port_to_controller_interface"] = Field("ecu_port_to_controller_interface")
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_ecu_port(ports)
         self.resolve_controller_interface(controllers)
         if not any(c.name == self.iface.name for c in self.ecu_port._connected_components):
@@ -364,7 +364,7 @@ class SwitchPortToControllerInterface(SwitchPortToXConnection, ControllerInterfa
 
     type: Literal["switch_port_to_controller_interface"] = Field("switch_port_to_controller_interface")
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_switch_port(switches)
         self.resolve_controller_interface(controllers)
         self.switch_port._connected_component = self.iface
@@ -417,7 +417,7 @@ class SwitchPortToHostControllerInterface(SwitchPortToXConnection):
             )
         return self._iface
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_switch_port(switches)
         host_controller = self.switch.host_controller
         if host_controller is None:
@@ -491,7 +491,7 @@ class SwitchPortToSwitchPort(SwitchPortToXConnection):
             raise AttributeError(f"Connection '{self.id}' has no resolved second switch yet. Bind the connection before accessing 'switch2'.")
         return self._switch2
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_switch_port(switches)
         self._switch2_port = self._find_switch_port(self.switch2_port_name, self.switch2_name, switches, self.id)
         self._switch2 = self._switch2_port.switch
@@ -568,7 +568,7 @@ class ControllerInterfaceToControllerInterface(ControllerInterfaceToXConnection)
             )
         return self._controller2
 
-    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[ECUPort]) -> None:
+    def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
         self.resolve_controller_interface(controllers)
         self._iface2, self._controller2 = self._find_controller_interface(self.iface2_name, self.controller2_name, controllers, self.id)
         self.iface._connected_component.append(self.iface2)

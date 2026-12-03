@@ -80,18 +80,20 @@ my_project/
 └── ecus/
     ├── hpc/
     │   ├── ecu_metadata.flync.yaml
-    │   ├── ports.flync.yaml
+    │   ├── ports/
+    │   │   └── ethernet_ports.flync.yaml
     │   └── topology.flync.yaml
     ├── zonal_gateway/
     │   ├── ecu_metadata.flync.yaml
-    │   ├── ports.flync.yaml
+    │   ├── ports/
+    │   │   └── ethernet_ports.flync.yaml
     │   └── topology.flync.yaml
     └── can_node/
         ├── ecu_metadata.flync.yaml
         └── state_memberships.flync.yaml
 ```
 
-Only `ecu_metadata.flync.yaml` is required in an ECU folder. `ports.flync.yaml` is present only when
+Only `ecu_metadata.flync.yaml` is required in an ECU folder. `ports/ethernet_ports.flync.yaml` is present only when
 the ECU has physical Ethernet ports or a switch, and `topology.flync.yaml` only when it has internal
 connections. A CAN/LIN/J1939-only ECU, such as `can_node` above, has neither; `state_memberships.flync.yaml`
 is optional and present only when the ECU joins a state-management group.
@@ -110,10 +112,10 @@ oem: OEM_example
 platform: Arch1
 ```
 
-**ECU port definition** (for an ECU with Ethernet ports, `ecus/hpc/ports.flync.yaml`):
+**ECU port definition** (for an ECU with Ethernet ports, `ecus/hpc/ports/ethernet_ports.flync.yaml`):
 
 ```yaml
-ports:
+ethernet_ports:
   - name: hpc1_p1
     mdi_config:
       mode: base_t1

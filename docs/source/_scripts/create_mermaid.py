@@ -37,7 +37,7 @@ def generate_mermaid_file(model, output_path: Path) -> None:
 targets = {
     "model.mmd": base_model.flync_model,
     "ecu.mmd": base_model.flync_4_ecu.ecu,
-    "ecu_port.mmd": base_model.flync_4_ecu.port,
+    "ecu_port.mmd": base_model.flync_4_ecu.ethernet_port,
     "controller.mmd": base_model.flync_4_ecu.controller,
     "socket.mmd": base_model.flync_4_ecu.sockets,
     "mac_multicast_endpoint.mmd": base_model.flync_4_ecu.mac_multicast_endpoint,

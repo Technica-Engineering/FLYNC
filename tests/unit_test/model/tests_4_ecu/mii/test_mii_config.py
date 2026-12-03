@@ -4,8 +4,8 @@ from pydantic import ValidationError
 from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.model.flync_4_ecu import ECU
 from flync.model.flync_4_ecu.controller import EthernetInterface
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.mii import MII, QSGMII, RGMII, RMII, SGMII, USGMII, USXGMII, XFI, xmii_channel_capacity
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import SwitchPort
 from tests.error_assertions import assert_no_findings, assert_single_error, assert_single_warning
 
@@ -33,7 +33,7 @@ _SWITCH_PORT_TYPES = [
 def ecu_port_with(mii_type, mii_speed, mdi, mode="mac"):
     """Build an ECU port pairing one MII config with one MDI config."""
 
-    return ECUPort.model_validate(
+    return EthernetPort.model_validate(
         {
             "name": "p0",
             "mii_config": {"type": mii_type, "mode": mode, "speed": mii_speed},
@@ -91,7 +91,7 @@ def test_mdi_speed_at_or_below_mii_speed_is_accepted(mii_type, mii_speed, mdi):
 
     assert port.mii_config.speed == mii_speed
     assert port.mdi_config.speed <= mii_speed
-    assert isinstance(port, ECUPort)
+    assert isinstance(port, EthernetPort)
 
 
 @pytest.mark.parametrize(
@@ -156,7 +156,7 @@ def test_positive_xfi_config_ethernet_interface(virtual_controller_interface):
 def test_positive_usxgmii_config_ecu_port():
     mii_config = {"type": "usxgmii_10g_sxgmii", "mode": "mac", "channels": [{"speed": 1000}]}
 
-    port = ECUPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_1000})
+    port = EthernetPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_1000})
 
     assert isinstance(port.mii_config, USXGMII)
     assert port.mii_config.speed == 1000
@@ -165,7 +165,7 @@ def test_positive_usxgmii_config_ecu_port():
 def test_positive_usgmii_config_ecu_port():
     mii_config = {"type": "q_usgmii", "mode": "mac", "channels": [{"speed": 100}]}
 
-    port = ECUPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_100})
+    port = EthernetPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_100})
 
     assert isinstance(port.mii_config, USGMII)
     assert port.mii_config.speed == 100
@@ -496,7 +496,7 @@ def ecu_link_data(ecu_port_mii, switch_port_mii, mdi=MDI_T1):
     switch_port = {"name": "b", "silicon_port_no": 1, "default_vlan_id": 0, **({} if switch_port_mii is None else {"mii_config": switch_port_mii})}
     return {
         "name": "test_ecu",
-        "ports": [ecu_port],
+        "ethernet_ports": [ecu_port],
         "controllers": [],
         "switches": [
             {
@@ -526,7 +526,7 @@ def test_lite_is_a_field_of_mii_only(mii_type):
     mii_config = {"type": mii_type, "mode": "mac", "speed": 100, "lite": True}
 
     with pytest.raises(ValidationError) as exc_info:
-        ECUPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_100})
+        EthernetPort.model_validate({"name": "p0", "mii_config": mii_config, "mdi_config": MDI_100})
 
     assert_single_error(exc_info, None, "lite")
 
@@ -592,14 +592,14 @@ _LITE_DUPLEX_CASES = [
 def test_mii_lite_duplex_accepted_on_ecu_port(lite, mdi):
     data = {"name": "p0", "mii_config": mii_data("mac", lite, mdi.get("speed", 10)), "mdi_config": mdi}
 
-    assert_no_findings(validate_with_policy(ECUPort, data, path=None))
+    assert_no_findings(validate_with_policy(EthernetPort, data, path=None))
 
 
 def test_mii_lite_with_half_duplex_mdi_is_rejected_on_ecu_port():
     data = {"name": "p0", "mii_config": mii_data("mac", True, 10), "mdi_config": MDI_T1S_HALF}
 
     with pytest.raises(ValidationError) as exc_info:
-        ECUPort.model_validate(data)
+        EthernetPort.model_validate(data)
 
     assert_single_error(exc_info, LITE_DUPLEX_ID, "ECU Ports 'p0' has an MII-Lite config, which cannot carry a half-duplex MDI")
 
@@ -631,7 +631,7 @@ def ecu_iface_link_data(ecu_port_mii, iface_mii, mdi):
     iface = {"name": "b", "interface_config": {"mac_address": "10:10:10:22:22:22", "mii_config": iface_mii}}
     return {
         "name": "test_ecu",
-        "ports": [{"name": "a", "mii_config": ecu_port_mii, "mdi_config": mdi}],
+        "ethernet_ports": [{"name": "a", "mii_config": ecu_port_mii, "mdi_config": mdi}],
         "controllers": [
             {"name": "ctrl", "controller_metadata": {"type": "embedded", "target_system": "t", **_METADATA}, "ethernet_interfaces": [iface]}
         ],

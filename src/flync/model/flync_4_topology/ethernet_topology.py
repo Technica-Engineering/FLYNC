@@ -13,8 +13,8 @@ from flync.core.annotations.reference import Reference
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major, warn
 from flync.core.validators.connection_compatibility import validate_gptp, validate_macsec
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.phy import BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_topology.bus_topology import CANBusTopology, LINBusTopology
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
 
@@ -44,11 +44,11 @@ class EthernetPointToPointConnection(FLYNCBaseModel):
 
     Private Attributes
     ------------------
-    _ecu1_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
-        Runtime reference to the first ECUPort object.
+    _ecu1_port : :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`
+        Runtime reference to the first EthernetPort object.
 
-    _ecu2_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
-        Runtime reference to the second ECUPort object.
+    _ecu2_port : :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`
+        Runtime reference to the second EthernetPort object.
     """
 
     type: Literal["ecu_port_to_ecu_port"] = Field(default="ecu_port_to_ecu_port")
@@ -56,15 +56,15 @@ class EthernetPointToPointConnection(FLYNCBaseModel):
     ecu1_port_name: Annotated[str, Reference(source="_ecu1_port")] = Field(alias="ecu1_port")
     ecu2_port_name: Annotated[str, Reference(source="_ecu2_port")] = Field(alias="ecu2_port")
 
-    _ecu1_port: Optional[ECUPort] = None
-    _ecu2_port: Optional[ECUPort] = None
+    _ecu1_port: Optional[EthernetPort] = None
+    _ecu2_port: Optional[EthernetPort] = None
 
     @property
-    def ecu1_port(self) -> Optional[ECUPort]:
+    def ecu1_port(self) -> Optional[EthernetPort]:
         return self._ecu1_port
 
     @property
-    def ecu2_port(self) -> Optional[ECUPort]:
+    def ecu2_port(self) -> Optional[EthernetPort]:
         return self._ecu2_port
 
     @model_serializer
@@ -76,7 +76,7 @@ class EthernetPointToPointConnection(FLYNCBaseModel):
             "ecu2_port": self.ecu2_port_name,
         }
 
-    def bind(self, ports_by_name: Mapping[str, ECUPort]) -> None:
+    def bind(self, ports_by_name: Mapping[str, EthernetPort]) -> None:
         """Resolve port references and run all MDI/MACsec/gPTP compatibility checks."""
         port1 = ports_by_name.get(self.ecu1_port_name)
         if port1 is None:
@@ -198,7 +198,7 @@ class EthernetTopology(FLYNCBaseModel):
         }
 
 
-def _is_multidrop_port(port: ECUPort) -> bool:
+def _is_multidrop_port(port: EthernetPort) -> bool:
     """
     True when the port runs a 10BASE-T1S PHY configured for a multidrop segment.
     """
@@ -230,7 +230,7 @@ def validate_no_multidrop_in_point_to_point(connections: List[EthernetPointToPoi
                 )
 
 
-def warn_unconnected_ports(all_ports: List[ECUPort], claimed_multidrop_ports: Collection[int] = ()) -> None:
+def warn_unconnected_ports(all_ports: List[EthernetPort], claimed_multidrop_ports: Collection[int] = ()) -> None:
     """
     Warn for every ECU port with no counterpart in the system topology.
 

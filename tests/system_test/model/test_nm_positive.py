@@ -17,9 +17,9 @@ from flync.model.flync_4_ecu import (
     ECU,
     MII,
     Controller,
-    ECUPort,
     EthernetInterface,
     EthernetInterfaceConfig,
+    EthernetPort,
     InternalTopology,
     IPv4AddressEndpoint,
     SocketContainer,
@@ -225,7 +225,7 @@ def _make_ethernet_ecu(
         controller_metadata=_make_controller_metadata(),
         ethernet_interfaces=[eth],
     )
-    port = ECUPort(
+    port = EthernetPort(
         name=port_name,
         mdi_config=BASET1(
             mode="base_t1",
@@ -248,7 +248,7 @@ def _make_ethernet_ecu(
     )
     return ECU(
         name=ecu_name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -298,7 +298,7 @@ def _make_ethernet_ecu_with_sockets(
         controller_metadata=_make_controller_metadata(),
         ethernet_interfaces=[eth],
     )
-    port = ECUPort(
+    port = EthernetPort(
         name=port_name,
         mdi_config=BASET1(
             mode="base_t1",
@@ -321,7 +321,7 @@ def _make_ethernet_ecu_with_sockets(
     )
     return ECU(
         name=ecu_name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -365,7 +365,7 @@ def _make_hpc_ecu(nm_tx_socket: SocketUDP) -> ECU:
         ethernet_interfaces=[eth],
     )
 
-    port = ECUPort(
+    port = EthernetPort(
         name="hpc_port1",
         mdi_config=BASET1(
             mode="base_t1",
@@ -390,7 +390,7 @@ def _make_hpc_ecu(nm_tx_socket: SocketUDP) -> ECU:
 
     return ECU(
         name="hpc_ecu",
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -404,7 +404,7 @@ def _make_switch_ecu(
     controller_mac: str,
     switch_name: str = "nm_switch",
 ) -> ECU:
-    port = ECUPort(
+    port = EthernetPort(
         name=port_name,
         mdi_config=BASET1(
             mode="base_t1",
@@ -484,7 +484,7 @@ def _make_switch_ecu(
     )
     return ECU(
         name="switch_ecu",
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         switches=[switch],
         topology=topo,
@@ -534,7 +534,7 @@ def _make_zonal_ecu(
         ethernet_interfaces=[eth],
     )
 
-    port = ECUPort(
+    port = EthernetPort(
         name=f"zonal{index}_port1",
         mdi_config=BASET1(
             mode="base_t1",
@@ -559,7 +559,7 @@ def _make_zonal_ecu(
 
     return ECU(
         name=f"zonal_ecu_{index}",
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -634,7 +634,7 @@ def _make_active_ecu(
     port_role: str,
     is_sender: bool,
 ) -> ECU:
-    port = ECUPort(
+    port = EthernetPort(
         name=port_name,
         mdi_config=BASET1(
             mode="base_t1",
@@ -662,7 +662,7 @@ def _make_active_ecu(
     )
     return ECU(
         name=name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=InternalTopology(connections=[]),
         ecu_metadata=ECUMetadata(
@@ -677,7 +677,7 @@ def _make_sleeping_ecu(
     port_name: str,
     port_role: str,
 ) -> ECU:
-    port = ECUPort(
+    port = EthernetPort(
         name=port_name,
         mdi_config=BASET1(
             mode="base_t1",
@@ -705,7 +705,7 @@ def _make_sleeping_ecu(
     )
     return ECU(
         name=name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[ctrl],
         topology=InternalTopology(connections=[]),
         ecu_metadata=ECUMetadata(
@@ -1306,7 +1306,7 @@ def test_Switch_ECU_PDU_forwarder_switch_topology(tmpdir):
         controller_mii_config=MII(speed=100, mode="mac"),
     )
 
-    port_ext = ECUPort(
+    port_ext = EthernetPort(
         name="complex_ext_port",
         mdi_config=BASET1(
             mode="base_t1",
@@ -1319,7 +1319,7 @@ def test_Switch_ECU_PDU_forwarder_switch_topology(tmpdir):
     )
     ext_ecu = ECU(
         name="complex_switch_ecu",
-        ports=[port_ext],
+        ethernet_ports=[port_ext],
         controllers=[controller_a.controllers[0], controller_b.controllers[0]],
         switches=[switch],
         topology=InternalTopology(

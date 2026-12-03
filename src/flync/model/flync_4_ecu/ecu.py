@@ -25,6 +25,7 @@ from flync.model.flync_4_ecu.controller import (
     EthernetInterface,
     EthernetInterfaceConfig,
 )
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import (
     InternalConnection,
     InternalTopology,
@@ -36,7 +37,6 @@ from flync.model.flync_4_ecu.mac_multicast_endpoint import (
     MACMulticastEndpoints,
 )
 from flync.model.flync_4_ecu.multicast_groups import MulticastGroupMembership
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.port_extender import bind_port_extenders
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import Socket, SocketTCP, SocketUDP
@@ -55,6 +55,9 @@ from flync.model.flync_4_someip import (  # noqa: F401
 
 _T_Service = TypeVar("_T_Service", bound=SOMEIPServiceDeployment)
 
+#: Folder inside an ECU folder that holds the port files.
+PORTS_FOLDER = "ports"
+
 #: ``(protocol, endpoint_type, service, major_version, instance_id)`` of a SOME/IP deployment.
 SOMEIPDeploymentIdentity = tuple[str, str | None, int, int, int]
 
@@ -68,9 +71,9 @@ class ECU(FLYNCBaseModel):
     name : str
         Name of the ECU.
 
-    ports : list of :class:`~flync.model.flync_4_ecu.port.ECUPort`, optional
-        List of physical Ethernet ECU ports. May be empty for a CAN/LIN-only ECU, but at least one port is required
-        as soon as the ECU declares any Ethernet interface or switch.
+    ethernet_ports : list of :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`, optional
+        Physical Ethernet ports of the ECU. May be empty for a CAN/LIN-only ECU, but at least one port is required
+        as soon as the ECU declares any Ethernet interface or switch. Stored in ``ports/ethernet_ports.flync.yaml`` inside the ECU folder.
 
     controllers : list of :class:`~flync.model.flync_4_ecu.controller.Controller`
         Controllers associated with this ECU.
@@ -114,11 +117,12 @@ class ECU(FLYNCBaseModel):
             strategy=ImpliedStrategy.FOLDER_NAME,
         ),
     ] = Field()
-    ports: Annotated[
-        Optional[List[ECUPort]],
+    ethernet_ports: Annotated[
+        Optional[List[EthernetPort]],
         External(
             output_structure=OutputStrategy.SINGLE_FILE,
-            naming_strategy=NamingStrategy.FIELD_NAME,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path=f"{PORTS_FOLDER}/ethernet_ports",
         ),
     ] = Field(default_factory=list)
     controllers: Annotated[
@@ -223,9 +227,9 @@ class ECU(FLYNCBaseModel):
         """Ethernet interfaces and switches only make sense wired to physical ports through an internal topology."""
 
         has_ethernet_hw = bool(self.switches) or any(c.ethernet_interfaces for c in self.controllers)
-        if has_ethernet_hw and not self.ports:
+        if has_ethernet_hw and not self.ethernet_ports:
             raise err_major(
-                f"ECU '{self.name}' declares Ethernet interfaces or switches but has no ECU ports defined (ports.flync.yaml).",
+                f"ECU '{self.name}' declares Ethernet interfaces or switches but has no Ethernet ports defined (ports/ethernet_ports.flync.yaml).",
                 category=Category.REQUIRED,
                 error_number="227",
             )
@@ -243,7 +247,7 @@ class ECU(FLYNCBaseModel):
 
         self.__reset_internal_links()
         for conn in connections:
-            conn.bind(self.switches or [], self.controllers, self.ports or [])
+            conn.bind(self.switches or [], self.controllers, self.ethernet_ports or [])
 
         self.__validate_switch_port_connections(connections)
         self.__validate_single_physical_connection_per_interface(connections)
@@ -263,7 +267,7 @@ class ECU(FLYNCBaseModel):
 
         controllers = list(self.iter_controllers_and_switch_hosts())
         switches = [*(self.switches or []), *(switch for ctrl in controllers for switch in ctrl.iter_subtree_switches())]
-        for port in self.ports or []:
+        for port in self.ethernet_ports or []:
             port._connected_components = []
         for switch in switches:
             for switch_port in switch.ports:
@@ -336,7 +340,7 @@ class ECU(FLYNCBaseModel):
     @model_validator(mode="after")
     def validate_mii_subports(self) -> Self:
         """Validate mii_subport_of/mii_subport_id references between this ECU's ports."""
-        validate_mii_subports(self.ports or [], "ECU Ports")
+        validate_mii_subports(self.ethernet_ports or [], "ECU Ports")
         return self
 
     @model_validator(mode="after")
@@ -357,7 +361,7 @@ class ECU(FLYNCBaseModel):
 
     def __warn_unconnected_ports(self) -> None:
         """Warn about ECU ports that are not connected in the internal topology."""
-        for port in self.ports or []:
+        for port in self.ethernet_ports or []:
             if not port._connected_components:
                 warn(
                     f"ECU port '{port.name}' is not connected in the internal topology.",
@@ -476,7 +480,7 @@ class ECU(FLYNCBaseModel):
         allows the children attributes to access ._ecu
         """
 
-        for port in self.ports or []:
+        for port in self.ethernet_ports or []:
             port._ecu = self
         for conn_union in self.topology.connections if self.topology else []:
             conn_union.root._ecu = self
@@ -591,9 +595,9 @@ class ECU(FLYNCBaseModel):
             if switch.host_controller is not None:
                 yield switch.host_controller
 
-    def get_all_ports(self) -> List[ECUPort]:
+    def get_all_ports(self) -> List[EthernetPort]:
         """Return a list of all ports of the ECU."""
-        return self.ports or []
+        return self.ethernet_ports or []
 
     def get_all_switches(self) -> List[Switch] | None:
         """Return a list of all switches of the ECU."""

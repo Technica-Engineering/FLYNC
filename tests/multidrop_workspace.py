@@ -10,9 +10,9 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalConnectionUnion, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata import EmbeddedMetadata
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, SystemMetadata
@@ -42,7 +42,7 @@ def _ecu(name, port_name, mac, ip, _opportunity):
     iface = EthernetInterface(name="eth_iface1", interface_config=iface_config)
     controller = Controller(name="ctrl1", controller_metadata=embedded, ethernet_interfaces=[iface])
 
-    port = ECUPort(name=port_name, mdi_config=BASET1S(speed=10, duplex="half", topology="multidrop"))
+    port = EthernetPort(name=port_name, mdi_config=BASET1S(speed=10, duplex="half", topology="multidrop"))
     connection = ECUPortToControllerInterface(
         type="ecu_port_to_controller_interface",
         id=f"{name}_int",
@@ -52,7 +52,7 @@ def _ecu(name, port_name, mac, ip, _opportunity):
     internal = InternalTopology(connections=[InternalConnectionUnion(root=connection)])
     return ECU(
         name=name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[controller],
         topology=internal,
         ecu_metadata=ECUMetadata(type="ecu", author="test", compatible_flync_version=_SYSTEM_VERSION),

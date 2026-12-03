@@ -69,7 +69,7 @@ class TestOptionalComponent:
         assert ws.load_errors == []
         assert [ecu.name for ecu in model.ecus] == ["adas_controller", "front_camera"]
         assert {uri.split("/")[1] for uri in ws.inactive_documents() if uri.startswith("ecus/")} == {"adas_controller_pa", "rear_camera"}
-        assert [port.name for port in model.get_ecu_by_name("adas_controller").ports] == ["adas_p1"]
+        assert [port.name for port in model.get_ecu_by_name("adas_controller").ethernet_ports] == ["adas_p1"]
         assert _interfaces(model, "adas_controller", "adas_soc") == ["adas_eth0"]
         assert _links(model) == ["link_front_camera"]
 
@@ -77,7 +77,7 @@ class TestOptionalComponent:
         model = _load(self.EXAMPLE, "park_assist")
 
         assert [ecu.name for ecu in model.ecus] == ["adas_controller_pa", "front_camera", "rear_camera"]
-        assert [port.name for port in model.get_ecu_by_name("adas_controller_pa").ports] == ["adas_p1", "adas_p2"]
+        assert [port.name for port in model.get_ecu_by_name("adas_controller_pa").ethernet_ports] == ["adas_p1", "adas_p2"]
         assert _interfaces(model, "adas_controller_pa", "adas_soc") == ["adas_eth0", "adas_eth1"]
         assert _links(model) == ["link_front_camera", "link_rear_camera"]
 
@@ -93,7 +93,7 @@ class TestArchitectureAlternatives:
             "ecus": [ecu.name for ecu in model.ecus],
             "compute": compute.name,
             "product_id": compute.ecu_metadata.hardware.product_id,
-            "compute_ports": [port.name for port in compute.ports],
+            "compute_ports": [port.name for port in compute.ethernet_ports],
             "compute_controllers": [c.name for c in compute.controllers],
             "switch_ports": [port.name for port in compute.switches[0].switch_config.ports],
             "links": _links(model),

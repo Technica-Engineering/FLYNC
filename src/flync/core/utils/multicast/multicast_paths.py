@@ -19,7 +19,7 @@ from flync.core.utils.base_utils import check_obj_in_list
 
 if TYPE_CHECKING:
     from flync.core.utils.base_utils import NetworkComponent
-    from flync.model.flync_4_ecu import ECUPort, EthernetInterface, SwitchPort
+    from flync.model.flync_4_ecu import EthernetInterface, EthernetPort, SwitchPort
 
     #: Breadcrumbs of a path computation: ``id(component)`` -> ``(component, component it was first discovered from)``.
     type ParentMap = dict[int, tuple[NetworkComponent, NetworkComponent]]
@@ -79,7 +79,7 @@ def get_switch_port_connected_component(
 
 
 def get_ecu_port_connected_component(
-    comp: ECUPort,
+    comp: EthernetPort,
     connected_components: Sequence[NetworkComponent | None],
     new_connected_components: Sequence[NetworkComponent | None],
     new_list: list[NetworkComponent],

@@ -20,9 +20,9 @@ from flync.model.flync_4_ecu import (
     ECU,
     ComputeNode,
     Controller,
-    ECUPort,
     EthernetInterface,
     EthernetInterfaceConfig,
+    EthernetPort,
     MulticastGroupMembership,
     SocketTCP,
     SocketUDP,
@@ -63,9 +63,9 @@ class FLYNCModelProtocol(Protocol):
 
     def get_all_controllers(self) -> List[Controller]: ...
 
-    def get_all_ecu_ports(self) -> List[ECUPort]: ...
+    def get_all_ecu_ports(self) -> List[EthernetPort]: ...
 
-    def get_all_ecu_ports_by_name(self) -> Dict[str, ECUPort]: ...
+    def get_all_ecu_ports_by_name(self) -> Dict[str, EthernetPort]: ...
 
     def get_interface_by_name(self, name: str) -> EthernetInterfaceConfig | None: ...
 

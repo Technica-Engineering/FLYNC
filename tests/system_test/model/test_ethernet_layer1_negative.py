@@ -11,10 +11,10 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalConnectionUnion, InternalTopology
 from flync.model.flync_4_ecu.mii import MII
 from flync.model.flync_4_ecu.phy import BASET1, BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
@@ -40,7 +40,7 @@ def _ecu(idx, port_name, mdi, mii=None, mii_iface=None):
         interface_config=EthernetInterfaceConfig(mac_address=_MACS[idx], virtual_interfaces=[vif], mii_config=mii_iface),
     )
     controller = Controller(name="ctrl1", controller_metadata=embedded, ethernet_interfaces=[iface])
-    port = ECUPort(name=port_name, mdi_config=mdi, mii_config=mii)
+    port = EthernetPort(name=port_name, mdi_config=mdi, mii_config=mii)
     connection = ECUPortToControllerInterface(
         type="ecu_port_to_controller_interface",
         id=f"e{idx}_int",
@@ -50,7 +50,7 @@ def _ecu(idx, port_name, mdi, mii=None, mii_iface=None):
     internal = InternalTopology(connections=[InternalConnectionUnion(root=connection)])
     return ECU(
         name=f"ecu{idx}",
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[controller],
         topology=internal,
         ecu_metadata=ECUMetadata(type="ecu", author="test", compatible_flync_version=_VERSION),
@@ -241,7 +241,7 @@ def _wired_ecu(name: str, port_name: str, switch_port_name: str, mdi: dict) -> d
     system-level reference warning under test is the only finding reported."""
     return {
         "name": name,
-        "ports": [{"name": port_name, "mdi_config": mdi}],
+        "ethernet_ports": [{"name": port_name, "mdi_config": mdi}],
         "controllers": [],
         "switches": [
             {

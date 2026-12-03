@@ -8,9 +8,9 @@ uniqueness rules are about.
 import pytest
 
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface, EthernetInterfaceConfig, VirtualControllerInterface
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata
@@ -121,7 +121,7 @@ def minimal_ecu_kwargs(flync_version):
             ),
             ethernet_interfaces=eth_interfaces,
         )
-        ports = [ECUPort(name=f"{name}_ETH_IF_{index + 1}_port", mdi_config=BASET1()) for index in range(len(eth_interfaces))]
+        ports = [EthernetPort(name=f"{name}_ETH_IF_{index + 1}_port", mdi_config=BASET1()) for index in range(len(eth_interfaces))]
         topology = InternalTopology(
             connections=[
                 ECUPortToControllerInterface(
@@ -136,7 +136,7 @@ def minimal_ecu_kwargs(flync_version):
         return dict(
             name=name,
             controllers=[controller],
-            ports=ports,
+            ethernet_ports=ports,
             topology=topology,
             ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=flync_version),
         )

@@ -387,11 +387,21 @@ class Migrator:
         texts = {uri: _to_yaml_text(working[uri]) for uri in changed_uris}
         _write_documents(ws_root, texts)
         for uri in changed_uris:
-            doc = workspace.documents[uri]
+            doc = workspace.documents.get(uri)
+            if doc is None:
+                # A document the migration created: open it from the file just written.
+                workspace._open_document(ws_root / uri)
+                continue
             doc.ast = working[uri]
             doc.text = texts[uri]
             # The composed tree holds source positions of the old text; it is rebuilt lazily.
             doc.compose_ast = None
+
+        # A migration renames a document by dropping the old URI and adding the new one; the old file goes away with it.
+        removed_uris = [uri for uri in documents if uri not in working]
+        for uri in removed_uris:
+            (ws_root / uri).unlink(missing_ok=True)
+            workspace.documents.pop(uri, None)
 
         history = load_history(ws_root)
         now = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -414,6 +424,7 @@ class Migrator:
         return ApplicationResult(
             applied=[record.unique_id for record in applied],
             changed_uris=changed_uris,
+            removed_uris=removed_uris,
             message=f"Applied {len(applied)} migration(s).",
         )
 
@@ -449,6 +460,7 @@ class ApplicationResult:
 
     applied: list[str] = field(default_factory=list)
     changed_uris: list[str] = field(default_factory=list)
+    removed_uris: list[str] = field(default_factory=list)
     stamped: bool = False
     message: str = ""
 

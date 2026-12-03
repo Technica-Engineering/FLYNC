@@ -56,7 +56,7 @@ def _slave(nad: int, sender=(), receiver=(CMD_ID,), **fields) -> LINSlaveInterfa
 
 def _ecu(name: str, iface) -> ECU:
     controller = Controller(name=f"{name}_ctrl", controller_metadata=make_controller_metadata(), ethernet_interfaces=[], lin_interfaces=[iface])
-    return ECU(name=name, controllers=[controller], ports=[], topology=InternalTopology(connections=[]), ecu_metadata=make_ecu_metadata())
+    return ECU(name=name, controllers=[controller], ethernet_ports=[], topology=InternalTopology(connections=[]), ecu_metadata=make_ecu_metadata())
 
 
 def _signal(name: str, bits: int, position: Optional[int], endianness: str = "LE", **fields) -> SignalInstance:

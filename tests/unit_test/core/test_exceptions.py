@@ -17,7 +17,7 @@ from flync.core.utils.exceptions import (
 
 class TestModuleCodeFor:
     def test_resolves_key_from_submodel_package(self):
-        assert module_code_for("flync.model.flync_4_ecu.port") == "ECU"
+        assert module_code_for("flync.model.flync_4_ecu.ethernet_port") == "ECU"
         assert module_code_for("flync.model.flync_4_tsn.qos") == "TSN"
         assert module_code_for("flync.model.flync_4_someip.service_interface") == "SOM"
 

@@ -64,7 +64,7 @@ def valid_simple_ecu():
     )
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
+    port_ecu1 = EthernetPort(name="port1")
 
     # --- ECU Controller Connection ---
     ecu_to_controller_cnx1 = ECUPortToControllerInterface(
@@ -83,7 +83,7 @@ def valid_simple_ecu():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -167,7 +167,7 @@ def valid_ecu_with_switch():
     switch1 = Switch(name="switch1", switch_config=SwitchConfig(ports=[switch_port1], vlans=[], meta=embedded_metadata))
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1", mii_config=MII(type="mii", speed=100, mode="mac"))
+    port_ecu1 = EthernetPort(name="port1", mii_config=MII(type="mii", speed=100, mode="mac"))
 
     # --- ECU Controller Connection ---
     ecu_to_controller_cnx1 = ECUPortToControllerInterface(
@@ -199,7 +199,7 @@ def valid_ecu_with_switch():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -293,8 +293,8 @@ def valid_inter_ecu_connection():
     )
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1", mdi_config=BASET1(role="master"))
-    port_ecu2 = ECUPort(name="port2", mdi_config=BASET1(role="slave"))
+    port_ecu1 = EthernetPort(name="port1", mdi_config=BASET1(role="master"))
+    port_ecu2 = EthernetPort(name="port2", mdi_config=BASET1(role="slave"))
 
     # --- ECU Controller Connection ---
     ecu_to_controller_cnx1 = ECUPortToControllerInterface(
@@ -320,14 +320,14 @@ def valid_inter_ecu_connection():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
     )
     ecu2 = ECU(
         name="ecu2",
-        ports=[port_ecu2],
+        ethernet_ports=[port_ecu2],
         controllers=[controller_ecu2],
         topology=internal_topology_ecu2,
         ecu_metadata=ecu_metadata,
@@ -433,7 +433,7 @@ def valid_iface_to_iface():
     )
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1", mii_config=MII(type="mii", speed=100, mode="mac"))
+    port_ecu1 = EthernetPort(name="port1", mii_config=MII(type="mii", speed=100, mode="mac"))
 
     # --- ECU Controller Connection ---
     ecu_to_controller_cnx1 = ECUPortToControllerInterface(
@@ -465,7 +465,7 @@ def valid_iface_to_iface():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1, controller_ecu2],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,

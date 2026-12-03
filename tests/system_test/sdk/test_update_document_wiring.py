@@ -41,7 +41,7 @@ def _switch_port_links(switch_port) -> list:
 def _wired_components(model: FLYNCModel):
     """Yield ``(label, links)`` for every port, switch port and interface of the model."""
     for ecu in model.ecus:
-        for port in ecu.ports or []:
+        for port in ecu.ethernet_ports or []:
             yield _label(port), port._connected_components
         for switch_port in ecu.get_all_switch_ports():
             yield f"{ecu.name}/{_label(switch_port)}", _switch_port_links(switch_port)
@@ -90,7 +90,7 @@ def _stale_links(model: FLYNCModel) -> list[str]:
 
 def _components(model: FLYNCModel):
     for ecu in model.ecus:
-        yield from ecu.ports or []
+        yield from ecu.ethernet_ports or []
         for switch in _switches(ecu):
             yield from switch.ports
             yield from switch.port_extenders
@@ -107,7 +107,7 @@ def _full_load(root: Path, config: WorkspaceConfiguration) -> FLYNCModel:
 @pytest.mark.parametrize(
     "rel",
     [
-        pytest.param("ecus/zonal_platform1/ports.flync.yaml", id="ecu_ports"),
+        pytest.param("ecus/zonal_platform1/ports/ethernet_ports.flync.yaml", id="ecu_ports"),
         pytest.param("ecus/zonal_platform1/topology.flync.yaml", id="ecu_topology"),
         pytest.param("ecus/eth_ecu/controllers/eth_ecu_controller1/controller_metadata.flync.yaml", id="controller"),
         pytest.param(ETHERNET_TOPOLOGY, id="ethernet_topology"),

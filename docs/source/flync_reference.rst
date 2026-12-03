@@ -100,8 +100,9 @@ When an ECU has internal connections, they are described in its internal topolog
    │
    ├── 📂 ecu_1_name
    │   |
-   │   ├── 📄   ports.flync.yaml
-   │   ├── 📄   topology.flync.yaml
+   │   ├── 📂 ports
+   │   │   └── 📄 ethernet_ports.flync.yaml
+   │   ├── 📄 topology.flync.yaml
    │   ├── 📄❗ ecu_metadata.flync.yaml
    │   ├── 📄   state_memberships.flync.yaml
    │   ├── 📄   mac_multicast_endpoints.flync.yaml
@@ -118,12 +119,12 @@ When an ECU has internal connections, they are described in its internal topolog
 
 .. important::
 
-   ✔ The directory names must be respected: ``ecus/``, ``controllers/``, and ``switches/``
+   ✔ The directory names must be respected: ``ecus/``, ``ports/``, ``controllers/``, and ``switches/``
 
-   ✔ The reserved file names ``ecu_metadata``, ``ports``, ``topology``, ``state_memberships`` and
+   ✔ The reserved file names ``ecu_metadata``, ``ethernet_ports``, ``topology``, ``state_memberships`` and
       ``mac_multicast_endpoints`` must be respected when the file is present. All others are suggested.
 
-   ✔ Only ``ecu_metadata.flync.yaml`` and ``controllers/`` are required for every ECU. ``ports.flync.yaml``
+   ✔ Only ``ecu_metadata.flync.yaml`` and ``controllers/`` are required for every ECU. ``ports/ethernet_ports.flync.yaml``
       is required when the ECU has Ethernet ports or a switch, and ``topology.flync.yaml`` when the ECU has
       internal connections. A CAN/LIN/J1939-only ECU has neither; see
       ``examples/flync_example/ecus/can_node_1``.

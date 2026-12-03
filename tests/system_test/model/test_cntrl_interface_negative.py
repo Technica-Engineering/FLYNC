@@ -12,11 +12,11 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import InternalTopology, SwitchPortToControllerInterface
 from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_ecu.mii import MII
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
@@ -226,15 +226,15 @@ def test_same_physical_interface_connected_multiple_times_is_invalid():
         ]
     )
     ecu_metadata = _make_ecu_metadata()
-    port1 = ECUPort(name="ecu_port1", mdi_config=BASET1())
-    port2 = ECUPort(name="ecu_port2", mdi_config=BASET1())
+    port1 = EthernetPort(name="ecu_port1", mdi_config=BASET1())
+    port2 = EthernetPort(name="ecu_port2", mdi_config=BASET1())
 
     with pytest.raises(ValidationError) as exc_info:
         ECU(
             name="ECU1",
             controllers=[controller],
             switches=[switch],
-            ports=[port1, port2],
+            ethernet_ports=[port1, port2],
             topology=internal_topology,
             ecu_metadata=ecu_metadata,
         )
@@ -286,8 +286,8 @@ def test_unresolved_controller_interface_reference_in_topology_is_invalid():
         ]
     )
     ecu_metadata = _make_ecu_metadata()
-    port = ECUPort(name="ecu_port1", mdi_config=BASET1())
+    port = EthernetPort(name="ecu_port1", mdi_config=BASET1())
 
     with pytest.raises(ValidationError) as exc_info:
-        ECU(name="ECU1", controllers=[controller], switches=[switch], ports=[port], topology=internal_topology, ecu_metadata=ecu_metadata)
+        ECU(name="ECU1", controllers=[controller], switches=[switch], ethernet_ports=[port], topology=internal_topology, ecu_metadata=ecu_metadata)
     assert_single_error(exc_info, "FLYNC-ECU-MAJ-REF-078", "was not found or was not validated")

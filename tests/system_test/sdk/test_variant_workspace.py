@@ -96,7 +96,7 @@ def test_alternative_ecus_are_complete_and_interchangeable(example):
     assert (str(gen1.ecu_metadata.hardware.version), str(gen2.ecu_metadata.hardware.version)) == ("1.0.0", "2.0.0")
     assert [c.name for c in gen2.controllers] == ["cc_main", "cc_safety"]
     # the same ports outside, so the links of the system topology fit both of them
-    assert [p.name for p in gen2.ports] == [p.name for p in gen1.ports] == ["cc_p1", "cc_p2"]
+    assert [p.name for p in gen2.ethernet_ports] == [p.name for p in gen1.ethernet_ports] == ["cc_p1", "cc_p2"]
 
 
 def test_default_variant_is_loaded_without_selection():
@@ -254,7 +254,7 @@ def test_variation_points_without_variability(tmp_path):
 
 
 def _set_port_condition(data):
-    data["ports"][0]["variant_condition"] = "zonal"
+    data["ethernet_ports"][0]["variant_condition"] = "zonal"
 
 
 def _set_root_condition(data):
@@ -270,7 +270,7 @@ def _set_value_variation(data):
 @pytest.mark.parametrize(
     "document, patch, error_id",
     [
-        pytest.param(f"{REAR_ZONE}/ports.flync.yaml", _set_port_condition, "FLYNC-VAR-MAJ-STRUCT-483", id="inside-an-ecu"),
+        pytest.param(f"{REAR_ZONE}/ports/ethernet_ports.flync.yaml", _set_port_condition, "FLYNC-VAR-MAJ-STRUCT-483", id="inside-an-ecu"),
         pytest.param(
             "ecus/central_compute_gen2/controllers/cc_safety/controller_metadata.flync.yaml",
             _set_root_condition,
@@ -327,14 +327,14 @@ def test_a_validated_ecu_is_the_same_in_every_variant(variant):
     # the presence condition decides about the ECU in a workspace; validated on its own, the ECU is loaded as written
     result = validate_external_node("ECU", FLYNC_VARIANTS_EXAMPLE / REAR_ZONE, variant=variant)
     assert result.errors == {}
-    assert [p.name for p in result.model.ports] == ["zcr_p1"]
+    assert [p.name for p in result.model.ethernet_ports] == ["zcr_p1"]
 
 
 def test_a_validated_ecu_is_checked_against_the_enclosing_variability(workspace_copy):
     with patch_yaml(workspace_copy / f"{REAR_ZONE}/ecu_metadata.flync.yaml") as metadata:
         metadata["variant_condition"] = "sunroof"
-    with patch_yaml(workspace_copy / f"{REAR_ZONE}/ports.flync.yaml") as ports:
-        ports["ports"][0]["variant_condition"] = "domain or zonal"  # holds in every variant, so only its place is wrong
+    with patch_yaml(workspace_copy / f"{REAR_ZONE}/ports/ethernet_ports.flync.yaml") as ports:
+        ports["ethernet_ports"][0]["variant_condition"] = "domain or zonal"  # holds in every variant, so only its place is wrong
 
     result = validate_external_node("ECU", workspace_copy / REAR_ZONE)
 
@@ -381,12 +381,12 @@ class TestIncrementalUpdate:
     def test_edit_of_an_inactive_document_only_refreshes_it(self, workspace_copy):
         ws = FLYNCWorkspace.safe_load_workspace("ws", workspace_copy, variant="domain_gen1")
         model = ws.flync_model
-        ports = workspace_copy / f"{REAR_ZONE}/ports.flync.yaml"
+        ports = workspace_copy / f"{REAR_ZONE}/ports/ethernet_ports.flync.yaml"
         with patch_yaml(ports) as data:
-            data["ports"][0]["name"] = "zcr_p9"
-        assert ws.update_document(ports) == [f"{REAR_ZONE}/ports.flync.yaml"]
+            data["ethernet_ports"][0]["name"] = "zcr_p9"
+        assert ws.update_document(ports) == [f"{REAR_ZONE}/ports/ethernet_ports.flync.yaml"]
         assert ws.flync_model is model
-        assert "zcr_p9" in ws.documents[f"{REAR_ZONE}/ports.flync.yaml"].text
+        assert "zcr_p9" in ws.documents[f"{REAR_ZONE}/ports/ethernet_ports.flync.yaml"].text
 
     def test_edit_of_a_presence_condition_adds_and_removes_the_ecu(self, workspace_copy):
         ws = FLYNCWorkspace.safe_load_workspace("ws", workspace_copy, variant="domain_gen1")

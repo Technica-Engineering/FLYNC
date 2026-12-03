@@ -107,14 +107,68 @@ def _drop_lin_frame_ref_bus(documents: Documents) -> None:
                 ref.pop("bus_ref", None)
 
 
+#: Folder inside an ECU folder that holds its port files.
+_PORTS_FOLDER = "ports"
+
+
+def _ecu_dir(uri: str) -> str | None:
+    """
+    The workspace-relative folder of the ECU owning the document at ``uri``, or ``None`` when it is not below a controller.
+
+    A workspace that holds a single ECU has it at its root, so the folder is then the empty string.
+    """
+    parts = uri.replace("\\", "/").split("/")
+    return "/".join(parts[: parts.index("controllers")]) if "controllers" in parts[:-1] else None
+
+
+def _in_dir(folder: str, name: str) -> str:
+    """The URI of ``name`` inside ``folder``, where the empty folder is the workspace root."""
+    return f"{folder}/{name}" if folder else name
+
+
+def _ecu_dirs(documents: Documents) -> set[str]:
+    """The folders of every ECU in the workspace, recognised by their ``controllers`` folder; the workspace root is the empty string."""
+    folders = (_ecu_dir(uri) for uri in documents)
+    return {folder for folder in folders if folder is not None}
+
+
+def _migrate_ecu_ports_to_ethernet_ports(documents: Documents) -> None:
+    """
+    The Ethernet ports of an ECU are called ``ethernet_ports`` and sit in the ECU's ``ports/`` folder.
+
+    ``<ecu>/ports.flync.yaml`` (root key ``ports``) becomes ``<ecu>/ports/ethernet_ports.flync.yaml`` (root key ``ethernet_ports``), and a
+    ``ports`` list written inline in an ECU document is renamed the same way. The switch ports of a switch and every other ``ports``
+    stay as they are. A workspace that already has the new file is left alone.
+    """
+    ecu_dirs = _ecu_dirs(documents)
+    for uri in sorted(documents):
+        content = documents[uri]
+        parts = uri.replace("\\", "/").split("/")
+        folder = "/".join(parts[:-1])
+        if not isinstance(content, dict) or folder not in ecu_dirs or "ports" not in content:
+            continue
+        if parts[-1] == "ports.flync.yaml":
+            new_uri = _in_dir(folder, f"{_PORTS_FOLDER}/ethernet_ports.flync.yaml")
+            if new_uri in documents:
+                continue
+            content["ethernet_ports"] = content.pop("ports")
+            documents[new_uri] = documents.pop(uri)
+        elif "ethernet_ports" not in content and ("controllers" in content or "ecu_metadata" in content):
+            content["ethernet_ports"] = content.pop("ports")
+
+
 @migration
 class Migration016(FLYNCMigration):
     """Brings a 0.15 workspace to the 0.16 schema, one step per breaking change."""
 
     unique_id = "v0_15_to_0_16"
     target_version = "0.16.0"
-    description = "J1939 frame references address their frame by name instead of PGN; LIN frame references drop bus_ref."
+    description = (
+        "J1939 frame references address their frame by name instead of PGN; LIN frame references drop bus_ref; the ECU ports are called "
+        "ethernet_ports and sit in a ports/ folder."
+    )
 
     def apply(self, documents: Documents) -> None:
         _migrate_j1939_frame_refs_to_names(documents)
         _drop_lin_frame_ref_bus(documents)
+        _migrate_ecu_ports_to_ethernet_ports(documents)

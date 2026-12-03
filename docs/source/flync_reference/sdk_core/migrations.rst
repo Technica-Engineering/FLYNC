@@ -114,7 +114,8 @@ to transform the in-memory documents. Register it with the built-in registry via
 
 A migration receives the workspace's parsed YAML as a ``{workspace-relative URI: parsed document}``
 mapping and mutates it in place. The engine only rewrites URIs whose content actually changed, so
-untouched documents keep their original formatting.
+untouched documents keep their original formatting. A migration may add a document by adding a URI to the mapping, and
+remove one (a rename is a remove plus an add) by deleting the URI; the engine writes the new file and deletes the old one.
 
 Rules for a migration:
 

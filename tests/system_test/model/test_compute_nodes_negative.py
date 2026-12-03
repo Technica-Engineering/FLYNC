@@ -10,10 +10,10 @@ from pydantic import ValidationError
 
 from flync.model.flync_4_ecu import ECU, EthernetInterface, EthernetInterfaceConfig
 from flync.model.flync_4_ecu.controller_topology import ControllerTopology
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology, SwitchPortToControllerInterface
 from flync.model.flync_4_ecu.mii import RGMII
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from tests.error_assertions import assert_single_error
 from tests.model_builders import (
     make_compute_node,
@@ -100,7 +100,7 @@ def _ecu_naming_a_node_interface():
     controller = make_controller(compute_nodes=[make_compute_node(name="NODE0")])
     return {
         "controllers": [controller],
-        "ports": [ECUPort(name="p_node", mdi_config=BASET1())],
+        "ethernet_ports": [EthernetPort(name="p_node", mdi_config=BASET1())],
         "topology": InternalTopology(
             connections=[ECUPortToControllerInterface(id="bad", ecu_port="p_node", controller_interface="NODE0_eth0", controller="CTRL0")]
         ),
@@ -113,7 +113,7 @@ def _ecu_naming_a_virtual_switch_port():
     return {
         "controllers": [controller],
         "switches": [make_switch(name="SW0")],
-        "ports": [ECUPort(name="p0", mdi_config=BASET1())],
+        "ethernet_ports": [EthernetPort(name="p0", mdi_config=BASET1())],
         "topology": InternalTopology(
             connections=[SwitchPortToControllerInterface(id="bad", switch_port="br0_p1", switch="br0", controller_interface="ETH0")]
         ),

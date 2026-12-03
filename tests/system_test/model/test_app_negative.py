@@ -8,9 +8,9 @@ from flync.model.flync_4_communication.flync_communication import FLYNCCommunica
 from flync.model.flync_4_ecu import EthernetInterface, EthernetInterfaceConfig, VirtualControllerInterface
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint, SocketUDP
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
@@ -122,11 +122,11 @@ def _make_model(app: App, deployments=(), app_refs=()) -> FLYNCModel:
         ethernet_interfaces=[eth_iface],
         app_bindings=AppBindings(app_refs=list(app_refs)),
     )
-    port = ECUPort(name="ECU1_ETH_IF_1_port", mdi_config=BASET1())
+    port = EthernetPort(name="ECU1_ETH_IF_1_port", mdi_config=BASET1())
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        ports=[port],
+        ethernet_ports=[port],
         topology=InternalTopology(
             connections=[
                 ECUPortToControllerInterface(

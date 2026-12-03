@@ -2,9 +2,9 @@ import pytest
 from pydantic import ValidationError
 
 from flync.core.utils.exceptions_handling import validate_with_policy
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.mii import MII, SGMII
 from flync.model.flync_4_ecu.phy import BASET1, BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from tests.error_assertions import assert_single_error, assert_single_warning
 
 # Positive MDI Tests
@@ -19,7 +19,7 @@ from tests.error_assertions import assert_single_error, assert_single_warning
     ],
 )
 def test_positive_baset1_config(speed, mii_config):
-    ecu_port = ECUPort.model_validate(
+    ecu_port = EthernetPort.model_validate(
         {
             "name": "test_ecu_port",
             "mii_config": mii_config,
@@ -46,7 +46,7 @@ def test_positive_10baset1s_multidrop_config():
         "topology": "multidrop",
     }
 
-    ecu_port = ECUPort.model_validate(
+    ecu_port = EthernetPort.model_validate(
         {
             "name": "test_ecu_port",
             "mii_config": MII(mode="phy", speed=10),
@@ -61,7 +61,7 @@ def test_positive_10baset1s_multidrop_config():
 def test_positive_10baset1s_point_to_point_full_duplex():
     """A point-to-point T1S link may run full duplex and needs no PLCA profile."""
 
-    ecu_port = ECUPort.model_validate(
+    ecu_port = EthernetPort.model_validate(
         {
             "name": "test_ecu_port",
             "mii_config": MII(mode="phy", speed=10),
@@ -75,7 +75,7 @@ def test_positive_10baset1s_legacy_role_fields_are_dropped():
     """A pre-migration payload carrying ``role`` loads without it, and keeps ``autonegotiation``."""
 
     result = validate_with_policy(
-        ECUPort,
+        EthernetPort,
         {
             "name": "test_ecu_port",
             "mii_config": MII(mode="phy", speed=10),
@@ -109,7 +109,7 @@ def test_positive_legacy_payload_without_topology_defaults_to_point_to_point():
     default is p2p, which is what the old model described anyway.
     """
 
-    ecu_port = ECUPort.model_validate(
+    ecu_port = EthernetPort.model_validate(
         {
             "name": "test_ecu_port",
             "mdi_config": {"mode": "base_t1s", "speed": 10, "duplex": "half", "role": "slave", "autonegotiation": False},
@@ -196,6 +196,6 @@ def test_negative_mdi_config(mii_config, mdi_config, error_id, message):
         payload["mii_config"] = mii_config
 
     with pytest.raises(ValidationError) as exc_info:
-        ECUPort.model_validate(payload)
+        EthernetPort.model_validate(payload)
 
     assert_single_error(exc_info, error_id, message)

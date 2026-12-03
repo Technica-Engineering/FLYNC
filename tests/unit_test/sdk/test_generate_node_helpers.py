@@ -8,7 +8,7 @@ from pydantic import Field
 from flync.core.annotations.external import External
 from flync.model import FLYNCBaseModel
 from flync.model.flync_4_bus.can_bus import CANBus
-from flync.model.flync_4_ecu import ECU, Controller, ECUPort
+from flync.model.flync_4_ecu import ECU, Controller, EthernetPort
 from flync.model.flync_4_ecu.internal_topology import (
     ECUPortToSwitchPort,
     SwitchPortToControllerInterface,
@@ -60,20 +60,20 @@ def test_generate_external_node_scaffold(node_type, override_values, tmp_path):
 
 GENERATE_NODE_PARAMS = [
     pytest.param(
-        ["ecus.eth_ecu.ports"],
-        "ports",
-        ".ports",
-        ECUPort,
+        ["ecus.eth_ecu.ethernet_ports"],
+        "ethernet_ports",
+        ".ethernet_ports",
+        EthernetPort,
         "test_port",
-        id="ECUPort",
+        id="EthernetPort",
     ),
     pytest.param(
-        ["ecus.eth_ecu.ports"],
-        "ports",
-        ".ports",
-        ECUPort,
+        ["ecus.eth_ecu.ethernet_ports"],
+        "ethernet_ports",
+        ".ethernet_ports",
+        EthernetPort,
         "test_port2",
-        id="ECUPort",
+        id="EthernetPort",
     ),
 ]
 
@@ -124,7 +124,7 @@ def test_generate_node_add_to_list(
             ["ecus.new"],
             {
                 "name": "new",
-                "ports": [{"name": "d", "mode": {"autonegotiation": True, "mode": "base_t1s"}}],
+                "ethernet_ports": [{"name": "d", "mode": {"autonegotiation": True, "mode": "base_t1s"}}],
                 # bus_ref and the frame refs must resolve against communication.channels: generate_node otherwise
                 # scaffolds placeholder refs, which are dangling by construction.
                 "controllers": [
@@ -146,9 +146,9 @@ def test_generate_node_add_to_list(
             [("name", "new")],
         ),
         (
-            ["ecus.eth_ecu.ports.ports.override_port"],
+            ["ecus.eth_ecu.ethernet_ports.ethernet_ports.override_port"],
             {"name": "override_port"},
-            ECUPort,
+            EthernetPort,
             [("name", "override_port")],
         ),
         (
@@ -564,8 +564,8 @@ def test_patch_existing_recurses_into_existing_object():
 @pytest.mark.no_xdist
 def test_generate_node_first_port_on_portless_ecu(get_flync_example_path, tmp_path):
     """
-    Generating the first ECUPort on an ECU without a ``ports.flync.yaml`` must
-    initialize the unset optional ``ports`` collection before appending, so the
+    Generating the first EthernetPort on an ECU without a ``ports/ethernet_ports.flync.yaml`` must
+    initialize the unset optional ``ethernet_ports`` collection before appending, so the
     port is persisted as a list element instead of being assigned as a bare model
     (FLYNC-1917).
     """
@@ -577,21 +577,21 @@ def test_generate_node_first_port_on_portless_ecu(get_flync_example_path, tmp_pa
     parent_obj_id = ObjectId("ecus.body_ecu")
     parent_obj = ws.get_object(parent_obj_id)
     # Precondition: body_ecu declares no ports, so the optional list is unset (None).
-    assert parent_obj.model.ports is None
+    assert parent_obj.model.ethernet_ports is None
 
     generated_name = "new_port"
-    assert generate_node(ws, ["ecus.body_ecu.ports"], name=generated_name), "Node not generated"
+    assert generate_node(ws, ["ecus.body_ecu.ethernet_ports"], name=generated_name), "Node not generated"
 
     new_ws = FLYNCWorkspace.load_workspace("reload_test_generate_portless", workspace_path, config)
 
-    new_obj_id = ObjectId(f"{parent_obj_id}.ports.ports.{generated_name}")
+    new_obj_id = ObjectId(f"{parent_obj_id}.ethernet_ports.ethernet_ports.{generated_name}")
     assert new_ws.has_object(new_obj_id), f"Expected {new_obj_id} to exist in workspace"
-    assert isinstance(new_ws.get_object(new_obj_id).model, ECUPort)
+    assert isinstance(new_ws.get_object(new_obj_id).model, EthernetPort)
 
     new_parent = new_ws.get_object(parent_obj_id)
-    assert new_parent.model.ports is not None
-    assert len(new_parent.model.ports) == 1
-    assert new_parent.model.ports[0].name == generated_name
+    assert new_parent.model.ethernet_ports is not None
+    assert len(new_parent.model.ethernet_ports) == 1
+    assert new_parent.model.ethernet_ports[0].name == generated_name
 
 
 def test_factory_empty_collection_for_annotation():

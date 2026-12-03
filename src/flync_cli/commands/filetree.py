@@ -26,7 +26,7 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     "flync_model": FLYNCModel,
     # ── ECU tree ──────────────────────────────────────────────────────
     "ecu": ECU,
-    "ports": (ECU, "ports"),
+    "ethernet_ports": (ECU, "ethernet_ports"),
     "switches": (ECU, "switches"),
     "ecu_topology": (ECU, "topology"),
     "ecu_metadata": (ECU, "ecu_metadata"),

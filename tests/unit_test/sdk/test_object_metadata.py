@@ -348,7 +348,7 @@ class TestSingleFileWrapperCollapsing:
     @pytest.mark.parametrize(
         "object_id, wrapper",
         [
-            ("ecus.eth_ecu.ports", "ecus.eth_ecu.ports.ports"),
+            ("ecus.eth_ecu.ethernet_ports", "ecus.eth_ecu.ethernet_ports.ethernet_ports"),
             ("ecus.eth_ecu.controllers.0.controller_metadata", "ecus.eth_ecu.controllers.0.controller_metadata.controller_metadata"),
             ("communication.state_management.timing_profiles", "communication.state_management.timing_profiles.timing_profiles"),
             ("communication.tcp_profiles", "communication.tcp_profiles.tcp_profiles"),
@@ -380,7 +380,7 @@ class TestSingleFileWrapperCollapsing:
     @pytest.mark.parametrize(
         "child_id, expected_parent",
         [
-            ("ecus.eth_ecu.ports.ports.0", "ecus.eth_ecu.ports"),
+            ("ecus.eth_ecu.ethernet_ports.ethernet_ports.0", "ecus.eth_ecu.ethernet_ports"),
             ("ecus.eth_ecu.controllers.0.controller_metadata.controller_metadata.type", "ecus.eth_ecu.controllers.0.controller_metadata"),
         ],
     )
@@ -405,9 +405,9 @@ class TestSingleFileWrapperCollapsing:
     def test_to_dict_shows_collapsed_ids(self, loaded_workspace_with_object_map):
         """to_dict() child_ids should reflect the collapsed view."""
         ws = loaded_workspace_with_object_map
-        meta = ws.get_metadata(ObjectId("ecus.eth_ecu.ports"))
+        meta = ws.get_metadata(ObjectId("ecus.eth_ecu.ethernet_ports"))
         d = meta.to_dict()
-        wrapper = "ecus.eth_ecu.ports.ports"
+        wrapper = "ecus.eth_ecu.ethernet_ports.ethernet_ports"
         assert wrapper not in d["child_ids"]
         for child in d["child_ids"]:
             assert child.startswith(f"{wrapper}.")
@@ -415,9 +415,9 @@ class TestSingleFileWrapperCollapsing:
     def test_to_dict_parent_id_skips_wrapper(self, loaded_workspace_with_object_map):
         """to_dict() parent_id should skip the wrapper level."""
         ws = loaded_workspace_with_object_map
-        meta = ws.get_metadata(ObjectId("ecus.eth_ecu.ports.ports.0"))
+        meta = ws.get_metadata(ObjectId("ecus.eth_ecu.ethernet_ports.ethernet_ports.0"))
         d = meta.to_dict()
-        assert d["parent_id"] == "ecus.eth_ecu.ports"
+        assert d["parent_id"] == "ecus.eth_ecu.ethernet_ports"
 
 
 class TestFieldMetadataSerialization:

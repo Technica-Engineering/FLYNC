@@ -6,7 +6,7 @@ from flync.model.flync_4_ecu import (
     MII,
     Controller,
     ControllerInterface,
-    ECUPort,
+    EthernetPort,
     IPv4AddressEndpoint,
     IPv6AddressEndpoint,
     MulticastGroup,
@@ -199,7 +199,7 @@ def mcastv6_group():
 
 @pytest.fixture
 def ecu_port():
-    ecu_port = ECUPort(
+    ecu_port = EthernetPort(
         name="valid_ecu_port",
         mdi_config=BASET1(speed=100, role="slave"),
         mii_config=MII(mode="phy"),

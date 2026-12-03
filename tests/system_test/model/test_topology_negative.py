@@ -65,7 +65,7 @@ def invalid_interface_missing():
     controller_ecu1 = _controller(embedded_metadata, "controller_ecu1", "control1", "00:00:5e:00:53:01")
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(
+    port_ecu1 = EthernetPort(
         name="port1",
         mdi_config=BASET1(mode="base_t1", speed=100, role="master"),
         mii_config=MII(type="mii", mode="mac"),
@@ -85,7 +85,7 @@ def invalid_interface_missing():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -120,7 +120,7 @@ def invalid_ecu_no_port():
     # --- Create the ECU (NO ECU PORT DEFINED) ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[],
+        ethernet_ports=[],
         controllers=[controller_ecu1],
         topology=InternalTopology(connections=[]),
         ecu_metadata=ecu_metadata,
@@ -153,7 +153,7 @@ def invalid_controller_reference():
     controller_ecu1 = _controller(embedded_metadata, "controller_ecu1", "control1", "00:00:5e:00:53:01")
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(
+    port_ecu1 = EthernetPort(
         name="port1",
         mdi_config=BASET1(mode="base_t1", speed=100, role="master"),
         mii_config=MII(type="mii", mode="mac"),
@@ -174,7 +174,7 @@ def invalid_controller_reference():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -206,7 +206,7 @@ def invalid_wrong_connection_type():
     controller_ecu1 = _controller(embedded_metadata, "controller_ecu1", "control1", "00:00:5e:00:53:01")
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(
+    port_ecu1 = EthernetPort(
         name="port1",
         mdi_config=BASET1(mode="base_t1", speed=100, role="master"),
         mii_config=MII(type="mii", mode="mac"),
@@ -226,7 +226,7 @@ def invalid_wrong_connection_type():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -258,7 +258,7 @@ def invalid_undeclared_switch():
     controller_ecu1 = _controller(embedded_metadata, "controller_ecu1", "control1", "00:00:5e:00:53:01")
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
+    port_ecu1 = EthernetPort(name="port1")
 
     # --- INVALID connection (undeclared switch) ---
     invalid_cnx = ECUPortToSwitchPort(
@@ -275,7 +275,7 @@ def invalid_undeclared_switch():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -318,7 +318,7 @@ def invalid_loop_connection():
     switch1 = Switch(name="switch1", switch_config=SwitchConfig(ports=[switch_port1], vlans=[], meta=embedded_metadata))
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
+    port_ecu1 = EthernetPort(name="port1")
 
     # --- LOOP connection (switch port ↔ same switch port) ---
     loop_cnx = SwitchPortToSwitchPort(
@@ -334,7 +334,7 @@ def invalid_loop_connection():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         switches=[switch1],
         topology=internal_topology_ecu1,
@@ -369,7 +369,7 @@ def invalid_ambiguous_controller_interface():
     controller_ecu2 = _controller(embedded_metadata, "controller_ecu2", "control1", "00:00:5e:00:53:02")
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
+    port_ecu1 = EthernetPort(name="port1")
 
     # --- AMBIGUOUS connection (interface name exists in two controllers) ---
     ecu_to_controller_cnx1 = ECUPortToControllerInterface(
@@ -385,7 +385,7 @@ def invalid_ambiguous_controller_interface():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1, controller_ecu2],
         topology=internal_topology_ecu1,
         ecu_metadata=ecu_metadata,
@@ -423,8 +423,8 @@ def invalid_shared_switch_port():
     switch1 = Switch(name="switch1", switch_config=SwitchConfig(ports=[switch_port1], vlans=[], meta=embedded_metadata))
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
-    port_ecu2 = ECUPort(name="port2")
+    port_ecu1 = EthernetPort(name="port1")
+    port_ecu2 = EthernetPort(name="port2")
 
     # --- Both ECU ports connect to the SAME switch port (INVALID) ---
     ecu_to_switch_cnx1 = ECUPortToSwitchPort(
@@ -451,7 +451,7 @@ def invalid_shared_switch_port():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1, port_ecu2],
+        ethernet_ports=[port_ecu1, port_ecu2],
         controllers=[controller_ecu1],
         switches=[switch1],
         topology=internal_topology_ecu1,
@@ -491,7 +491,7 @@ def invalid_ambiguous_switch_port():
     switch2 = Switch(name="switch2", switch_config=SwitchConfig(ports=[switch2_port], vlans=[], meta=embedded_metadata))
 
     # --- ECU Port Configuration ---
-    port_ecu1 = ECUPort(name="port1")
+    port_ecu1 = EthernetPort(name="port1")
 
     # --- AMBIGUOUS connection (switch port name exists in two switches) ---
     ecu_to_switch_cnx1 = ECUPortToSwitchPort(
@@ -507,7 +507,7 @@ def invalid_ambiguous_switch_port():
     # --- Create the ECU ---
     ecu1 = ECU(
         name="ecu1",
-        ports=[port_ecu1],
+        ethernet_ports=[port_ecu1],
         controllers=[controller_ecu1],
         switches=[switch1, switch2],
         topology=internal_topology_ecu1,
@@ -527,7 +527,7 @@ def invalid_ambiguous_switch_port():
     "invalid_model_func,error_id,message_fragment",
     [
         pytest.param(invalid_interface_missing, "FLYNC-ECU-MAJ-REF-078", "UNKNOWN_IFACE"),
-        pytest.param(invalid_ecu_no_port, "FLYNC-ECU-MAJ-REQ-227", "no ECU ports defined"),
+        pytest.param(invalid_ecu_no_port, "FLYNC-ECU-MAJ-REQ-227", "no Ethernet ports defined"),
         pytest.param(invalid_controller_reference, "FLYNC-ECU-MAJ-REF-076", "UNKNOWN_CONTROLLER"),
         pytest.param(invalid_wrong_connection_type, "FLYNC-ECU-MAJ-REF-075", "missing_sw_port"),
         pytest.param(invalid_undeclared_switch, "FLYNC-ECU-MAJ-REF-073", "UNKNOWN_SWITCH"),

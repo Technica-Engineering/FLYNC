@@ -14,7 +14,7 @@ from flync.sdk.context.workspace_config import WorkspaceConfiguration
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from tests.example_paths import FLYNC_EXAMPLE_EXPERIMENTAL as absolute_path
 
-PORTS = "ecus/zonal_platform1/ports.flync.yaml"
+PORTS = "ecus/zonal_platform1/ports/ethernet_ports.flync.yaml"
 
 
 def _snapshot(ws: FLYNCWorkspace) -> dict:
@@ -62,7 +62,7 @@ def test_benign_edit_updates_model_without_full_reload(workspace):
     affected = ws.update_document(PORTS)
 
     zonal = next(e for e in ws.flync_model.ecus if e.name == "zonal_platform1")
-    assert zonal.ports[0].mdi_config.speed == 1000
+    assert zonal.ethernet_ports[0].mdi_config.speed == 1000
     # the changed file, its owning ECU and the root are recomputed
     assert PORTS in affected
     assert "ecus/zonal_platform1" in affected
@@ -99,7 +99,7 @@ def test_adding_a_port_matches_full_reload(workspace):
     ws.update_document(PORTS)
 
     zonal = next(e for e in ws.flync_model.ecus if e.name == "zonal_platform1")
-    assert "z1_extra" in [p.name for p in zonal.ports]
+    assert "z1_extra" in [p.name for p in zonal.ethernet_ports]
     _assert_matches_full_reload(ws, root, config, PORTS)
 
 

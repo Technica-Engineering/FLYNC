@@ -22,10 +22,10 @@ from flync.model.flync_4_ecu.controller_topology import (
     VirtualSwitchPortToInterface,
     VirtualSwitchPortToVirtualSwitchPort,
 )
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToSwitchPort, InternalTopology, SwitchPortToControllerInterface
 from flync.model.flync_4_ecu.mii import RGMII
 from flync.model.flync_4_ecu.phy import BASET1
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
@@ -202,7 +202,7 @@ def test_virtual_switch_uplink_reaches_the_ecu_in_two_hops():
         name="ECU1",
         controllers=[controller],
         switches=[hardware_switch],
-        ports=[ECUPort(name="SP1_port", mdi_config=BASET1())],
+        ethernet_ports=[EthernetPort(name="SP1_port", mdi_config=BASET1())],
         topology=InternalTopology(
             connections=[
                 SwitchPortToControllerInterface(id="hw_hop", switch_port="SP0", switch="SW0", controller_interface="ETH0", controller="CTRL0"),
@@ -249,7 +249,7 @@ def test_virtual_switch_name_may_match_a_hardware_switch_name():
         name="ECU1",
         controllers=[controller],
         switches=[make_switch(name="SW0")],
-        ports=wiring.ports,
+        ethernet_ports=wiring.ethernet_ports,
         topology=wiring.topology,
         ecu_metadata=make_ecu_metadata(),
     )

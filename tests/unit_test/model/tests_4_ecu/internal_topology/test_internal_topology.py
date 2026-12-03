@@ -7,9 +7,9 @@ from flync.model.flync_4_ecu import (
     ECU,
     MII,
     Controller,
-    ECUPort,
     EthernetInterface,
     EthernetInterfaceConfig,
+    EthernetPort,
     Switch,
     SwitchPort,
 )
@@ -72,7 +72,7 @@ def _controller(name: str, iface_name: str, iface: EthernetInterfaceConfig):
 
 
 def _dummy_port():
-    return ECUPort(name="_dummy", mdi_config=BASET1(speed=100, role="slave"))
+    return EthernetPort(name="_dummy", mdi_config=BASET1(speed=100, role="slave"))
 
 
 def _ecu(switches=None, controllers=None, ports=None, connections=None):
@@ -80,7 +80,7 @@ def _ecu(switches=None, controllers=None, ports=None, connections=None):
     return ECU.model_validate(
         {
             "name": "test_ecu",
-            "ports": ports or [_dummy_port()],
+            "ethernet_ports": ports or [_dummy_port()],
             "switches": switches or [],
             "controllers": controllers or [],
             "topology": {"connections": connections or []},
@@ -151,7 +151,7 @@ def _with_switch_port_b(virtual_controller_interface):
 
 def _with_ecu_port_a(virtual_controller_interface):
     """An ECU declaring the single ECU port 'a'."""
-    return {"ports": [ECUPort(name="a", mdi_config=BASET1(speed=100, role="slave"))]}
+    return {"ports": [EthernetPort(name="a", mdi_config=BASET1(speed=100, role="slave"))]}
 
 
 def _with_controller_interface_b(virtual_controller_interface):
@@ -227,7 +227,7 @@ def test_negative_internal_topology_connection(components, connection, error_id,
 def test_switch_port_reused_across_two_connections(virtual_controller_interface):
     switch_port = SwitchPort(name="a", silicon_port_no=1, default_vlan_id=0, mii_config=MII(mode="mac"))
     switch = _switch("sw", [switch_port])
-    ecu_port = ECUPort(name="e", mii_config=MII(mode="phy"))
+    ecu_port = EthernetPort(name="e", mii_config=MII(mode="phy"))
     ctrl = _controller(
         "ctrl",
         "b",
@@ -255,7 +255,7 @@ def test_switch_ports_each_used_once_is_valid(virtual_controller_interface):
     switch_port_a = SwitchPort(name="a", silicon_port_no=1, default_vlan_id=0, mii_config=MII(mode="mac"))
     switch_port_c = SwitchPort(name="c", silicon_port_no=2, default_vlan_id=0, mii_config=MII(mode="mac"))
     switch = _switch("sw", [switch_port_a, switch_port_c])
-    ecu_port = ECUPort(name="e", mii_config=MII(mode="phy"))
+    ecu_port = EthernetPort(name="e", mii_config=MII(mode="phy"))
     ctrl = _controller(
         "ctrl",
         "b",
@@ -283,8 +283,8 @@ def test_same_switch_port_name_in_different_switches_is_valid():
     connection is valid because the dedup compares port objects by identity, not by name."""
     switch_a = _switch("switch_a", [SwitchPort(name="a", silicon_port_no=1, default_vlan_id=0, mii_config=MII(mode="mac"))])
     switch_b = _switch("switch_b", [SwitchPort(name="a", silicon_port_no=1, default_vlan_id=0, mii_config=MII(mode="mac"))])
-    ecu_port_1 = ECUPort(name="e1", mii_config=MII(mode="phy"))
-    ecu_port_2 = ECUPort(name="e2", mii_config=MII(mode="phy"))
+    ecu_port_1 = EthernetPort(name="e1", mii_config=MII(mode="phy"))
+    ecu_port_2 = EthernetPort(name="e2", mii_config=MII(mode="phy"))
     ecu = _ecu(
         switches=[switch_a, switch_b],
         ports=[ecu_port_1, ecu_port_2],
@@ -445,7 +445,7 @@ def test_unconnected_host_controller_interface_warns(virtual_controller_interfac
         ECU,
         {
             "name": "test_ecu",
-            "ports": [_dummy_port()],
+            "ethernet_ports": [_dummy_port()],
             "switches": [switch],
             "controllers": [],
             "topology": {"connections": []},
