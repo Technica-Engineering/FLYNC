@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_538eb2dbb31c8117_flync_converter_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:26 +0000
+            created at 2026-12-03 14:27 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -176,7 +176,7 @@
     <p class="pln"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the value of a ``Baudrate*`` attribute, or ``default`` when it is absent or not allowed.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t"><span class="str">    An attribute value outside the FLYNC allow-list is logged and recorded in</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t"><span class="str">    ``report`` as ``skipped``.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t"><span class="str">    ``report`` as ``unsupported``.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t">    <span class="nam">value</span> <span class="op">=</span> <span class="nam">_attribute_value</span><span class="op">(</span><span class="nam">db</span><span class="op">,</span> <span class="nam">attribute</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t">    <span class="key">if</span> <span class="nam">value</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -184,7 +184,7 @@
     <p class="run"><span class="n"><a id="t102" href="#t102">102</a></span><span class="t">    <span class="key">if</span> <span class="nam">value</span> <span class="key">in</span> <span class="nam">allowed</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t">        <span class="key">return</span> <span class="nam">value</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t">    <span class="nam">logger</span><span class="op">.</span><span class="nam">warning</span><span class="op">(</span><span class="str">&quot;%s %d of bus &#x27;%s&#x27; is not an allowed FLYNC rate, using %d&quot;</span><span class="op">,</span> <span class="nam">attribute</span><span class="op">,</span> <span class="nam">value</span><span class="op">,</span> <span class="nam">bus_name</span><span class="op">,</span> <span class="nam">default</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="nam">report</span><span class="op">.</span><span class="nam">skipped</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">bus_name</span><span class="op">}</span><span class="fst">.</span><span class="op">{</span><span class="nam">attribute</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">,</span> <span class="nam">reason</span><span class="op">=</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">value</span><span class="op">}</span><span class="fst"> is not an allowed FLYNC rate, </span><span class="op">{</span><span class="nam">default</span><span class="op">}</span><span class="fst"> used instead</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="nam">report</span><span class="op">.</span><span class="nam">unsupported</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">bus_name</span><span class="op">}</span><span class="fst">.</span><span class="op">{</span><span class="nam">attribute</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">,</span> <span class="nam">reason</span><span class="op">=</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">value</span><span class="op">}</span><span class="fst"> is not an allowed FLYNC rate, </span><span class="op">{</span><span class="nam">default</span><span class="op">}</span><span class="fst"> used instead</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">    <span class="key">return</span> <span class="nam">default</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -215,7 +215,7 @@
             <a class="nav" href="z_538eb2dbb31c8117_flync_converter_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:26 +0000
+            created at 2026-12-03 14:27 +0000
         </p>
     </div>
 </footer>
