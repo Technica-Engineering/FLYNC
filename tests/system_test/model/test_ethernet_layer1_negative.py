@@ -22,9 +22,9 @@ from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointC
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error, assert_single_warning
 
-_VERSION = BaseVersion(version_schema="semver", version="0.14.0")
+_VERSION = BaseVersion(version_schema="semver", version="0.16.0")
 
-_WARNING_VERSION = "0.14.0"
+_WARNING_VERSION = "0.16.0"
 
 _MACS = ["00:00:5e:00:53:%02x" % i for i in range(1, 30)]
 _IPS = ["192.0.2.%d" % i for i in range(1, 30)]

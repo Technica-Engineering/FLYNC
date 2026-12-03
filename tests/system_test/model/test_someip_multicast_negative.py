@@ -26,7 +26,7 @@ from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
 
-FLYNC_VERSION = "0.12.0"
+FLYNC_VERSION = "0.16.0"
 MULTICAST_GROUP = "224.0.0.15"
 
 

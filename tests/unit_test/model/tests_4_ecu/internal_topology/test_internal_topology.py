@@ -28,13 +28,13 @@ def _embedded_metadata():
     return EmbeddedMetadata(
         type="embedded",
         author="t",
-        compatible_flync_version=BaseVersion(version_schema="semver", version="0.11.0"),
+        compatible_flync_version=BaseVersion(version_schema="semver", version="0.16.0"),
         target_system="t",
     )
 
 
 def _ecu_metadata():
-    return {"author": "t", "compatible_flync_version": {"version_schema": "semver", "version": "0.11.0"}}
+    return {"author": "t", "compatible_flync_version": {"version_schema": "semver", "version": "0.16.0"}}
 
 
 def _switch(name: str, ports, host_controller=None):

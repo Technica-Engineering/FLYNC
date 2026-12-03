@@ -59,7 +59,7 @@ def test_controller_with_ethernet_interface():
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[eth_iface],
     )
@@ -70,14 +70,14 @@ def test_controller_with_ethernet_interface():
         controllers=[controller],
         ports=ports,
         topology=topology,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -93,7 +93,7 @@ def test_controller_with_can_interface():
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         can_interfaces=[can_iface],
     )
@@ -102,14 +102,14 @@ def test_controller_with_can_interface():
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -127,7 +127,7 @@ def test_controller_with_lin_interface():
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         lin_interfaces=[lin_master, lin_slave],
     )
@@ -136,14 +136,14 @@ def test_controller_with_lin_interface():
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -168,7 +168,7 @@ def test_controller_with_mixed_communication_interfaces():
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         can_interfaces=[can_iface],
         ethernet_interfaces=[eth_iface],
@@ -181,14 +181,14 @@ def test_controller_with_mixed_communication_interfaces():
         controllers=[controller],
         ports=ports,
         topology=topology,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -240,7 +240,7 @@ def test_multi_can_controller_support():
     controller = Controller(
         name="CTRL_GATEWAY",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="VehicleGateway", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="VehicleGateway", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         can_interfaces=[can_powertrain, can_body, can_diagnostic],
     )
@@ -249,14 +249,14 @@ def test_multi_can_controller_support():
         name="Gateway_ECU",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -298,7 +298,7 @@ def test_interface_name_scope_validation():
     controller_1 = Controller(
         name="CTRL_CAMERA",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="CameraSystem", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="CameraSystem", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[eth_iface_ecu1],
     )
@@ -306,7 +306,7 @@ def test_interface_name_scope_validation():
     controller_2 = Controller(
         name="CTRL_RADAR",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="RadarSystem", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="RadarSystem", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[eth_iface_ecu2],
     )
@@ -317,7 +317,7 @@ def test_interface_name_scope_validation():
         controllers=[controller_1],
         ports=ports_1,
         topology=topology_1,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     ports_2, topology_2 = _make_ethernet_ecu_ports_and_topology("CTRL_RADAR", "eth0")
@@ -326,14 +326,14 @@ def test_interface_name_scope_validation():
         controllers=[controller_2],
         ports=ports_2,
         topology=topology_2,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu_1, ecu_2],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -379,7 +379,7 @@ def test_ethernet_vlan_configuration_support():
             type="embedded",
             author="TestTeam",
             target_system="Vehicle",
-            compatible_flync_version=BaseVersion(version="0.13.0"),
+            compatible_flync_version=BaseVersion(version="0.16.0"),
         ),
         ethernet_interfaces=[eth_iface],
     )
@@ -393,7 +393,7 @@ def test_ethernet_vlan_configuration_support():
         ecu_metadata=ECUMetadata(
             type="ecu",
             author="TestTeam",
-            compatible_flync_version=BaseVersion(version="0.13.0"),
+            compatible_flync_version=BaseVersion(version="0.16.0"),
         ),
     )
 
@@ -404,7 +404,7 @@ def test_ethernet_vlan_configuration_support():
             type="system",
             release=BaseVersion(version="0.13.0"),
             author="TestTeam",
-            compatible_flync_version=BaseVersion(version="0.13.0"),
+            compatible_flync_version=BaseVersion(version="0.16.0"),
         ),
     )
 
@@ -476,7 +476,7 @@ def test_physical_and_virtual_ethernet_interface_support():
     controller = Controller(
         name="CTRL_ETH",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="VehicleEthernetController", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="VehicleEthernetController", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[physical_eth_iface],
     )
@@ -487,14 +487,14 @@ def test_physical_and_virtual_ethernet_interface_support():
         controllers=[controller],
         ports=ports,
         topology=topology,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -571,7 +571,7 @@ def test_hpc_network_architecture_support():
         name="hpc_virtual_switch",
         switch_config=SwitchConfig(
             meta=EmbeddedMetadata(
-                type="embedded", author="TestTeam", target_system="HPC_Domain_Controller", compatible_flync_version=BaseVersion(version="0.13.0")
+                type="embedded", author="TestTeam", target_system="HPC_Domain_Controller", compatible_flync_version=BaseVersion(version="0.16.0")
             ),
             ports=[
                 SwitchPort(name="eth_hpc0_port", silicon_port_no=0, default_vlan_id=10),
@@ -600,7 +600,7 @@ def test_hpc_network_architecture_support():
     controller = Controller(
         name="HPC_CONTROLLER",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="HPC_Domain_Controller", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="HPC_Domain_Controller", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[eth_iface],
         can_interfaces=[can_iface],
@@ -616,14 +616,14 @@ def test_hpc_network_architecture_support():
         controllers=[controller],
         ports=ports,
         topology=topology,
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -754,7 +754,7 @@ def test_ethernet_interface_serialization_deserialization(tmp_path):
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         ethernet_interfaces=[eth_iface],
     )
@@ -763,14 +763,14 @@ def test_ethernet_interface_serialization_deserialization(tmp_path):
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -801,7 +801,7 @@ def test_can_interface_serialization_deserialization(tmp_path):
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         can_interfaces=[can_iface],
     )
@@ -810,14 +810,14 @@ def test_can_interface_serialization_deserialization(tmp_path):
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 
@@ -850,7 +850,7 @@ def test_lin_interface_serialization_deserialization(tmp_path):
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
-            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="embedded", author="TestTeam", target_system="Device1", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
         lin_interfaces=[lin_master, lin_slave],
     )
@@ -859,14 +859,14 @@ def test_lin_interface_serialization_deserialization(tmp_path):
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
         topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
         metadata=SystemMetadata(
-            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.13.0")
+            type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
     )
 

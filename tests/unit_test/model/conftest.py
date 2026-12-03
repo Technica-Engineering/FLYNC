@@ -47,7 +47,7 @@ def metadata_entry():
             "author": "Dev",
             "compatible_flync_version": {
                 "version_schema": "semver",
-                "version": "0.11.0",
+                "version": "0.16.0",
             },
         }
     )
@@ -61,7 +61,7 @@ def embedded_metadata_entry():
             "author": "Dev",
             "compatible_flync_version": {
                 "version_schema": "semver",
-                "version": "0.11.0",
+                "version": "0.16.0",
             },
             "target_system": "every",
         }
