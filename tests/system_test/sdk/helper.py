@@ -159,7 +159,7 @@ def assert_not_broken_result(result):
 # Reusable ``ecu_l2`` ECU metadata (version aligned with the L2 scenarios).
 ECU_L2_METADATA = """compatible_flync_version:
     version_schema: semver
-    version: 0.13.0
+    version: 0.16.0
 author: Dev
 """
 
@@ -169,7 +169,7 @@ CONTROLLER_METADATA = """controller_metadata:
   author: Dev
   compatible_flync_version:
     version_schema: semver
-    version: 0.13.0
+    version: 0.16.0
   target_system: flync_os
 """
 
@@ -205,7 +205,7 @@ SWITCH_DEFAULT_YAML = """meta:
   author: Dev
   compatible_flync_version:
     version_schema: semver
-    version: 0.13.0
+    version: 0.16.0
   target_system: flync_os
 ports:
   - name: sp0
@@ -229,7 +229,7 @@ SWITCH_TWO_VLANS_YAML = """meta:
   author: Dev
   compatible_flync_version:
     version_schema: semver
-    version: 0.13.0
+    version: 0.16.0
   target_system: flync_os
 ports:
   - name: sp0
@@ -258,7 +258,7 @@ SWITCH_PORT_MII_YAML = """meta:
   author: Dev
   compatible_flync_version:
     version_schema: semver
-    version: 0.13.0
+    version: 0.16.0
   target_system: flync_os
 ports:
   - name: sp0

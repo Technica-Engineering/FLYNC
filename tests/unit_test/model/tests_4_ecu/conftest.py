@@ -16,7 +16,7 @@ from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata
 from flync.model.flync_4_someip.deployment import SOMEIPServiceConsumer, SOMEIPServiceProvider
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 ENDPOINT_ADDRESS = "10.0.20.2"
 NETMASK = "255.255.255.0"
 

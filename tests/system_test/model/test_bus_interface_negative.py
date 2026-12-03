@@ -26,7 +26,7 @@ from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 CAN_ID = 0x100
 LIN_ID = 0x12
 

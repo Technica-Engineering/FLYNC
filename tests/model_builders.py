@@ -40,7 +40,7 @@ from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropCon
 from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointConnection, EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 
 
 def make_version(version: str = FLYNC_VERSION) -> BaseVersion:

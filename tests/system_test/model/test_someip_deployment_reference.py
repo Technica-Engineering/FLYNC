@@ -30,7 +30,7 @@ from flync.model.flync_4_someip.service_interface import SDConfig, SDTimings, SO
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 SERVICE_NAME = "TelemetryService"
 SERVICE_ID = 0x101
 MAJOR_VERSION = 1

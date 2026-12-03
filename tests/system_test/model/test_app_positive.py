@@ -16,7 +16,7 @@ from flync.model.flync_4_someip.deployment import SOMEIPServiceConsumer
 from flync.model.flync_4_someip.service_interface import SDConfig, SDTimings, SOMEIPConfig, SOMEIPServiceInterface, SOMEIPTimingProfile
 from flync.model.flync_model import FLYNCModel
 
-FLYNC_VERSION = "0.14.0"
+FLYNC_VERSION = "0.16.0"
 SERVICE_NAME = "TelemetryService"
 SERVICE_ID = 0x101
 MAJOR_VERSION = 1

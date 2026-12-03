@@ -41,7 +41,7 @@ def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str)
     return [port], topology
 
 
-FLYNC_VERSION = "0.13.0"
+FLYNC_VERSION = "0.16.0"
 
 
 def _make_version() -> BaseVersion:

@@ -2,7 +2,7 @@ meta:
   author: Dev
   compatible_flync_version:
     version_schema: semver
-    version: 0.15.0
+    version: 0.16.0
   target_system: flync_os
 ports:
   - name: switch1_port0

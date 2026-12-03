@@ -24,7 +24,7 @@ def valid_simple_ecu():
      +---------------------------------------------+
     """
     # --- System Version & Metadata ---
-    system_version = BaseVersion(version_schema="semver", version="0.11.0")
+    system_version = BaseVersion(version_schema="semver", version="0.16.0")
     system_metadata = SystemMetadata(
         author="System_Architect",
         compatible_flync_version=system_version,
@@ -115,7 +115,7 @@ def valid_ecu_with_switch():
      +----------------------------------------------------------------------+
     """
     # --- System Version & Metadata ---
-    system_version = BaseVersion(version_schema="semver", version="0.11.0")
+    system_version = BaseVersion(version_schema="semver", version="0.16.0")
     system_metadata = SystemMetadata(
         author="System_Architect",
         compatible_flync_version=system_version,
@@ -232,7 +232,7 @@ def valid_inter_ecu_connection():
          +----------------------------------------------------+          +----------------------------------------------------+
     """
     # --- System Version & Metadata ---
-    system_version = BaseVersion(version_schema="semver", version="0.11.0")
+    system_version = BaseVersion(version_schema="semver", version="0.16.0")
     system_metadata = SystemMetadata(
         author="System_Architect",
         compatible_flync_version=system_version,
@@ -370,7 +370,7 @@ def valid_iface_to_iface():
          +-------------------------------------------------------------------+
     """
     # --- System Version & Metadata ---
-    system_version = BaseVersion(version_schema="semver", version="0.11.0")
+    system_version = BaseVersion(version_schema="semver", version="0.16.0")
     system_metadata = SystemMetadata(
         author="System_Architect",
         compatible_flync_version=system_version,

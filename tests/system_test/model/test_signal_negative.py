@@ -26,7 +26,7 @@ from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
 
-_STANDALONE_VERSION = BaseVersion(version="0.13.0")
+_STANDALONE_VERSION = BaseVersion(version="0.16.0")
 _EMPTY_TOPOLOGY = FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
 _SYSTEM_METADATA = SystemMetadata(
     type="system",
@@ -144,7 +144,7 @@ def test_invalid_lin_frame_in_can_interface():
         controller_metadata=EmbeddedMetadata(
             type="embedded",
             author="test_team",
-            compatible_flync_version=BaseVersion(version_schema="semver", version="0.11.0"),
+            compatible_flync_version=BaseVersion(version_schema="semver", version="0.16.0"),
             target_system="my_system",
         ),
         can_interfaces=[can_interface],
@@ -153,14 +153,14 @@ def test_invalid_lin_frame_in_can_interface():
         name="ECU1",
         controllers=[controller],
         topology=InternalTopology(),
-        ecu_metadata=ECUMetadata(type="ecu", author="test_team", compatible_flync_version=BaseVersion(version="0.11.0")),
+        ecu_metadata=ECUMetadata(type="ecu", author="test_team", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
     topology = FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
     metadata = SystemMetadata(
         type="system",
         release=BaseVersion(version="0.11.0"),
         author="test_team",
-        compatible_flync_version=BaseVersion(version="0.11.0"),
+        compatible_flync_version=BaseVersion(version="0.16.0"),
     )
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], lin_buses=[lin_bus], pdus=[pdu]))
 

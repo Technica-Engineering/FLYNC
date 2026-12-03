@@ -234,7 +234,7 @@ def test_generate_node_set_attribue(get_flync_example_path, tmp_path):
         node_paths=[f"{owner_model_id}.{attr_fname}"],
         controller_metadata={
             "author": "Dev",
-            "compatible_flync_version": {"version_schema": "semver", "version": "0.11.0"},
+            "compatible_flync_version": {"version_schema": "semver", "version": "0.16.0"},
             "target_system": "flync_os",
         },
         ethernet_interfaces=[

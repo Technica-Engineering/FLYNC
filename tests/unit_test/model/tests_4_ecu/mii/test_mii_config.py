@@ -476,7 +476,7 @@ MDI_T1S_HALF = {"mode": "base_t1s", "topology": "p2p", "duplex": "half"}
 MDI_T1S_FULL = {"mode": "base_t1s", "topology": "p2p", "duplex": "full"}
 LITE_DUPLEX_ID = "FLYNC-CMN-MAJ-CONS-432"
 LITE_PAIR_ID = "FLYNC-CMN-WARN-COMP-431"
-_METADATA = {"author": "t", "compatible_flync_version": {"version_schema": "semver", "version": "0.11.0"}}
+_METADATA = {"author": "t", "compatible_flync_version": {"version_schema": "semver", "version": "0.16.0"}}
 
 
 def mii_data(mode, lite=None, speed=100):

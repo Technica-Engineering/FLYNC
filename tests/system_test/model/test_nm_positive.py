@@ -49,7 +49,7 @@ from tests.error_assertions import assert_single_error
 # Constants
 # ============================================================================
 
-FLYNC_VERSION = BaseVersion(version_schema="semver", version="0.13.0")
+FLYNC_VERSION = BaseVersion(version_schema="semver", version="0.16.0")
 
 NM_MULTICAST_ADDR = "239.0.0.1"
 NM_UDP_PORT = 1200
