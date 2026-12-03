@@ -72,19 +72,19 @@ wheels = [
 
 [[package]]
 name = "approval-utilities"
-version = "20.0.0"
+version = "21.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/86/93/0f860efdae750b5e92b9a8c6e190841d2a77c82a54228caadce73b524d22/approval_utilities-20.0.0.tar.gz", hash = "sha256:b24059fca98d45b23155ffc9aabaf25ada694c0f20d30103bbbaaa87e1871114", size = 38552, upload-time = "2026-10-18T18:41:13.158Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b7/e0/dc90bc93afbfe7602f3a328c002c1333c190672326133d4e048ee508c442/approval_utilities-21.1.1.tar.gz", hash = "sha256:7a2bc6383a1721bdc8ecd4330fb488a728f673e7f4e933318cb08ae60a437d37", size = 39174, upload-time = "2026-12-01T21:05:13.453Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/02/6f2cd7114bf390b1d79839bbb2e72129976684ac4e2df9ecb58a2f039b4b/approval_utilities-20.0.0-py3-none-any.whl", hash = "sha256:818451b9f71697440a74b3718ab6ee6e33dffb2a2604b7813d63ff3031252698", size = 19814, upload-time = "2026-10-18T18:41:12.103Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/d5/b54c6de9fcbb1907a9b2034c01ee0c0ba4b9137b7119c60a673b5b034f65/approval_utilities-21.1.1-py3-none-any.whl", hash = "sha256:d90898ab023f9f5a0f9e02669b2ad9e4c9bb919b8172b83644539312a9e5184d", size = 19802, upload-time = "2026-12-01T21:05:12.134Z" },
 ]
 
 [[package]]
 name = "approvaltests"
-version = "20.0.0"
+version = "21.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "allpairspy" },
@@ -98,9 +98,9 @@ dependencies = [
     { name = "testfixtures" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/62/68/8a3f437a3f95ba412cd90aae4e584bd0ab1a02c95f1f4f08e43311e2a331/approvaltests-20.0.0.tar.gz", hash = "sha256:da2122c3113f8c894b18a5affe3fd8c85b0965eb982f8d932e0228531c640341", size = 67407, upload-time = "2026-10-18T18:41:19.052Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e4/8a/35c976cbe5f92c1365820f1ddf7f152db7d62fb8ce555aa02760cb4c32a4/approvaltests-21.1.1.tar.gz", hash = "sha256:4337ea5145fabada05065c88a64878333802c2d6c7e9c767cedbefc91abca543", size = 69941, upload-time = "2026-12-01T21:05:19.126Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/68/791129b41f290748e700a8ef09f92c6dffe9320475a32676344a1479a3a0/approvaltests-20.0.0-py3-none-any.whl", hash = "sha256:ace1908d74ad590c2885fff6cedb4e09dee90e9973edb2a4dcf642a468c071af", size = 68175, upload-time = "2026-10-18T18:41:17.763Z" },
+    { url = "https://files.pythonhosted.org/packages/72/06/4e5389e5eb10147def418ea8878397b6d3fe35421c87daad02d0034b6abd/approvaltests-21.1.1-py3-none-any.whl", hash = "sha256:25d02d370a29220336d1005f7b9a6670d55322b4ab4bc8c90a2c7291aa753786", size = 71472, upload-time = "2026-12-01T21:05:17.677Z" },
 ]
 
 [[package]]
@@ -756,7 +756,7 @@ provides-extras = ["all", "gui", "tui"]
 [package.metadata.requires-dev]
 deploy = [{ name = "twine", specifier = ">=7.0.0,<8.0.0" }]
 dev = [
-    { name = "approvaltests", specifier = ">=20.0.0,<20.1.0" },
+    { name = "approvaltests", specifier = ">=21.1.0,<21.2.0" },
     { name = "black", specifier = ">=26.10.1,<27.0.0" },
     { name = "colorama", specifier = ">=0.4.6,<0.5.0" },
     { name = "coverage" },
@@ -806,7 +806,7 @@ static-analysis = [
     { name = "types-pyyaml", specifier = ">=6.0.12.20250915,<7.0.0" },
 ]
 test = [
-    { name = "approvaltests", specifier = ">=20.0.0,<20.1.0" },
+    { name = "approvaltests", specifier = ">=21.1.0,<21.2.0" },
     { name = "coverage" },
     { name = "iniconfig" },
     { name = "junitparser", specifier = ">=5.0.1,<6.0.0" },
