@@ -1,0 +1,7 @@
+ethernet_ports:
+  - name: dmr_p1
+    mdi_config:
+      mode: base_t1s
+      speed: 10
+      topology: multidrop
+      duplex: half

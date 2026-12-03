@@ -14,13 +14,13 @@ from flync.model.flync_4_ecu.mii import MII, MULTI_PORT_MIIS, QSGMII, USGMII, US
 
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.controller import VirtualControllerInterface
+    from flync.model.flync_4_ecu.ethernet_port import EthernetPort
     from flync.model.flync_4_ecu.phy import BASET, BASET1, BASET1S
-    from flync.model.flync_4_ecu.port import ECUPort
     from flync.model.flync_4_ecu.switch import SwitchPort
     from flync.model.flync_4_security import MACsecConfig
     from flync.model.flync_4_tsn import HTBInstance, PTPConfig, Stream, TrafficClass
 
-    type MIIPort = ECUPort | SwitchPort
+    type MIIPort = EthernetPort | SwitchPort
     type MDIConfig = BASET1 | BASET1S | BASET
 
 
@@ -518,7 +518,7 @@ def validate_mii_subports(ports: Sequence[MIIPort], label: str, uplink_ports: fr
         err_major: A listed channel is claimed by no port.
 
         err_major: A port's ``mdi_config`` speed (the carrying port's included) is one its channel cannot carry (the rule of
-            :meth:`~flync.model.flync_4_ecu.port.ECUPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied per channel).
+            :meth:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied per channel).
             Skipped for a port that has no ``mdi_config`` of its own yet, such as a switch port.
     """
 
@@ -688,7 +688,7 @@ def validate_mdi_speed_fits_channel(label: str, port: MIIPort, link: MIIPort, md
     """
     Check that the channel a port occupies on a multi-port xMII link can carry the port's MDI speed.
 
-    This is the rule of :meth:`~flync.model.flync_4_ecu.port.ECUPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied to
+    This is the rule of :meth:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied to
     one channel of the link.
 
     Args:

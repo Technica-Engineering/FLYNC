@@ -109,7 +109,7 @@ class MulticastMixin:
     def _ethernet_topology_dependent_features(self: FLYNCModelProtocol) -> List[str]:
         """Return human-readable reasons the ethernet topology is required, or an empty list if it is not."""
 
-        if len([ecu for ecu in self.ecus if ecu.ports]) < 2:
+        if len([ecu for ecu in self.ecus if ecu.ethernet_ports]) < 2:
             # Single (or zero) Ethernet ECUs: multicast fully resolves from internal topology alone.
             return []
 

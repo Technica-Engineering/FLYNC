@@ -156,7 +156,7 @@ def test_load_workspace_missing_mandatory_folder(tmpdir, subfolder):
 # Verify handling missing mandatory file
 files = [
     Path(absolute_path, "system_metadata.flync.yaml"),
-    *Path(absolute_path).glob("ecus/*/ports.flync.yaml"),
+    *Path(absolute_path).glob("ecus/*/ports/ethernet_ports.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/topology.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/ecu_metadata.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/controllers/*/ethernet_interfaces/*/interface_config.flync.yaml"),
@@ -185,7 +185,7 @@ def test_load_workspace_missing_mandatory_file(tmpdir, file):
 # Verify handling unsupported file format
 files = [
     Path(absolute_path, "system_metadata.flync.yaml"),
-    *Path(absolute_path).glob("ecus/*/ports.flync.yaml"),
+    *Path(absolute_path).glob("ecus/*/ports/ethernet_ports.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/topology.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/ecu_metadata.flync.yaml"),
     *Path(absolute_path).glob("ecus/*/controllers/*/ethernet_interfaces/*/interface_config.flync.yaml"),

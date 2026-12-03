@@ -14,7 +14,7 @@ from flync.core.annotations.reference import Reference
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major
 from flync.model.flync_4_bus import CANBus, LINBus
-from flync.model.flync_4_ecu import ECUPort
+from flync.model.flync_4_ecu import EthernetPort
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
 from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointConnection
 
@@ -36,7 +36,7 @@ class FLYNCIndex:
 
     Parameters
     ----------
-    ports_by_name : dict of str to :class:`~flync.model.flync_4_ecu.port.ECUPort`
+    ports_by_name : dict of str to :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`
         Every ECU port, keyed by name - port names are globally unique in FLYNC.
     can_buses_by_name : dict of str to :class:`~flync.model.flync_4_bus.can_bus.CANBus`
         Every CAN bus, keyed by name.
@@ -48,7 +48,7 @@ class FLYNCIndex:
         One frozenset of the two port names per resolved point-to-point Ethernet connection.
     """
 
-    ports_by_name: Dict[str, ECUPort]
+    ports_by_name: Dict[str, EthernetPort]
     can_buses_by_name: Dict[str, CANBus]
     lin_buses_by_name: Dict[str, LINBus]
     segments_by_id: Dict[str, EthernetMultidropConnection]
@@ -302,10 +302,10 @@ class PortCapture(FLYNCBaseModel):
         ge=0, le=INTERFACE_ID_MAX, description="Interface identifier for the frames leaving this port, unique across the measurement system."
     )
 
-    _port: ECUPort | None = None
+    _port: EthernetPort | None = None
 
     @property
-    def port(self) -> ECUPort | None:
+    def port(self) -> EthernetPort | None:
         """The resolved ECU port; ``None`` until :meth:`EthernetPortsMeasurementPoint.bind` has run."""
         return self._port
 

@@ -749,7 +749,7 @@ def __resolve_semantic_object(
 
     Returns:
         tuple[str, type[FLYNCBaseModel] | None]:
-            - `str`: The resolved FLYNC path for the field (e.g. ``"ports.[]"`` for a list field).
+            - `str`: The resolved FLYNC path for the field (e.g. ``"ethernet_ports.[]"`` for a list field).
             - `type[FLYNCBaseModel] | None`: The model type if the resolved value is a FLYNC model, ``None`` otherwise.
     """
 
@@ -766,14 +766,14 @@ def __resolve_path(valid_path: list[str], ws: FLYNCWorkspace) -> tuple[type[FLYN
     Walk ``valid_path`` segments and resolve the root type, the last field name, the FLYNC path, and the owner model.
 
     Args:
-        valid_path (list[str]): A list of path segments (e.g. ``["ecus", "0", "ports", "override_port"]``).
+        valid_path (list[str]): A list of path segments (e.g. ``["ecus", "0", "ethernet_ports", "override_port"]``).
         ws (FLYNCWorkspace): The workspace to resolve against.
 
     Returns:
         tuple[type[FLYNCBaseModel], str, str, FLYNCBaseModel | None]:
             - ``type[FLYNCBaseModel]``: The resolved root model type (defaults to :class:`FLYNCModel`).
-            - ``str``: The last resolved field name (e.g. ``"ports"``).
-            - ``str``: The FLYNC path for the field (e.g. ``"ports.[]"``).
+            - ``str``: The last resolved field name (e.g. ``"ethernet_ports"``).
+            - ``str``: The FLYNC path for the field (e.g. ``"ethernet_ports.[]"``).
             - ``FLYNCBaseModel | None``: The owner model instance that holds the target field, or ``None`` if not found.
     """
 
@@ -821,7 +821,7 @@ def __get_generated_node(
 
     Args:
         root_node (str | type[FLYNCBaseModel] | None): Optional root node type or name to constrain the search.
-        flync_path (str): The FLYNC path to match (e.g. ``"ports.[]"``).
+        flync_path (str): The FLYNC path to match (e.g. ``"ethernet_ports.[]"``).
         **override_values: Keyword arguments forwarded to the model factory :meth:`build`.
 
     Returns:

@@ -17,8 +17,8 @@ from flync.model.flync_4_ecu import (
     ECU,
     ComputeNode,
     Controller,
-    ECUPort,
     EthernetInterfaceConfig,
+    EthernetPort,
     SocketTCP,
     SocketUDP,
 )
@@ -69,14 +69,14 @@ class AccessorMixin:
             controllers.extend(ecu.controllers)
         return controllers
 
-    def get_all_ecu_ports(self: FLYNCModelProtocol) -> List[ECUPort]:
+    def get_all_ecu_ports(self: FLYNCModelProtocol) -> List[EthernetPort]:
         """Return a list of all ECU ports"""
-        ecu_ports: list[ECUPort] = []
+        ecu_ports: list[EthernetPort] = []
         for ecu in self.ecus:
             ecu_ports.extend(ecu.get_all_ports())
         return ecu_ports
 
-    def get_all_ecu_ports_by_name(self: FLYNCModelProtocol) -> Dict[str, ECUPort]:
+    def get_all_ecu_ports_by_name(self: FLYNCModelProtocol) -> Dict[str, EthernetPort]:
         """Return every ECU port keyed by its name."""
         return {e.name: e for e in self.get_all_ecu_ports()}
 

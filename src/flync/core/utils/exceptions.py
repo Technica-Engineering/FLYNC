@@ -57,7 +57,7 @@ CATEGORY_CODE: dict[Category, str] = {
 def module_code_for(dotted_module: str) -> str:
     """Resolve a module code from the ``KEY`` declared in the nearest enclosing package.
 
-    Walks the package chain (``flync.model.flync_4_ecu.port`` -> ``flync_4_ecu`` -> ``ECU``).
+    Walks the package chain (``flync.model.flync_4_ecu.ethernet_port`` -> ``flync_4_ecu`` -> ``ECU``).
     Falls back to ``GEN`` for the top-level model and version migrators, ``CMN`` otherwise.
     """
 

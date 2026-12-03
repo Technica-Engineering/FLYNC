@@ -164,11 +164,11 @@ def speed_opts(mode, speed):
 
 
 def has_ext_phy(ecu: ECU) -> bool:
-    return any(p.mii_config is not None for p in ecu.ports)
+    return any(p.mii_config is not None for p in ecu.ethernet_ports)
 
 
 def _port_for_iface(ecu: ECU, iface_name: str):
-    """Return the ECUPort directly connected to ``iface_name`` (via ecu_port_to_controller_interface)."""
+    """Return the EthernetPort directly connected to ``iface_name`` (via ecu_port_to_controller_interface)."""
     for conn in ecu.topology.connections:
         c = conn.root if hasattr(conn, "root") else conn
         if getattr(c, "type", None) == "ecu_port_to_controller_interface" and c.iface_name == iface_name:
@@ -177,7 +177,7 @@ def _port_for_iface(ecu: ECU, iface_name: str):
 
 
 def _port_for_switch_port(ecu: ECU, switch_port_name: str):
-    """Return the ECUPort connected to ``switch_port_name`` (via ecu_port_to_switch_port)."""
+    """Return the EthernetPort connected to ``switch_port_name`` (via ecu_port_to_switch_port)."""
     for conn in ecu.topology.connections:
         c = conn.root if hasattr(conn, "root") else conn
         if getattr(c, "type", None) == "ecu_port_to_switch_port" and c.switch_port_name == switch_port_name:
@@ -277,7 +277,7 @@ def render_single_viface(ecu: ECU) -> str:
     ctrl = ecu.controllers[0]
     iface = ctrl.ethernet_interfaces[0].interface_config
     viface = iface.virtual_interfaces[0]
-    port = ecu.ports[0]
+    port = ecu.ethernet_ports[0]
 
     width = 470
     height = 470 if ext else 460
@@ -329,7 +329,7 @@ def render_multi_viface(ecu: ECU) -> str:
     ctrl = ecu.controllers[0]
     iface = ctrl.ethernet_interfaces[0].interface_config
     vifaces = iface.virtual_interfaces
-    port = ecu.ports[0]
+    port = ecu.ethernet_ports[0]
 
     n = len(vifaces)
     viface_w = 250

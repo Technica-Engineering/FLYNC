@@ -212,7 +212,7 @@ Self-typed methods
 
     from pydantic import model_validator
 
-    class ECUPort(FLYNCBaseModel):
+    class EthernetPort(ECUPort):
         ...
 
         @model_validator(mode="after")

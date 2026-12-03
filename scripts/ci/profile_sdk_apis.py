@@ -498,7 +498,7 @@ class ProfilerContext:
         self.ws: Optional[FLYNCWorkspace] = None
         self.model: Optional[FLYNCModel] = None
         self.object_id: Optional[str] = None
-        self.referencing_obj_id: str = "ecus.eth_ecu.ports.ports.eth_ecu_p1"
+        self.referencing_obj_id: str = "ecus.eth_ecu.ethernet_ports.ethernet_ports.eth_ecu_p1"
         self.referenced_obj_id: str = "ecus.high_performance_compute.topology.connections.2.ecu_port"
         self.loaded: bool = False
         self._initialized = True
@@ -555,10 +555,10 @@ def _build_workloads():
         dump_flync_workspace(ctx.model, gen_path("dump"), "dump_ws")
 
     def workload_generate_external_node():
-        generate_external_node(ECUPort, gen_path("gen_external"))
+        generate_external_node(EthernetPort, gen_path("gen_external"))
 
     def workload_generate_node():
-        generate_node(ctx.ws, ["ecus.eth_ecu.ports"], name="profile_port")
+        generate_node(ctx.ws, ["ecus.eth_ecu.ethernet_ports"], name="profile_port")
 
     def workload_available_flync_nodes():
         available_flync_nodes()
@@ -904,10 +904,10 @@ def main() -> int:
     # project is not installed
     global FLYNCWorkspace, FLYNCModel, validate_workspace, validate_external_node
     global validate_node, dump_flync_workspace, generate_external_node
-    global generate_node, available_flync_nodes, type_from_input, ECUPort
+    global generate_node, available_flync_nodes, type_from_input, EthernetPort
 
     from flync.model import FLYNCModel  # noqa: E402
-    from flync.model.flync_4_ecu import ECUPort  # noqa: E402
+    from flync.model.flync_4_ecu import EthernetPort  # noqa: E402
     from flync.sdk.helpers.generation_helpers import (  # noqa: E402
         dump_flync_workspace,
         generate_external_node,

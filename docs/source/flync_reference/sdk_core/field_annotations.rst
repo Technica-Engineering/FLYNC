@@ -124,10 +124,10 @@ workspace resolution and exposed through a property.
     class ECUPortToXConnection(InternalConnection):
         ecu_port_name: Annotated[str, Reference(source="_ecu_port")] = Field(alias="ecu_port")
 
-        _ecu_port: ECUPort | None = None
+        _ecu_port: EthernetPort | None = None
 
         @property
-        def ecu_port(self) -> ECUPort | None:
+        def ecu_port(self) -> EthernetPort | None:
             return self._ecu_port
 
 ``Reference`` takes:

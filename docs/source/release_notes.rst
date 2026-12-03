@@ -34,6 +34,15 @@ switch file saved by an earlier release may already hold such groups; they load 
 where the multicast paths provide them.
 
 
+Ethernet ports in the ``ports/`` folder
+'''''''''''''''''''''''''''''''''''''''
+
+The Ethernet ports of an ECU are now called ``ethernet_ports`` (``ports/ethernet_ports.flync.yaml``, class ``EthernetPort``) and sit in
+the ECU's ``ports/`` folder. ``ECUPort`` is now the base class of the port kinds.
+
+This is breaking: a 0.15 workspace has a ``ports.flync.yaml`` in each ECU with Ethernet ports. ``flync migrate`` moves it and renames its
+root key.
+
 Multi-gigabit BASE-T and BASE-T1 speeds
 '''''''''''''''''''''''''''''''''''''''
 

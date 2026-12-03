@@ -223,7 +223,8 @@ def print_field_subtree(parent_cls: type[BaseModel], field_name: str) -> Path:
 
     content = "\n".join(lines) + "\n"
     _EXPORTS_DIR.mkdir(exist_ok=True)
-    out = _EXPORTS_DIR / f"{folder_name}_structure.txt"
+    # A fixed path can nest (``ports/ethernet_ports``); the export is named after its last segment so it lands in the exports folder itself.
+    out = _EXPORTS_DIR / f"{folder_name.rsplit('/', 1)[-1]}_structure.txt"
     out.write_text(content, encoding="utf-8")
     return out
 

@@ -9,10 +9,10 @@ from flync.model.flync_4_ecu.controller import (
     VirtualControllerInterface,
 )
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalConnectionUnion, InternalTopology
 from flync.model.flync_4_ecu.mii import MII, RGMII, SGMII
 from flync.model.flync_4_ecu.phy import BASET, BASET1, BASET1S
-from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
@@ -32,7 +32,7 @@ def _ecu(name, port_name, mdi, mac, ip, mii=None, mii_iface=None, vlan=55):
         interface_config=EthernetInterfaceConfig(mac_address=mac, virtual_interfaces=[vif], mii_config=mii_iface),
     )
     controller = Controller(name="ctrl1", controller_metadata=embedded, ethernet_interfaces=[iface])
-    port = ECUPort(name=port_name, mdi_config=mdi, mii_config=mii)
+    port = EthernetPort(name=port_name, mdi_config=mdi, mii_config=mii)
     connection = ECUPortToControllerInterface(
         type="ecu_port_to_controller_interface",
         id=f"{name}_int",
@@ -42,7 +42,7 @@ def _ecu(name, port_name, mdi, mac, ip, mii=None, mii_iface=None, vlan=55):
     internal = InternalTopology(connections=[InternalConnectionUnion(root=connection)])
     return ECU(
         name=name,
-        ports=[port],
+        ethernet_ports=[port],
         controllers=[controller],
         topology=internal,
         ecu_metadata=ECUMetadata(type="ecu", author="test", compatible_flync_version=_VERSION),
@@ -53,7 +53,7 @@ def _ecu_with_ports(name, ports):
     """One ECU carrying the given ports (no controller/switch topology)."""
     return ECU(
         name=name,
-        ports=ports,
+        ethernet_ports=ports,
         controllers=[],
         topology=InternalTopology(),
         ecu_metadata=ECUMetadata(type="ecu", author="test", compatible_flync_version=_VERSION),
@@ -119,14 +119,14 @@ def test_base_t1_100_point_to_point_full_duplex():
 
     # Cross-component: the topology resolved both link endpoints onto the real ports of
     # two distinct ECUs and wired them as peers (the MDI compatibility checks ran and passed).
-    assert conn.ecu1_port is model.ecus[0].ports[0]
-    assert conn.ecu2_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
+    assert conn.ecu1_port is model.ecus[0].ethernet_ports[0]
+    assert conn.ecu2_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
     # The asymmetric master/slave roles survive on each end.
-    assert model.ecus[0].ports[0].mdi_config.role == "master"
-    assert model.ecus[1].ports[0].mdi_config.role == "slave"
-    assert model.ecus[0].ports[0].mdi_config.duplex == "full"
+    assert model.ecus[0].ethernet_ports[0].mdi_config.role == "master"
+    assert model.ecus[1].ethernet_ports[0].mdi_config.role == "slave"
+    assert model.ecus[0].ethernet_ports[0].mdi_config.duplex == "full"
 
 
 def test_base_t1_1000_point_to_point_full_duplex():
@@ -154,12 +154,12 @@ def test_base_t1_1000_point_to_point_full_duplex():
 
     # Cross-component: the 1000BASE-T1 link resolved both endpoints onto the real ports
     # of the two ECUs and connected them as peers.
-    assert conn.ecu1_port is model.ecus[0].ports[0]
-    assert conn.ecu2_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
-    assert model.ecus[0].ports[0].mdi_config.speed == 1000
-    assert model.ecus[1].ports[0].mdi_config.speed == 1000
+    assert conn.ecu1_port is model.ecus[0].ethernet_ports[0]
+    assert conn.ecu2_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0].mdi_config.speed == 1000
+    assert model.ecus[1].ethernet_ports[0].mdi_config.speed == 1000
 
 
 # ---------------------------------------------------------------------------
@@ -191,12 +191,12 @@ def test_baset1s_point_to_point_half_duplex():
 
     # Cross-component: the two half-duplex T1S PHYs resolved onto distinct real ECU ports
     # and are wired as peers over the link.
-    assert conn.ecu1_port is model.ecus[0].ports[0]
-    assert conn.ecu2_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
-    assert model.ecus[0].ports[0].mdi_config.topology == "p2p"
-    assert model.ecus[0].ports[0].mdi_config.duplex == "half"
+    assert conn.ecu1_port is model.ecus[0].ethernet_ports[0]
+    assert conn.ecu2_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0].mdi_config.topology == "p2p"
+    assert model.ecus[0].ethernet_ports[0].mdi_config.duplex == "half"
 
 
 def test_baset1s_point_to_point_full_duplex():
@@ -223,12 +223,12 @@ def test_baset1s_point_to_point_full_duplex():
 
     # Cross-component: two full-duplex T1S PHYs on distinct real ECU ports resolved and
     # wired as peers, exercising the optional full-duplex point-to-point level.
-    assert conn.ecu1_port is model.ecus[0].ports[0]
-    assert conn.ecu2_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
-    assert model.ecus[0].ports[0].mdi_config.duplex == "full"
-    assert model.ecus[1].ports[0].mdi_config.duplex == "full"
+    assert conn.ecu1_port is model.ecus[0].ethernet_ports[0]
+    assert conn.ecu2_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0].mdi_config.duplex == "full"
+    assert model.ecus[1].ethernet_ports[0].mdi_config.duplex == "full"
 
 
 # ---------------------------------------------------------------------------
@@ -265,10 +265,10 @@ def test_baset1s_multidrop_csma_cd_without_plca():
     assert conn.participants == []
     # Cross-component: the mixing segment resolved each node onto its real ECU port and
     # joined the two ports as peers on the shared half-duplex medium.
-    assert conn.nodes[0].ecu_port is model.ecus[0].ports[0]
-    assert conn.nodes[1].ecu_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
+    assert conn.nodes[0].ecu_port is model.ecus[0].ethernet_ports[0]
+    assert conn.nodes[1].ecu_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
 
 
 def test_baset1s_multidrop_burst_parameters_within_slot():
@@ -302,9 +302,9 @@ def test_baset1s_multidrop_burst_parameters_within_slot():
     assert burst_node.burst_timer == 128
     # Cross-component: burst timing declared on the segment node resolved down onto the
     # ECU's real multidrop port.
-    assert burst_node.ecu_port is model.ecus[1].ports[0]
-    assert model.ecus[1].ports[0] in model.ecus[0].ports[0].connected_components
-    assert model.ecus[0].ports[0] in model.ecus[1].ports[0].connected_components
+    assert burst_node.ecu_port is model.ecus[1].ethernet_ports[0]
+    assert model.ecus[1].ethernet_ports[0] in model.ecus[0].ethernet_ports[0].connected_components
+    assert model.ecus[0].ethernet_ports[0] in model.ecus[1].ethernet_ports[0].connected_components
 
 
 # ---------------------------------------------------------------------------
@@ -334,7 +334,7 @@ def test_mii_mdi_same_speed_accepted():
 
     model = _model([ecu1, ecu2], [conn])
 
-    assert model.ecus[0].ports[0].mii_config.speed == model.ecus[0].ports[0].mdi_config.speed == 100
+    assert model.ecus[0].ethernet_ports[0].mii_config.speed == model.ecus[0].ethernet_ports[0].mdi_config.speed == 100
 
 
 def test_phy_config_survives_full_model_roundtrip():
@@ -358,7 +358,7 @@ def test_phy_config_survives_full_model_roundtrip():
     dumped = model.model_dump()
     reloaded = FLYNCModel(**dumped)
 
-    reloaded_mdi = reloaded.ecus[0].ports[0].mdi_config
+    reloaded_mdi = reloaded.ecus[0].ethernet_ports[0].mdi_config
     assert reloaded_mdi.mode == "base_t1"
     assert reloaded_mdi.speed == 100
     assert reloaded_mdi.duplex == "full"
@@ -385,13 +385,13 @@ def test_base_t_phy_100_and_1000():
     ecu = _ecu_with_ports(
         "ecu1",
         [
-            ECUPort(name="p100", mdi_config=BASET(speed=100)),
-            ECUPort(name="p1000", mdi_config=BASET(speed=1000)),
+            EthernetPort(name="p100", mdi_config=BASET(speed=100)),
+            EthernetPort(name="p1000", mdi_config=BASET(speed=1000)),
         ],
     )
     model = _model([ecu], [])
 
-    ports = model.ecus[0].ports
+    ports = model.ecus[0].ethernet_ports
     assert {p.mdi_config.speed for p in ports} == {100, 1000}
     assert {p.mdi_config.mode for p in ports} == {"base_t"}
 
@@ -407,14 +407,14 @@ def test_mdi_mii_speed_consistency_rgmii():
     [ecu1_p1](BASET1 speed=1000 + RGMII speed=1000)
 
     Relationships:
-    - mdi and mii belong to the same ECUPort
+    - mdi and mii belong to the same EthernetPort
     """
     mdi = BASET1(speed=1000, role="slave")
     port_mii = RGMII(speed=1000, mode="mac")
-    ecu = _ecu_with_ports("ecu1", [ECUPort(name="p0", mdi_config=mdi, mii_config=port_mii)])
+    ecu = _ecu_with_ports("ecu1", [EthernetPort(name="p0", mdi_config=mdi, mii_config=port_mii)])
     model = _model([ecu], [])
 
-    p = model.ecus[0].ports[0]
+    p = model.ecus[0].ethernet_ports[0]
     assert p.mdi_config.speed == 1000
     assert p.mii_config.speed == 1000
 
@@ -430,12 +430,12 @@ def test_mdi_mii_speed_consistency_sgmii():
     [ecu1_p1](BASET1 speed=1000 + SGMII speed=1000)
 
     Relationships:
-    - mdi and mii belong to the same ECUPort
+    - mdi and mii belong to the same EthernetPort
     """
     mdi = BASET1(speed=1000, role="slave")
     port_mii = SGMII(speed=1000, mode="mac")
-    ecu = _ecu_with_ports("ecu1", [ECUPort(name="p0", mdi_config=mdi, mii_config=port_mii)])
+    ecu = _ecu_with_ports("ecu1", [EthernetPort(name="p0", mdi_config=mdi, mii_config=port_mii)])
     model = _model([ecu], [])
 
-    p = model.ecus[0].ports[0]
+    p = model.ecus[0].ethernet_ports[0]
     assert p.mdi_config.speed == p.mii_config.speed == 1000
