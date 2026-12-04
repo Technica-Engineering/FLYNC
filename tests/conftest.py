@@ -15,6 +15,14 @@ def pytest_configure(config):
     FLYNCWorkspace.load_workspace("flync_example", FLYNC_EXAMPLE)
 
 
+def pytest_collection_modifyitems(config, items):
+    # xfail is not allowed in this project: a known-failing test must be fixed
+    # or removed (track the issue elsewhere) instead of silently tolerated.
+    offenders = [item.nodeid for item in items if item.get_closest_marker("xfail")]
+    if offenders:
+        raise pytest.UsageError("xfail is not supported in FLYNC tests. Fix or remove these tests:\n  " + "\n  ".join(offenders))
+
+
 # ============================================================================
 # Shared Fixtures (used across multiple test suites)
 # ============================================================================
