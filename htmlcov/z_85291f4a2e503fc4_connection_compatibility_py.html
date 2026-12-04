@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_85291f4a2e503fc4_forwarder_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:44 +0000
+            created at 2026-12-04 19:04 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -96,13 +96,13 @@
     <p class="exc show_exc"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t"><span class="key">if</span> <span class="nam">TYPE_CHECKING</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">controller</span> <span class="key">import</span> <span class="nam">VirtualControllerInterface</span>&nbsp;</span><span class="r"></span></p>
-    <p class="exc show_exc"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">phy</span> <span class="key">import</span> <span class="nam">BASET</span><span class="op">,</span> <span class="nam">BASET1</span><span class="op">,</span> <span class="nam">BASET1S</span>&nbsp;</span><span class="r"></span></p>
-    <p class="exc show_exc"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">port</span> <span class="key">import</span> <span class="nam">ECUPort</span>&nbsp;</span><span class="r"></span></p>
+    <p class="exc show_exc"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">ethernet_port</span> <span class="key">import</span> <span class="nam">EthernetPort</span>&nbsp;</span><span class="r"></span></p>
+    <p class="exc show_exc"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">phy</span> <span class="key">import</span> <span class="nam">BASET</span><span class="op">,</span> <span class="nam">BASET1</span><span class="op">,</span> <span class="nam">BASET1S</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_ecu</span><span class="op">.</span><span class="nam">switch</span> <span class="key">import</span> <span class="nam">SwitchPort</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_security</span> <span class="key">import</span> <span class="nam">MACsecConfig</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t">    <span class="key">from</span> <span class="nam">flync</span><span class="op">.</span><span class="nam">model</span><span class="op">.</span><span class="nam">flync_4_tsn</span> <span class="key">import</span> <span class="nam">HTBInstance</span><span class="op">,</span> <span class="nam">PTPConfig</span><span class="op">,</span> <span class="nam">Stream</span><span class="op">,</span> <span class="nam">TrafficClass</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="exc show_exc"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="key">type</span> <span class="nam">MIIPort</span> <span class="op">=</span> <span class="nam">ECUPort</span> <span class="op">|</span> <span class="nam">SwitchPort</span>&nbsp;</span><span class="r"></span></p>
+    <p class="exc show_exc"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="key">type</span> <span class="nam">MIIPort</span> <span class="op">=</span> <span class="nam">EthernetPort</span> <span class="op">|</span> <span class="nam">SwitchPort</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="key">type</span> <span class="nam">MDIConfig</span> <span class="op">=</span> <span class="nam">BASET1</span> <span class="op">|</span> <span class="nam">BASET1S</span> <span class="op">|</span> <span class="nam">BASET</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -600,7 +600,7 @@
     <p class="pln"><span class="n"><a id="t518" href="#t518">518</a></span><span class="t"><span class="str">        err_major: A listed channel is claimed by no port.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t519" href="#t519">519</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t520" href="#t520">520</a></span><span class="t"><span class="str">        err_major: A port&#x27;s ``mdi_config`` speed (the carrying port&#x27;s included) is one its channel cannot carry (the rule of</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t521" href="#t521">521</a></span><span class="t"><span class="str">            :meth:`~flync.model.flync_4_ecu.port.ECUPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied per channel).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t521" href="#t521">521</a></span><span class="t"><span class="str">            :meth:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied per channel).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t522" href="#t522">522</a></span><span class="t"><span class="str">            Skipped for a port that has no ``mdi_config`` of its own yet, such as a switch port.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t523" href="#t523">523</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t524" href="#t524">524</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -770,7 +770,7 @@
     <p class="pln"><span class="n"><a id="t688" href="#t688">688</a></span><span class="t">    <span class="str">&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t689" href="#t689">689</a></span><span class="t"><span class="str">    Check that the channel a port occupies on a multi-port xMII link can carry the port&#x27;s MDI speed.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t690" href="#t690">690</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t691" href="#t691">691</a></span><span class="t"><span class="str">    This is the rule of :meth:`~flync.model.flync_4_ecu.port.ECUPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied to</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t691" href="#t691">691</a></span><span class="t"><span class="str">    This is the rule of :meth:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort.verify_mdi_and_mii_config_speeds_are_compatible`, applied to</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t692" href="#t692">692</a></span><span class="t"><span class="str">    one channel of the link.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t693" href="#t693">693</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t694" href="#t694">694</a></span><span class="t"><span class="str">    Args:</span>&nbsp;</span><span class="r"></span></p>
@@ -887,7 +887,7 @@
             <a class="nav" href="z_85291f4a2e503fc4_forwarder_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:44 +0000
+            created at 2026-12-04 19:04 +0000
         </p>
     </div>
 </footer>

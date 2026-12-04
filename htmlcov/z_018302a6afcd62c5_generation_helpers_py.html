@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_018302a6afcd62c5_nodes_helpers_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:44 +0000
+            created at 2026-12-04 19:04 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -831,7 +831,7 @@
     <p class="pln"><span class="n"><a id="t749" href="#t749">749</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t750" href="#t750">750</a></span><span class="t"><span class="str">    Returns:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t751" href="#t751">751</a></span><span class="t"><span class="str">        tuple[str, type[FLYNCBaseModel] | None]:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t752" href="#t752">752</a></span><span class="t"><span class="str">            - `str`: The resolved FLYNC path for the field (e.g. ``&quot;ports.[]&quot;`` for a list field).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t752" href="#t752">752</a></span><span class="t"><span class="str">            - `str`: The resolved FLYNC path for the field (e.g. ``&quot;ethernet_ports.[]&quot;`` for a list field).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t753" href="#t753">753</a></span><span class="t"><span class="str">            - `type[FLYNCBaseModel] | None`: The model type if the resolved value is a FLYNC model, ``None`` otherwise.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t754" href="#t754">754</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t755" href="#t755">755</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -848,14 +848,14 @@
     <p class="pln"><span class="n"><a id="t766" href="#t766">766</a></span><span class="t"><span class="str">    Walk ``valid_path`` segments and resolve the root type, the last field name, the FLYNC path, and the owner model.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t767" href="#t767">767</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t768" href="#t768">768</a></span><span class="t"><span class="str">    Args:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t769" href="#t769">769</a></span><span class="t"><span class="str">        valid_path (list[str]): A list of path segments (e.g. ``[&quot;ecus&quot;, &quot;0&quot;, &quot;ports&quot;, &quot;override_port&quot;]``).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t769" href="#t769">769</a></span><span class="t"><span class="str">        valid_path (list[str]): A list of path segments (e.g. ``[&quot;ecus&quot;, &quot;0&quot;, &quot;ethernet_ports&quot;, &quot;override_port&quot;]``).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t770" href="#t770">770</a></span><span class="t"><span class="str">        ws (FLYNCWorkspace): The workspace to resolve against.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t771" href="#t771">771</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t772" href="#t772">772</a></span><span class="t"><span class="str">    Returns:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t773" href="#t773">773</a></span><span class="t"><span class="str">        tuple[type[FLYNCBaseModel], str, str, FLYNCBaseModel | None]:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t774" href="#t774">774</a></span><span class="t"><span class="str">            - ``type[FLYNCBaseModel]``: The resolved root model type (defaults to :class:`FLYNCModel`).</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t775" href="#t775">775</a></span><span class="t"><span class="str">            - ``str``: The last resolved field name (e.g. ``&quot;ports&quot;``).</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t776" href="#t776">776</a></span><span class="t"><span class="str">            - ``str``: The FLYNC path for the field (e.g. ``&quot;ports.[]&quot;``).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t775" href="#t775">775</a></span><span class="t"><span class="str">            - ``str``: The last resolved field name (e.g. ``&quot;ethernet_ports&quot;``).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t776" href="#t776">776</a></span><span class="t"><span class="str">            - ``str``: The FLYNC path for the field (e.g. ``&quot;ethernet_ports.[]&quot;``).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t777" href="#t777">777</a></span><span class="t"><span class="str">            - ``FLYNCBaseModel | None``: The owner model instance that holds the target field, or ``None`` if not found.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t778" href="#t778">778</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t779" href="#t779">779</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -903,7 +903,7 @@
     <p class="pln"><span class="n"><a id="t821" href="#t821">821</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t822" href="#t822">822</a></span><span class="t"><span class="str">    Args:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t823" href="#t823">823</a></span><span class="t"><span class="str">        root_node (str | type[FLYNCBaseModel] | None): Optional root node type or name to constrain the search.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t824" href="#t824">824</a></span><span class="t"><span class="str">        flync_path (str): The FLYNC path to match (e.g. ``&quot;ports.[]&quot;``).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t824" href="#t824">824</a></span><span class="t"><span class="str">        flync_path (str): The FLYNC path to match (e.g. ``&quot;ethernet_ports.[]&quot;``).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t825" href="#t825">825</a></span><span class="t"><span class="str">        **override_values: Keyword arguments forwarded to the model factory :meth:`build`.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t826" href="#t826">826</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t827" href="#t827">827</a></span><span class="t"><span class="str">    Returns:</span>&nbsp;</span><span class="r"></span></p>
@@ -1220,7 +1220,7 @@
             <a class="nav" href="z_018302a6afcd62c5_nodes_helpers_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-03 14:44 +0000
+            created at 2026-12-04 19:04 +0000
         </p>
     </div>
 </footer>
