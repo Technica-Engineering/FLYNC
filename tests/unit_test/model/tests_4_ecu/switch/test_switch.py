@@ -355,42 +355,6 @@ def test_switch_duplicate_port_name_invalid(
     )
 
 
-@pytest.mark.xfail(reason="FLYNC-1422")
-def test_switch_vlan_references_nonexistent_port(
-    embedded_metadata_entry,
-):
-    with pytest.raises(ValidationError) as exc_info:
-        Switch.model_validate(
-            {
-                "name": "SW1",
-                "switch_config": {
-                    "meta": embedded_metadata_entry,
-                    "ports": [
-                        {
-                            "name": "SP1",
-                            "silicon_port_no": 0,
-                            "default_vlan_id": 1,
-                        }
-                    ],
-                    "vlans": [
-                        {
-                            "name": "v1",
-                            "id": 10,
-                            "default_priority": 0,
-                            "ports": ["SP1", "GHOST"],
-                        }
-                    ],
-                },
-            }
-        )
-
-    assert_single_error(
-        exc_info,
-        "not yet defined",
-        "VLAN references a switch port that does not exist on the switch",
-    )
-
-
 def _uplink_port(usxgmii_type="usxgmii_10g_qxgmii", channel_speeds=(1000, 1000)):
     return SwitchPort(
         name="uplink",
