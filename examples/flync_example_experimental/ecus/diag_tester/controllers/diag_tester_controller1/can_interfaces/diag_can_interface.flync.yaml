@@ -1,4 +1,3 @@
-bus_ref: DiagCAN
 sender_frames:
   - frame_ref: 2015  # Frame_LightDiagRequest (0x7DF)
     id_format: standard_11bit

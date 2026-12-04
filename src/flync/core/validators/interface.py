@@ -8,7 +8,7 @@ a LIN bus (or vice versa) is reported instead of silently ignored.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Dict, Iterator, Tuple, Union
+from typing import TYPE_CHECKING, Dict, Iterable, Iterator, Tuple, Union
 
 from pydantic_core import PydanticCustomError
 
@@ -126,15 +126,23 @@ def _build_j1939_frames_by_bus(model: FLYNCModel) -> Dict[str, Dict[str, J1939Fr
 # ---------------------------------------------------------------------------
 
 
+def _wired_interfaces(interfaces: Iterable[AnyBusInterface] | None) -> Iterator[AnyBusInterface]:
+    """Yield the interfaces attached to a bus (an interface on no bus is reported as an unwired port)."""
+
+    for iface in interfaces or []:
+        if iface.bus_ref is not None:
+            yield iface
+
+
 def _iter_bus_interfaces(model: FLYNCModel) -> Iterator[Tuple[Controller, AnyBusInterface, str]]:
-    """Yield ``(controller, interface, kind)`` for every CAN and LIN interface in the model."""
+    """Yield ``(controller, interface, kind)`` for every CAN and LIN interface in the model that is on a bus."""
 
     for ecu in model.ecus or []:
         for controller in ecu.controllers or []:
-            for can_iface in controller.can_interfaces or []:
-                yield controller, can_iface, "can"
-            for lin_iface in controller.lin_interfaces or []:
-                yield controller, lin_iface, "lin"
+            for iface in _wired_interfaces(controller.can_interfaces):
+                yield controller, iface, "can"
+            for iface in _wired_interfaces(controller.lin_interfaces):
+                yield controller, iface, "lin"
 
 
 def _iter_frame_refs(iface: AnyBusInterface) -> Iterator[Tuple[str, AnyFrameRef]]:
@@ -361,13 +369,13 @@ def _build_j1939_emitter_sas(model: FLYNCModel, j1939_frames_by_bus: Dict[str, D
     for controller, iface, kind in _iter_bus_interfaces(model):
         if not (isinstance(iface, CANInterface) and iface.is_j1939()):
             continue
-        frames_on_bus = j1939_frames_by_bus.get(iface.bus_ref)
+        frames_on_bus = j1939_frames_by_bus.get(iface.bus)
         if not frames_on_bus:
             continue  # dangling bus_ref is reported elsewhere as 374
         for ref in iface.j1939_sender_frames or []:
             emitter = _emitter_sa_for_ref(ref, iface, frames_on_bus)
             if emitter is not None:
-                emitter_sas.setdefault((iface.bus_ref, emitter[0]), []).append(emitter[1])
+                emitter_sas.setdefault((iface.bus, emitter[0]), []).append(emitter[1])
     return emitter_sas
 
 
@@ -383,7 +391,7 @@ def _full_id_for_frame(iface: CANInterface, field_name: str, frame: J1939Frame, 
         full_id = None if iface.source_address is None else frame.can_id | iface.source_address
     else:
         # a receiver borrows its emitter's SA; no known SA is undecidable
-        sas = sorted(set(emitter_sas.get((iface.bus_ref, frame.name), ())))
+        sas = sorted(set(emitter_sas.get((iface.bus, frame.name), ())))
         full_id = frame.can_id | sas[0] if sas else None
     return full_id
 
@@ -440,13 +448,13 @@ def _register_j1939_full_id(
     """Resolve *ref* and flag a collision when its full on-bus id was already used by a different frame."""
 
     owner = f"CANInterface(name={iface.name})"
-    frames_on_bus = j1939_frames_by_bus.get(iface.bus_ref)
+    frames_on_bus = j1939_frames_by_bus.get(iface.bus)
     if not frames_on_bus:
         return  # a dangling bus_ref is already reported as 374
     frame, full = _resolve_j1939_full_id(iface, field_name, ref, frames_on_bus, emitter_sas)
     if frame is None or full is None:
         return  # unresolvable or no fixed id, reported elsewhere
-    seen = bus_full_ids.setdefault(iface.bus_ref, {})
+    seen = bus_full_ids.setdefault(iface.bus, {})
     prior = seen.get(full)
     if prior is not None and prior[0] != frame.name:
         err = err_major(
@@ -505,7 +513,7 @@ def _validate_lin_single_publisher(model: FLYNCModel) -> None:
             continue
         owner = f"{type(iface).__name__}(name={iface.name})"
         for ref in iface.sender_frames or []:
-            prior = publishers.setdefault((iface.bus_ref, ref.frame_ref), owner)
+            prior = publishers.setdefault((iface.bus, ref.frame_ref), owner)
             if prior != owner:
                 err = err_major(
                     "{owner}: sender_frames: LIN frame id={frame} on bus '{bus}' is already published by {prior}. "

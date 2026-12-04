@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Annotated, List, Literal, Optional
+from typing import TYPE_CHECKING, Annotated, Callable, List, Literal, Optional, cast
 
 from pydantic import Field, RootModel
 
@@ -20,8 +20,14 @@ from flync.core.validators.connection_compatibility import (
     validate_optional_mii_config_compatibility,
     validate_switch_port_mdi_speed,
 )
+from flync.model.flync_4_ecu.can_interface import CANInterface
+from flync.model.flync_4_ecu.can_port import CANPort
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface
+from flync.model.flync_4_ecu.controller_interface import ControllerInterface
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
+from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
+from flync.model.flync_4_ecu.lin_port import LINPort
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 
 if TYPE_CHECKING:
@@ -89,13 +95,7 @@ class ECUPortToXConnection(InternalConnection):
         return self._ecu_port
 
     def resolve_ecu_port(self, ports: Sequence[EthernetPort]) -> None:
-        self._ecu_port = next((p for p in ports if p.name == self.ecu_port_name), None)
-        if self._ecu_port is None:
-            raise err_major(
-                f"ECU port '{self.ecu_port_name}' referenced in connection '{self.id}' was not found or was not validated",
-                category=Category.REFERENCE,
-                error_number="072",
-            )
+        self._ecu_port = cast(EthernetPort, _find_ecu_port(self.ecu_port_name, self.id, ports))
 
 
 class SwitchPortToXConnection(InternalConnection):
@@ -189,6 +189,64 @@ class SwitchPortToXConnection(InternalConnection):
         self._switch = self._switch_port.switch
 
 
+def _find_ecu_port(port_name: str, connection_id: str, ports: Sequence[ECUPort]) -> ECUPort:
+    """Locate an ECU port by name among ``ports``, raising ``err_major`` when there is none."""
+    port = next((p for p in ports if p.name == port_name), None)
+    if port is None:
+        raise err_major(
+            f"ECU port '{port_name}' referenced in connection '{connection_id}' was not found or was not validated",
+            category=Category.REFERENCE,
+            error_number="072",
+        )
+    return port
+
+
+def _find_interface(
+    iface_name: str,
+    controller_name: Optional[str],
+    controllers: Sequence[Controller | ComputeNode],
+    connection_id: str,
+    interfaces_of: Callable[[Controller | ComputeNode], Sequence[ControllerInterface]],
+) -> tuple[ControllerInterface, Controller | ComputeNode]:
+    """
+    Locate a controller interface by name among the ones ``interfaces_of`` yields for each controller, with optional scoping to one controller.
+
+    Raises:
+        err_major: The named controller does not exist in the ECU.
+        err_major: The interface name is ambiguous across multiple controllers and no controller was specified.
+        err_major: No matching controller interface was found.
+    """
+    if controller_name is not None:
+        ctrl = next((c for c in controllers if c.name == controller_name), None)
+        if ctrl is None:
+            raise err_major(
+                f"Controller '{controller_name}' referenced in connection '{connection_id}' was not found in the current ECU.",
+                category=Category.REFERENCE,
+                error_number="076",
+            )
+        iface = next((i for i in interfaces_of(ctrl) if i.name == iface_name), None)
+    else:
+        matches = [(i, c) for c in controllers for i in interfaces_of(c) if i.name == iface_name]
+        if len(matches) > 1:
+            owners = [c.name for _, c in matches]
+            raise err_major(
+                f"Controller interface '{iface_name}' referenced in connection '{connection_id}' is ambiguous — "
+                f"multiple controllers ({', '.join(owners)}) in the same ECU define an interface with this name. "
+                f"Add an explicit 'controller:' reference (e.g. controller: {owners[0]}) to the connection to disambiguate. "
+                f"Controller interface names are only unique within a single controller.",
+                category=Category.UNIQUENESS,
+                error_number="077",
+            )
+        iface, ctrl = matches[0] if matches else (None, None)
+    if iface is None or ctrl is None:
+        raise err_major(
+            f"Controller interface '{iface_name}' referenced in connection '{connection_id}' was not found or was not validated",
+            category=Category.REFERENCE,
+            error_number="078",
+        )
+    return iface, ctrl
+
+
 class ControllerInterfaceToXConnection(InternalConnection):
     """
     Base class for connections from an controller interface to another component inside an ECU.
@@ -235,42 +293,15 @@ class ControllerInterfaceToXConnection(InternalConnection):
     def _find_controller_interface(
         iface_name: str, controller_name: Optional[str], controllers: Sequence[Controller | ComputeNode], connection_id: str
     ) -> tuple[EthernetInterface, Controller | ComputeNode]:
-        """Locate a controller interface by name within the ECU's controllers, with optional scoping to a named controller.
+        """Locate an Ethernet controller interface by name within the ECU's controllers, with optional scoping to a named controller.
 
         Raises:
             err_major: The named controller does not exist in the ECU.
             err_major: The interface name is ambiguous across multiple controllers and no controller was specified.
             err_major: No matching controller interface was found.
         """
-        if controller_name is not None:
-            ctrl = next((c for c in controllers if c.name == controller_name), None)
-            if ctrl is None:
-                raise err_major(
-                    f"Controller '{controller_name}' referenced in connection '{connection_id}' was not found in the current ECU.",
-                    category=Category.REFERENCE,
-                    error_number="076",
-                )
-            iface = next((i for i in ctrl.get_interfaces() if i.name == iface_name), None)
-        else:
-            matches = [(i, c) for c in controllers for i in c.get_interfaces() if i.name == iface_name]
-            if len(matches) > 1:
-                owners = [c.name for _, c in matches]
-                raise err_major(
-                    f"Controller interface '{iface_name}' referenced in connection '{connection_id}' is ambiguous — "
-                    f"multiple controllers ({', '.join(owners)}) in the same ECU define an interface with this name. "
-                    f"Add an explicit 'controller:' reference (e.g. controller: {owners[0]}) to the connection to disambiguate. "
-                    f"Controller interface names are only unique within a single controller.",
-                    category=Category.UNIQUENESS,
-                    error_number="077",
-                )
-            iface, ctrl = matches[0] if matches else (None, None)
-        if iface is None or ctrl is None:
-            raise err_major(
-                f"Controller interface '{iface_name}' referenced in connection '{connection_id}' was not found or was not validated",
-                category=Category.REFERENCE,
-                error_number="078",
-            )
-        return iface, ctrl
+        iface, controller = _find_interface(iface_name, controller_name, controllers, connection_id, lambda c: c.get_interfaces())
+        return cast(EthernetInterface, iface), controller
 
     def resolve_controller_interface(self, controllers: Sequence[Controller | ComputeNode]) -> None:
         self._iface, self._controller = self._find_controller_interface(self.iface_name, self.controller_name, controllers, self.id)
@@ -307,9 +338,14 @@ class ECUPortToSwitchPort(ECUPortToXConnection, SwitchPortToXConnection):
             )
 
 
-class ECUPortToControllerInterface(ECUPortToXConnection, ControllerInterfaceToXConnection):
+class ECUPortToControllerInterface(InternalConnection):
     """
-    Represents a connection from an ECU port to a controller interface.
+    Represents a connection from an ECU port to the controller interface that runs on it.
+
+    The port is an Ethernet, CAN or LIN port, and the interface has to be of the same kind: an Ethernet port connects to an Ethernet
+    interface, a CAN port to a CAN interface and a LIN port to a LIN master or slave interface. The interface is therefore looked up among the
+    interfaces of the port's kind only, and an interface of another kind with that name is reported as a mismatch. A CAN or LIN port serves
+    exactly one interface, and each of those interfaces runs on exactly one port; an Ethernet port may be connected to several components.
 
     Parameters
     ----------
@@ -317,17 +353,24 @@ class ECUPortToControllerInterface(ECUPortToXConnection, ControllerInterfaceToXC
         Type of the connection.
         Defaults to ``"ecu_port_to_controller_interface"``.
 
+    ecu_port_name : str
+        Name of the ECU port (alias: ``ecu_port``). Port names are unique among all the ports of the ECU, whatever their kind.
+
     iface_name : str
         Name of the controller interface (alias: ``controller_interface``).
 
     controller_name : str, optional
         Name of the parent controller that owns ``controller_interface`` (alias: ``controller``).
         Required only when ``controller_interface`` alone is ambiguous within the ECU (i.e. more
-        than one of the ECU's controllers defines an interface with the same name).
+        than one of the ECU's controllers defines an interface of that kind with the same name).
 
     Private Attributes
     ------------------
-    _iface : :class:`~flync.model.flync_4_ecu.controller.ControllerInterface`
+    _ecu_port : :class:`~flync.model.flync_4_ecu.port.ECUPort`
+        Internal reference to the actual ECU port object.
+        Managed privately.
+
+    _iface : :class:`~flync.model.flync_4_ecu.controller_interface.ControllerInterface`
         Internal reference to the actual ControllerInterface object.
         Managed privately.
 
@@ -338,17 +381,95 @@ class ECUPortToControllerInterface(ECUPortToXConnection, ControllerInterfaceToXC
 
     type: Literal["ecu_port_to_controller_interface"] = Field("ecu_port_to_controller_interface")
 
+    ecu_port_name: Annotated[str, Reference(source="_ecu_port")] = Field(alias="ecu_port")
+    iface_name: Annotated[str, Reference(source="_iface")] = Field(alias="controller_interface")
+    controller_name: Annotated[Optional[str], Reference(source="_controller")] = Field(default=None, alias="controller")
+    _ecu_port: Optional[ECUPort] = None
+    _iface: Optional[ControllerInterface] = None
+    _controller: Optional[Controller | ComputeNode] = None
+
+    @property
+    def ecu_port(self) -> ECUPort:
+        if self._ecu_port is None:
+            raise AttributeError(f"Connection '{self.id}' has no resolved ECU port yet. Bind the connection before accessing 'ecu_port'.")
+        return self._ecu_port
+
+    @property
+    def iface(self) -> ControllerInterface:
+        if self._iface is None:
+            raise AttributeError(f"Connection '{self.id}' has no resolved controller interface yet. Bind the connection before accessing 'iface'.")
+        return self._iface
+
+    @property
+    def controller(self) -> Controller | ComputeNode:
+        if self._controller is None:
+            raise AttributeError(f"Connection '{self.id}' has no resolved controller yet. Bind the connection before accessing 'controller'.")
+        return self._controller
+
+    @staticmethod
+    def _kind_of(port: ECUPort) -> str:
+        """The bus kind of a port: ``"CAN"``, ``"LIN"``, or ``"Ethernet"``."""
+        if isinstance(port, CANPort):
+            return "CAN"
+        if isinstance(port, LINPort):
+            return "LIN"
+        return "Ethernet"
+
+    @staticmethod
+    def _interfaces_of_kind(kind: str, controller: Controller | ComputeNode) -> Sequence[ControllerInterface]:
+        """The interfaces of ``kind`` that ``controller`` declares."""
+        if kind == "CAN":
+            return getattr(controller, "can_interfaces", None) or []
+        if kind == "LIN":
+            return getattr(controller, "lin_interfaces", None) or []
+        return controller.get_interfaces()
+
+    def _names_an_interface_of(self, kind: str, controllers: Sequence[Controller | ComputeNode]) -> bool:
+        """Whether some controller (the named one, if the connection names one) declares an interface of ``kind`` called ``iface_name``."""
+        return any(
+            i.name == self.iface_name for c in controllers if self.controller_name in (None, c.name) for i in self._interfaces_of_kind(kind, c)
+        )
+
     def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
-        self.resolve_ecu_port(ports)
-        self.resolve_controller_interface(controllers)
-        if not any(c.name == self.iface.name for c in self.ecu_port._connected_components):
-            self.ecu_port._connected_components.append(self.iface)
-        self.iface._connected_component.append(self.ecu_port)
+        ecu = self._ecu
+        candidates: list[ECUPort] = [*ports, *(ecu.can_ports or []), *(ecu.lin_ports or [])] if ecu is not None else list(ports)
+        port = _find_ecu_port(self.ecu_port_name, self.id, candidates)
+        kind = self._kind_of(port)
+        if not self._names_an_interface_of(kind, controllers):
+            for other in ("Ethernet", "CAN", "LIN"):
+                if other != kind and self._names_an_interface_of(other, controllers):
+                    raise err_major(
+                        "Connection '{connection}' joins the {port_kind} port '{port}' to the interface '{iface}', which is a {iface_kind} "
+                        "interface. A port only connects to an interface of its own kind.",
+                        connection=self.id,
+                        port_kind=kind,
+                        port=port.name,
+                        iface=self.iface_name,
+                        iface_kind=other,
+                        category=Category.COMPATIBILITY,
+                        error_number="487",
+                    )
+        iface, controller = _find_interface(self.iface_name, self.controller_name, controllers, self.id, lambda c: self._interfaces_of_kind(kind, c))
+        self._ecu_port, self._iface, self._controller = port, iface, controller
+        if isinstance(port, EthernetPort):
+            ethernet_iface = cast(EthernetInterface, iface)
+            if not any(c.name == ethernet_iface.name for c in port._connected_components):
+                port._connected_components.append(ethernet_iface)
+            ethernet_iface._connected_component.append(port)
+        elif isinstance(port, CANPort):
+            can_iface = cast(CANInterface, iface)
+            can_iface._port, port._interface = port, can_iface
+        elif isinstance(port, LINPort):
+            lin_iface = cast(LINMasterInterface | LINSlaveInterface, iface)
+            lin_iface._port, port._interface = port, lin_iface
 
     def validate_compatibility(self) -> None:
-        validate_optional_mii_config_compatibility(self.ecu_port, self.iface.interface_config, self.id)
-        validate_mii_lite_duplex("Controller Interfaces", self.iface.interface_config, self.ecu_port.mdi_config)
-        validate_htb(self.iface.interface_config, self.ecu_port.mdi_config.speed if self.ecu_port.mdi_config else None)
+        port, iface = self.ecu_port, self.iface
+        if not isinstance(port, EthernetPort) or not isinstance(iface, EthernetInterface):
+            return
+        validate_optional_mii_config_compatibility(port, iface.interface_config, self.id)
+        validate_mii_lite_duplex("Controller Interfaces", iface.interface_config, port.mdi_config)
+        validate_htb(iface.interface_config, port.mdi_config.speed if port.mdi_config else None)
 
 
 class SwitchPortToControllerInterface(SwitchPortToXConnection, ControllerInterfaceToXConnection):

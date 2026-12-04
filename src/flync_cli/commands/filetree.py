@@ -27,6 +27,8 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     # ── ECU tree ──────────────────────────────────────────────────────
     "ecu": ECU,
     "ethernet_ports": (ECU, "ethernet_ports"),
+    "can_ports": (ECU, "can_ports"),
+    "lin_ports": (ECU, "lin_ports"),
     "switches": (ECU, "switches"),
     "ecu_topology": (ECU, "topology"),
     "ecu_metadata": (ECU, "ecu_metadata"),

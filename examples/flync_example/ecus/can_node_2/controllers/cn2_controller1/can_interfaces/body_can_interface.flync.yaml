@@ -1,4 +1,3 @@
-bus_ref: BodyCAN
 sender_frames:
   - frame_ref: 1298  # Frame_Nm_Node2 (0x512)
     id_format: standard_11bit

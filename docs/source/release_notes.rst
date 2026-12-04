@@ -34,6 +34,17 @@ switch file saved by an earlier release may already hold such groups; they load 
 where the multicast paths provide them.
 
 
+CAN and LIN ports
+'''''''''''''''''
+
+ECUs now describe the hardware under their CAN and LIN interfaces: ``ports/can_ports.flync.yaml`` and ``ports/lin_ports.flync.yaml``
+list ports with their transceivers, and each interface is connected to its port in the ECU's ``topology.flync.yaml``.
+``topology/can_topology.flync.yaml`` and ``topology/lin_topology.flync.yaml`` put the ports on their buses; an interface is on the bus its
+port is wired to.
+
+This is breaking. ``flync migrate`` and the DBC converter add a port per interface and write the bus wiring; added ports are logged for
+review.
+
 Ethernet ports in the ``ports/`` folder
 '''''''''''''''''''''''''''''''''''''''
 
@@ -151,8 +162,7 @@ J1939 frames addressed by name or CAN id
   ``j1939_receiver_frames``. A
   :class:`~flync.model.flync_4_signal.j1939_frame_ref.J1939FrameRef` addresses its frame by ``frame_ref``
   (the frame name) and/or by ``can_id`` (the full on-bus CAN identifier, Source Address in its low byte);
-  the bus is the ``bus_ref`` of the owning
-  :class:`~flync.model.flync_4_ecu.can_interface.CANInterface`.
+  the bus is that of the owning :class:`~flync.model.flync_4_ecu.can_interface.CANInterface`.
 * ``j1939_name`` is the mandatory identity of a J1939 node; ``source_address`` is optional and claimed
   at runtime. Declaring an SA without a NAME (or frame references without a NAME) is rejected.
 * Several J1939 frames on a bus may share a PGN, and a bus reached by a J1939 node may also carry classical
@@ -165,7 +175,7 @@ LIN frame references drop ``bus_ref``
 '''''''''''''''''''''''''''''''''''''
 
 A :class:`~flync.model.flync_4_ecu.lin_interface.LINFrameRef` in the ``sender_frames`` / ``receiver_frames`` of a
-LIN interface now holds only ``frame_ref``. The bus is the ``bus_ref`` of the owning interface; the reference's own
+LIN interface now holds only ``frame_ref``. The bus is that of the owning interface; the reference's own
 ``bus_ref`` was never used. ``flync migrate`` (``v0_15_to_0_16``) removes it from existing workspaces.
 
 Variant Management

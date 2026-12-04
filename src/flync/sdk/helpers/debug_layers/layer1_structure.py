@@ -304,7 +304,7 @@ def _check_unexpected_entries(
             continue
         if actual.name in expected:
             continue
-        # A fixed path such as ``ports/ethernet_ports`` expects its folder to exist; the files inside are checked by name above.
+        # A fixed path such as ``ports/can_ports`` expects its folder to exist; the files inside are checked by name above.
         if actual.is_dir() and any(key.startswith(f"{actual.name}/") for key in expected):
             continue
         _report_unexpected(actual, expected, known_names, dir_path, root_path, issues)

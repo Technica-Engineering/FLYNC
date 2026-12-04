@@ -1,397 +1,481 @@
 """
-Runtime-derived system-wide CAN and LIN bus topology.
+The CAN and LIN buses of the system topology: the authored wiring, and the system-wide checks that read it.
 
-Unlike :class:`~flync.model.flync_4_topology.ethernet_topology.EthernetTopology`, CAN and LIN buses have no
-authored topology file: connectivity is declared implicitly via the ``bus_ref`` on each ECU controller's CAN/LIN
-interfaces. This module derives a system-wide view of that connectivity (which ECUs/controllers/interfaces attach
-to which bus) and validates it. The result is never authored in YAML; it is (re)computed by
-:meth:`~flync.model.flync_model.FLYNCModel.build_and_validate_bus_topologies` on every model load.
+A CAN or LIN bus is a shared medium, so it is wired the way an Ethernet multidrop segment is: one connection per bus, listing the ECU
+ports on it. The connection's ``id`` is the name of the bus declared under ``communication/channels/``. The interface running on each
+port takes that bus as its ``bus_ref``; through the port, a node also knows its interface, controller and ECU.
+
+This module holds the base classes of the wiring, the binding of the connections to the ECU ports, and the checks of the buses: LIN master
+cardinality, LIN schedule table presence and frame coverage, unused and singly-attached buses, and the speed of the transceivers of the
+wired ports. The kinds themselves are in :mod:`~flync.model.flync_4_topology.can_topology` and
+:mod:`~flync.model.flync_4_topology.lin_topology`.
 """
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Dict, List, Literal, Optional, Tuple, TypeVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, Dict, List, Optional, Sequence
 
-from pydantic import Field
+from pydantic import Field, model_serializer
+from pydantic_core import PydanticCustomError
 
+from flync.core.annotations.reference import Reference
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major, warn
 from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_bus.lin_bus import LINBus
 from flync.model.flync_4_ecu.can_interface import CANInterface
+from flync.model.flync_4_ecu.can_port import CANPort
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
+from flync.model.flync_4_ecu.lin_port import LINPort
+from flync.model.flync_4_ecu.port import ECUPort
 
 if TYPE_CHECKING:
-    from flync.model.flync_model import FLYNCModel
-
-_BusT = TypeVar("_BusT", CANBus, LINBus)
-
-#: ``{bus_name: bus}`` registry of the CAN or LIN buses declared under ``communication.channels``.
-BusRegistry = Dict[str, _BusT]
-
-#: Read-only view of either registry, for checks that treat CAN and LIN buses alike.
-AnyBusRegistry = Mapping[str, CANBus | LINBus]
+    # The CAN and LIN connections derive from the classes of this module, so they can only be named for the type checker.
+    from flync.model.flync_4_topology.can_topology import CANBusConnection, CANTopology
+    from flync.model.flync_4_topology.lin_topology import LINBusConnection, LINTopology
 
 
-class BusAttachmentPoint(FLYNCBaseModel):
+class BusNode(FLYNCBaseModel):
     """
-    A single ECU controller interface attached to a CAN or LIN bus.
+    One ECU port on a CAN or LIN bus; the base of :class:`~flync.model.flync_4_topology.can_topology.CANBusNode` and
+    :class:`~flync.model.flync_4_topology.lin_topology.LINBusNode`.
 
     Parameters
     ----------
-    ecu_name : str
-        Name of the ECU that owns the attached interface.
-    controller_name : str
-        Name of the controller that owns the attached interface.
-    interface_name : str
-        Name of the CAN, LIN or Ethernet multidrop interface attached to the bus.
-    role : Literal["can_node", "lin_master", "lin_slave"]
-        Role the interface plays on the bus.
+    ecu_port_name : str
+        Name of the ECU port on the bus (alias: ``ecu_port``).
     """
 
-    ecu_name: str = Field(min_length=1)
-    controller_name: str = Field(min_length=1)
-    interface_name: str = Field(min_length=1)
-    role: Literal["can_node", "lin_master", "lin_slave"] = Field()
-    _interface: Optional[CANInterface | LINMasterInterface | LINSlaveInterface] = None
-    _ecu: Optional[ECU] = None
+    ecu_port_name: Annotated[str, Reference(source="_ecu_port")] = Field(alias="ecu_port")
+
+    _ecu_port: Optional[CANPort | LINPort] = None
+
+    @property
+    def ecu_port(self) -> Optional[CANPort | LINPort]:
+        """The port this node names, available once the connection has been bound."""
+
+        return self._ecu_port
+
+    @property
+    def ecu_name(self) -> Optional[str]:
+        """Name of the ECU owning this port, available once the connection has been bound."""
+
+        ecu = self._ecu_port._ecu if self._ecu_port is not None else None
+        return ecu.name if ecu is not None else None
+
+    @property
+    def interface(self) -> Optional[CANInterface | LINMasterInterface | LINSlaveInterface]:
+        """The CAN or LIN interface running on this node's port, once the connection has been bound; ``None`` while the port has none."""
+
+        return self._ecu_port._interface if self._ecu_port is not None else None
+
+    @property
+    def controller_name(self) -> Optional[str]:
+        """Name of the controller that owns the interface running on this node's port; ``None`` while unbound or without an interface."""
+
+        port = self._ecu_port
+        if port is None or port._interface is None or port._ecu is None:
+            return None
+        for controller in port._ecu.controllers:
+            if any(iface is port._interface for iface in [*(controller.can_interfaces or []), *(controller.lin_interfaces or [])]):
+                return controller.name
+        return None
+
+    @property
+    def label(self) -> str:
+        """How this node is named in a message: ``ECU/port`` once bound, the port name before that."""
+
+        ecu = self.ecu_name
+        return f"{ecu}/{self.ecu_port_name}" if ecu else self.ecu_port_name
+
+    @model_serializer
+    def serialize(self) -> dict[str, object]:
+        return {"ecu_port": self.ecu_port_name}
 
 
-class BusTopology(FLYNCBaseModel):
+class BusConnection(FLYNCBaseModel):
     """
-    Runtime-derived attachment topology of a single CAN or LIN bus.
+    The ECU ports on one CAN or LIN bus; the base of :class:`~flync.model.flync_4_topology.can_topology.CANBusConnection` and
+    :class:`~flync.model.flync_4_topology.lin_topology.LINBusConnection`.
 
     Parameters
     ----------
-    bus_name : str
-        Name of the bus or segment, matching ``bus_ref`` on the attached interfaces.
-    bus_type : Literal["can", "lin"]
-        Kind of bus.
-    attachments : list of :class:`BusAttachmentPoint`
-        ECU interfaces attached to this bus.
+    id : str
+        Name of the bus, as declared under ``communication/channels/``.
+    nodes : sequence of :class:`BusNode`
+        The ports on the bus. Each kind narrows it to its own node class.
     """
 
-    bus_name: str = Field(min_length=1)
-    bus_type: Literal["can", "lin"] = Field()
-    attachments: List[BusAttachmentPoint] = Field(default_factory=list)
+    KIND: ClassVar[str] = ""
+    """``"CAN"`` or ``"LIN"``, for messages."""
 
+    id: str = Field(min_length=1)
+    nodes: Sequence[BusNode] = Field()
 
-class CANBusTopology(BusTopology):
-    """Runtime-derived attachment topology of a single CAN bus."""
-
-    bus_type: Literal["can"] = Field(default="can")
-    _bus: Optional[CANBus] = None
-
-
-class LINBusTopology(BusTopology):
-    """Runtime-derived attachment topology of a single LIN bus."""
-
-    bus_type: Literal["lin"] = Field(default="lin")
-    _bus: Optional[LINBus] = None
+    _bus: Optional[CANBus | LINBus] = None
 
     @property
-    def master(self) -> Optional[BusAttachmentPoint]:
-        """The single LIN master attachment on this bus, if any."""
-        return next((a for a in self.attachments if a.role == "lin_master"), None)
+    def bus_name(self) -> str:
+        """Name of the bus this connection wires, which is its ``id``."""
 
-    @property
-    def slaves(self) -> List[BusAttachmentPoint]:
-        """All LIN slave attachments on this bus."""
-        return [a for a in self.attachments if a.role == "lin_slave"]
+        return self.id
+
+    def bind(self, ports_by_name: Mapping[str, ECUPort]) -> None:
+        """Resolve every node's ``ecu_port`` against the ports of all ECUs, and point each port back at this connection."""
+
+        raise NotImplementedError
+
+    def _find_port(self, node: BusNode, ports_by_name: Mapping[str, ECUPort]) -> ECUPort:
+        """The port *node* names, raising when no ECU has one of that name."""
+
+        port = ports_by_name.get(node.ecu_port_name)
+        if port is None:
+            raise err_major(
+                "ECU port '{port}' in {kind} bus connection '{connection}' of the system topology does not exist.",
+                port=node.ecu_port_name,
+                kind=self.KIND,
+                connection=self.id,
+                category=Category.REFERENCE,
+                error_number="491",
+            )
+        return port
+
+    def _wrong_kind(self, port: ECUPort) -> PydanticCustomError:
+        """The error for a port of another kind than this connection's."""
+
+        return err_major(
+            "Port '{port}' of ECU '{ecu}' is a {actual} port and cannot sit on {kind} bus '{connection}'. Only a {kind} port can.",
+            port=port.name,
+            ecu=port._ecu.name if port._ecu is not None else "?",
+            actual=type(port).__name__.removesuffix("Port"),
+            kind=self.KIND,
+            connection=self.id,
+            category=Category.COMPATIBILITY,
+            error_number="492",
+        )
+
+    @model_serializer
+    def serialize(self) -> dict[str, object]:
+        return {"type": getattr(self, "type", None), "id": self.id, "nodes": [node.serialize() for node in self.nodes]}
 
 
-_TopoT = TypeVar("_TopoT", CANBusTopology, LINBusTopology)
-
-
-def build_bus_topologies(
-    flync_model: "FLYNCModel",
-) -> Tuple[List[CANBusTopology], List[LINBusTopology], Optional[BusRegistry[CANBus]], Optional[BusRegistry[LINBus]], set[str]]:
+def bind_bus_connections(
+    connections: Sequence[BusConnection],
+    ecus: Sequence[ECU],
+    bus_defs: Optional[Mapping[str, CANBus | LINBus]],
+) -> None:
     """
-    Derive the system-wide CAN and LIN bus topology from bus definitions and ECU controller interfaces.
+    Resolve the ports of every CAN or LIN bus connection, then check the wiring against the buses and the interfaces.
 
-    Groups every CAN and LIN interface across all ECUs by ``bus_ref``, and seeds a zero-attachment entry for every
-    bus declared under ``flync_model.communication.channels`` so unused buses can still be reported.
+    Call :func:`reset_bus_port_wiring` first, so a port an earlier validation bound does not stay bound.
 
-    Returns
-    -------
-    tuple
-        ``(can_topologies, lin_topologies, can_defs, lin_defs, j1939_buses)``. ``can_defs``/``lin_defs`` are
-        ``{bus_name: bus}`` registries, or ``None`` when no bus definitions could be determined (e.g. no
-        ``communication.channels``); ``j1939_buses`` is the set of CAN bus names attached through a J1939-capable
-        CAN interface. Pass them straight through to :func:`validate_bus_topologies`.
+    Parameters
+    ----------
+    connections : sequence of :class:`BusConnection`
+        The connections of one topology, all of one kind.
+    ecus : sequence of :class:`~flync.model.flync_4_ecu.ecu.ECU`
+        Every ECU of the system.
+    bus_defs : mapping or None
+        ``{bus_name: bus}`` of the buses of that kind under ``communication/channels/``, or ``None`` when none are declared.
     """
 
-    channels = flync_model.communication.channels if flync_model.communication else None
-    can_defs = _bus_registry(channels.can_buses if channels else None)
-    lin_defs = _bus_registry(channels.lin_buses if channels else None)
-    j1939_buses = _j1939_referenced_buses(flync_model)
-
-    can_by_name: Dict[str, CANBusTopology] = {}
-    lin_by_name: Dict[str, LINBusTopology] = {}
-
-    for ecu in flync_model.ecus:
-        _collect_ecu_bus_attachments(ecu, can_by_name, lin_by_name)
-
-    _seed_defined_buses(can_by_name, can_defs, CANBusTopology)
-    _seed_defined_buses(lin_by_name, lin_defs, LINBusTopology)
-    _link_bus_definitions(can_by_name, can_defs)
-    _link_bus_definitions(lin_by_name, lin_defs)
-
-    return list(can_by_name.values()), list(lin_by_name.values()), can_defs, lin_defs, j1939_buses
+    ports_by_name: Dict[str, ECUPort] = {port.name: port for ecu in ecus for port in ecu.get_all_ecu_ports()}
+    _validate_one_connection_per_bus(connections)
+    _validate_port_on_one_bus(connections)
+    for conn in connections:
+        conn.bind(ports_by_name)
+        _link_bus_definition(conn, bus_defs)
+        _apply_bus_to_interfaces(conn)
 
 
-def _j1939_referenced_buses(flync_model: "FLYNCModel") -> set[str]:
+def reset_bus_port_wiring(ecus: Sequence[ECU]) -> None:
     """
-    Return the set of CAN bus names attached through a J1939-capable ``CANInterface``.
+    Forget which connection each CAN and LIN port was bound to, and the bus each interface got from it, before the topology binds them
+    again.
 
-    A CAN interface is J1939-capable when it declares a 64-bit ``j1939_name`` or a source ``address``
-    (:meth:`~flync.model.flync_4_ecu.can_interface.CANInterface.is_j1939`). Buses reached that way are exempt
-    from the "no attached ECU CAN interface" warning.
+    An incremental reload revalidates the root model around the unchanged ECUs, whose ports and interfaces still hold the previous wiring.
     """
-    names: set[str] = set()
-    for ecu in flync_model.ecus:
+
+    for port in _bus_ports(ecus):
+        port._bus_connection = None
+    for ecu in ecus:
         for controller in ecu.controllers:
-            for can_iface in controller.can_interfaces or []:
-                if can_iface.is_j1939() and can_iface.bus_ref:
-                    names.add(can_iface.bus_ref)
-    return names
+            for interface in [*(controller.can_interfaces or []), *(controller.lin_interfaces or [])]:
+                interface._bus_ref = None
 
 
-def _collect_ecu_bus_attachments(
-    ecu: ECU,
-    can_by_name: Dict[str, CANBusTopology],
-    lin_by_name: Dict[str, LINBusTopology],
-) -> None:
-    """Scan a single ECU's controllers and attach their CAN/LIN interfaces to the topology maps."""
-    for controller in ecu.controllers:
-        for can_iface in controller.can_interfaces or []:
-            can_topo = can_by_name.setdefault(can_iface.bus_ref, CANBusTopology(bus_name=can_iface.bus_ref))
-            _attach(can_topo, ecu, controller.name, can_iface, "can_node")
-        for lin_iface in controller.lin_interfaces or []:
-            role: Literal["lin_master", "lin_slave"] = "lin_master" if isinstance(lin_iface, LINMasterInterface) else "lin_slave"
-            lin_topo = lin_by_name.setdefault(lin_iface.bus_ref, LINBusTopology(bus_name=lin_iface.bus_ref))
-            _attach(lin_topo, ecu, controller.name, lin_iface, role)
+def _bus_ports(ecus: Sequence[ECU]) -> List[CANPort | LINPort]:
+    """Every CAN and LIN port of *ecus*."""
+
+    ports: List[CANPort | LINPort] = []
+    for ecu in ecus:
+        ports.extend(ecu.can_ports or [])
+        ports.extend(ecu.lin_ports or [])
+    return ports
 
 
-def _seed_defined_buses(by_name: dict[str, _TopoT], defs: Optional[AnyBusRegistry], topo_cls: type[_TopoT]) -> None:
-    """Ensure every declared bus has an entry in *by_name*, even if no ECU attaches to it."""
-    if defs is not None:
-        for name in defs:
-            by_name.setdefault(name, topo_cls(bus_name=name))
+def _validate_one_connection_per_bus(connections: Sequence[BusConnection]) -> None:
+    """A bus is wired by one connection; a second one under the same ``id`` would split its ports."""
+
+    seen: set[str] = set()
+    for conn in connections:
+        if conn.id in seen:
+            raise err_major(
+                "{kind} bus '{bus}' is wired by more than one connection in the system topology. List all its ports in one connection.",
+                kind=conn.KIND,
+                bus=conn.id,
+                category=Category.UNIQUENESS,
+                error_number="494",
+            )
+        seen.add(conn.id)
 
 
-def _link_bus_definitions(by_name: Mapping[str, CANBusTopology | LINBusTopology], defs: Optional[AnyBusRegistry]) -> None:
-    """Set each topology entry's ``_bus`` back-reference to the matching bus definition."""
-    for name, entry in by_name.items():
-        entry._bus = defs.get(name) if defs is not None else None
+def _validate_port_on_one_bus(connections: Sequence[BusConnection]) -> None:
+    """A port has one transceiver and so sits on one bus, and appears on it once."""
+
+    seen: Dict[str, str] = {}
+    for conn in connections:
+        for node in conn.nodes:
+            if node.ecu_port_name in seen:
+                raise err_major(
+                    "Port '{port}' is wired to {kind} bus '{first}' and again to '{second}'. A port sits on one bus, once.",
+                    port=node.ecu_port_name,
+                    kind=conn.KIND,
+                    first=seen[node.ecu_port_name],
+                    second=conn.id,
+                    category=Category.UNIQUENESS,
+                    error_number="493",
+                )
+            seen[node.ecu_port_name] = conn.id
 
 
-def _bus_registry(buses: Optional[List[_BusT]]) -> Optional[BusRegistry[_BusT]]:
-    """Return ``{bus_name: bus}`` for a bus list on ``communication.channels``, or ``None`` if there is none."""
+def _link_bus_definition(conn: BusConnection, bus_defs: Optional[Mapping[str, CANBus | LINBus]]) -> None:
+    """Point the connection at the bus it names, raising when buses are declared but none has that name."""
 
-    return {b.name: b for b in buses} if buses is not None else None
-
-
-def _attach(
-    topo: BusTopology,
-    ecu: ECU,
-    controller_name: str,
-    iface: CANInterface | LINMasterInterface | LINSlaveInterface,
-    role: Literal["can_node", "lin_master", "lin_slave"],
-) -> None:
-    """
-    Create a :class:`BusAttachmentPoint` for a single ECU controller interface and append it to *topo*.
-
-    Parameters
-    ----------
-    topo : BusTopology
-        The bus topology entry to which the attachment is added.
-    ecu : ECU
-        The ECU that owns the interface being attached.
-    controller_name : str
-        Name of the controller within *ecu* that owns the interface.
-    iface : CANInterface | LINMasterInterface | LINSlaveInterface
-        The CAN or LIN interface being attached to the bus.
-    role : Literal["can_node", "lin_master", "lin_slave"]
-        The role the interface plays on the bus.
-    """
-    attachment = BusAttachmentPoint(
-        ecu_name=ecu.name,
-        controller_name=controller_name,
-        interface_name=iface.name,
-        role=role,
-    )
-    attachment._interface = iface
-    attachment._ecu = ecu
-    topo.attachments.append(attachment)
-
-
-def validate_bus_topologies(
-    can_topos: List[CANBusTopology],
-    lin_topos: List[LINBusTopology],
-    can_defs: Optional[BusRegistry[CANBus]],
-    lin_defs: Optional[BusRegistry[LINBus]],
-    j1939_buses: Optional[set[str]] = None,
-) -> None:
-    """Run the system-wide CAN/LIN bus consistency checks: unknown ``bus_ref``, LIN master cardinality, LIN schedule table
-    presence and frame coverage, unused/singly-attached buses."""
-
-    for can_topo in can_topos:
-        _validate_bus_ref_known(can_topo, can_defs)
-        _validate_attachment_count(can_topo, "CAN", can_defs, j1939_buses)
-    for lin_topo in lin_topos:
-        _validate_bus_ref_known(lin_topo, lin_defs)
-        _validate_lin_masters(lin_topo)
-        _validate_lin_schedule_tables(lin_topo)
-        _validate_lin_scheduled_frames(lin_topo)
-        _validate_attachment_count(lin_topo, "LIN", lin_defs)
-
-
-def _validate_bus_ref_known(topo: BusTopology, defs: Optional[AnyBusRegistry], kind: str = "CAN/LIN") -> None:
-    """
-    Validate that a bus topology's ``bus_ref`` corresponds to a known bus definition.
-
-    Emits a warning when no bus definitions are loaded (so the reference cannot be verified),
-    or raises ``err_major`` when definitions are available but the referenced bus name is not among them.
-    Silently returns when the topology has no attachments (nothing to validate).
-
-    Parameters
-    ----------
-    topo : BusTopology
-        The bus topology entry whose ``bus_name`` is checked.
-    defs : dict or None
-        ``{bus_name: bus}`` registry of declared buses, or ``None`` if unavailable.
-    kind : str
-        Human-readable label naming the kind of bus in the message, e.g. ``"CAN/LIN"`` or ``"10BASE-T1S"``.
-
-    Raises
-    ------
-    err_major
-        If *defs* is available and ``topo.bus_name`` is not found in it (error 221).
-    """
-    if not topo.attachments:
+    if bus_defs is None:
+        conn._bus = None
         return
-    if defs is None:
+    bus = bus_defs.get(conn.id)
+    if bus is None:
+        raise err_major(
+            "{kind} bus connection '{bus}' of the system topology names no {kind} bus. Declared buses: {known}",
+            kind=conn.KIND,
+            bus=conn.id,
+            known=sorted(bus_defs),
+            category=Category.REFERENCE,
+            error_number="495",
+        )
+    conn._bus = bus
+
+
+def _apply_bus_to_interfaces(conn: BusConnection) -> None:
+    """Give the interface running on each wired port the bus the port is wired to, as its ``bus_ref``."""
+
+    for node in conn.nodes:
+        port = node.ecu_port
+        interface = port._interface if port is not None else None
+        if interface is not None:
+            interface._bus_ref = conn.id
+
+
+def warn_unwired_bus_ports(ecus: Sequence[ECU]) -> None:
+    """
+    Warn for every CAN or LIN port that no connection of the system topology puts on a bus.
+
+    The interface running on such a port is on no bus: its ``bus_ref`` stays ``None`` and the checks that need a bus skip it.
+
+    Runs after :func:`bind_bus_connections`, and also when the workspace has no CAN or LIN topology at all, so a port that was never
+    wired is reported either way.
+    """
+
+    unwired: Dict[str, List[str]] = {}
+    for port in _bus_ports(ecus):
+        if port._bus_connection is None:
+            unwired.setdefault(port._ecu.name if port._ecu is not None else "?", []).append(port.name)
+    if unwired:
+        lines = [f"  {ecu}: {', '.join(repr(p) for p in ports)}" for ecu, ports in unwired.items()]
+        # Built in full, like the unconnected Ethernet port warning: a warning's message is shown as written, not filled from its ctx.
         warn(
-            f"bus_ref '{topo.bus_name}' referenced by ECU interface(s) cannot be verified: no {kind} bus definitions are loaded.",
+            "The following CAN/LIN ports are not wired to a bus in the system topology (topology/can_topology.flync.yaml, "
+            "topology/lin_topology.flync.yaml). An interface running on such a port is on no bus, so its frames are not checked:\n"
+            + "\n".join(lines),
+            category=Category.STRUCTURAL,
+            error_number="497",
+        )
+
+
+# ---------------------------------------------------------------------------
+# System-wide checks of the buses, run on the bound wiring
+# ---------------------------------------------------------------------------
+
+
+def validate_bus_connections(
+    can_topology: Optional["CANTopology"],
+    lin_topology: Optional["LINTopology"],
+    can_defs: Optional[Mapping[str, CANBus]],
+    lin_defs: Optional[Mapping[str, LINBus]],
+) -> None:
+    """
+    Run the system-wide CAN and LIN bus checks on the bound wiring of the system topology.
+
+    Parameters
+    ----------
+    can_topology, lin_topology : optional
+        The CAN and LIN wiring, already bound to the ports of the ECUs; ``None`` when the workspace has none.
+    can_defs, lin_defs : mapping or None
+        ``{bus_name: bus}`` of the CAN and LIN buses declared under ``communication/channels/``, or ``None`` when none are declared.
+    """
+
+    can_connections = list(can_topology.connections) if can_topology is not None else []
+    lin_connections = list(lin_topology.connections) if lin_topology is not None else []
+    for can_conn in can_connections:
+        _warn_bus_unverifiable(can_conn, can_defs)
+        _validate_attachment_count(can_conn)
+        _validate_can_port_speeds(can_conn)
+    _warn_unused_buses(can_connections, can_defs, "CAN")
+    for lin_conn in lin_connections:
+        _warn_bus_unverifiable(lin_conn, lin_defs)
+        _validate_lin_masters(lin_conn)
+        _validate_lin_schedule_tables(lin_conn)
+        _validate_lin_scheduled_frames(lin_conn)
+        _validate_attachment_count(lin_conn)
+        _validate_lin_port_speeds(lin_conn)
+    _warn_unused_buses(lin_connections, lin_defs, "LIN")
+
+
+def _attached(conn: BusConnection) -> List[BusNode]:
+    """The nodes of *conn* whose port has an interface running on it: the nodes that actually talk on the bus."""
+
+    return [node for node in conn.nodes if node.interface is not None]
+
+
+def _node_name(node: BusNode) -> str:
+    """``ecu/controller/interface`` of the interface on *node*'s port, for messages."""
+
+    iface = node.interface
+    return f"{node.ecu_name}/{node.controller_name}/{iface.name if iface is not None else '?'}"
+
+
+def _warn_bus_unverifiable(conn: BusConnection, defs: Optional[Mapping[str, CANBus | LINBus]]) -> None:
+    """Warn that a wired bus cannot be checked against a declaration when the workspace declares no bus of its kind."""
+
+    if conn.nodes and defs is None:
+        warn(
+            f"{conn.KIND} bus '{conn.id}' of the system topology cannot be verified: no {conn.KIND} bus definitions are loaded.",
             category=Category.REFERENCE,
             error_number="222",
         )
-    elif topo.bus_name not in defs:
-        raise err_major(
-            f"{kind} interface(s) reference unknown bus '{topo.bus_name}'. Defined buses: {sorted(defs)}",
-            category=Category.REFERENCE,
-            error_number="221",
+
+
+def _warn_unused_buses(connections: Sequence[BusConnection], defs: Optional[Mapping[str, CANBus | LINBus]], kind: str) -> None:
+    """Warn for every declared bus that no interface is attached to: no connection, or only ports without an interface."""
+
+    if defs is None:
+        return
+    attached = {conn.id for conn in connections if _attached(conn)}
+    for name in defs:
+        if name not in attached:
+            warn(
+                f"{kind} bus '{name}' is defined but no ECU interface attaches to it.",
+                category=Category.CONSISTENCY,
+                error_number="226",
+            )
+
+
+def _validate_attachment_count(conn: BusConnection) -> None:
+    """Warn when a wired bus has only a single attached node; the zero case is :func:`_warn_unused_buses`."""
+
+    attached = _attached(conn)
+    if len(attached) == 1 and attached[0].interface is not None:
+        warn(
+            f"{conn.KIND} bus '{conn.id}' has only a single attached node ({attached[0].interface.name}).",
+            category=Category.CONSISTENCY,
+            error_number="230",
         )
 
 
-def _validate_lin_masters(topo: LINBusTopology) -> None:
+def _validate_lin_masters(conn: "LINBusConnection") -> None:
     """
     Validate LIN master cardinality on a single LIN bus.
 
-    Raises ``err_major`` if more than one master interface is attached, and emits a warning
-    if slave interfaces exist but no master is present.
-
-    Parameters
-    ----------
-    topo : LINBusTopology
-        The LIN bus topology entry to validate.
-
-    Raises
-    ------
-    err_major
-        If the bus has more than one master interface (error 223).
+    Raises ``err_major`` if more than one master interface is attached, and emits a warning if slave interfaces exist but no master is
+    present (errors 223 and 224).
     """
-    masters = [a for a in topo.attachments if a.role == "lin_master"]
+
+    masters = [node for node in conn.nodes if node.role == "master"]
     if len(masters) > 1:
-        names = [f"{m.ecu_name}/{m.controller_name}/{m.interface_name}" for m in masters]
         raise err_major(
-            f"LIN bus '{topo.bus_name}' has {len(masters)} master interfaces ({names}); exactly one is required.",
+            f"LIN bus '{conn.id}' has {len(masters)} master interfaces ({[_node_name(node) for node in masters]}); exactly one is required.",
             category=Category.CONSISTENCY,
             error_number="223",
         )
-    if not masters and topo.slaves:
+    if not masters and conn.slaves:
         warn(
-            f"LIN bus '{topo.bus_name}' has slave interface(s) but no master interface.",
+            f"LIN bus '{conn.id}' has slave interface(s) but no master interface.",
             category=Category.CONSISTENCY,
             error_number="224",
         )
 
 
-def _validate_lin_schedule_tables(topo: LINBusTopology) -> None:
+def _validate_lin_schedule_tables(conn: "LINBusConnection") -> None:
     """
     Validate that a LIN bus declares a schedule table if and only if it has a master interface.
 
-    Scheduling is the master's responsibility: a master needs at least one schedule table to schedule frames on,
-    and a bus with slave(s) but no master has nothing to run a schedule table against. Skipped when the bus
-    definition could not be resolved (unknown/unverifiable ``bus_ref``, already reported by
-    :func:`_validate_bus_ref_known`), and when the bus has no attachments at all -- an authored-but-unattached bus
-    is merely unused (already reported by :func:`_validate_attachment_count`), not a master/slave violation.
-
-    Parameters
-    ----------
-    topo : LINBusTopology
-        The LIN bus topology entry to validate.
+    Scheduling is the master's responsibility: a master needs at least one schedule table to schedule frames on, and a bus with slave(s) but
+    no master has nothing to run a schedule table against. Skipped when the bus is not declared, and when no interface is attached to the
+    bus at all: an unattached bus is merely unused (reported by :func:`_warn_unused_buses`), not a master/slave violation.
 
     Raises
     ------
     err_major
-        If the bus has a master but no schedule table (error 315), or a schedule table but slave(s) and no master
-        (error 316).
+        If the bus has a master but no schedule table (error 315), or a schedule table but slave(s) and no master (error 316).
     """
-    if topo._bus is None or not topo.attachments:
+
+    if conn._bus is None or not _attached(conn):
         return
-    has_master = topo.master is not None
-    has_schedule_tables = bool(topo._bus.schedule_tables)
+    has_master = conn.master is not None
+    has_schedule_tables = bool(conn._bus.schedule_tables)
     if has_master and not has_schedule_tables:
         raise err_major(
-            f"LIN bus '{topo.bus_name}' has a master interface but declares no schedule table; the master needs "
+            f"LIN bus '{conn.id}' has a master interface but declares no schedule table; the master needs "
             "at least one schedule table to schedule frames on.",
             category=Category.CONSISTENCY,
             error_number="315",
         )
-    if has_schedule_tables and not has_master and topo.slaves:
+    if has_schedule_tables and not has_master and conn.slaves:
         raise err_major(
-            f"LIN bus '{topo.bus_name}' declares schedule table(s) but has no master interface attached; "
-            "scheduling is handled by the LIN Master only.",
+            f"LIN bus '{conn.id}' declares schedule table(s) but has no master interface attached; scheduling is handled by the LIN Master only.",
             category=Category.CONSISTENCY,
             error_number="316",
         )
 
 
-def _validate_lin_scheduled_frames(topo: LINBusTopology) -> None:
+def _validate_lin_scheduled_frames(conn: "LINBusConnection") -> None:
     """
     Validate that every frame a LIN node sends or receives appears in at least one schedule table of its bus.
 
-    The master issues the header of every transmission, so a frame that no schedule table contains is never
-    transmitted: the node listing it in its ``sender_frames`` or ``receiver_frames`` would publish or wait for a
-    response that never happens. The frame must be in *any* table of the bus; which table runs when is not checked
-    here. Frames no node references are out of scope. Skipped when the bus definition could not be resolved (already
-    reported by :func:`_validate_bus_ref_known`), when the bus declares no schedule table (reported by
-    :func:`_validate_lin_schedule_tables`), and when a frame reference does not resolve (reported by the interface
-    reference pass).
-
-    Parameters
-    ----------
-    topo : LINBusTopology
-        The LIN bus topology entry to validate.
+    The master issues the header of every transmission, so a frame that no schedule table contains is never transmitted: the node listing
+    it in its ``sender_frames`` or ``receiver_frames`` would publish or wait for a response that never happens. The frame must be in *any*
+    table of the bus; which table runs when is not checked here. Frames no node references are out of scope. Skipped when the bus is not
+    declared, when it declares no schedule table (reported by :func:`_validate_lin_schedule_tables`), and when a frame reference does not
+    resolve (reported by the interface reference pass).
 
     Raises
     ------
     err_major
         If a node sends or receives a frame that appears in none of the bus's schedule tables (error 490).
     """
-    if topo._bus is None:
+
+    if conn._bus is None:
         return
-    scheduled: set[str] = {entry.frame_name for table in topo._bus.schedule_tables for entry in table.entries}
+    scheduled: set[str] = {entry.frame_name for table in conn._bus.schedule_tables for entry in table.entries}
     if not scheduled:
         return
-    names_by_id = {frame.lin_id: frame.name for frame in topo._bus.frames}
-    for attachment in topo.attachments:
-        iface = attachment._interface
+    names_by_id = {frame.lin_id: frame.name for frame in conn._bus.frames}
+    for node in conn.nodes:
+        iface = node.interface
         if not isinstance(iface, (LINMasterInterface, LINSlaveInterface)):
             continue
-        node = f"{attachment.ecu_name}/{attachment.controller_name}/{attachment.interface_name}"
         for field_name, refs in (("sender_frames", iface.sender_frames), ("receiver_frames", iface.receiver_frames)):
             for ref in refs:
                 frame_name = names_by_id.get(ref.frame_ref)
@@ -400,9 +484,9 @@ def _validate_lin_scheduled_frames(topo: LINBusTopology) -> None:
                 raise err_major(
                     "LIN bus '{bus}': {field} of {node} references frame '{frame}' (id={id}), which appears in none of "
                     "the bus's schedule tables. The LIN master issues a header only for scheduled frames.",
-                    bus=topo.bus_name,
+                    bus=conn.id,
                     field=field_name,
-                    node=node,
+                    node=_node_name(node),
                     frame=frame_name,
                     id=ref.frame_ref,
                     category=Category.CONSISTENCY,
@@ -410,44 +494,76 @@ def _validate_lin_scheduled_frames(topo: LINBusTopology) -> None:
                 )
 
 
-def _validate_attachment_count(
-    topo: BusTopology,
-    kind: str,
-    defs: Optional[AnyBusRegistry],
-    j1939_buses: Optional[set[str]] = None,
-) -> None:
+def _validate_can_port_speeds(conn: "CANBusConnection") -> None:
     """
-    Warn when a declared bus has zero or only a single attached ECU interface.
+    Validate that every wired CAN port can run the bus.
 
-    Skipped entirely when *defs* is ``None`` or the bus is not among the declared definitions
-    (unknown-ref errors are handled by :func:`_validate_bus_ref_known`). A bus attached through a J1939-capable
-    CAN interface (member of *j1939_buses*) is not warned about having zero CAN interfaces.
+    On a bus with ``fd_enabled`` a port needs a CAN FD transceiver whose ``max_baud_rate`` covers the bus's ``fd_baud_rate``; on any other
+    bus its ``max_baud_rate`` must cover ``baud_rate``. Skipped for a bus that is not declared.
 
-    Parameters
-    ----------
-    topo : BusTopology
-        The bus topology entry to check.
-    kind : str
-        Human-readable bus kind label used in warning messages (e.g. ``"CAN"`` or ``"LIN"``).
-    defs : dict or None
-        ``{bus_name: bus}`` registry of declared buses, or ``None`` if unavailable.
-    j1939_buses : set or None
-        CAN bus names attached through a J1939-capable CAN interface; these are exempt from the zero-attachment warning.
+    Raises
+    ------
+    err_major
+        If a port cannot run the bus: a classic CAN port on a CAN FD bus, or a transceiver slower than the bus (errors 441 and 438).
     """
-    if defs is None or topo.bus_name not in defs:
+
+    bus = conn._bus
+    if bus is None:
         return
-    if not topo.attachments:
-        if j1939_buses and topo.bus_name in j1939_buses:
-            return
-        warn(
-            f"{kind} bus '{topo.bus_name}' is defined but no ECU interface attaches to it.",
-            category=Category.CONSISTENCY,
-            error_number="226",
-        )
-    elif len(topo.attachments) == 1:
-        name = topo.attachments[0].interface_name
-        warn(
-            f"{kind} bus '{topo.bus_name}' has only a single attached node ({name}).",
-            category=Category.CONSISTENCY,
-            error_number="230",
-        )
+    fd_bus = bus.fd_enabled and bus.fd_baud_rate is not None
+    bus_rate = bus.fd_baud_rate if fd_bus and bus.fd_baud_rate is not None else bus.baud_rate
+    for node in conn.nodes:
+        port = node.ecu_port
+        if not isinstance(port, CANPort):
+            continue
+        if fd_bus and not port.is_fd_capable:
+            raise err_major(
+                "CAN port '{port}' of ECU '{ecu}' is a classic CAN port (transceiver type '{type}') but CAN bus '{bus}' has CAN FD enabled.",
+                port=port.name,
+                ecu=node.ecu_name,
+                type=port.transceiver.type,
+                bus=conn.id,
+                category=Category.COMPATIBILITY,
+                error_number="441",
+            )
+        if port.transceiver.max_baud_rate < bus_rate:
+            raise err_major(
+                "CAN port '{port}' of ECU '{ecu}' supports at most {max_rate} bit/s but CAN bus '{bus}' runs at {bus_rate} bit/s.",
+                port=port.name,
+                ecu=node.ecu_name,
+                max_rate=port.transceiver.max_baud_rate,
+                bus=conn.id,
+                bus_rate=bus_rate,
+                category=Category.COMPATIBILITY,
+                error_number="498",
+            )
+
+
+def _validate_lin_port_speeds(conn: "LINBusConnection") -> None:
+    """
+    Validate that no wired LIN port's transceiver is slower than the bus. Skipped for a bus that is not declared.
+
+    Raises
+    ------
+    err_major
+        If a port's transceiver ``max_baud_rate`` is below the bus ``baud_rate`` (error 439).
+    """
+
+    bus = conn._bus
+    if bus is None:
+        return
+    for node in conn.nodes:
+        port = node.ecu_port
+        if not isinstance(port, LINPort):
+            continue
+        if port.transceiver.max_baud_rate < bus.baud_rate:
+            raise err_major(
+                "LIN port '{port}' of ECU '{ecu}' supports at most {max_rate} bit/s but LIN bus '{bus}' runs at {bus_rate} bit/s.",
+                port=port.name,
+                ecu=node.ecu_name,
+                max_rate=port.transceiver.max_baud_rate,
+                bus=conn.id,
+                bus_rate=bus.baud_rate,
+                category=Category.COMPATIBILITY,
+                error_number="439",
+            )

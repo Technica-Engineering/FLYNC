@@ -12,13 +12,16 @@ from cantools.database.utils import start_bit
 from cantools.j1939 import frame_id_unpack
 from pydantic import ValidationError
 
+from flync.core.utils.bus_ports import can_transceiver_for_bus
 from flync.model import FLYNCModel
 from flync.model.flync_4_bus.can_bus import CANBaudRate, CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
 from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface, J1939FrameRef
+from flync.model.flync_4_ecu.can_port import CANPort
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
+from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_signal import MultiplexedPDU, SignalInstance, StandardPDU
 from flync.model.flync_4_signal.frame import CANFDFrame, CANFrame, J1939Frame
@@ -26,6 +29,7 @@ from flync.model.flync_4_signal.pdu import MuxGroup, PDUInstance
 from flync.model.flync_4_signal.signal import Signal as FLYNCSignal
 from flync.model.flync_4_signal.signal import SignalDataType
 from flync.model.flync_4_signal.value_encoding import TextEntry, TextTable
+from flync.model.flync_4_topology import CANTopology, FLYNCTopology
 
 from ...base.converter_report import INACTIVE_REPORT, ConverterReport
 from .dbc_config import DbcConverterConfig
@@ -533,8 +537,11 @@ def decode_dbc_files(dbc_files, config: Optional[DbcConverterConfig] = None, rep
             or any_j1939
         )
 
-    ecus = _to_flync_ecus(frame_senders, frame_receivers, None if any_j1939 else declared_nodes, report)
-    ecus.extend(_to_j1939_ecus(j1939_nodes, declared_nodes if any_j1939 else None))
+    buses_by_name = {bus.name: bus for bus in buses}
+    invented_ports: Dict[str, List[str]] = {}
+    ecus = _to_flync_ecus(frame_senders, frame_receivers, None if any_j1939 else declared_nodes, report, buses_by_name, invented_ports)
+    ecus.extend(_to_j1939_ecus(j1939_nodes, declared_nodes if any_j1939 else None, buses_by_name, invented_ports))
+    _record_ports(report, invented_ports)
     version = _flync_version()
 
     return FLYNCModel(
@@ -551,7 +558,66 @@ def decode_dbc_files(dbc_files, config: Optional[DbcConverterConfig] = None, rep
             )
         ),
         ecus=ecus,
+        topology=FLYNCTopology(can_topology=_can_topology(ecus)),
     )
+
+
+def _can_topology(ecus: List[ECU]) -> Optional[CANTopology]:
+    """Wire every CAN port the decoder invented to the bus its interface is on, one connection per bus; ``None`` when there is no port."""
+    ports_by_bus: Dict[str, List[str]] = defaultdict(list)
+    for ecu in ecus:
+        for port in ecu.can_ports or []:
+            if port._interface is not None:  # the decoder names each interface after its bus
+                ports_by_bus[port._interface.name].append(port.name)
+    if not ports_by_bus:
+        return None
+    return CANTopology.model_validate(
+        {"connections": [{"id": bus, "nodes": [{"ecu_port": name} for name in names]} for bus, names in sorted(ports_by_bus.items())]}
+    )
+
+
+def _can_port_name(node: str, bus: str) -> str:
+    """Name of the CAN port the decoder invents for ``node`` on ``bus``.
+
+    It depends only on the node and the bus, never on a count, so merging two DBC files that share a node keeps one port per interface.
+    """
+    return f"{node}_can_{bus}"
+
+
+def _can_port(name: str, bus: Optional[CANBus]) -> CANPort:
+    """A port whose transceiver carries the rate of ``bus``; a DBC file records no hardware, so this is derived, not read."""
+    kind, rate = can_transceiver_for_bus(bus.baud_rate if bus else None, bus.fd_enabled if bus else False, bus.fd_baud_rate if bus else None)
+    return CANPort.model_validate({"name": name, "transceiver": {"type": kind, "max_baud_rate": rate}})
+
+
+def _port_topology(interfaces: List[CANInterface], ports: List[CANPort]) -> InternalTopology:
+    """Connect each interface to the port invented for it, which stands at the same position in ``ports``."""
+    return InternalTopology.model_validate(
+        {
+            "connections": [
+                {
+                    "type": "ecu_port_to_controller_interface",
+                    "id": f"{port.name}_to_{iface.name}",
+                    "ecu_port": port.name,
+                    "controller_interface": iface.name,
+                }
+                for iface, port in zip(interfaces, ports)
+            ]
+        }
+    )
+
+
+def _record_ports(report: ConverterReport, ports: Dict[str, List[str]]) -> None:
+    """Tell the report which ports were invented, because a DBC file has none to read."""
+    if ports:
+        report.add(
+            "synthesized_can_ports",
+            {
+                "note": "A DBC file records no hardware. Every interface got a CAN port with a transceiver derived from its bus rate; "
+                "review them.",
+                "ports": {ecu: sorted(names) for ecu, names in sorted(ports.items())},
+            },
+        )
 
 
 def _to_flync_ecus(
@@ -559,6 +625,8 @@ def _to_flync_ecus(
     frame_receivers: Dict[Tuple[str, str, int], set],
     declared_nodes: Optional[set] = None,
     report: ConverterReport = INACTIVE_REPORT,
+    buses: Optional[Dict[str, CANBus]] = None,
+    invented_ports: Optional[Dict[str, List[str]]] = None,
 ) -> List[ECU]:
     """Synthesize one ECU per DBC node with a single CAN controller and per-bus interfaces.
 
@@ -582,12 +650,14 @@ def _to_flync_ecus(
     ecus = []
     for node in sorted(node_names):
         can_interfaces = []
+        can_ports = []
         for bus in sorted(membership[node].keys()):
             roles = membership[node][bus]
+            port_name = _can_port_name(node, bus)
+            can_ports.append(_can_port(port_name, (buses or {}).get(bus)))
             can_interfaces.append(
                 CANInterface(
                     name=bus,
-                    bus_ref=bus,
                     sender_frames=[CANFrameRef(frame_ref=fid, id_format=fmt) for fmt, fid in sorted(roles.get("send", set()))],
                     receiver_frames=[CANFrameRef(frame_ref=fid, id_format=fmt) for fmt, fid in sorted(roles.get("recv", set()))],
                 )
@@ -610,10 +680,14 @@ def _to_flync_ecus(
             ),
             can_interfaces=can_interfaces,
         )
+        if invented_ports is not None:
+            invented_ports[node] = [port.name for port in can_ports]
         ecus.append(
             ECU(
                 name=node,
                 controllers=[controller],
+                can_ports=can_ports,
+                topology=_port_topology(can_interfaces, can_ports),
                 ecu_metadata=ECUMetadata(
                     type="ecu",
                     author="dbc-converter",
@@ -629,12 +703,17 @@ def _j1939_name(name: str) -> int:
     return int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big")
 
 
-def _j1939_ecu(name: str, version, interface: CANInterface) -> ECU:
+def _j1939_ecu(name: str, version, interface: CANInterface, can_ports: List[CANPort]) -> ECU:
     """Build a J1939 ECU wrapping a single CAN interface."""
-    return _j1939_receiver_ecu(name, version, [interface])
+    return _j1939_receiver_ecu(name, version, [interface], can_ports)
 
 
-def _to_j1939_ecus(bus_refs: List[Tuple[str, str]], declared_nodes: Optional[set] = None) -> List[ECU]:
+def _to_j1939_ecus(
+    bus_refs: List[Tuple[str, str]],
+    declared_nodes: Optional[set] = None,
+    buses: Optional[Dict[str, CANBus]] = None,
+    invented_ports: Optional[Dict[str, List[str]]] = None,
+) -> List[ECU]:
     """Synthesize J1939 ECUs preserving the node names declared in ``BU_:``.
 
     J1939 DBCs (e.g. Vector/CANoe ``VFrameFormat=J1939PG``) usually attribute every
@@ -653,44 +732,72 @@ def _to_j1939_ecus(bus_refs: List[Tuple[str, str]], declared_nodes: Optional[set
         by_bus[bus_name].add(frame_name)
 
     version = _flync_version()
-    ecus = []
-    sender_names: set = set()
+    ecus, sender_names = _j1939_sender_ecus(by_bus, version, buses or {}, invented_ports)
+    ecus.extend(_j1939_receiver_ecus(by_bus, declared_nodes or set(), sender_names, version, buses or {}, invented_ports))
+    return ecus
+
+
+def _j1939_sender_ecus(
+    by_bus: Dict[str, set],
+    version,
+    buses: Dict[str, CANBus],
+    invented_ports: Optional[Dict[str, List[str]]],
+) -> Tuple[List[ECU], set]:
+    """Build one synthesized sender ECU per bus, every frame on it being sent by that ECU."""
+    node_name = "Vector__XXX"
+    ecus: List[ECU] = []
     for bus_name in sorted(by_bus):
         # J1939 DBCs attribute every message to the Vector placeholder sender
         # (which is not itself declared in ``BU_:``); reuse that name so the
         # per-message sender round-trips.
-        node_name = "Vector__XXX"
+        port_name = _can_port_name(node_name, bus_name)
         interface = CANInterface(
             name=bus_name,
-            bus_ref=bus_name,
             j1939_name=_j1939_name(node_name),
             j1939_sender_frames=[J1939FrameRef(frame_ref=f) for f in sorted(by_bus[bus_name])],
         )
-        ecus.append(_j1939_ecu(node_name, version, interface))
-        sender_names.add(node_name)
+        ecus.append(_j1939_ecu(node_name, version, interface, [_can_port(port_name, buses.get(bus_name))]))
+        if invented_ports is not None:
+            invented_ports.setdefault(node_name, []).append(port_name)
+    return ecus, ({node_name} if ecus else set())
 
-    if declared_nodes:
-        for node in sorted(declared_nodes):
-            if node in sender_names:
-                continue
-            interfaces = [
-                CANInterface(
-                    name=bus_name,
-                    bus_ref=bus_name,
-                    j1939_name=_j1939_name(node),
-                    j1939_receiver_frames=[J1939FrameRef(frame_ref=f) for f in sorted(frame_names)],
-                )
-                for bus_name, frame_names in by_bus.items()
-            ]
-            if interfaces:
-                ecus.append(_j1939_receiver_ecu(node, version, interfaces))
+
+def _j1939_receiver_ecus(
+    by_bus: Dict[str, set],
+    declared_nodes: set,
+    sender_names: set,
+    version,
+    buses: Dict[str, CANBus],
+    invented_ports: Optional[Dict[str, List[str]]],
+) -> List[ECU]:
+    """Build one receiver ECU for every declared node that is not a synthesized sender."""
+    ecus: List[ECU] = []
+    for node in sorted(declared_nodes):
+        if node in sender_names:
+            continue
+        interfaces = [
+            CANInterface(
+                name=bus_name,
+                j1939_name=_j1939_name(node),
+                j1939_receiver_frames=[J1939FrameRef(frame_ref=f) for f in sorted(frame_names)],
+            )
+            for bus_name, frame_names in by_bus.items()
+        ]
+        if not interfaces:
+            continue
+        ports = [_can_port(_can_port_name(node, iface.name), buses.get(iface.name)) for iface in interfaces]  # an interface is named after its bus
+        if invented_ports is not None:
+            invented_ports[node] = [port.name for port in ports]
+        ecus.append(_j1939_receiver_ecu(node, version, interfaces, ports))
     return ecus
 
 
-def _j1939_receiver_ecu(name: str, version, can_interfaces) -> ECU:
+def _j1939_receiver_ecu(name: str, version, can_interfaces, can_ports) -> ECU:
     """Build a J1939 ECU with the given CAN interfaces (receivers)."""
     return ECU(
         name=name,
+        can_ports=can_ports,
+        topology=_port_topology(can_interfaces, can_ports),
         controllers=[
             Controller(
                 name="CONTROLLER",

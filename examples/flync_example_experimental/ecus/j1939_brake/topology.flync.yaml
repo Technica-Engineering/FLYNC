@@ -1,0 +1,6 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: jb1_can_p1_to_j1939_brake_node
+    ecu_port: jb1_can_p1
+    controller_interface: j1939_brake_node
+    controller: jb1_controller

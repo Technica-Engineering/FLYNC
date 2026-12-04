@@ -1,0 +1,6 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: cn1_can_p1_to_body_can_interface
+    ecu_port: cn1_can_p1
+    controller_interface: body_can_interface
+    controller: cn1_controller1

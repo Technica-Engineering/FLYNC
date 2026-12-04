@@ -38,7 +38,7 @@ Breaking — YAML schema
 
 * :class:`~flync.model.flync_4_ecu.lin_interface.LINFrameRef` (``sender_frames`` / ``receiver_frames`` of a
   LIN master or slave) drops ``bus_ref``. It was never read: a LIN frame reference always resolved on the
-  ``bus_ref`` of the owning interface, as CAN and J1939 references do.
+  bus of the owning interface, as CAN and J1939 references do.
 
   .. code-block:: yaml
 
@@ -191,6 +191,46 @@ Breaking — CLI
    * - ``flync debug``
      - ``flync validate --verbose``
 
+New files: CAN and LIN ports
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+An ECU folder may hold ``ports/can_ports.flync.yaml`` (:class:`~flync.model.flync_4_ecu.can_port.CANPort`) and
+``ports/lin_ports.flync.yaml`` (:class:`~flync.model.flync_4_ecu.lin_port.LINPort`). A CAN port requires a ``transceiver``:
+``type: can`` (500 000 or 1 000 000 bit/s) or ``type: can_fd`` (up to 8 000 000). A LIN transceiver defaults to ``max_baud_rate: 20000``.
+
+
+Breaking: CAN and LIN interfaces run on a port
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every CAN and LIN interface needs an ``ecu_port_to_controller_interface`` connection to a port of its kind in the ECU's
+``topology.flync.yaml``. Port names are unique across the system. **Migrated** by ``v0_15_to_0_16``: an interface without a port gets one
+(``<ecu>_can_p<n>`` / ``<ecu>_lin_p<n>``) with a transceiver guessed from its bus, logged for review.
+
+
+Breaking: the system topology wires CAN and LIN buses
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+New optional files ``topology/can_topology.flync.yaml`` and ``topology/lin_topology.flync.yaml`` hold one ``can_bus`` / ``lin_bus``
+connection per bus: ``id`` is the bus name, ``nodes`` list its ports. CAN and LIN interfaces drop ``bus_ref``; their bus is the one their
+port is wired to. **Migrated** by ``v0_15_to_0_16``: the wiring is written from each interface's ``bus_ref``, which is then removed.
+
+.. code-block:: yaml
+
+   # topology/can_topology.flync.yaml
+   connections:
+     - type: can_bus
+       id: BodyCAN
+       nodes:
+         - ecu_port: cn1_can_p1
+         - ecu_port: zgw_can_p1
+
+New validation: ``FLYNC-ECU-MAJ-COMP-487``, ``FLYNC-ECU-MAJ-UNIQ-488``, ``FLYNC-ECU-MAJ-UNIQ-442``, ``FLYNC-ECU-MAJ-REQ-443``,
+``FLYNC-ECU-WARN-STRUCT-499``, ``FLYNC-TOP-MAJ-REF-491``, ``FLYNC-TOP-MAJ-COMP-492``, ``FLYNC-TOP-MAJ-UNIQ-493``,
+``FLYNC-TOP-MAJ-UNIQ-494``, ``FLYNC-TOP-MAJ-REF-495``, ``FLYNC-TOP-WARN-STRUCT-497``, ``FLYNC-TOP-MAJ-COMP-498``,
+``FLYNC-TOP-MAJ-COMP-441``, and ``FLYNC-TOP-MAJ-COMP-439``, see :doc:`../error_catalog`. ``FLYNC-CMN-MAJ-UNIQ-009`` covers every kind of
+port. Removed: ``FLYNC-TOP-MAJ-CONS-496`` and ``FLYNC-TOP-MAJ-REF-221``.
+
+
 Moved and renamed: Ethernet ports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -202,11 +242,23 @@ becomes :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`. **Migrated
 Breaking — Python API
 ---------------------
 
+* :class:`~flync.model.flync_4_topology.FLYNCTopology` moved to ``flync.model.flync_4_topology.flync_topology``; importing it from
+  ``flync.model.flync_4_topology`` still works.
+* CAN and LIN interfaces no longer take ``bus_ref=``; ``bus_ref`` is read-only and set when the system is validated.
+* Removed ``FLYNCTopology.can_bus_topology`` and ``lin_bus_topology``, and the classes ``BusTopology``, ``CANBusTopology``,
+  ``LINBusTopology``, and ``BusAttachmentPoint``. ``get_can_bus_topology()`` / ``get_lin_bus_topology()`` return the bus connection.
 * ``ECU.ports`` is now ``ECU.ethernet_ports``, and ``ECUPort`` is now :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`.
   ``ECUPort`` is the new base class of all ports (:class:`~flync.model.flync_4_ecu.port.ECUPort`).
+* ``ECUPortToControllerInterface`` no longer subclasses ``ECUPortToXConnection``; ``ecu_port`` and ``iface`` are typed as ``ECUPort``
+  and ``ControllerInterface``.
 
 Deprecated — Python API
 -----------------------
 
 Additive — Python API
 ---------------------
+
+* ``ECU.can_ports``, ``ECU.lin_ports``, and ``ECU.get_all_ecu_ports()``.
+* The transceiver models ``CANTransceiver``, ``CANFDTransceiver``, and ``LINTransceiver``, with the base class
+  :class:`~flync.model.flync_4_ecu.port.Transceiver`.
+* The properties ``CANPort.bus_name``, ``CANPort.is_fd_capable``, ``LINPort.bus_name``, and ``LINPort.role``.

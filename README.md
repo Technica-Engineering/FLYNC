@@ -76,12 +76,15 @@ FLYNC workspaces organize vehicle configurations in modular `.flync.yaml` files:
 my_project/
 ├── system_metadata.flync.yaml
 ├── topology/
-│   └── ethernet_topology.flync.yaml
+│   ├── ethernet_topology.flync.yaml
+│   ├── can_topology.flync.yaml
+│   └── lin_topology.flync.yaml
 └── ecus/
     ├── hpc/
     │   ├── ecu_metadata.flync.yaml
     │   ├── ports/
-    │   │   └── ethernet_ports.flync.yaml
+    │   │   ├── ethernet_ports.flync.yaml
+    │   │   └── can_ports.flync.yaml
     │   └── topology.flync.yaml
     ├── zonal_gateway/
     │   ├── ecu_metadata.flync.yaml
@@ -90,13 +93,15 @@ my_project/
     │   └── topology.flync.yaml
     └── can_node/
         ├── ecu_metadata.flync.yaml
+        ├── ports/
+        │   └── can_ports.flync.yaml
+        ├── topology.flync.yaml
         └── state_memberships.flync.yaml
 ```
 
-Only `ecu_metadata.flync.yaml` is required in an ECU folder. `ports/ethernet_ports.flync.yaml` is present only when
-the ECU has physical Ethernet ports or a switch, and `topology.flync.yaml` only when it has internal
-connections. A CAN/LIN/J1939-only ECU, such as `can_node` above, has neither; `state_memberships.flync.yaml`
-is optional and present only when the ECU joins a state-management group.
+Only `ecu_metadata.flync.yaml` is required in an ECU folder. `ports/` holds one file per kind of port the ECU has,
+and `topology.flync.yaml` connects each port to its interface or switch port. In `topology/`, the system topology
+holds the Ethernet links and puts the CAN and LIN ports on their buses.
 
 **System metadata** (`system_metadata.flync.yaml`):
 
@@ -141,6 +146,17 @@ connections:
     id: conn2
     ecu1_port: hpc1_p2
     ecu2_port: zgw_p1
+```
+
+**CAN wiring** (`topology/can_topology.flync.yaml`), one connection per bus:
+
+```yaml
+connections:
+  - type: can_bus
+    id: BodyCAN
+    nodes:
+      - ecu_port: cn1_can_p1
+      - ecu_port: zgw_can_p1
 ```
 
 > Explore the full example at [`examples/flync_example/`](examples/flync_example/).

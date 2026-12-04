@@ -20,6 +20,7 @@ from flync.core.utils.exceptions import Category, err_major, err_minor, warn
 from flync.core.validators.connection_compatibility import validate_mii_subports
 from flync.core.validators.generic import none_to_empty_list, validate_list_items_unique, validate_or_remove
 from flync.model.flync_4_app.ipc import IPCChannel
+from flync.model.flync_4_ecu.can_port import CANPort
 from flync.model.flync_4_ecu.controller import (
     Controller,
     EthernetInterface,
@@ -27,16 +28,19 @@ from flync.model.flync_4_ecu.controller import (
 )
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import (
+    ECUPortToControllerInterface,
     InternalConnection,
     InternalTopology,
     SwitchPortToControllerInterface,
     SwitchPortToXConnection,
 )
+from flync.model.flync_4_ecu.lin_port import LINPort
 from flync.model.flync_4_ecu.mac_multicast_endpoint import (
     AVTPMulticastEndpoint,
     MACMulticastEndpoints,
 )
 from flync.model.flync_4_ecu.multicast_groups import MulticastGroupMembership
+from flync.model.flync_4_ecu.port import ECUPort
 from flync.model.flync_4_ecu.port_extender import bind_port_extenders
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import Socket, SocketTCP, SocketUDP
@@ -55,7 +59,7 @@ from flync.model.flync_4_someip import (  # noqa: F401
 
 _T_Service = TypeVar("_T_Service", bound=SOMEIPServiceDeployment)
 
-#: Folder inside an ECU folder that holds the port files.
+#: Folder inside an ECU folder that holds the port files: ``ethernet_ports``, ``can_ports`` and ``lin_ports``.
 PORTS_FOLDER = "ports"
 
 #: ``(protocol, endpoint_type, service, major_version, instance_id)`` of a SOME/IP deployment.
@@ -74,6 +78,14 @@ class ECU(FLYNCBaseModel):
     ethernet_ports : list of :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`, optional
         Physical Ethernet ports of the ECU. May be empty for a CAN/LIN-only ECU, but at least one port is required
         as soon as the ECU declares any Ethernet interface or switch. Stored in ``ports/ethernet_ports.flync.yaml`` inside the ECU folder.
+
+    can_ports : list of :class:`~flync.model.flync_4_ecu.can_port.CANPort`, optional
+        Physical CAN ports of the ECU, each recording the highest bit rate its transceiver supports. A CAN interface runs on one through
+        an ``ecu_port_to_controller_interface`` connection of the internal topology. Stored in ``ports/can_ports.flync.yaml`` inside the ECU folder.
+
+    lin_ports : list of :class:`~flync.model.flync_4_ecu.lin_port.LINPort`, optional
+        Physical LIN ports of the ECU, each recording the highest bit rate its transceiver supports. A LIN interface runs on one through
+        an ``ecu_port_to_controller_interface`` connection of the internal topology. Stored in ``ports/lin_ports.flync.yaml`` inside the ECU folder.
 
     controllers : list of :class:`~flync.model.flync_4_ecu.controller.Controller`
         Controllers associated with this ECU.
@@ -124,6 +136,24 @@ class ECU(FLYNCBaseModel):
             naming_strategy=NamingStrategy.FIXED_PATH,
             path=f"{PORTS_FOLDER}/ethernet_ports",
         ),
+    ] = Field(default_factory=list)
+    can_ports: Annotated[
+        Optional[List[CANPort]],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path=f"{PORTS_FOLDER}/can_ports",
+        ),
+        BeforeValidator(none_to_empty_list),
+    ] = Field(default_factory=list)
+    lin_ports: Annotated[
+        Optional[List[LINPort]],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path=f"{PORTS_FOLDER}/lin_ports",
+        ),
+        BeforeValidator(none_to_empty_list),
     ] = Field(default_factory=list)
     controllers: Annotated[
         List[Controller],
@@ -223,6 +253,12 @@ class ECU(FLYNCBaseModel):
         return self
 
     @model_validator(mode="after")
+    def validate_unique_port_names(self) -> Self:
+        """Port names must be unique among all the ports of the ECU, whatever their kind: a connection names a port without its kind."""
+        validate_list_items_unique([port.name for port in self.get_all_ecu_ports()], f"ECU port names of ECU '{self.name}'")
+        return self
+
+    @model_validator(mode="after")
     def validate_ethernet_hw_requires_ports_and_topology(self) -> Self:
         """Ethernet interfaces and switches only make sense wired to physical ports through an internal topology."""
 
@@ -246,11 +282,14 @@ class ECU(FLYNCBaseModel):
         connections: List[InternalConnection] = [conn_union.root for conn_union in self.topology.connections] if self.topology else []
 
         self.__reset_internal_links()
+        self.__reset_bus_port_bindings()
         for conn in connections:
+            conn._ecu = self
             conn.bind(self.switches or [], self.controllers, self.ethernet_ports or [])
 
         self.__validate_switch_port_connections(connections)
         self.__validate_single_physical_connection_per_interface(connections)
+        self.__validate_bus_port_connections(connections)
 
         for conn in connections:
             conn.validate_compatibility()
@@ -278,6 +317,80 @@ class ECU(FLYNCBaseModel):
             for iface in ctrl.iter_subtree_interfaces():
                 iface._connected_component = []
             ctrl.bind_controller_topology()
+
+    def __reset_bus_port_bindings(self) -> None:
+        """Forget earlier CAN and LIN port bindings, so objects reused by another ECU object cannot carry a stale link."""
+        for can_port in self.can_ports or []:
+            can_port._ecu = self
+            can_port._interface = None
+        for lin_port in self.lin_ports or []:
+            lin_port._ecu = self
+            lin_port._interface = None
+        for controller in self.controllers:
+            for bus_iface in [*(controller.can_interfaces or []), *(controller.lin_interfaces or [])]:
+                bus_iface._port = None
+
+    def __validate_bus_port_connections(self, connections: List[InternalConnection]) -> None:
+        """
+        Every CAN and LIN interface runs on exactly one port, and every port serves exactly one interface.
+
+        Raises ``err_major`` if a port is connected to more than one interface (437), an interface to more than one port (442), or a CAN or
+        LIN interface to no port at all (445).
+        """
+        ports_seen: dict[int, str] = {}
+        ifaces_seen: dict[int, str] = {}
+        for conn in connections:
+            if not isinstance(conn, ECUPortToControllerInterface) or not isinstance(conn.ecu_port, (CANPort, LINPort)):
+                continue
+            self.__record_bus_port_connection(conn, ports_seen, ifaces_seen)
+        self.__validate_every_bus_interface_has_a_port(ifaces_seen)
+
+    def __record_bus_port_connection(self, conn: ECUPortToControllerInterface, ports_seen: dict[int, str], ifaces_seen: dict[int, str]) -> None:
+        """Record that a CAN or LIN port connection uses its port and interface once, rejecting a second use."""
+        kind = "CAN" if isinstance(conn.ecu_port, CANPort) else "LIN"
+        if id(conn.ecu_port) in ports_seen:
+            raise err_major(
+                "{kind} port '{port}' of ECU '{ecu}' is connected to more than one interface (connections '{first}' and '{second}'). A "
+                "port serves one interface.",
+                kind=kind,
+                port=conn.ecu_port.name,
+                ecu=self.name,
+                first=ports_seen[id(conn.ecu_port)],
+                second=conn.id,
+                category=Category.UNIQUENESS,
+                error_number="488",
+            )
+        if id(conn.iface) in ifaces_seen:
+            raise err_major(
+                "{kind} interface '{iface}' of ECU '{ecu}' is connected to more than one port (connections '{first}' and '{second}'). An "
+                "interface runs on one port.",
+                kind=kind,
+                iface=conn.iface.name,
+                ecu=self.name,
+                first=ifaces_seen[id(conn.iface)],
+                second=conn.id,
+                category=Category.UNIQUENESS,
+                error_number="442",
+            )
+        ports_seen[id(conn.ecu_port)] = conn.id
+        ifaces_seen[id(conn.iface)] = conn.id
+
+    def __validate_every_bus_interface_has_a_port(self, ifaces_seen: dict[int, str]) -> None:
+        """Raise if a CAN or LIN interface is not connected to a port of its own kind."""
+        for controller in self.controllers:
+            for kind, interfaces in (("CAN", controller.can_interfaces or []), ("LIN", controller.lin_interfaces or [])):
+                for iface in interfaces:
+                    if id(iface) not in ifaces_seen:
+                        raise err_major(
+                            "{kind} interface '{iface}' (controller '{controller}') of ECU '{ecu}' is not connected to a {kind} port in the "
+                            "internal topology (topology.flync.yaml). Every {kind} interface runs on a port.",
+                            kind=kind,
+                            iface=iface.name,
+                            controller=controller.name,
+                            ecu=self.name,
+                            category=Category.REQUIRED,
+                            error_number="443",
+                        )
 
     def __validate_switch_port_connections(self, connections: List[InternalConnection]) -> None:
         """Validate that switch ports are not self-connected and not connected to more than one component."""
@@ -350,6 +463,7 @@ class ECU(FLYNCBaseModel):
         self._connectivity_check_done = True
 
         self.__warn_unconnected_ports()
+        self.__warn_unconnected_bus_ports()
         self.__warn_unconnected_switch_ports()
         self.__warn_unconnected_controller_interfaces()
         self.__warn_unconnected_host_controller_interfaces()
@@ -368,6 +482,20 @@ class ECU(FLYNCBaseModel):
                     category=Category.STRUCTURAL,
                     error_number="211",
                 )
+
+    def __warn_unconnected_bus_ports(self) -> None:
+        """Warn about CAN and LIN ports that no interface runs on."""
+        for kind, bus_ports in (("CAN", self.can_ports or []), ("LIN", self.lin_ports or [])):
+            for bus_port in bus_ports:
+                if bus_port._interface is None:
+                    warn(
+                        "{kind} port '{port}' of ECU '{ecu}' is not connected to an interface in the internal topology.",
+                        kind=kind,
+                        port=bus_port.name,
+                        ecu=self.name,
+                        category=Category.STRUCTURAL,
+                        error_number="499",
+                    )
 
     def __warn_unconnected_switch_ports(self) -> None:
         """Warn about switch ports that are not connected in the internal topology."""
@@ -594,6 +722,10 @@ class ECU(FLYNCBaseModel):
         for switch in self.switches or []:
             if switch.host_controller is not None:
                 yield switch.host_controller
+
+    def get_all_ecu_ports(self) -> List[ECUPort]:
+        """Every port of the ECU, whatever its kind: the Ethernet ports first, then the CAN and the LIN ports."""
+        return [*(self.ethernet_ports or []), *(self.can_ports or []), *(self.lin_ports or [])]
 
     def get_all_ports(self) -> List[EthernetPort]:
         """Return a list of all ports of the ECU."""

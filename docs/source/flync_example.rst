@@ -305,7 +305,7 @@ Path: `examples/ecu_variants/ecu_variant_9_single_controller_eth_iface_can_iface
    :align: center
    :width: 700px
 
-.. note:: A single controller can host a CAN interface alongside its Ethernet interface. The Ethernet interface has its own ECU port and external PHY; the CAN interface instead joins a bus via ``bus_ref`` and lists the frames it exchanges through ``sender_frames`` / ``receiver_frames``.
+.. note:: A single controller can host a CAN interface alongside its Ethernet interface. The Ethernet interface has its own ECU port and external PHY; the CAN interface instead runs on a CAN port wired to a bus and lists the frames it exchanges through ``sender_frames`` / ``receiver_frames``.
 
 .. note:: Several CAN frames share the single ``BodyCAN`` bus. The frames are defined once on the bus under ``communication/channels/can/``, and the CAN interface references them by their ``frame_ref`` (the CAN identifier) together with ``id_format``.
 
@@ -387,7 +387,7 @@ names a real file, the file is in one of the example folders above.
 Internal Topology (Configuration and Types)
 """"""""""""""""""""""""""""""""""""""""""""""
 
-An ECU with internal connections describes them in its internal topology file. An ECU without internal connections may omit the file, in which case the internal topology defaults to one without connections. In ``flync_example``, ``can_node_1`` has neither ``ports/ethernet_ports.flync.yaml`` nor ``topology.flync.yaml`` because it only attaches to a CAN bus. The following picture shows the connection types the FLYNC model supports. The snippet below uses three of them, taken from ``zonal_platform1``:
+An ECU with internal connections describes them in its internal topology file. An ECU without internal connections may omit the file, in which case the internal topology defaults to one without connections. In ``flync_example``, ``can_node_1`` has no ``ports/ethernet_ports.flync.yaml`` because it only attaches to a CAN bus. The following picture shows the connection types the FLYNC model supports. The snippet below uses three of them, taken from ``zonal_platform1``:
 
 .. important:: Be aware of the kind of connection that is added to the file, since the name of the components shall adjust to it accordingly.
 
@@ -656,12 +656,11 @@ Each frame references its payload PDU by name via ``packed_pdus`` and may carry 
          - pdu_ref: PDU_CabinLight
            bit_position: 0
 
-Which frames a controller sends and receives is declared on its **CAN interface**, one file per bus, where frames are referenced by their numeric ``frame_ref`` (the CAN ID) and ``id_format``, on the bus named by the interface's own ``bus_ref``. On ``DiagCAN``, ``high_performance_compute`` sends the diagnostic-response and Network-Management frames and receives the diagnostic request:
+Which frames a controller sends and receives is declared on its **CAN interface**, one file per bus, where frames are referenced by their numeric ``frame_ref`` (the CAN ID) and ``id_format``. On ``DiagCAN``, ``high_performance_compute`` sends the diagnostic-response and Network-Management frames and receives the diagnostic request:
 
 .. code-block:: yaml
 
    # File: examples/flync_example/ecus/high_performance_compute/controllers/hpc_controller1/can_interfaces/diag_can_interface.flync.yaml
-   bus_ref: DiagCAN
    sender_frames:
      - frame_ref: 2024  # Frame_EngineDiagResponse (0x7E8)
        id_format: standard_11bit
@@ -672,7 +671,6 @@ Which frames a controller sends and receives is declared on its **CAN interface*
        id_format: standard_11bit
 
 .. note:: The ``communication/channels/can/`` directory is optional and may be omitted when no CAN buses are defined.
-
 
 .. _flync_example_nm:
 

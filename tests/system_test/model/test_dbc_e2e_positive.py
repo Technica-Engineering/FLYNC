@@ -8,18 +8,19 @@ import pytest
 from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
-from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
+from flync.model.flync_4_ecu.can_interface import CANFrameRef
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
-from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_signal import CANFDFrame, CANFrame, MultiplexedPDU, MuxGroup, PDUInstance, SignalInstance, StandardPDU
 from flync.model.flync_4_signal.signal import Signal
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from flync_converter.converters.dbc.decoder import decode_dbc_files
 from flync_converter.converters.dbc.encoder import write_dbc_files
 from flync_converter.converters.dbc.loading import load_dbc_files
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 
@@ -88,7 +89,7 @@ def _build_model() -> FLYNCModel:
         baud_rate=500000,
         frames=[engine_status_frame, transmission_status_frame],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         sender_frames=[
@@ -107,13 +108,13 @@ def _build_model() -> FLYNCModel:
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     return FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(
@@ -146,7 +147,7 @@ def _build_fd_model(length: int) -> FLYNCModel:
         fd_baud_rate=2_000_000,
         frames=[response_frame],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_FD_IF",
         bus_ref="CAN_FD_BUS",
         sender_frames=[CANFrameRef(frame_ref=2024, id_format="standard_11bit")],
@@ -162,12 +163,13 @@ def _build_fd_model(length: int) -> FLYNCModel:
     ecu = ECU(
         name="ECU_FD",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller, fd=True),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     return FLYNCModel(
         ecus=[ecu],
+        topology=with_bus_wiring(None, [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[response_pdu])),
     )
