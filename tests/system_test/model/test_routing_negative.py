@@ -3,6 +3,7 @@ from ipaddress import IPv4Address
 import pytest
 from pydantic import ValidationError
 
+from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
@@ -20,9 +21,11 @@ from flync.model.flync_4_signal import CANFrame, CANFrameEgress, CANFrameForward
 from flync.model.flync_4_signal.forwarder import EthSocketEgress, ForwarderEgress
 from flync.model.flync_4_signal.pdu import PDUInstance, SignalInstance, StandardPDU
 from flync.model.flync_4_signal.signal import Signal
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
-from tests.error_assertions import assert_single_error
+from tests.error_assertions import assert_single_error, assert_warnings
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 
@@ -87,7 +90,7 @@ def test_duplicate_forwarder_rejected():
     sender_frame = CANFrameRef(frame_ref=sample_frame.can_id, id_format="standard_11bit")
 
     with pytest.raises(ValidationError) as exc_info:
-        CANInterface(
+        make_can_interface(
             name="IF1",
             bus_ref="CAN1",
             sender_frames=[sender_frame],
@@ -107,7 +110,7 @@ def test_forwarder_missing_frame():
         frame_ref=0x7FF, id_format="standard_11bit", egresses=[CANFrameEgress(id_format="standard_11bit", frame_ref=0x999, bus_ref="CAN_BUS_1")]
     )
 
-    can_interface = CANInterface(name="IF1", bus_ref="CAN_BUS_1", sender_frames=[], receiver_frames=[], forwarder_frames=[forwarder])
+    can_interface = make_can_interface(name="IF1", bus_ref="CAN_BUS_1", sender_frames=[], receiver_frames=[], forwarder_frames=[forwarder])
     controller = Controller(
         name="CTRL1",
         controller_metadata=_make_controller_metadata(),
@@ -118,15 +121,16 @@ def test_forwarder_missing_frame():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=_make_ecu_metadata(),
     )
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-039", "does not name any CAN or CAN FD frame declared")
 
 
@@ -141,7 +145,7 @@ def test_forwarder_invalid_interface_routing():
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN1", frame_ref=0x100))],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="IF1",
         bus_ref="CAN1",
         receiver_frames=[],
@@ -154,13 +158,14 @@ def test_forwarder_invalid_interface_routing():
         can_interfaces=[can_interface],
         ethernet_interfaces=[],
     )
-    ecu = ECU(name="ECU1", controllers=[controller], topology=InternalTopology(), ecu_metadata=_make_ecu_metadata())
+    ecu = ECU(name="ECU1", controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=_make_ecu_metadata())
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-STRUCT-047", "Forwarder cycle detected")
 
 
@@ -180,7 +185,7 @@ def test_forwarder_invalid_target_bus():
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN2", frame_ref=0x100))],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="IF1",
         bus_ref="CAN1",
         receiver_frames=[],
@@ -193,14 +198,50 @@ def test_forwarder_invalid_target_bus():
         can_interfaces=[can_interface],
         ethernet_interfaces=[],
     )
-    ecu = ECU(name="ECU1", controllers=[controller], topology=InternalTopology(), ecu_metadata=_make_ecu_metadata())
+    ecu = ECU(name="ECU1", controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=_make_ecu_metadata())
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-044", "which has no CAN interface on controller")
+
+
+def test_forwarder_target_bus_not_checked_while_an_interface_is_on_no_bus():
+    """
+    A CAN interface whose port is not wired is on no bus, so it may be the egress target: the target bus is not checked, and only the
+    unwired port is reported (with the bus warnings that follow from it).
+    """
+    engine_status = CANFrame(name="EngineStatus", length=8, can_id=0x100, id_format="standard_11bit", is_remote_frame=False)
+    engine_status_mirror = CANFrame(name="EngineStatusMirror", length=8, can_id=0x100, id_format="standard_11bit", is_remote_frame=False)
+    can_bus_1 = CANBus(name="CAN1", baud_rate=10000, frames=[engine_status])
+    can_bus_2 = CANBus(name="CAN2", baud_rate=10000, frames=[engine_status_mirror])
+    forwarder = CANFrameForwarder(
+        frame_ref=0x100,
+        id_format="standard_11bit",
+        egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN2", frame_ref=0x100))],
+    )
+    wired = make_can_interface(name="IF1", bus_ref="CAN1", forwarder_frames=[forwarder])
+    unwired = CANInterface(name="IF2", sender_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")])
+    controller = Controller(name="CTRL1", controller_metadata=_make_controller_metadata(), can_interfaces=[wired, unwired])
+    ecu = ECU(name="ECU1", controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=_make_ecu_metadata())
+    communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2]))
+
+    result = validate_with_policy(
+        FLYNCModel,
+        {
+            "ecus": [ecu],
+            "topology": with_bus_wiring(_make_empty_topology(), [ecu]),
+            "metadata": _make_system_metadata(),
+            "communication": communication,
+        },
+        path=None,
+    )
+
+    assert unwired.bus_ref is None
+    assert_warnings(result, "FLYNC-TOP-WARN-STRUCT-497", "FLYNC-TOP-WARN-CONS-230", "FLYNC-TOP-WARN-CONS-226")
 
 
 def test_forwarding_invalid_sender():
@@ -219,27 +260,28 @@ def test_forwarding_invalid_sender():
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN2", frame_ref=0x100))],
     )
-    can_interface_1 = CANInterface(
+    can_interface_1 = make_can_interface(
         name="IF1",
         bus_ref="CAN1",
         receiver_frames=[],
         forwarder_frames=[forwarder],
         sender_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
     )
-    can_interface_2 = CANInterface(name="IF2", bus_ref="CAN2", receiver_frames=[], sender_frames=[], forwarder_frames=[])
+    can_interface_2 = make_can_interface(name="IF2", bus_ref="CAN2", receiver_frames=[], sender_frames=[], forwarder_frames=[])
     controller = Controller(
         name="CTRL1",
         controller_metadata=_make_controller_metadata(),
         can_interfaces=[can_interface_1, can_interface_2],
         ethernet_interfaces=[],
     )
-    ecu = ECU(name="ECU1", controllers=[controller], topology=InternalTopology(), ecu_metadata=_make_ecu_metadata())
+    ecu = ECU(name="ECU1", controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=_make_ecu_metadata())
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-CONS-045", "does not list it in sender_frames of that interface")
 
 
@@ -259,15 +301,19 @@ def test_forwarding_locality_violation():
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN2", frame_ref=0x100))],
     )
-    can_interface_1 = CANInterface(
+    can_interface_1 = make_can_interface(
         name="IF1",
         bus_ref="CAN1",
         receiver_frames=[],
         forwarder_frames=[forwarder],
         sender_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
     )
-    can_interface_2 = CANInterface(
-        name="IF2", bus_ref="CAN2", receiver_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")], sender_frames=[], forwarder_frames=[]
+    can_interface_2 = make_can_interface(
+        name="IF2",
+        bus_ref="CAN2",
+        receiver_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
+        sender_frames=[],
+        forwarder_frames=[],
     )
     controller = Controller(
         name="CTRL1",
@@ -275,13 +321,14 @@ def test_forwarding_locality_violation():
         can_interfaces=[can_interface_1, can_interface_2],
         ethernet_interfaces=[],
     )
-    ecu = ECU(name="ECU1", controllers=[controller], topology=InternalTopology(), ecu_metadata=_make_ecu_metadata())
+    ecu = ECU(name="ECU1", controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=_make_ecu_metadata())
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-CONS-045", "does not list it in sender_frames of that interface")
 
 
@@ -299,7 +346,7 @@ def test_forwarding_can_to_ethernet_without_pdu():
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=EthSocketEgress(egress_type="eth_socket", socket_ref="ETH_SOCKET_1"))],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -316,15 +363,16 @@ def test_forwarding_can_to_ethernet_without_pdu():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=_make_ecu_metadata(),
     )
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-046", "cannot resolve egress PDU; ingress frame has no single packed PDU")
 
 
@@ -349,7 +397,7 @@ def test_invalid_extract_pdu_ref_on_standard_pdu():
         egresses=[ForwarderEgress(root=EthSocketEgress(egress_type="eth_socket", socket_ref="ETH_SOCKET_1", extract_pdu_ref="EngineStatusPDU"))],
     )
 
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -367,15 +415,16 @@ def test_invalid_extract_pdu_ref_on_standard_pdu():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=_make_ecu_metadata(),
     )
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MIN-CONS-035", "is only valid when ingress is a ContainerPDU")
 
 
@@ -426,7 +475,7 @@ def test_forwarding_can_to_ethernet_missing_pdu_deployment():
         egresses=[ForwarderEgress(root=EthSocketEgress(egress_type="eth_socket", socket_ref="ETH_SOCKET_1"))],
     )
 
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -446,15 +495,16 @@ def test_forwarding_can_to_ethernet_missing_pdu_deployment():
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=ecu_topology,
+        **make_bus_ecu_kwargs(controller, connections=list(ecu_topology.connections)),
         ecu_metadata=_make_ecu_metadata(),
     )
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-CONS-043", "has no pdu_sender deployment for PDU")
 
 
@@ -482,7 +532,7 @@ def test_forwarding_can_to_ethernet_with_extract_pdu_ref_not_containerPDU():
         egresses=[ForwarderEgress(root=EthSocketEgress(egress_type="eth_socket", socket_ref="ETH_SOCKET_1", extract_pdu_ref="EngineStatusPDU"))],
     )
 
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -537,13 +587,14 @@ def test_forwarding_can_to_ethernet_with_extract_pdu_ref_not_containerPDU():
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=ecu_topology,
+        **make_bus_ecu_kwargs(controller, connections=list(ecu_topology.connections)),
         ecu_metadata=_make_ecu_metadata(),
     )
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu], ethernet_pdu_containers=[]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MIN-CONS-035", "is only valid when ingress is a ContainerPDU")

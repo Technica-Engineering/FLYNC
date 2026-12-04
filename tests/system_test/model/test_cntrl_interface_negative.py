@@ -4,7 +4,6 @@ from pydantic import ValidationError
 from flync.model.flync_4_bus.lin_bus import LINBus, LINScheduleTable
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
-from flync.model.flync_4_ecu.can_interface import CANInterface
 from flync.model.flync_4_ecu.controller import (
     Controller,
     EthernetInterface,
@@ -14,14 +13,15 @@ from flync.model.flync_4_ecu.controller import (
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import InternalTopology, SwitchPortToControllerInterface
-from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_ecu.mii import MII
 from flync.model.flync_4_ecu.phy import BASET1
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, make_lin_master_interface, make_lin_slave_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 
@@ -94,7 +94,7 @@ def test_duplicate_interface_name_across_interface_types_is_invalid():
             virtual_interfaces=[VirtualControllerInterface(name="vif0", addresses=[])],
         ),
     )
-    can = CANInterface(name="iface0", bus_ref="can_bus")
+    can = make_can_interface(name="iface0", bus_ref="can_bus")
     controller_metadata = _make_embedded_metadata()
 
     with pytest.raises(ValidationError) as exc_info:
@@ -138,7 +138,7 @@ def test_lin_master_without_schedule_table_is_invalid():
 
     lin_bus = LINBus(name="lin_bus_1", lin_protocol_version="2.0", lin_language_version="2.0", baud_rate=19200, schedule_tables=[])
 
-    lin_master = LINMasterInterface(name="lin_master_1", bus_ref="lin_bus_1", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_master = make_lin_master_interface(name="lin_master_1", bus_ref="lin_bus_1", lin_protocol="2.0", p2_min=10, st_min=10)
 
     controller = Controller(
         name="CTRL1",
@@ -149,15 +149,16 @@ def test_lin_master_without_schedule_table_is_invalid():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=_make_ecu_metadata(),
     )
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(lin_buses=[lin_bus]))
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], communication=communication, topology=topology, metadata=metadata)
+        FLYNCModel(ecus=[ecu], communication=communication, topology=wiring, metadata=metadata)
     assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-315", "declares no schedule table")
 
 
@@ -168,7 +169,7 @@ def test_lin_slave_with_schedule_table_is_invalid():
 
     lin_bus = LINBus(name="lin_bus_1", lin_protocol_version="2.0", lin_language_version="2.0", baud_rate=19200, schedule_tables=[schedule_table])
 
-    lin_slave = LINSlaveInterface(name="lin_slave_1", bus_ref="lin_bus_1", lin_protocol="2.0", configured_nad=1, initial_nad=1)
+    lin_slave = make_lin_slave_interface(name="lin_slave_1", bus_ref="lin_bus_1", lin_protocol="2.0", configured_nad=1, initial_nad=1)
 
     controller = Controller(
         name="CTRL1",
@@ -179,15 +180,16 @@ def test_lin_slave_with_schedule_table_is_invalid():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=_make_ecu_metadata(),
     )
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(lin_buses=[lin_bus]))
     topology = _make_empty_topology()
     metadata = _make_system_metadata()
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], communication=communication, topology=topology, metadata=metadata)
+        FLYNCModel(ecus=[ecu], communication=communication, topology=wiring, metadata=metadata)
     assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-316", "declares schedule table(s) but has no master interface")
 
 

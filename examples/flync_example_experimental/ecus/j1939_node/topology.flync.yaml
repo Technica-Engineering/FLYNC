@@ -1,0 +1,6 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: jn1_can_p1_to_j1939_node_2
+    ecu_port: jn1_can_p1
+    controller_interface: j1939_node_2
+    controller: jn1_controller

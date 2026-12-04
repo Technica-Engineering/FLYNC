@@ -117,7 +117,7 @@ def _can_iface(bus_ref, sender_ids=(), receiver_ids=()):
     def refs(ids):
         return [CANFrameRef(frame_ref=frame_id, id_format="standard_11bit") for frame_id in ids]
 
-    return SimpleNamespace(bus_ref=bus_ref, sender_frames=refs(sender_ids), receiver_frames=refs(receiver_ids))
+    return SimpleNamespace(bus_ref=bus_ref, bus=bus_ref, sender_frames=refs(sender_ids), receiver_frames=refs(receiver_ids))
 
 
 def _ecu(name, memberships=(), controllers=()):
@@ -399,6 +399,7 @@ def test_positive_bus_with_binding_and_sender():
 def _lin_master(bus_ref, sender_ids=()):
     return SimpleNamespace(
         bus_ref=bus_ref,
+        bus=bus_ref,
         node_type="master",
         sender_frames=[SimpleNamespace(frame_ref=frame_id) for frame_id in sender_ids],
         receiver_frames=[],

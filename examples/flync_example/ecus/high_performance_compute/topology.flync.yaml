@@ -27,3 +27,13 @@ connections:
     id: conn7
     switch_port: hpc_s1_cpu_port
     host_controller_interface: hpc_switch1_host_iface1
+  - type: ecu_port_to_controller_interface
+    id: hpc1_can_p2_to_diag_can_interface
+    ecu_port: hpc1_can_p2
+    controller_interface: diag_can_interface
+    controller: hpc_controller1
+  - type: ecu_port_to_controller_interface
+    id: hpc1_can_p1_to_powertrain_can_interface
+    ecu_port: hpc1_can_p1
+    controller_interface: powertrain_can_interface
+    controller: hpc_controller1

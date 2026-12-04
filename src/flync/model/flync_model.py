@@ -47,8 +47,10 @@ from flync.model.flync_4_signal import J1939Frame
 from flync.model.flync_4_someip import SOMEIPServiceProvider
 from flync.model.flync_4_topology import FLYNCTopology
 from flync.model.flync_4_topology.bus_topology import (
-    build_bus_topologies,
-    validate_bus_topologies,
+    bind_bus_connections,
+    reset_bus_port_wiring,
+    validate_bus_connections,
+    warn_unwired_bus_ports,
 )
 from flync.model.flync_4_topology.ethernet_multidrop import (
     EthernetMultidropConnection,
@@ -224,7 +226,8 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
 
     @model_validator(mode="after")
     def validate_unique_port_names(self) -> Self:
-        all_ports = [port.name for ecu in self.ecus for port in ecu.get_all_ports()]
+        """Port names are unique across the system, whatever their kind: a connection of the system topology names a port without its ECU."""
+        all_ports = [port.name for ecu in self.ecus for port in ecu.get_all_ecu_ports()]
         validate_list_items_unique(all_ports, "ECU port names")
         return self
 
@@ -250,6 +253,25 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
 
         # After binding, not inside it: the except above would turn this into warning 164 and lose the error's own id.
         validate_no_multidrop_in_point_to_point(self.topology.ethernet_topology.connections)
+        return self
+
+    @model_validator(mode="after")
+    def resolve_bus_connections(self) -> Self:
+        """
+        Put the CAN and LIN ports on the buses the system topology wires them to, then report every CAN or LIN port left off a bus.
+
+        Runs whether or not the workspace has a CAN or LIN topology, so a port that was never wired is reported either way.
+        """
+
+        reset_bus_port_wiring(self.ecus)
+        channels = self.communication.channels if self.communication else None
+        if self.topology.can_topology is not None:
+            can_defs = {bus.name: bus for bus in channels.can_buses} if channels and channels.can_buses is not None else None
+            bind_bus_connections(self.topology.can_topology.connections, self.ecus, can_defs)
+        if self.topology.lin_topology is not None:
+            lin_defs = {bus.name: bus for bus in channels.lin_buses} if channels and channels.lin_buses is not None else None
+            bind_bus_connections(self.topology.lin_topology.connections, self.ecus, lin_defs)
+        warn_unwired_bus_ports(self.ecus)
         return self
 
     def _unlink_ecu_ports(self) -> None:
@@ -473,9 +495,9 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         seen: dict[tuple[str, int], str] = {}
         for controller in self.get_all_controllers():
             for iface in controller.can_interfaces or []:
-                if not iface.is_j1939() or iface.source_address is None:
+                if not iface.is_j1939() or iface.source_address is None or iface.bus_ref is None:
                     continue
-                key = (iface.bus_ref, iface.source_address)
+                key = (iface.bus, iface.source_address)
                 if key in seen:
                     raise err_major(
                         "CAN bus '{bus}' has more than one J1939 node claiming source address (SA) {sa}: "
@@ -592,13 +614,13 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         return self
 
     @model_validator(mode="after")
-    def build_and_validate_bus_topologies(self) -> Self:
-        """Derive the system-wide CAN, LIN and Ethernet multidrop topology from bus definitions and ECU interfaces, then validate it."""
+    def validate_bus_wiring(self) -> Self:
+        """Run the system-wide CAN and LIN bus checks on the wiring of the system topology, and the Ethernet multidrop checks."""
 
-        can_topos, lin_topos, can_defs, lin_defs, j1939_buses_set = build_bus_topologies(self)
-        self.topology.can_bus_topology = can_topos
-        self.topology.lin_bus_topology = lin_topos
-        validate_bus_topologies(can_topos, lin_topos, can_defs, lin_defs, j1939_buses_set)
+        channels = self.communication.channels if self.communication else None
+        can_defs = {bus.name: bus for bus in channels.can_buses} if channels and channels.can_buses is not None else None
+        lin_defs = {bus.name: bus for bus in channels.lin_buses} if channels and channels.lin_buses is not None else None
+        validate_bus_connections(self.topology.can_topology, self.topology.lin_topology, can_defs, lin_defs)
 
         validate_multidrop_connections(self.multidrop_connections)
         return self

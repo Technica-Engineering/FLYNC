@@ -8,12 +8,11 @@ from flync.model.flync_4_bus.lin_bus import LINBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
 from flync.model.flync_4_ecu import EthernetInterface, EthernetInterfaceConfig, SocketTCP, VirtualControllerInterface
-from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
+from flync.model.flync_4_ecu.can_interface import CANFrameRef
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.internal_topology import ECUPortToControllerInterface, InternalTopology
-from flync.model.flync_4_ecu.lin_interface import LINMasterInterface
 from flync.model.flync_4_ecu.phy import BASET1
 from flync.model.flync_4_ecu.socket_container import SocketContainer
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
@@ -25,6 +24,7 @@ from flync.model.flync_4_signal.signal import Signal, SignalDataType, SignalInst
 from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, make_lin_master_interface, with_bus_wiring
 
 _STANDALONE_VERSION = BaseVersion(version="0.16.0")
 _EMPTY_TOPOLOGY = FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
@@ -106,16 +106,18 @@ def _make_ecu_with_deployment(deployment) -> ECU:
 def test_receiver_invalid_pdu():
     """A PDUReceiver deployment referencing a PDU that does not exist must be rejected."""
     ecu = _make_ecu_with_deployment(PDUReceiver(pdu_ref="NonExistentPDU"))
+    wiring = with_bus_wiring(_EMPTY_TOPOLOGY, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=_EMPTY_TOPOLOGY, metadata=_SYSTEM_METADATA, communication=_EMPTY_COMMUNICATION)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=_SYSTEM_METADATA, communication=_EMPTY_COMMUNICATION)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-175", "pdu_ref 'NonExistentPDU'")
 
 
 def test_sender_invalid_pdu():
     """A PDUSender deployment referencing a PDU that does not exist must be rejected."""
     ecu = _make_ecu_with_deployment(PDUSender(pdu_ref="NonExistentPDU"))
+    wiring = with_bus_wiring(_EMPTY_TOPOLOGY, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=_EMPTY_TOPOLOGY, metadata=_SYSTEM_METADATA, communication=_EMPTY_COMMUNICATION)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=_SYSTEM_METADATA, communication=_EMPTY_COMMUNICATION)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-175", "pdu_ref 'NonExistentPDU'")
 
 
@@ -136,7 +138,7 @@ def test_invalid_lin_frame_in_can_interface():
     lin_bus = LINBus(name="LIN0", lin_protocol_version="2.0", lin_language_version="2.0", baud_rate=19200, frames=[lin_frame])
 
     # The LIN frame id is declared on LIN0 only - asking for it on the CAN bus cannot resolve.
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN0_IF", bus_ref="CAN0", receiver_frames=[CANFrameRef(frame_ref=lin_frame.lin_id, id_format="standard_11bit")]
     )
     controller = Controller(
@@ -152,7 +154,7 @@ def test_invalid_lin_frame_in_can_interface():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="test_team", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
     topology = FLYNCTopology(ethernet_topology=EthernetTopology(connections=[]))
@@ -164,8 +166,9 @@ def test_invalid_lin_frame_in_can_interface():
     )
     communication = FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], lin_buses=[lin_bus], pdus=[pdu]))
 
+    wiring = with_bus_wiring(topology, [ecu])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[ecu], topology=topology, metadata=metadata, communication=communication)
+        FLYNCModel(ecus=[ecu], topology=wiring, metadata=metadata, communication=communication)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-217", "does not name any frame declared on bus 'CAN0'")
 
 
@@ -180,7 +183,7 @@ def test_invalid_can_frame_in_lin_interface():
 
     # The rejection happens when the LIN interface itself is built, so that is the call under test.
     with pytest.raises(ValidationError) as exc_info:
-        LINMasterInterface(
+        make_lin_master_interface(
             name="LIN0_IF",
             node_type="master",
             bus_ref="LIN0",

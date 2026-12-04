@@ -1,0 +1,6 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: body_lin_p1_to_body_lin_interface
+    ecu_port: body_lin_p1
+    controller_interface: body_lin_interface
+    controller: body_ecu_controller1

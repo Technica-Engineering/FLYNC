@@ -1,0 +1,5 @@
+can_ports:
+  - name: dt_can_p1
+    transceiver:
+      type: can_fd
+      max_baud_rate: 2000000

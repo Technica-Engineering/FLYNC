@@ -3,6 +3,7 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from flync.model.flync_4_ecu import ECU, CANPort, Controller, LINPort
 from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
 from flync.model.flync_4_ecu.lin_interface import (
     AnyLINInterface,
@@ -11,6 +12,14 @@ from flync.model.flync_4_ecu.lin_interface import (
     LINSlaveInterface,
 )
 from tests.error_assertions import assert_single_error
+from tests.model_builders import (
+    make_bus_ecu_kwargs,
+    make_can_interface,
+    make_controller_metadata,
+    make_ecu_metadata,
+    make_lin_master_interface,
+    make_lin_slave_interface,
+)
 
 
 def _can_forwarder(frame_ref=0x100, bus_ref="DiagCAN", egress_frame=0x200):
@@ -23,7 +32,7 @@ def _can_forwarder(frame_ref=0x100, bus_ref="DiagCAN", egress_frame=0x200):
 
 
 def test_positive_can_interface_minimal():
-    iface = CANInterface(name="diag_can_iface", bus_ref="DiagCAN")
+    iface = make_can_interface(name="diag_can_iface", bus_ref="DiagCAN")
     assert iface.bus_ref == "DiagCAN"
     assert iface.sender_frames == []
     assert iface.receiver_frames == []
@@ -39,7 +48,7 @@ def test_positive_can_frame_ref_fields():
 
 
 def test_positive_can_interface_with_sender_and_receiver_frames():
-    iface = CANInterface(
+    iface = make_can_interface(
         name="pt_can_iface",
         bus_ref="PowertrainCAN",
         sender_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
@@ -51,7 +60,7 @@ def test_positive_can_interface_with_sender_and_receiver_frames():
 
 
 def test_positive_can_interface_unique_forwarder_frames():
-    iface = CANInterface(
+    iface = make_can_interface(
         name="fwd_can_iface",
         bus_ref="DiagCAN",
         forwarder_frames=[_can_forwarder(frame_ref=0x100), _can_forwarder(frame_ref=0x101)],
@@ -61,22 +70,15 @@ def test_positive_can_interface_unique_forwarder_frames():
 
 
 def test_positive_can_interface_model_validate():
-    iface = CANInterface.model_validate({"name": "mv_can_iface", "bus_ref": "DiagCAN"})
+    iface = CANInterface.model_validate({"name": "mv_can_iface"})
     assert isinstance(iface, CANInterface)
-
-
-def test_negative_can_interface_missing_bus_ref():
-    with pytest.raises(ValidationError) as exc_info:
-        CANInterface(name="no_bus_iface")
-
-    assert_single_error(exc_info, None, "bus_ref")
 
 
 def test_negative_can_interface_duplicate_forwarder_frame_ref():
     forwarder_1 = _can_forwarder(frame_ref=0x100)
     forwarder_2 = _can_forwarder(frame_ref=0x100)
     with pytest.raises(ValidationError) as exc_info:
-        CANInterface(
+        make_can_interface(
             name="dup_fwd_iface",
             bus_ref="DiagCAN",
             forwarder_frames=[forwarder_1, forwarder_2],
@@ -86,7 +88,7 @@ def test_negative_can_interface_duplicate_forwarder_frame_ref():
 
 
 def test_positive_lin_master_minimal():
-    master = LINMasterInterface(
+    master = make_lin_master_interface(
         name="body_lin_master",
         bus_ref="BodyLIN",
         lin_protocol="2.1",
@@ -100,7 +102,7 @@ def test_positive_lin_master_minimal():
 
 
 def test_positive_lin_slave_minimal():
-    slave = LINSlaveInterface(
+    slave = make_lin_slave_interface(
         name="body_lin_slave",
         bus_ref="BodyLIN",
         lin_protocol="2.1",
@@ -121,7 +123,7 @@ def test_positive_lin_frame_ref_fields():
 
 @pytest.mark.parametrize("protocol", ["1.3", "2.0", "2.1", "2.2A"])
 def test_positive_lin_master_all_protocols(protocol):
-    master = LINMasterInterface(
+    master = make_lin_master_interface(
         name=f"lin_master_{protocol}",
         bus_ref="BodyLIN",
         lin_protocol=protocol,
@@ -134,7 +136,7 @@ def test_positive_lin_master_all_protocols(protocol):
 
 @pytest.mark.parametrize("nad", [0x00, 0x7F, 0xFF])
 def test_positive_lin_slave_valid_nad_bounds(nad):
-    slave = LINSlaveInterface(
+    slave = make_lin_slave_interface(
         name=f"lin_slave_{nad}",
         bus_ref="BodyLIN",
         lin_protocol="2.1",
@@ -147,14 +149,14 @@ def test_positive_lin_slave_valid_nad_bounds(nad):
 
 def test_negative_lin_master_missing_timing():
     with pytest.raises(ValidationError) as exc_info:
-        LINMasterInterface(name="no_timing", bus_ref="BodyLIN", lin_protocol="2.1", p2_min=50.0)
+        make_lin_master_interface(name="no_timing", bus_ref="BodyLIN", lin_protocol="2.1", p2_min=50.0)
 
     assert_single_error(exc_info, None, "st_min")
 
 
 def test_negative_lin_invalid_protocol():
     with pytest.raises(ValidationError) as exc_info:
-        LINMasterInterface(name="bad_proto", bus_ref="BodyLIN", lin_protocol="9.9", p2_min=50.0, st_min=10.0)
+        make_lin_master_interface(name="bad_proto", bus_ref="BodyLIN", lin_protocol="9.9", p2_min=50.0, st_min=10.0)
 
     assert_single_error(exc_info, None, "Input should be")
 
@@ -169,7 +171,7 @@ def test_negative_lin_invalid_protocol():
 )
 def test_negative_lin_slave_nad_out_of_range(bad_nad, expected_fragment):
     with pytest.raises(ValidationError) as exc_info:
-        LINSlaveInterface(
+        make_lin_slave_interface(
             name="bad_nad",
             bus_ref="BodyLIN",
             lin_protocol="2.1",
@@ -181,15 +183,13 @@ def test_negative_lin_slave_nad_out_of_range(bad_nad, expected_fragment):
 
 
 def test_positive_any_lin_interface_discriminates_master():
-    iface = TypeAdapter(AnyLINInterface).validate_python(
-        {"name": "m", "node_type": "master", "bus_ref": "BodyLIN", "lin_protocol": "2.1", "p2_min": 50.0, "st_min": 10.0}
-    )
+    iface = TypeAdapter(AnyLINInterface).validate_python({"name": "m", "node_type": "master", "lin_protocol": "2.1", "p2_min": 50.0, "st_min": 10.0})
     assert isinstance(iface, LINMasterInterface)
 
 
 def test_positive_any_lin_interface_discriminates_slave():
     iface = TypeAdapter(AnyLINInterface).validate_python(
-        {"name": "s", "node_type": "slave", "bus_ref": "BodyLIN", "lin_protocol": "2.1", "configured_nad": 1, "initial_nad": 1}
+        {"name": "s", "node_type": "slave", "lin_protocol": "2.1", "configured_nad": 1, "initial_nad": 1}
     )
     assert isinstance(iface, LINSlaveInterface)
 
@@ -197,6 +197,55 @@ def test_positive_any_lin_interface_discriminates_slave():
 def test_negative_any_lin_interface_unknown_node_type():
     adapter = TypeAdapter(AnyLINInterface)
     with pytest.raises(ValidationError) as exc_info:
-        adapter.validate_python({"name": "x", "node_type": "gateway", "bus_ref": "BodyLIN", "lin_protocol": "2.1"})
+        adapter.validate_python({"name": "x", "node_type": "gateway", "lin_protocol": "2.1"})
 
     assert_single_error(exc_info, None, "does not match any of the expected tags")
+
+
+def _controller(*, can=(), lin=()):
+    return Controller(name="c1", controller_metadata=make_controller_metadata(), can_interfaces=list(can), lin_interfaces=list(lin))
+
+
+def _unwired_ecu(controller, **kwargs):
+    """Build an ECU that has ports but no topology connection from them to the controller's CAN/LIN interfaces."""
+    return ECU(
+        name="E1",
+        controllers=[controller],
+        can_ports=[CANPort(name="P", transceiver={"type": "can"})],
+        lin_ports=[LINPort(name="LP")],
+        ecu_metadata=make_ecu_metadata(),
+        **kwargs,
+    )
+
+
+def test_negative_can_interface_requires_port_connection():
+    controller = _controller(can=[make_can_interface(name="no_port_iface", bus_ref="DiagCAN")])
+    with pytest.raises(ValidationError) as exc_info:
+        _unwired_ecu(controller)
+
+    assert_single_error(exc_info, "FLYNC-ECU-MAJ-REQ-443", "no_port_iface")
+
+
+def test_negative_lin_master_requires_port_connection():
+    controller = _controller(lin=[make_lin_master_interface(name="m", bus_ref="BodyLIN", lin_protocol="2.1", p2_min=50.0, st_min=10.0)])
+    with pytest.raises(ValidationError) as exc_info:
+        _unwired_ecu(controller)
+
+    assert_single_error(exc_info, "FLYNC-ECU-MAJ-REQ-443", "m")
+
+
+def test_negative_lin_slave_requires_port_connection():
+    controller = _controller(lin=[make_lin_slave_interface(name="s", bus_ref="BodyLIN", lin_protocol="2.1", configured_nad=1, initial_nad=1)])
+    with pytest.raises(ValidationError) as exc_info:
+        _unwired_ecu(controller)
+
+    assert_single_error(exc_info, "FLYNC-ECU-MAJ-REQ-443", "s")
+
+
+def test_positive_interfaces_with_port_connections_build():
+    can = make_can_interface(name="can_iface", bus_ref="DiagCAN")
+    master = make_lin_master_interface(name="lin_iface", bus_ref="BodyLIN", lin_protocol="2.1", p2_min=50.0, st_min=10.0)
+    controller = _controller(can=[can], lin=[master])
+    ecu = ECU(name="E1", controllers=[controller], ecu_metadata=make_ecu_metadata(), **make_bus_ecu_kwargs(controller))
+    assert [p.name for p in ecu.can_ports] == ["c1_can_iface_port"]
+    assert [p.name for p in ecu.lin_ports] == ["c1_lin_iface_port"]

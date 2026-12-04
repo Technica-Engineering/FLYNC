@@ -150,7 +150,9 @@ def test_dbc_decode_reports_what_flync_cannot_represent(tmp_path):
 
     decode_dbc_files(load_dbc_files(tmp_path, report), report=report)
 
-    assert report.as_mapping() == {
+    mapping = report.as_mapping()
+    invented = mapping["custom"].pop("synthesized_can_ports")
+    assert mapping == {
         "skipped": [
             {"item": "Bus.Msg.Mode.value_table", "reason": "entries [7] outside the bit range [0, 3]"},
             {"item": "nodes.IDLE", "reason": "declared in BU_ but sends and receives no message"},
@@ -160,6 +162,8 @@ def test_dbc_decode_reports_what_flync_cannot_represent(tmp_path):
         ],
         "custom": {"input_files": [dbc]},
     }
+    assert invented["ports"] == {"NODE1": ["NODE1_can_Bus"], "NODE2": ["NODE2_can_Bus"]}
+    assert "review them" in invented["note"]
 
 
 def test_dbc_value_table_of_bytearray_signal_is_unsupported():

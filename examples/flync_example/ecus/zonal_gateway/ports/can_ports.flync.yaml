@@ -1,0 +1,5 @@
+can_ports:
+  - name: zgw_can_p1
+    transceiver:
+      type: can
+      max_baud_rate: 1000000

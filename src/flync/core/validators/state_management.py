@@ -381,10 +381,12 @@ def _collect_frame_pdus(controller: Controller, tx: Set[str], rx: Set[str], fram
     """Add the CAN/LIN sender/receiver-frame PDUs of a controller to ``tx`` / ``rx``."""
 
     for iface in chain(controller.can_interfaces or [], controller.lin_interfaces or []):
+        if iface.bus_ref is None:
+            continue  # an interface on no bus is reported as an unwired port
         for frame_ref in getattr(iface, "sender_frames", None) or []:
-            _add_frame_pdus(tx, iface.bus_ref, frame_ref, frame_by_bus_id)
+            _add_frame_pdus(tx, iface.bus, frame_ref, frame_by_bus_id)
         for frame_ref in getattr(iface, "receiver_frames", None) or []:
-            _add_frame_pdus(rx, iface.bus_ref, frame_ref, frame_by_bus_id)
+            _add_frame_pdus(rx, iface.bus, frame_ref, frame_by_bus_id)
 
 
 def _add_pdu_with_contained(target: Set[str], pdu_ref: str, pdu_catalog: Mapping[str, PDU]) -> None:

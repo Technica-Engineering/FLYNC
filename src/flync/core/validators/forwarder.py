@@ -154,7 +154,8 @@ def _iter_can_interfaces(model: FLYNCModel) -> Iterator[Tuple[Controller, CANInt
     for ecu in model.ecus:
         for controller in ecu.controllers:
             for can_iface in controller.can_interfaces or []:
-                yield controller, can_iface
+                if can_iface.bus_ref is not None:  # an interface on no bus is reported as an unwired port
+                    yield controller, can_iface
 
 
 def _collect_can_frame_forwarders(model: FLYNCModel) -> List[Tuple[Controller, CANInterface, CANFrameForwarder]]:
@@ -188,7 +189,7 @@ def _index_can_forwarders_by_bus_id(can_iface: CANInterface, out: Dict[Tuple[str
     """Add every forwarder frame of *can_iface* to *out*, keyed by ``(bus_ref, id_format, can_id)``."""
 
     for fwd in can_iface.forwarder_frames or []:
-        out[(can_iface.bus_ref, fwd.id_format, fwd.frame_ref)] = fwd
+        out[(can_iface.bus, fwd.id_format, fwd.frame_ref)] = fwd
 
 
 def _build_can_indexes(
@@ -200,7 +201,7 @@ def _build_can_indexes(
     can_forwarder_by_bus_id: Dict[Tuple[str, str, int], CANFrameForwarder] = {}
 
     for controller, can_iface in _iter_can_interfaces(model):
-        can_iface_by_controller_bus[(controller.name, can_iface.bus_ref)] = can_iface
+        can_iface_by_controller_bus[(controller.name, can_iface.bus)] = can_iface
         _index_can_forwarders_by_bus_id(can_iface, can_forwarder_by_bus_id)
     return can_iface_by_controller_bus, can_forwarder_by_bus_id
 
@@ -394,7 +395,7 @@ def validate_forwarder_refs(model: FLYNCModel) -> None:
 
     for ctrl, iface, can_fwd in _collect_can_frame_forwarders(model):
         try:
-            _validate_can_frame_forwarder_refs_for(can_fwd, iface.bus_ref, pdu_catalog, can_frame_by_bus_id)
+            _validate_can_frame_forwarder_refs_for(can_fwd, iface.bus, pdu_catalog, can_frame_by_bus_id)
         except PydanticCustomError as err:
             raise _with_source(err, _can_forwarder_locator(ctrl, iface, can_fwd)) from None
 
@@ -474,6 +475,8 @@ def _check_can_frame_egress(
     """Assert a ``can_frame`` egress targets a CAN interface on the forwarder's controller that is set up to send the egress frame."""
 
     iface = can_iface_by_controller_bus.get((forwarder_controller.name, egress.bus_ref))
+    if iface is None and any(can_iface.bus_ref is None for can_iface in forwarder_controller.can_interfaces or []):
+        return  # a CAN interface of the controller is on no bus, which is reported as an unwired port; it may be the egress target
     if iface is None:
         raise err_major(
             "{owner}: can_frame egress targets bus '{bus}' which has no CAN interface on controller '{ctrl}'.",
@@ -557,7 +560,7 @@ def _validate_can_frame_forwarder_locality(
     """Locality + direction safety for every egress of one ``CANFrameForwarder``."""
 
     owner = f"CANFrameForwarder(bus={parent_iface.bus_ref}, frame_ref={fwd.frame_ref}, id_format={fwd.id_format})"
-    ingress_egress_pdu_ref: Optional[str] = _egress_pdu_for_can_forwarder(fwd, parent_iface.bus_ref, can_frame_by_bus_id)
+    ingress_egress_pdu_ref: Optional[str] = _egress_pdu_for_can_forwarder(fwd, parent_iface.bus, can_frame_by_bus_id)
     for idx, egress_root in enumerate(fwd.egresses):
         egress = egress_root.root
         per_sink_egress = _post_extract_pdu_ref(ingress_egress_pdu_ref, egress.extract_pdu_ref) if ingress_egress_pdu_ref else None
@@ -638,7 +641,7 @@ class _ForwarderCycleDetector(object):
 
         self._controller_of: Dict[int, Controller] = {id(fwd): ctrl for ctrl, _, fwd in pdu_fwds}
         self._controller_of.update({id(fwd): ctrl for ctrl, _, fwd in can_fwds})
-        self._bus_of: Dict[int, str] = {id(fwd): iface.bus_ref for _, iface, fwd in can_fwds}
+        self._bus_of: Dict[int, str] = {id(fwd): iface.bus for _, iface, fwd in can_fwds}
 
         # Full path-style Source locator per node, so a detected cycle can name the
         # interface (and socket) of every forwarder on the loop, not just the controller.

@@ -1,0 +1,23 @@
+connections:
+  - type: can_bus
+    id: BodyCAN
+    nodes:
+      - ecu_port: cn1_can_p1
+      - ecu_port: cn2_can_p1
+      - ecu_port: zgw_can_p1
+  - type: can_bus
+    id: DiagCAN
+    nodes:
+      - ecu_port: dt_can_p1
+      - ecu_port: hpc1_can_p2
+  - type: can_bus
+    id: J1939BusCAN
+    nodes:
+      - ecu_port: jb1_can_p1
+      - ecu_port: jn1_can_p1
+  - type: can_bus
+    id: PowertrainCAN
+    nodes:
+      - ecu_port: eng_can_p1
+      - ecu_port: hpc1_can_p1
+      - ecu_port: trans_can_p1

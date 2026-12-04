@@ -32,8 +32,9 @@ from flync.model.flync_4_ecu import (
 from flync.model.flync_4_signal.forwarder import CANFrameForwarder, PDUForwarder
 from flync.model.flync_4_someip import SOMEIPServiceInterface
 from flync.model.flync_4_topology import FLYNCTopology
-from flync.model.flync_4_topology.bus_topology import CANBusTopology, LINBusTopology
+from flync.model.flync_4_topology.can_topology import CANBusConnection
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
+from flync.model.flync_4_topology.lin_topology import LINBusConnection
 
 if TYPE_CHECKING:
     from flync.core.utils.base_utils import NetworkComponent
@@ -48,9 +49,9 @@ class FLYNCModelProtocol(Protocol):
     topology: FLYNCTopology
     communication: Optional[FLYNCCommunicationConfig]
 
-    def get_can_bus_topology(self, bus_name: str) -> Optional[CANBusTopology]: ...
+    def get_can_bus_topology(self, bus_name: str) -> Optional[CANBusConnection]: ...
 
-    def get_lin_bus_topology(self, bus_name: str) -> Optional[LINBusTopology]: ...
+    def get_lin_bus_topology(self, bus_name: str) -> Optional[LINBusConnection]: ...
 
     @property
     def multidrop_connections(self) -> List[EthernetMultidropConnection]: ...

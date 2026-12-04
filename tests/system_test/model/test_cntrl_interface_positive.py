@@ -44,9 +44,11 @@ def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str)
 
 
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, make_lin_master_interface, make_lin_slave_interface, with_bus_wiring
 
 
 # Verify that an ECU Controller can contain an EthernetInterface.
@@ -69,13 +71,13 @@ def test_controller_with_ethernet_interface():
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -88,7 +90,7 @@ def test_controller_with_ethernet_interface():
 # Verify that a Controller can contain a CANInterface.
 def test_controller_with_can_interface():
 
-    can_iface = CANInterface(name="can_iface", bus_ref="can_bus")
+    can_iface = make_can_interface(name="can_iface", bus_ref="can_bus")
 
     controller = Controller(
         name="CTRL1",
@@ -101,13 +103,13 @@ def test_controller_with_can_interface():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -120,9 +122,9 @@ def test_controller_with_can_interface():
 # Verify that a Controller can contain a LINInterface.
 def test_controller_with_lin_interface():
 
-    lin_slave = LINSlaveInterface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
+    lin_slave = make_lin_slave_interface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
 
-    lin_master = LINMasterInterface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_master = make_lin_master_interface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
 
     controller = Controller(
         name="CTRL1",
@@ -135,13 +137,13 @@ def test_controller_with_lin_interface():
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -159,12 +161,12 @@ def test_controller_with_lin_interface():
 # Verify that one ECU can contain multiple communication technologies simultaneously: Ethernet + CAN + LIN
 def test_controller_with_mixed_communication_interfaces():
 
-    can_iface = CANInterface(name="can_iface", bus_ref="can_bus")
+    can_iface = make_can_interface(name="can_iface", bus_ref="can_bus")
     eth_iface = EthernetInterface(
         name="eth_iface", interface_config=EthernetInterfaceConfig(virtual_interfaces=[VirtualControllerInterface(name="vif0", addresses=[])])
     )
-    lin_iface_slave = LINSlaveInterface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
-    lin_iface_master = LINMasterInterface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_iface_slave = make_lin_slave_interface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
+    lin_iface_master = make_lin_master_interface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
     controller = Controller(
         name="CTRL1",
         controller_metadata=EmbeddedMetadata(
@@ -180,13 +182,13 @@ def test_controller_with_mixed_communication_interfaces():
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -217,8 +219,8 @@ def test_controller_interface_polymorphism_support():
         EthernetInterface(
             name="eth_iface", interface_config=EthernetInterfaceConfig(virtual_interfaces=[VirtualControllerInterface(name="vif0", addresses=[])])
         ),
-        CANInterface(name="can_iface", bus_ref="can_bus"),
-        LINMasterInterface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10),
+        make_can_interface(name="can_iface", bus_ref="can_bus"),
+        make_lin_master_interface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10),
     ]
 
     assert all(isinstance(iface, ControllerInterface) for iface in interfaces)
@@ -231,11 +233,11 @@ def test_controller_interface_polymorphism_support():
 # Verify that a Controller can contain multiple CAN interfaces while keeping each CAN bus independent (CAN0 Powertrain, CAN1 Body, CAN2 Diagnostic).
 def test_multi_can_controller_support():
 
-    can_powertrain = CANInterface(name="CAN0", bus_ref="powertrain_can_bus")
+    can_powertrain = make_can_interface(name="CAN0", bus_ref="powertrain_can_bus")
 
-    can_body = CANInterface(name="CAN1", bus_ref="body_can_bus")
+    can_body = make_can_interface(name="CAN1", bus_ref="body_can_bus")
 
-    can_diagnostic = CANInterface(name="CAN2", bus_ref="diagnostic_can_bus")
+    can_diagnostic = make_can_interface(name="CAN2", bus_ref="diagnostic_can_bus")
 
     controller = Controller(
         name="CTRL_GATEWAY",
@@ -248,13 +250,13 @@ def test_multi_can_controller_support():
     ecu = ECU(
         name="Gateway_ECU",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -316,7 +318,7 @@ def test_interface_name_scope_validation():
         name="CAMERA_ECU",
         controllers=[controller_1],
         ethernet_ports=ports_1,
-        topology=topology_1,
+        **make_bus_ecu_kwargs(controller_1, connections=list(topology_1.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
@@ -325,13 +327,13 @@ def test_interface_name_scope_validation():
         name="RADAR_ECU",
         controllers=[controller_2],
         ethernet_ports=ports_2,
-        topology=topology_2,
+        **make_bus_ecu_kwargs(controller_2, connections=list(topology_2.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu_1, ecu_2],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu_1, ecu_2]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -389,7 +391,7 @@ def test_ethernet_vlan_configuration_support():
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(
             type="ecu",
             author="TestTeam",
@@ -399,7 +401,7 @@ def test_ethernet_vlan_configuration_support():
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system",
             release=BaseVersion(version="0.13.0"),
@@ -455,9 +457,9 @@ def test_gateway_communication_topology():
         ),
     )
 
-    can_iface = CANInterface(name="can_gateway", bus_ref="vehicle_can_bus")
+    can_iface = make_can_interface(name="can_gateway", bus_ref="vehicle_can_bus")
 
-    lin_master = LINMasterInterface(name="lin_gateway_master", bus_ref="body_lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_master = make_lin_master_interface(name="lin_gateway_master", bus_ref="body_lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
 
 
 # Verify that a Controller can contain a physical Ethernet interface with multiple virtual Ethernet interfaces.
@@ -486,13 +488,13 @@ def test_physical_and_virtual_ethernet_interface_support():
         name="ETH_ECU",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -563,9 +565,9 @@ def test_hpc_network_architecture_support():
         ],
     )
 
-    can_iface = CANInterface(name="can_hpc", bus_ref="powertrain_can_bus")
+    can_iface = make_can_interface(name="can_hpc", bus_ref="powertrain_can_bus")
 
-    lin_master = LINMasterInterface(name="lin_hpc_master", bus_ref="body_lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_master = make_lin_master_interface(name="lin_hpc_master", bus_ref="body_lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
 
     virtual_switch = Switch(
         name="hpc_virtual_switch",
@@ -615,13 +617,13 @@ def test_hpc_network_architecture_support():
         name="HPC_ECU",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -762,13 +764,13 @@ def test_ethernet_interface_serialization_deserialization(tmp_path):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -796,7 +798,7 @@ def test_ethernet_interface_serialization_deserialization(tmp_path):
 @pytest.mark.xfail(reason="FLYNC-1337")
 def test_can_interface_serialization_deserialization(tmp_path):
 
-    can_iface = CANInterface(name="can_iface", bus_ref="can_bus")
+    can_iface = make_can_interface(name="can_iface", bus_ref="can_bus")
 
     controller = Controller(
         name="CTRL1",
@@ -809,13 +811,13 @@ def test_can_interface_serialization_deserialization(tmp_path):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),
@@ -843,9 +845,9 @@ def test_can_interface_serialization_deserialization(tmp_path):
 @pytest.mark.xfail(reason="FLYNC-1337")
 def test_lin_interface_serialization_deserialization(tmp_path):
 
-    lin_slave = LINSlaveInterface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
+    lin_slave = make_lin_slave_interface(name="lin_slave_iface", bus_ref="lin_bus", lin_protocol="2.0", configured_nad=1, initial_nad=1)
 
-    lin_master = LINMasterInterface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
+    lin_master = make_lin_master_interface(name="lin_master_iface", bus_ref="lin_bus", lin_protocol="2.0", p2_min=10, st_min=10)
 
     controller = Controller(
         name="CTRL1",
@@ -858,13 +860,13 @@ def test_lin_interface_serialization_deserialization(tmp_path):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")),
     )
 
     initial_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(
             type="system", release=BaseVersion(version="0.13.0"), author="TestTeam", compatible_flync_version=BaseVersion(version="0.16.0")
         ),

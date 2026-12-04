@@ -13,7 +13,6 @@ from flync.model.flync_4_bus.lin_bus import LINBus, LINScheduleEntry, LINSchedul
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
 from flync.model.flync_4_ecu import ECU, Controller
-from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_ecu.lin_interface import LINFrameRef, LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_signal import StandardPDU
 from flync.model.flync_4_signal.frame import LINFrame
@@ -24,7 +23,14 @@ from flync_converter.base import ConverterConfig, ConverterReport
 from flync_converter.converters.ldf import LdfConverter, write_ldf_files
 from flync_converter.converters.ldf.encoder import _output_file
 from flync_converter.registry import ConverterFactoryRegistry
-from tests.model_builders import make_controller_metadata, make_ecu_metadata, make_model
+from tests.model_builders import (
+    make_bus_ecu_kwargs,
+    make_controller_metadata,
+    make_ecu_metadata,
+    make_lin_master_interface,
+    make_lin_slave_interface,
+    make_model,
+)
 
 BUS = "BodyLIN"
 CMD_ID = 0x10
@@ -36,13 +42,13 @@ def _refs(*lin_ids: int) -> list:
 
 
 def _master(sender=(CMD_ID,), receiver=(STATUS_ID,)) -> LINMasterInterface:
-    return LINMasterInterface(
+    return make_lin_master_interface(
         name="lin0", bus_ref=BUS, lin_protocol="2.1", p2_min=0, st_min=0, sender_frames=_refs(*sender), receiver_frames=_refs(*receiver)
     )
 
 
 def _slave(nad: int, sender=(), receiver=(CMD_ID,), **fields) -> LINSlaveInterface:
-    return LINSlaveInterface(
+    return make_lin_slave_interface(
         name="lin0",
         bus_ref=BUS,
         lin_protocol="2.1",
@@ -56,7 +62,7 @@ def _slave(nad: int, sender=(), receiver=(CMD_ID,), **fields) -> LINSlaveInterfa
 
 def _ecu(name: str, iface) -> ECU:
     controller = Controller(name=f"{name}_ctrl", controller_metadata=make_controller_metadata(), ethernet_interfaces=[], lin_interfaces=[iface])
-    return ECU(name=name, controllers=[controller], ethernet_ports=[], topology=InternalTopology(connections=[]), ecu_metadata=make_ecu_metadata())
+    return ECU(name=name, controllers=[controller], **make_bus_ecu_kwargs(controller), ecu_metadata=make_ecu_metadata())
 
 
 def _signal(name: str, bits: int, position: Optional[int], endianness: str = "LE", **fields) -> SignalInstance:

@@ -1,4 +1,3 @@
-bus_ref: PowertrainCAN
 sender_frames:
   - frame_ref: 769   # Frame_TransmissionStatus (0x301)
     id_format: standard_11bit

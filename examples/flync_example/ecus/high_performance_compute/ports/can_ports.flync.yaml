@@ -1,0 +1,9 @@
+can_ports:
+  - name: hpc1_can_p1
+    transceiver:
+      type: can
+      max_baud_rate: 1000000
+  - name: hpc1_can_p2
+    transceiver:
+      type: can_fd
+      max_baud_rate: 2000000

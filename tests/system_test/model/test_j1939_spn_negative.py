@@ -16,7 +16,6 @@ from flync.model.flync_4_communication.flync_communication import FLYNCCommunica
 from flync.model.flync_4_ecu.can_interface import CANInterface
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
-from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_signal.frame import CANFrame, J1939Frame
 from flync.model.flync_4_signal.pdu import PDUInstance, StandardPDU
@@ -24,6 +23,7 @@ from flync.model.flync_4_signal.signal import Signal, SignalDataType, SignalInst
 from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 
@@ -56,7 +56,7 @@ def _make_j1939_frame(name: str, pdu_name: str, pdu_specific: int = 0x01) -> J19
 
 def _j1939_iface(bus_ref: str) -> CANInterface:
     """Return a CAN interface that participates in J1939 on *bus_ref*."""
-    return CANInterface(name=f"J1939If_{bus_ref}", bus_ref=bus_ref, j1939_name=1, source_address=0)
+    return make_can_interface(name=f"J1939If_{bus_ref}", bus_ref=bus_ref, j1939_name=1, source_address=0)
 
 
 def _wrap(pdus: list, buses: list, can_interfaces: list | None = None) -> FLYNCModel:
@@ -70,12 +70,12 @@ def _wrap(pdus: list, buses: list, can_interfaces: list | None = None) -> FLYNCM
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
     return FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(pdus=pdus, can_buses=buses)),
     )
@@ -107,7 +107,7 @@ def test_positive_can_pdu_without_spn_on_can_bus():
             CANFrame(name="Frame_EngineStatus", length=8, can_id=0x100, id_format="standard_11bit", packed_pdus=[PDUInstance(pdu_ref=pdu.name)])
         ],
     )
-    model = _wrap(pdus=[pdu], buses=[bus], can_interfaces=[CANInterface(name="CAN_IF_1", bus_ref="PowertrainCAN")])
+    model = _wrap(pdus=[pdu], buses=[bus], can_interfaces=[make_can_interface(name="CAN_IF_1", bus_ref="PowertrainCAN")])
     assert model is not None
 
 
@@ -119,7 +119,7 @@ def test_negative_can_pdu_with_spn_rejected():
         baud_rate=500000,
         frames=[CANFrame(name="Frame_Bad", length=8, can_id=0x100, id_format="standard_11bit", packed_pdus=[PDUInstance(pdu_ref=pdu.name)])],
     )
-    can_interfaces = [CANInterface(name="CAN_IF_1", bus_ref="PowertrainCAN")]
+    can_interfaces = [make_can_interface(name="CAN_IF_1", bus_ref="PowertrainCAN")]
     with pytest.raises(ValidationError) as exc_info:
         _wrap(pdus=[pdu], buses=[bus], can_interfaces=can_interfaces)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-CONS-367", "must not carry SPN (SPN is only allowed on J1939 PDUs)")
@@ -168,10 +168,10 @@ def test_positive_j1939_bus_may_carry_can_frames():
 
 
 def test_negative_j1939_interface_unresolved_bus_ref_rejected():
-    """A J1939-capable CANInterface whose bus_ref names no declared CAN bus is rejected: FLYNC-CMN-MAJ-REF-215.
+    """A J1939-capable CANInterface whose port is wired to an undeclared CAN bus is rejected: FLYNC-TOP-MAJ-REF-495.
 
-    The generic CAN bus_ref check already resolves every CAN interface (J1939 ones included) against the CAN
-    catalog, so an unresolvable bus_ref is reported there rather than by the J1939-specific pass.
+    The wiring of the system topology resolves every bus it names against the CAN catalog, J1939 ones included, so an undeclared
+    bus is reported there rather than by the J1939-specific pass.
     """
     bus = CANBus(
         name="RealCAN",
@@ -190,9 +190,7 @@ def test_negative_j1939_interface_unresolved_bus_ref_rejected():
     can_interfaces = [_j1939_iface("GhostBus")]
     with pytest.raises(ValidationError) as exc_info:
         _wrap(pdus=pdus, buses=[bus], can_interfaces=can_interfaces)
-    assert_single_error(
-        exc_info, "FLYNC-CMN-MAJ-REF-215", "bus_ref 'GhostBus' does not name any bus declared under communication.channels.can_buses"
-    )
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-495", "CAN bus connection 'GhostBus' of the system topology names no CAN bus")
 
 
 def test_positive_j1939_frames_same_pgn_same_bus_different_names_allowed():
@@ -230,7 +228,7 @@ def test_positive_j1939_sender_receiver_frame_refs_resolve():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Node",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -248,7 +246,7 @@ def test_positive_j1939_sender_frame_ref_by_can_id_resolves():
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
     # priority=6, PF=0xF0, PS=0x01 -> base can_id 0x18F00100; node SA=0x20 -> on-bus id 0x18F00120
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Node",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -265,7 +263,7 @@ def test_negative_j1939_unresolved_can_id_ref_rejected():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Node",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -283,7 +281,7 @@ def test_negative_j1939_unresolved_frame_ref_rejected():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Node",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -298,8 +296,8 @@ def test_negative_j1939_unresolved_frame_ref_rejected():
 def test_negative_j1939_duplicate_sa_same_bus_rejected():
     """Two J1939 nodes on the same bus claiming the same source address are rejected: FLYNC-GEN-MAJ-UNIQ-373."""
     bus = CANBus(name="J1939BusCAN", baud_rate=250000)
-    dupe_a = CANInterface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0)
-    dupe_b = CANInterface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=0)
+    dupe_a = make_can_interface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0)
+    dupe_b = make_can_interface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=0)
     with pytest.raises(ValidationError) as exc_info:
         _wrap(pdus=[], buses=[bus], can_interfaces=[dupe_a, dupe_b])
     assert_single_error(exc_info, "FLYNC-GEN-MAJ-UNIQ-373", "more than one J1939 node claiming source address (SA) 0")
@@ -321,8 +319,8 @@ def test_positive_j1939_bus_all_nodes_identify_node():
         pdus=[pdu],
         buses=[bus],
         can_interfaces=[
-            CANInterface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0),
-            CANInterface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=33),
+            make_can_interface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0),
+            make_can_interface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=33),
         ],
     )
     assert model is not None
@@ -340,8 +338,8 @@ def test_positive_j1939_effective_can_id_distinct_per_node():
         pdus=[pdu],
         buses=[bus],
         can_interfaces=[
-            CANInterface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0x10, j1939_sender_frames=[sender]),
-            CANInterface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=0x20, j1939_sender_frames=[sender]),
+            make_can_interface(name="NodeA", bus_ref="J1939BusCAN", j1939_name=1, source_address=0x10, j1939_sender_frames=[sender]),
+            make_can_interface(name="NodeB", bus_ref="J1939BusCAN", j1939_name=2, source_address=0x20, j1939_sender_frames=[sender]),
         ],
     )
     assert model is not None
@@ -358,7 +356,7 @@ def test_positive_j1939_same_node_distinct_frames_distinct_ids_allowed():
         baud_rate=250000,
         frames=[_make_j1939_frame("Frame_A", pdu_a.name, pdu_specific=0x10), _make_j1939_frame("Frame_B", pdu_b.name, pdu_specific=0x11)],
     )
-    iface = CANInterface(
+    iface = make_can_interface(
         name="NodeA",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -389,7 +387,7 @@ def test_negative_j1939_duplicate_effective_can_id_same_bus_rejected():
         baud_rate=250000,
         frames=[_make_j1939_frame("Frame_A", pdu_a.name), _make_j1939_frame("Frame_B", pdu_b.name)],
     )
-    iface = CANInterface(
+    iface = make_can_interface(
         name="NodeA",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -410,14 +408,14 @@ def test_positive_j1939_emitter_and_receiver_same_frame_allowed():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    sender = CANInterface(
+    sender = make_can_interface(
         name="J1939Sender",
         bus_ref="J1939BusCAN",
         j1939_name=1,
         source_address=0x20,
         j1939_sender_frames=[J1939FrameRef(frame_ref="Frame_EBC1")],
     )
-    receiver = CANInterface(
+    receiver = make_can_interface(
         name="J1939Receiver",
         bus_ref="J1939BusCAN",
         j1939_name=2,
@@ -433,14 +431,14 @@ def test_positive_j1939_multi_emitter_distinct_sas_allowed():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    node_a = CANInterface(
+    node_a = make_can_interface(
         name="NodeA",
         bus_ref="J1939BusCAN",
         j1939_name=1,
         source_address=0x20,
         j1939_sender_frames=[J1939FrameRef(frame_ref="Frame_EBC1")],
     )
-    node_b = CANInterface(
+    node_b = make_can_interface(
         name="NodeB",
         bus_ref="J1939BusCAN",
         j1939_name=2,
@@ -457,7 +455,7 @@ def test_positive_j1939_receiver_frame_by_name_with_can_id_allowed():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Receiver",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -473,7 +471,7 @@ def test_positive_j1939_receiver_frame_by_name_without_can_id_allowed():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Receiver",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -494,7 +492,7 @@ def test_positive_j1939_receiver_frame_ref_by_can_id():
 
     pdu = _make_pdu("PDU_EBC1", spn=521)
     bus = CANBus(name="J1939BusCAN", baud_rate=250000, frames=[_make_j1939_frame("Frame_EBC1", pdu.name)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Receiver",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -517,7 +515,7 @@ def test_negative_j1939_can_id_only_ambiguous_rejected():
             _make_j1939_frame("Frame_EBC1_alt", pdu.name, pdu_specific=0x01),  # same base 0x18F00100
         ],
     )
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Sender",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -542,7 +540,7 @@ def test_negative_j1939_frame_ref_name_can_id_mismatch_rejected():
             _make_j1939_frame("Frame_EBC2", pdu.name, pdu_specific=0x02),
         ],
     )
-    iface = CANInterface(
+    iface = make_can_interface(
         name="J1939Sender",
         bus_ref="J1939BusCAN",
         j1939_name=1,
@@ -568,7 +566,7 @@ def test_positive_j1939_frame_ref_name_can_id_agrees_shared_base_allowed():
             _make_j1939_frame("EBC1_SCM_oCAN1_J1939_SCM", pdu.name, pdu_specific=0x01),
         ],
     )
-    iface = CANInterface(
+    iface = make_can_interface(
         name="SCMNET1",
         bus_ref="J1939BusCAN",
         j1939_name=1,

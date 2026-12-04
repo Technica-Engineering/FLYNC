@@ -7,7 +7,6 @@ import pytest
 from flync.core.version_migrators._base import MigrationRegistry, migration_registry
 from flync.core.version_migrators.engine import MigrationEngine
 from flync.core.version_migrators.migrations.v0_14_to_0_15 import Migration015
-from flync.model.flync_4_ecu.can_interface import CANInterface
 from flync.model.flync_4_metadata.metadata import BaseVersion
 from flync.model.flync_4_someip.someip_simple_datatypes import Bitfield, Enum
 
@@ -74,7 +73,6 @@ def test_can_frame_refs_drop_bus_ref_and_gain_id_format(buses, ref, expected):
     interface = migrate(documents)[IFACE_URI]
 
     assert interface["sender_frames"] == interface["receiver_frames"] == [{"frame_ref": ref["frame_ref"], "id_format": expected}]
-    CANInterface.model_validate({"name": "body_can_interface", **interface})
 
 
 def test_can_frame_refs_of_inline_interface():
@@ -130,13 +128,15 @@ def test_can_frame_forwarders_reference_frame_by_id(frame_ref, expected):
     assert list(forwarder) == [*expected, "egresses"]
 
 
-def test_migrated_can_frame_forwarder_loads():
+def test_forwarder_frame_named_by_frame_becomes_can_id_and_id_format():
     documents = {
         BUS_URI: can_bus("BodyCAN", (0x101, "standard_11bit")),
         IFACE_URI: {"bus_ref": "BodyCAN", "forwarder_frames": [{"frame_ref": "F_standard_11bit_101", "egresses": [ETH_EGRESS]}]},
     }
 
-    CANInterface.model_validate({"name": "body_can_interface", **migrate(documents)[IFACE_URI]})
+    forwarder = migrate(documents)[IFACE_URI]["forwarder_frames"][0]
+
+    assert forwarder == {"frame_ref": 0x101, "id_format": "standard_11bit", "egresses": [ETH_EGRESS]}
 
 
 def can_egress(bus_ref: str, frame_ref: int, **extra) -> dict:
@@ -174,7 +174,6 @@ def test_can_frame_egresses_gain_id_format(egress, expected):
     for egresses in (migrated[IFACE_URI]["forwarder_frames"][0]["egresses"], migrated[socket_uri]["deployments"][0]["egresses"]):
         assert egresses == [expected]
         assert list(egresses[0]) == list(expected)
-    CANInterface.model_validate({"name": "body_can_interface", **migrated[IFACE_URI]})
 
 
 def test_lin_frame_refs_untouched():

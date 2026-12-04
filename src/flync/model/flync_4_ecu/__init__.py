@@ -6,6 +6,7 @@ and internal topology definitions.
 from flync.model.flync_4_someip import SOMEIPServiceConsumerInfo, SOMEIPServiceProviderInfo
 
 from . import controller as _controller_module
+from .can_port import CANFDTransceiver, CANPort, CANTransceiver
 from .compute_node import ComputeNode
 from .controller import (
     Controller,
@@ -18,6 +19,7 @@ from .controller_topology import ControllerConnectionUnion, ControllerTopology
 from .ecu import ECU
 from .ethernet_port import EthernetPort
 from .internal_topology import InternalTopology
+from .lin_port import LINPort, LINTransceiver
 from .mac_multicast_endpoint import (
     AVTPMulticastEndpoint,
     MACMulticastEndpoint,
@@ -26,7 +28,7 @@ from .mac_multicast_endpoint import (
 from .mii import MII, QSGMII, RGMII, RMII, SGMII, USGMII, USXGMII, XFI
 from .multicast_groups import MulticastGroupMembership
 from .phy import BASET, BASET1, BASET1S
-from .port import ECUPort
+from .port import ECUPort, Transceiver
 from .port_extender import ChannelizedUplink, PortExtender, PortExtenderTag, TaggedUplink
 from .router import RouteEntry
 from .socket_container import SocketContainer
@@ -59,11 +61,16 @@ setattr(_controller_module, "ControllerTopology", ControllerTopology)
 Controller.model_rebuild(force=True)
 
 KEY = "ECU"
+
+
 __all__ = [
     "AVTPMulticastEndpoint",
     "BASET",
     "BASET1",
     "BASET1S",
+    "CANFDTransceiver",
+    "CANPort",
+    "CANTransceiver",
     "ChannelizedUplink",
     "ComputeNode",
     "Controller",
@@ -79,6 +86,8 @@ __all__ = [
     "InternalTopology",
     "IPv4AddressEndpoint",
     "IPv6AddressEndpoint",
+    "LINPort",
+    "LINTransceiver",
     "MACMulticastEndpoint",
     "MACMulticastEndpoints",
     "MII",
@@ -104,6 +113,7 @@ __all__ = [
     "TCAMRule",
     "TCPOption",
     "TrafficClass",
+    "Transceiver",
     "UDPOption",
     "USGMII",
     "USXGMII",
