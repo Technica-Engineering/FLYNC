@@ -72,15 +72,19 @@ This directory describes the interconnections between nodes of the system.
 
    📂 topology
    │
-   └── 📄(❗) ethernet_topology.flync.yaml
+   ├── 📄 ethernet_topology.flync.yaml
+   ├── 📄 can_topology.flync.yaml
+   └── 📄 lin_topology.flync.yaml
 
 .. important::
 
-   ✔ The file names **ethernet_topology** must be respected.
+   ✔ The file names **ethernet_topology**, **can_topology**, and **lin_topology** must be respected.
 
    ✔ The files are placed in a directory named **topology** .
 
    ✔  A ethernet_topology must be defined, if there is more than one ECU in the system.
+
+   ✔  can_topology and lin_topology are optional and put the CAN and LIN ports on their buses.
 
 .. seealso::
 
@@ -101,7 +105,9 @@ When an ECU has internal connections, they are described in its internal topolog
    ├── 📂 ecu_1_name
    │   |
    │   ├── 📂 ports
-   │   │   └── 📄 ethernet_ports.flync.yaml
+   │   │   ├── 📄 ethernet_ports.flync.yaml
+   │   │   ├── 📄 can_ports.flync.yaml
+   │   │   └── 📄 lin_ports.flync.yaml
    │   ├── 📄 topology.flync.yaml
    │   ├── 📄❗ ecu_metadata.flync.yaml
    │   ├── 📄   state_memberships.flync.yaml
@@ -121,7 +127,7 @@ When an ECU has internal connections, they are described in its internal topolog
 
    ✔ The directory names must be respected: ``ecus/``, ``ports/``, ``controllers/``, and ``switches/``
 
-   ✔ The reserved file names ``ecu_metadata``, ``ethernet_ports``, ``topology``, ``state_memberships`` and
+   ✔ The reserved file names ``ecu_metadata``, ``ethernet_ports``, ``can_ports``, ``lin_ports``, ``topology``, ``state_memberships``, and
       ``mac_multicast_endpoints`` must be respected when the file is present. All others are suggested.
 
    ✔ Only ``ecu_metadata.flync.yaml`` and ``controllers/`` are required for every ECU. ``ports/ethernet_ports.flync.yaml``

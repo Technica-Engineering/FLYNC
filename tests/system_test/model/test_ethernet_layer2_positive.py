@@ -16,7 +16,8 @@ from flync.model.flync_4_ecu.phy import BASET1
 from flync.model.flync_4_ecu.switch import Switch, SwitchConfig, SwitchPort
 from flync.model.flync_4_ecu.vlan_entry import VLANEntry
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 
 FLYNC_VERSION = "0.16.0"

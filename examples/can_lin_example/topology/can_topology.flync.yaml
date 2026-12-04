@@ -1,0 +1,5 @@
+connections:
+  - type: can_bus
+    id: DiagCAN
+    nodes:
+      - ecu_port: cn_can_p1

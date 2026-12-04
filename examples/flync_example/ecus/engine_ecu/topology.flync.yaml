@@ -1,0 +1,6 @@
+connections:
+  - type: ecu_port_to_controller_interface
+    id: eng_can_p1_to_powertrain_can_interface
+    ecu_port: eng_can_p1
+    controller_interface: powertrain_can_interface
+    controller: engine_ecu_controller1

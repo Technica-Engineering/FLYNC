@@ -24,20 +24,23 @@ from flync.model.flync_4_ecu import (
 )
 from flync.model.flync_4_signal.forwarder import CANFrameForwarder, PDUForwarder
 from flync.model.flync_4_someip import SOMEIPServiceInterface
-from flync.model.flync_4_topology.bus_topology import CANBusTopology, LINBusTopology
+from flync.model.flync_4_topology.can_topology import CANBusConnection
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
+from flync.model.flync_4_topology.lin_topology import LINBusConnection
 
 
 class AccessorMixin:
     """Queries over a loaded system model."""
 
-    def get_can_bus_topology(self: FLYNCModelProtocol, bus_name: str) -> Optional[CANBusTopology]:
-        """Return the derived CAN bus topology for ``bus_name``, or ``None`` if unknown."""
-        return next((t for t in self.topology.can_bus_topology if t.bus_name == bus_name), None)
+    def get_can_bus_topology(self: FLYNCModelProtocol, bus_name: str) -> Optional[CANBusConnection]:
+        """Return the connection of the system topology that wires the CAN bus ``bus_name``, or ``None`` if none does."""
+        can_topology = self.topology.can_topology
+        return next((conn for conn in can_topology.connections if conn.id == bus_name), None) if can_topology is not None else None
 
-    def get_lin_bus_topology(self: FLYNCModelProtocol, bus_name: str) -> Optional[LINBusTopology]:
-        """Return the derived LIN bus topology for ``bus_name``, or ``None`` if unknown."""
-        return next((t for t in self.topology.lin_bus_topology if t.bus_name == bus_name), None)
+    def get_lin_bus_topology(self: FLYNCModelProtocol, bus_name: str) -> Optional[LINBusConnection]:
+        """Return the connection of the system topology that wires the LIN bus ``bus_name``, or ``None`` if none does."""
+        lin_topology = self.topology.lin_topology
+        return next((conn for conn in lin_topology.connections if conn.id == bus_name), None) if lin_topology is not None else None
 
     @property
     def multidrop_connections(self: FLYNCModelProtocol) -> List[EthernetMultidropConnection]:

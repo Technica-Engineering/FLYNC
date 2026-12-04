@@ -17,10 +17,9 @@ from flync.model.flync_4_app import (
 from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
-from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
+from flync.model.flync_4_ecu.can_interface import CANFrameRef
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
-from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_signal import PDU, J1939Frame, StandardPDU
 from flync.model.flync_4_signal.frame import CANFrame
@@ -29,6 +28,7 @@ from flync.model.flync_4_signal.pdu import PDUInstance
 from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import ValidationResult, assert_no_findings, assert_single_error, assert_single_warning
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 APP_NAME = "can_app"
@@ -94,14 +94,14 @@ def _controller(app_refs=(), can_interfaces=None) -> Controller:
 def _full_interfaces() -> list:
     """CAN interfaces on both buses that declare every frame the apps below use."""
     return [
-        CANInterface(name="CAN_IF", bus_ref=CAN_BUS, sender_frames=[CANFrameRef(frame_ref=CAN_ID, id_format="standard_11bit")]),
-        CANInterface(name="J1939_IF", bus_ref=J1939_BUS, j1939_name=1, j1939_sender_frames=[J1939FrameRef(frame_ref="J1939_Frame")]),
+        make_can_interface(name="CAN_IF", bus_ref=CAN_BUS, sender_frames=[CANFrameRef(frame_ref=CAN_ID, id_format="standard_11bit")]),
+        make_can_interface(name="J1939_IF", bus_ref=J1939_BUS, j1939_name=1, j1939_sender_frames=[J1939FrameRef(frame_ref="J1939_Frame")]),
     ]
 
 
 def _bare_interfaces() -> list:
     """A J1939 interface declaring no frames: the J1939 bus needs one to load, and the CAN bus gets none."""
-    return [CANInterface(name="J1939_IF", bus_ref=J1939_BUS, j1939_name=1)]
+    return [make_can_interface(name="J1939_IF", bus_ref=J1939_BUS, j1939_name=1)]
 
 
 def _model_data(app: App, ipc_channels=(), can_interfaces=None, bind: bool = True) -> dict:
@@ -111,14 +111,14 @@ def _model_data(app: App, ipc_channels=(), can_interfaces=None, bind: bool = Tru
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ipc_channels=list(ipc_channels),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_version()),
     )
     return dict(
         ecus=[ecu],
         apps=[app],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_version(), author="TestTeam", compatible_flync_version=_version()),
         communication=FLYNCCommunicationConfig(channels=_channels()),
     )

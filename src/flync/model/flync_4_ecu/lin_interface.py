@@ -7,7 +7,8 @@ from pydantic import Field, model_validator
 from flync.core.annotations import Implied, ImpliedStrategy
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major
-from flync.model.flync_4_ecu.controller_interface import ControllerInterface
+from flync.model.flync_4_ecu.controller_interface import BusInterfaceMixin, ControllerInterface
+from flync.model.flync_4_ecu.lin_port import LINPort
 
 _LINProtocol = Literal["1.3", "2.0", "2.1", "2.2A"]
 
@@ -47,7 +48,7 @@ def _validate_unique_lin_frames(interface: ControllerInterface, field_name: str,
         )
 
 
-class LINMasterInterface(ControllerInterface):
+class LINMasterInterface(BusInterfaceMixin, ControllerInterface):
     """
     LIN interface for a controller acting as LIN master on a bus.
 
@@ -63,8 +64,6 @@ class LINMasterInterface(ControllerInterface):
 
     node_type : Literal["master"]
         Discriminator field.  Always ``"master"``.
-    bus_ref : str
-        Name of the :class:`~flync.model.flync_4_bus.lin_bus.LINBus` this interface connects to.
     lin_protocol : Literal["1.3", "2.0", "2.1", "2.2A"]
         LIN protocol version supported by this node.
     p2_min : float
@@ -75,16 +74,26 @@ class LINMasterInterface(ControllerInterface):
         Frames whose response this master controller publishes.
     receiver_frames : list of :class:`LINFrameRef`
         Frames whose response, published by a slave, this master controller receives.
+
+    Private Attributes
+    ------------------
+    _port :
+        The LIN port this interface runs on, found through the ``ecu_port_to_controller_interface`` connection that names the interface in the
+        ECU's internal topology. Every LIN interface needs one. Set when the ECU is built.
+    _bus_ref :
+        Name of the :class:`~flync.model.flync_4_bus.lin_bus.LINBus` this interface is on, read through ``bus_ref``. Set when the
+        system is validated, from the ``lin_bus`` connection of the system topology that wires the interface's port.
     """
 
     name: Annotated[str, Implied(strategy=ImpliedStrategy.FILE_NAME)] = Field()
     node_type: Literal["master"] = Field(default="master")
-    bus_ref: str = Field(min_length=1)
     lin_protocol: _LINProtocol = Field()
     p2_min: float = Field()
     st_min: float = Field()
     sender_frames: List[LINFrameRef] = Field(default_factory=list)
     receiver_frames: List[LINFrameRef] = Field(default_factory=list)
+    _port: Optional[LINPort] = None
+    _bus_ref: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_sender_frames_unique(self) -> Self:
@@ -93,7 +102,7 @@ class LINMasterInterface(ControllerInterface):
         return self
 
 
-class LINSlaveInterface(ControllerInterface):
+class LINSlaveInterface(BusInterfaceMixin, ControllerInterface):
     """
     LIN interface for a controller acting as LIN slave on a bus.
 
@@ -107,8 +116,6 @@ class LINSlaveInterface(ControllerInterface):
 
     node_type : Literal["slave"]
         Discriminator field.  Always ``"slave"``.
-    bus_ref : str
-        Name of the :class:`~flync.model.flync_4_bus.lin_bus.LINBus` this interface connects to.
     lin_protocol : Literal["1.3", "2.0", "2.1", "2.2A"]
         LIN protocol version supported by this node.
     configured_nad : int
@@ -127,11 +134,19 @@ class LINSlaveInterface(ControllerInterface):
         Frames whose response this slave controller publishes when the master issues their header.
     receiver_frames : list of :class:`LINFrameRef`
         Frames received by this slave controller from the bus.
+
+    Private Attributes
+    ------------------
+    _port :
+        The LIN port this interface runs on, found through the ``ecu_port_to_controller_interface`` connection that names the interface in the
+        ECU's internal topology. Every LIN interface needs one. Set when the ECU is built.
+    _bus_ref :
+        Name of the :class:`~flync.model.flync_4_bus.lin_bus.LINBus` this interface is on, read through ``bus_ref``. Set when the
+        system is validated, from the ``lin_bus`` connection of the system topology that wires the interface's port.
     """
 
     name: Annotated[str, Implied(strategy=ImpliedStrategy.FILE_NAME)] = Field()
     node_type: Literal["slave"] = Field(default="slave")
-    bus_ref: str = Field(min_length=1)
     lin_protocol: _LINProtocol = Field()
     configured_nad: Annotated[int, Field(ge=0, le=0xFF)] = Field()
     initial_nad: Annotated[int, Field(ge=0, le=0xFF)] = Field()
@@ -139,6 +154,8 @@ class LINSlaveInterface(ControllerInterface):
     response_error: Optional[str] = Field(default=None)
     sender_frames: List[LINFrameRef] = Field(default_factory=list)
     receiver_frames: List[LINFrameRef] = Field(default_factory=list)
+    _port: Optional[LINPort] = None
+    _bus_ref: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_receiver_frames_unique(self) -> Self:

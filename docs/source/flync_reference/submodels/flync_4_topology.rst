@@ -38,31 +38,47 @@ Ethernet Topology
 CAN and LIN Bus Topology
 ########################
 
-.. note::
-   Unlike the Ethernet topology, the CAN and LIN bus topology is **never authored in YAML**. There is no bus-topology
-   file. It is recomputed on every model load from the ``bus_ref`` declared on each controller's CAN and LIN interfaces
-   (see :ref:`ecu`), and every CAN/LIN bus declared under ``communication.channels``.
-
-The derived topology gives a system-wide view of which ECU interfaces attach to which bus. It is exposed on the model
-via :meth:`~flync.model.flync_model.FLYNCModel.get_can_bus_topology` and
-:meth:`~flync.model.flync_model.FLYNCModel.get_lin_bus_topology`, and stored on the ``can_bus_topology`` /
-``lin_bus_topology`` fields of :class:`~flync.model.flync_4_topology.FLYNCTopology`.
+Which ports, and so which interfaces, sit on which bus is set in the :ref:`bus_wiring`.
+:meth:`~flync.model.flync_model.FLYNCModel.get_can_bus_topology` and :meth:`~flync.model.flync_model.FLYNCModel.get_lin_bus_topology`
+return the connection of a bus.
 
 .. hint::
 
-   The derivation runs the following consistency checks:
+   A LIN bus has exactly one master and a schedule table covering its frames, and no bus may run faster than its ports. An unused bus and
+   a bus with a single node are reported.
 
-   - **Unknown bus** (*major*): a CAN/LIN interface references a ``bus_ref`` that is not declared under
-     ``communication.channels``.
-   - **LIN master cardinality** (*major*): a LIN bus must have exactly one master interface.
-   - **LIN master missing** (*warning*): a LIN bus has slave interfaces but no master.
-   - **Unused bus** (*warning*): a bus is declared but no interface attaches to it.
-   - **Single node** (*warning*): only one interface attaches to a bus.
+.. _bus_wiring:
 
-.. autoclass:: flync.model.flync_4_topology.BusTopology()
-.. autoclass:: flync.model.flync_4_topology.CANBusTopology()
-.. autoclass:: flync.model.flync_4_topology.LINBusTopology()
-.. autoclass:: flync.model.flync_4_topology.BusAttachmentPoint()
+Bus Wiring
+==========
+
+Like an :ref:`Ethernet multidrop <ethernet_multidrop>` segment, a bus is one connection listing the ECU ports on it:
+``topology/can_topology.flync.yaml`` holds ``can_bus`` connections, ``topology/lin_topology.flync.yaml`` ``lin_bus`` connections. The
+``id`` is the bus name and each node names a port (``ecu_port``) of the bus's kind. An interface is on the bus its port is wired to.
+
+.. admonition:: Expand for a YAML example - 📄 ``topology/can_topology.flync.yaml``
+   :collapsible: closed
+
+   .. literalinclude:: ../../../../examples/flync_example/topology/can_topology.flync.yaml
+      :language: yaml
+
+.. admonition:: Expand for a YAML example - 📄 ``topology/lin_topology.flync.yaml``
+   :collapsible: closed
+
+   .. literalinclude:: ../../../../examples/flync_example/topology/lin_topology.flync.yaml
+      :language: yaml
+
+.. hint::
+
+   Each node names an existing port of the bus's kind, a port sits on at most one bus, and each ``id`` names a bus declared under
+   ``communication/channels/``. A port on no bus is reported. Port names are unique across the system.
+
+.. autoclass:: flync.model.flync_4_topology.CANTopology()
+.. autoclass:: flync.model.flync_4_topology.CANBusConnection()
+.. autoclass:: flync.model.flync_4_topology.CANBusNode()
+.. autoclass:: flync.model.flync_4_topology.LINTopology()
+.. autoclass:: flync.model.flync_4_topology.LINBusConnection()
+.. autoclass:: flync.model.flync_4_topology.LINBusNode()
 
 .. _ethernet_multidrop:
 

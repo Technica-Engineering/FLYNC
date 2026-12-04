@@ -1,4 +1,3 @@
-bus_ref: BodyCAN
 sender_frames:
   - frame_ref: 257   # Frame_DoorStatus (0x101)
     id_format: standard_11bit

@@ -1,0 +1,6 @@
+connections:
+  - type: lin_bus
+    id: BodyLIN
+    nodes:
+      - ecu_port: body_lin_p1
+      - ecu_port: z1_lin_p1

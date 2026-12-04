@@ -28,6 +28,7 @@ ECU Ports Config
    .. mermaid:: ../../_static/mermaid/ecu_port.mmd
 
 .. autoclass:: flync.model.flync_4_ecu.port.ECUPort()
+.. autoclass:: flync.model.flync_4_ecu.port.Transceiver()
 
 
 .. _ethernet_ports:
@@ -52,6 +53,33 @@ Ethernet Ports
    In case of a port with an external PHY, we need to include ``mdi_config`` (see :ref:`mdi_config`), and ``mii_config`` (see :ref:`mii_config`).
 
 .. autoclass:: flync.model.flync_4_ecu.ethernet_port.EthernetPort()
+
+
+.. _can_ports:
+
+CAN Ports
+=========
+
+.. note::
+   Optional file ``ports/can_ports.flync.yaml``. Each CAN interface runs on a CAN port, connected to it in the ECU's ``topology.flync.yaml``;
+   the :ref:`bus_wiring` puts the port on its bus.
+
+.. autoclass:: flync.model.flync_4_ecu.can_port.CANPort()
+.. autoclass:: flync.model.flync_4_ecu.can_port.CANTransceiver()
+.. autoclass:: flync.model.flync_4_ecu.can_port.CANFDTransceiver()
+
+
+.. _lin_ports:
+
+LIN Ports
+=========
+
+.. note::
+   Optional file ``ports/lin_ports.flync.yaml``. Each LIN interface runs on a LIN port, connected to it in the ECU's ``topology.flync.yaml``;
+   the :ref:`bus_wiring` puts the port on its bus.
+
+.. autoclass:: flync.model.flync_4_ecu.lin_port.LINPort()
+.. autoclass:: flync.model.flync_4_ecu.lin_port.LINTransceiver()
 
 
 .. _controller:
@@ -102,9 +130,8 @@ CAN Interfaces
 
 .. note::
    CAN interfaces are optional per controller (a controller must declare at least one interface of any kind).
-   An ECU with only CAN/LIN/J1939 interfaces needs no ECU ports and no internal topology. Each interface's
-   ``bus_ref`` attaches it to a declared CAN bus; the system-wide attachment view is derived automatically (see
-   :ref:`bus_topology`).
+   An ECU with only CAN/LIN/J1939 interfaces needs no Ethernet ports. An interface's bus is the one its port is wired to
+   (see :ref:`bus_wiring`).
 
 .. autoclass:: flync.model.flync_4_ecu.can_interface.CANInterface()
 .. autoclass:: flync.model.flync_4_ecu.can_interface.CANFrameRef()
@@ -125,7 +152,7 @@ LIN Interfaces
 
 .. note::
    A controller acts as either a LIN master or a LIN slave on a given bus. Exactly one master is required per LIN
-   bus; this is checked when the :ref:`bus_topology` is derived from the interfaces' ``bus_ref``.
+   bus (see :ref:`bus_topology`).
 
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINMasterInterface()
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINSlaveInterface()

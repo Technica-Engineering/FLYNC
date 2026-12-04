@@ -18,7 +18,8 @@ from flync.model.flync_4_ecu.phy import BASET1, BASET1S
 from flync.model.flync_4_ecu.sockets import IPv4AddressEndpoint
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
-from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointConnection, EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetPointToPointConnection, EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error, assert_single_warning
 

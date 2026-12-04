@@ -16,6 +16,7 @@ from flync.model.flync_4_ecu import (
     BASET1,
     ECU,
     MII,
+    CANPort,
     Controller,
     EthernetInterface,
     EthernetInterfaceConfig,
@@ -28,7 +29,7 @@ from flync.model.flync_4_ecu import (
     SwitchPort,
     VirtualControllerInterface,
 )
-from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
+from flync.model.flync_4_ecu.can_interface import CANFrameRef
 from flync.model.flync_4_ecu.internal_topology import (
     ECUPortToControllerInterface,
     ECUPortToSwitchPort,
@@ -44,6 +45,7 @@ from flync.model.flync_4_signal.pdu import ContainedPDURef, ContainerPDU, Contai
 from flync.model.flync_4_topology import EthernetTopology, ExternalConnection, FLYNCTopology
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 # ============================================================================
 # Constants
@@ -249,6 +251,7 @@ def _make_ethernet_ecu(
     return ECU(
         name=ecu_name,
         ethernet_ports=[port],
+        can_ports=[CANPort(name=f"{ecu_name}_can0_port", transceiver={"type": "can"})],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -322,6 +325,7 @@ def _make_ethernet_ecu_with_sockets(
     return ECU(
         name=ecu_name,
         ethernet_ports=[port],
+        can_ports=[CANPort(name=f"{ecu_name}_can0_port", transceiver={"type": "can"})],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -391,6 +395,7 @@ def _make_hpc_ecu(nm_tx_socket: SocketUDP) -> ECU:
     return ECU(
         name="hpc_ecu",
         ethernet_ports=[port],
+        can_ports=[CANPort(name="hpc_can0_port", transceiver={"type": "can"})],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -485,6 +490,7 @@ def _make_switch_ecu(
     return ECU(
         name="switch_ecu",
         ethernet_ports=[port],
+        can_ports=[CANPort(name="switch_can0_port", transceiver={"type": "can"})],
         controllers=[ctrl],
         switches=[switch],
         topology=topo,
@@ -560,6 +566,7 @@ def _make_zonal_ecu(
     return ECU(
         name=f"zonal_ecu_{index}",
         ethernet_ports=[port],
+        can_ports=[CANPort(name=f"zonal{index}_can0_port", transceiver={"type": "can"})],
         controllers=[ctrl],
         topology=topo,
         ecu_metadata=_make_ecu_metadata(),
@@ -645,7 +652,7 @@ def _make_active_ecu(
         ),
         mii_config=None,
     )
-    can_iface = CANInterface(
+    can_iface = make_can_interface(
         name="can0",
         bus_ref=CAN_BUS_NAME,
         sender_frames=([CANFrameRef(frame_ref=NM_CAN_ID, id_format="standard_11bit")] if is_sender else []),
@@ -664,7 +671,7 @@ def _make_active_ecu(
         name=name,
         ethernet_ports=[port],
         controllers=[ctrl],
-        topology=InternalTopology(connections=[]),
+        **make_bus_ecu_kwargs(ctrl),
         ecu_metadata=ECUMetadata(
             author="Tester",
             compatible_flync_version=FLYNC_VERSION,
@@ -688,7 +695,7 @@ def _make_sleeping_ecu(
         ),
         mii_config=None,
     )
-    can_iface = CANInterface(
+    can_iface = make_can_interface(
         name="can0",
         bus_ref=CAN_BUS_NAME,
         sender_frames=[],
@@ -707,7 +714,7 @@ def _make_sleeping_ecu(
         name=name,
         ethernet_ports=[port],
         controllers=[ctrl],
-        topology=InternalTopology(connections=[]),
+        **make_bus_ecu_kwargs(ctrl),
         ecu_metadata=ECUMetadata(
             author="Tester",
             compatible_flync_version=FLYNC_VERSION,
@@ -772,9 +779,12 @@ def test_Simple_CAN_ECU_Normal_NM_Operation(tmpdir):
     model = FLYNCModel(
         ecus=[sender, receiver],
         communication=_make_can_comm_config(nm_pdu, can_bus),
-        topology=_make_can_topology(
-            "sender_port1",
-            "receiver_port1",
+        topology=with_bus_wiring(
+            _make_can_topology(
+                "sender_port1",
+                "receiver_port1",
+            ),
+            [sender, receiver],
         ),
         metadata=SystemMetadata(
             author="Tester",
@@ -817,7 +827,7 @@ def test_Simple_Ethernet_ECU_Multicast_NM(tmpdir):
     flync_model = FLYNCModel(
         ecus=[hpc, z1, z2, z3],
         communication=comm,
-        topology=topo,
+        topology=with_bus_wiring(topo, [hpc, z1, z2, z3]),
         metadata=_make_system_metadata(),
     )
 
@@ -988,7 +998,7 @@ def test_Simple_Ethernet_ECU_Multicast_NM_single_sender_multiple_receivers(tmpdi
     model = FLYNCModel(
         ecus=[hpc, *zonals],
         communication=_make_comm_config(nm_pdu, nm_container),
-        topology=topo,
+        topology=with_bus_wiring(topo, [hpc, *zonals]),
         metadata=_make_system_metadata(),
     )
 
@@ -1046,7 +1056,7 @@ def test_Simple_Ethernet_ECU_Unicast_NM_active(tmpdir):
     model = FLYNCModel(
         ecus=[sender, receiver],
         communication=_make_comm_config(nm_pdu, nm_container),
-        topology=_make_ethernet_topology(("sender_port1", "receiver_port1")),
+        topology=with_bus_wiring(_make_ethernet_topology(("sender_port1", "receiver_port1")), [sender, receiver]),
         metadata=_make_ethernet_system_metadata(variant="UnicastNM"),
     )
 
@@ -1084,7 +1094,7 @@ def test_Simple_Ethernet_ECU_Multicast_NM_single_receiver(tmpdir):
     model = FLYNCModel(
         ecus=[hpc, z1],
         communication=comm,
-        topology=_make_ethernet_topology(("hpc_port1", "zonal1_port1")),
+        topology=with_bus_wiring(_make_ethernet_topology(("hpc_port1", "zonal1_port1")), [hpc, z1]),
         metadata=_make_ethernet_system_metadata(variant="MulticastSingleReceiver"),
     )
 
@@ -1222,7 +1232,7 @@ def test_Switch_ECU_NM_forwarder_wakes_controller(tmpdir):
     model = FLYNCModel(
         ecus=[active_a, passive_b],
         communication=comm,
-        topology=_make_ethernet_topology(("switch_a_port", "switch_b_port")),
+        topology=with_bus_wiring(_make_ethernet_topology(("switch_a_port", "switch_b_port")), [active_a, passive_b]),
         metadata=_make_ethernet_system_metadata(variant="SwitchForwarding"),
     )
 
@@ -1352,7 +1362,7 @@ def test_Switch_ECU_PDU_forwarder_switch_topology(tmpdir):
     model = FLYNCModel(
         ecus=[ext_ecu],
         communication=comm,
-        topology=_make_ethernet_topology(("complex_ext_port", "complex_ext_port")),
+        topology=with_bus_wiring(_make_ethernet_topology(("complex_ext_port", "complex_ext_port")), [ext_ecu]),
         metadata=_make_ethernet_system_metadata(variant="ComplexSwitchNM"),
     )
 
@@ -1393,7 +1403,7 @@ def test_Simple_CAN_ECU_NM_Timeout_sleep_phase(tmpdir):
     flync_model = FLYNCModel(
         ecus=[ecu_sender_sleeping, ecu_receiver_sleeping],
         communication=_make_can_comm_config(nm_pdu, can_bus),
-        topology=_make_can_topology("sender_port1", "receiver_port1"),
+        topology=with_bus_wiring(_make_can_topology("sender_port1", "receiver_port1"), [ecu_sender_sleeping, ecu_receiver_sleeping]),
         metadata=_make_system_metadata(),
     )
 
@@ -1446,7 +1456,7 @@ def test_Simple_CAN_ECU_NM_Timeout_active_phase(tmpdir):
     flync_model = FLYNCModel(
         ecus=[ecu_sender, ecu_receiver],
         communication=_make_can_comm_config(nm_pdu, can_bus),
-        topology=_make_can_topology("sender_port1", "receiver_port1"),
+        topology=with_bus_wiring(_make_can_topology("sender_port1", "receiver_port1"), [ecu_sender, ecu_receiver]),
         metadata=_make_system_metadata(),
     )
 
@@ -1490,8 +1500,9 @@ def test_multicast_receiver_unknown_pdu_ref_raises():
     topology = _make_ethernet_topology(("hpc_port1", "zonal1_port1"))
     metadata = _make_system_metadata()
 
+    wiring = with_bus_wiring(topology, [hpc, z1])
     with pytest.raises(ValidationError) as exc_info:
-        FLYNCModel(ecus=[hpc, z1], communication=communication, topology=topology, metadata=metadata)
+        FLYNCModel(ecus=[hpc, z1], communication=communication, topology=wiring, metadata=metadata)
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-175", "pdu_ref 'DoesNotExist'")
 
 

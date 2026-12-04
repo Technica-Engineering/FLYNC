@@ -130,7 +130,8 @@ def _index_can_interfaces(owner: Controller) -> dict[str, list[CANInterface]]:
     """Group the CAN interfaces of *owner* by the bus they sit on."""
     interfaces: dict[str, list[CANInterface]] = {}
     for iface in owner.can_interfaces or []:
-        interfaces.setdefault(iface.bus_ref, []).append(iface)
+        if iface.bus_ref is not None:  # an interface on no bus is reported as an unwired port
+            interfaces.setdefault(iface.bus, []).append(iface)
     return interfaces
 
 

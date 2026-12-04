@@ -6,7 +6,7 @@ from flync.model.flync_4_bus.can_bus import CANBus
 from flync.model.flync_4_communication.flync_channels import FLYNCChannelConfig
 from flync.model.flync_4_communication.flync_communication import FLYNCCommunicationConfig
 from flync.model.flync_4_ecu import Controller, EthernetInterfaceConfig, SocketTCP, VirtualControllerInterface
-from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
+from flync.model.flync_4_ecu.can_interface import CANFrameRef
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface
 from flync.model.flync_4_ecu.ecu import ECU
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
@@ -19,9 +19,11 @@ from flync.model.flync_4_signal import CANFrame, CANFrameEgress, CANFrameForward
 from flync.model.flync_4_signal.forwarder import EthSocketEgress, ForwarderEgress, PDUForwarder
 from flync.model.flync_4_signal.pdu import ContainedPDURef, ContainerPDU, PDUInstance, SignalInstance, StandardPDU
 from flync.model.flync_4_signal.signal import Signal
-from flync.model.flync_4_topology.ethernet_topology import EthernetTopology, FLYNCTopology
+from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flync_topology import FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, with_bus_wiring
 
 
 def _make_ethernet_ecu_ports_and_topology(controller_name: str, iface_name: str) -> tuple[list[EthernetPort], InternalTopology]:
@@ -53,8 +55,8 @@ def test_can_frame_routed_across_buses_successfully():
     """
     Verifies that a CAN frame is correctly forwarded from one CAN bus to another. Checks that the forwarder maps ingress to egress with the correct bus.
     """
-    can_interface_1 = CANInterface(name="CAN_IF_1", bus_ref="CAN_BUS_1")
-    can_interface_2 = CANInterface(name="CAN_IF_2", bus_ref="CAN_BUS_2")
+    can_interface_1 = make_can_interface(name="CAN_IF_1", bus_ref="CAN_BUS_1")
+    can_interface_2 = make_can_interface(name="CAN_IF_2", bus_ref="CAN_BUS_2")
     sample_frame = CANFrame(name="EngineStatus", length=8, can_id=0x100, id_format="standard_11bit", is_remote_frame=False)
     forwarder = CANFrameForwarder(
         frame_ref=sample_frame.can_id,
@@ -72,7 +74,7 @@ def test_multiple_can_frames_routed_same_interface():
     """
     Ensures multiple CANFrameForwarders on the same interface forward each frame to the correct egress without conflicts.
     """
-    can_interface_1 = CANInterface(name="CAN_IF_1", bus_ref="CAN_BUS_1")
+    can_interface_1 = make_can_interface(name="CAN_IF_1", bus_ref="CAN_BUS_1")
     frame1 = CANFrame(name="Frame1", length=4, can_id=0x101, id_format="standard_11bit")
     frame2 = CANFrame(name="Frame2", length=4, can_id=0x102, id_format="standard_11bit")
     forwarder1 = CANFrameForwarder(
@@ -104,14 +106,14 @@ def test_forwarding_with_valid_can_sender_receiver_context(tmpdir):
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN2", frame_ref=0x100))],
     )
-    can_interface_1 = CANInterface(
+    can_interface_1 = make_can_interface(
         name="IF1",
         bus_ref="CAN1",
         receiver_frames=[],
         sender_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
         forwarder_frames=[forwarder],
     )
-    can_interface_2 = CANInterface(
+    can_interface_2 = make_can_interface(
         name="IF2",
         bus_ref="CAN2",
         receiver_frames=[CANFrameRef(frame_ref=0x100, id_format="standard_11bit")],
@@ -127,13 +129,13 @@ def test_forwarding_with_valid_can_sender_receiver_context(tmpdir):
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus_1, can_bus_2])),
     )
@@ -186,7 +188,7 @@ def test_forwarding_can_to_ethernet_simple(tmpdir):
         id_format="standard_11bit",
         egresses=[ForwarderEgress(root=EthSocketEgress(egress_type="eth_socket", socket_ref="ETH_SOCKET_1"))],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -204,13 +206,13 @@ def test_forwarding_can_to_ethernet_simple(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -266,7 +268,7 @@ def test_multi_egress_forwarding_can_to_eth_and_can(tmpdir):
             ForwarderEgress(root=CANFrameEgress(id_format="standard_11bit", egress_type="can_frame", bus_ref="CAN1_BUS", frame_ref=0x200)),
         ],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -284,12 +286,12 @@ def test_multi_egress_forwarding_can_to_eth_and_can(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -338,7 +340,7 @@ def test_forwarding_ethernet_to_can_simple(tmpdir):
         ),
         sockets=[SocketContainer(name="ETH_CONTAINER_1", vlan_id=0, sockets=[eth_socket])],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -356,13 +358,13 @@ def test_forwarding_ethernet_to_can_simple(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -416,7 +418,7 @@ def test_multi_hop_forwarding_ethernet_to_can(tmpdir):
         ),
         sockets=[SocketContainer(name="ETH_CONTAINER_1", vlan_id=0, sockets=[eth_socket])],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -434,13 +436,13 @@ def test_multi_hop_forwarding_ethernet_to_can(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu])),
     )
@@ -509,7 +511,7 @@ def test_container_pdu_extracted_and_routed_to_can(tmpdir):
         ),
         sockets=[SocketContainer(name="ETH_CONTAINER_1", vlan_id=0, sockets=[eth_socket])],
     )
-    can_interface = CANInterface(
+    can_interface = make_can_interface(
         name="CAN_IF_1",
         bus_ref="CAN1_BUS",
         receiver_frames=[],
@@ -527,13 +529,13 @@ def test_container_pdu_extracted_and_routed_to_can(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[can_bus], pdus=[engine_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -599,13 +601,13 @@ def test_pdu_forwarded_between_two_ethernet_sockets(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[vehicle_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -676,13 +678,13 @@ def test_container_pdu_fully_preserved_across_sockets(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[engine_status_pdu, thermal_status_pdu], ethernet_pdu_containers=[container_pdu])
@@ -759,13 +761,13 @@ def test_multi_egress_ethernet_forwarding(tmpdir):
         name="ECU1",
         controllers=[controller],
         ethernet_ports=ports,
-        topology=topology,
+        **make_bus_ecu_kwargs(controller, connections=list(topology.connections)),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
 
     flync_model = FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(
             channels=FLYNCChannelConfig(can_buses=[], pdus=[vehicle_status_pdu], ethernet_pdu_containers=[container_pdu])

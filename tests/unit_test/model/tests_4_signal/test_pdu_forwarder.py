@@ -11,6 +11,7 @@ from flync.model.flync_4_ecu.sockets import DeploymentUnion, SocketUDP
 from flync.model.flync_4_signal.forwarder import CANFrameEgress, CANFrameForwarder, EthSocketEgress, ForwarderEgress, PDUForwarder
 from flync.model.flync_4_signal.pdu_deployment import PDUReceiver, PDUSender
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_can_interface
 
 
 def _can_egress(bus_ref: str, frame_ref: int, extract_pdu_ref: str | None = None) -> ForwarderEgress:
@@ -46,7 +47,6 @@ def test_positive_eth_eth_socket_egress_fields_exact():
 def test_positive_can_interface_config_fields_exact():
     assert list(CANInterface.model_fields) == [
         "name",
-        "bus_ref",
         "sender_frames",
         "receiver_frames",
         "forwarder_frames",
@@ -221,7 +221,7 @@ def test_negative_can_interface_duplicate_forwarder_frames():
     fwd_a = CANFrameForwarder(frame_ref=0x100, id_format="standard_11bit", egresses=[_can_egress(bus_ref="DiagCAN", frame_ref=0x101)])
     fwd_b = CANFrameForwarder(frame_ref=0x100, id_format="standard_11bit", egresses=[_can_egress(bus_ref="DiagCAN", frame_ref=0x102)])
     with pytest.raises(ValidationError) as exc_info:
-        CANInterface(name="CAN1", bus_ref="PowertrainCAN", forwarder_frames=[fwd_a, fwd_b])
+        make_can_interface(name="CAN1", bus_ref="PowertrainCAN", forwarder_frames=[fwd_a, fwd_b])
     assert_single_error(exc_info, "FLYNC-ECU-MAJ-UNIQ-058", "duplicate frame_ref(s) in forwarder_frames")
 
 
@@ -248,7 +248,7 @@ def test_positive_can_interface_receiver_and_forwarder_coexist():
     """A frame can legitimately appear in receiver_frames AND forwarder_frames (dual-consume)."""
 
     fwd = CANFrameForwarder(frame_ref=0x100, id_format="standard_11bit", egresses=[_can_egress(bus_ref="DiagCAN", frame_ref=0x101)])
-    iface = CANInterface(
+    iface = make_can_interface(
         name="CAN1",
         bus_ref="PowertrainCAN",
         receiver_frames=[CANFrameRef(frame_ref=0x101, id_format="standard_11bit")],

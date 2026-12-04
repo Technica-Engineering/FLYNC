@@ -8,14 +8,12 @@ from typing import Annotated, Collection, List, Literal, Optional
 
 from pydantic import Field, model_serializer, model_validator
 
-from flync.core.annotations.external import External, OutputStrategy
 from flync.core.annotations.reference import Reference
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major, warn
 from flync.core.validators.connection_compatibility import validate_gptp, validate_macsec
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
 from flync.model.flync_4_ecu.phy import BASET1S
-from flync.model.flync_4_topology.bus_topology import CANBusTopology, LINBusTopology
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
 
 
@@ -266,33 +264,3 @@ def warn_unconnected_ports(all_ports: List[EthernetPort], claimed_multidrop_port
             category=Category.STRUCTURAL,
             error_number="262",
         )
-
-
-class FLYNCTopology(FLYNCBaseModel):
-    """
-    Represents the complete FLYNC system topology, including ECU connections
-    and multicast routing configuration.
-
-    Parameters
-    ----------
-    ethernet_topology : :class:`EthernetTopology`, optional
-        The system-wide ethernet topology between external ports of ECUs. Optional: a workspace with no ECU-to-ECU
-        Ethernet wiring (or none yet authored) does not need one, but system-wide Ethernet features (e.g. multicast
-        across multiple Ethernet ECUs) require it.
-
-    can_bus_topology : list of :class:`~flync.model.flync_4_topology.bus_topology.CANBusTopology`
-        System-wide CAN bus attachment topology. Runtime-derived from CAN bus definitions and ECU CAN interfaces;
-        never authored in YAML.
-
-    lin_bus_topology : list of :class:`~flync.model.flync_4_topology.bus_topology.LINBusTopology`
-        System-wide LIN bus attachment topology. Runtime-derived from LIN bus definitions and ECU LIN interfaces;
-        never authored in YAML.
-
-    """
-
-    ethernet_topology: Annotated[
-        Optional[EthernetTopology],
-        External(output_structure=OutputStrategy.SINGLE_FILE | OutputStrategy.OMMIT_ROOT),
-    ] = None
-    can_bus_topology: List[CANBusTopology] = Field(default_factory=list, exclude=True)
-    lin_bus_topology: List[LINBusTopology] = Field(default_factory=list, exclude=True)

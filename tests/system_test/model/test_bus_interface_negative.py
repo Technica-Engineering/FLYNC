@@ -2,7 +2,7 @@
 
 Covers the three reference rules a bus interface is subject to once the workspace declares buses of its kind:
 
-* the interface's own ``bus_ref`` must name a declared bus of that kind (``FLYNC-CMN-MAJ-REF-215``),
+* the bus the system topology wires the interface's port to must be a declared bus of that kind (``FLYNC-TOP-MAJ-REF-495``),
 * every ``sender_frames`` / ``receiver_frames`` frame id must resolve on that bus (``FLYNC-CMN-MAJ-REF-217``), and
 * a frame a node sends or receives must be covered by a schedule table of its bus
   (``FLYNC-TOP-MAJ-CONS-490``).
@@ -18,13 +18,13 @@ from flync.model.flync_4_communication.flync_communication import FLYNCCommunica
 from flync.model.flync_4_ecu.can_interface import CANFrameRef, CANInterface
 from flync.model.flync_4_ecu.controller import Controller
 from flync.model.flync_4_ecu.ecu import ECU
-from flync.model.flync_4_ecu.internal_topology import InternalTopology
 from flync.model.flync_4_ecu.lin_interface import LINFrameRef, LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_metadata.metadata import BaseVersion, ECUMetadata, EmbeddedMetadata, SystemMetadata
 from flync.model.flync_4_signal.frame import CANFrame, LINFrame
 from flync.model.flync_4_topology import EthernetTopology, FLYNCTopology
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_error
+from tests.model_builders import make_bus_ecu_kwargs, make_can_interface, make_lin_master_interface, make_lin_slave_interface, with_bus_wiring
 
 FLYNC_VERSION = "0.16.0"
 CAN_ID = 0x100
@@ -80,41 +80,41 @@ def _make_model(channels: FLYNCChannelConfig, can_interfaces=None, lin_interface
     ecu = ECU(
         name="ECU1",
         controllers=[controller],
-        topology=InternalTopology(),
+        **make_bus_ecu_kwargs(controller),
         ecu_metadata=ECUMetadata(type="ecu", author="TestTeam", compatible_flync_version=_make_version()),
     )
     return FLYNCModel(
         ecus=[ecu],
-        topology=FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])),
+        topology=with_bus_wiring(FLYNCTopology(ethernet_topology=EthernetTopology(connections=[])), [ecu]),
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
         communication=FLYNCCommunicationConfig(channels=channels),
     )
 
 
 def test_can_interface_unknown_bus_ref_rejected():
-    """A CAN interface whose bus_ref names no declared CAN bus is rejected."""
+    """A CAN interface whose port is wired to a bus that is not declared is rejected."""
     channels = FLYNCChannelConfig(can_buses=[_make_can_bus("CAN0")])
-    can_interface = CANInterface(name="CAN_IF_1", bus_ref="CAN_DOES_NOT_EXIST")
+    can_interface = make_can_interface(name="CAN_IF_1", bus_ref="CAN_DOES_NOT_EXIST")
 
     with pytest.raises(ValidationError) as exc_info:
         _make_model(channels, can_interfaces=[can_interface])
-    assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-215", "does not name any bus declared under communication.channels.can_buses")
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-495", "CAN bus connection 'CAN_DOES_NOT_EXIST' of the system topology names no CAN bus")
 
 
 def test_can_interface_pointing_at_lin_bus_rejected():
     """A CAN interface must resolve against can_buses only, so naming a LIN bus is rejected."""
     channels = FLYNCChannelConfig(can_buses=[_make_can_bus("CAN0")], lin_buses=[_make_lin_bus("LIN0")])
-    can_interface = CANInterface(name="CAN_IF_1", bus_ref="LIN0")
+    can_interface = make_can_interface(name="CAN_IF_1", bus_ref="LIN0")
 
     with pytest.raises(ValidationError) as exc_info:
         _make_model(channels, can_interfaces=[can_interface])
-    assert_single_error(exc_info, "FLYNC-CMN-MAJ-REF-215", "bus_ref 'LIN0' does not name any bus declared under communication.channels.can_buses")
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-495", "CAN bus connection 'LIN0' of the system topology names no CAN bus")
 
 
 def test_can_interface_dangling_frame_ref_rejected():
     """A CAN sender frame id that is not declared on the referenced bus is rejected."""
     channels = FLYNCChannelConfig(can_buses=[_make_can_bus("CAN0")])
-    can_interface = CANInterface(name="CAN_IF_1", bus_ref="CAN0", sender_frames=[CANFrameRef(frame_ref=0x999, id_format="standard_11bit")])
+    can_interface = make_can_interface(name="CAN_IF_1", bus_ref="CAN0", sender_frames=[CANFrameRef(frame_ref=0x999, id_format="standard_11bit")])
 
     with pytest.raises(ValidationError) as exc_info:
         _make_model(channels, can_interfaces=[can_interface])
@@ -124,7 +124,7 @@ def test_can_interface_dangling_frame_ref_rejected():
 def test_lin_interface_dangling_frame_ref_rejected():
     """A LIN sender frame id that is not declared on the referenced bus is rejected."""
     channels = FLYNCChannelConfig(lin_buses=[_make_lin_bus("LIN0")])
-    lin_interface = LINMasterInterface(
+    lin_interface = make_lin_master_interface(
         name="LIN_IF_1",
         bus_ref="LIN0",
         lin_protocol="2.0",
@@ -140,12 +140,12 @@ def test_lin_interface_dangling_frame_ref_rejected():
 
 def _lin_master(**frames) -> LINMasterInterface:
     """Return a master interface on ``LIN0`` with the given frame references."""
-    return LINMasterInterface(name="LIN_IF_M", bus_ref="LIN0", lin_protocol="2.0", p2_min=0.001, st_min=0.001, **frames)
+    return make_lin_master_interface(name="LIN_IF_M", bus_ref="LIN0", lin_protocol="2.0", p2_min=0.001, st_min=0.001, **frames)
 
 
 def _lin_slave(name: str = "LIN_IF_S", **frames) -> LINSlaveInterface:
     """Return a slave interface named ``name`` on ``LIN0`` with the given frame references."""
-    return LINSlaveInterface(name=name, bus_ref="LIN0", lin_protocol="2.0", configured_nad=1, initial_nad=1, **frames)
+    return make_lin_slave_interface(name=name, bus_ref="LIN0", lin_protocol="2.0", configured_nad=1, initial_nad=1, **frames)
 
 
 @pytest.mark.parametrize(
@@ -257,8 +257,8 @@ def test_lin_scheduled_frame_accepted_while_other_frames_unscheduled(lin_interfa
 def test_bus_interface_refs_accepted_when_declared():
     """The positive counterpart: interfaces whose bus and frame ids are declared are accepted."""
     channels = FLYNCChannelConfig(can_buses=[_make_can_bus("CAN0")], lin_buses=[_make_lin_bus("LIN0")])
-    can_interface = CANInterface(name="CAN_IF_1", bus_ref="CAN0", sender_frames=[CANFrameRef(frame_ref=CAN_ID, id_format="standard_11bit")])
-    lin_interface = LINMasterInterface(
+    can_interface = make_can_interface(name="CAN_IF_1", bus_ref="CAN0", sender_frames=[CANFrameRef(frame_ref=CAN_ID, id_format="standard_11bit")])
+    lin_interface = make_lin_master_interface(
         name="LIN_IF_1",
         bus_ref="LIN0",
         lin_protocol="2.0",
@@ -278,7 +278,7 @@ def test_bus_interface_refs_accepted_when_declared():
 
 def test_bus_interfaces_skipped_when_no_buses_declared():
     """A partial model without a bus catalog is accepted: there is nothing to resolve against."""
-    can_interface = CANInterface(name="CAN_IF_1", bus_ref="CAN_NOT_MODELLED_YET")
+    can_interface = make_can_interface(name="CAN_IF_1", bus_ref="CAN_NOT_MODELLED_YET")
 
     model = _make_model(FLYNCChannelConfig(), can_interfaces=[can_interface])
 

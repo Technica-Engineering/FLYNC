@@ -2,6 +2,7 @@ import shutil
 from typing import Annotated, Optional
 
 import pytest
+import yaml
 from approvaltests import Union
 from pydantic import Field
 
@@ -38,7 +39,15 @@ from flync.sdk.workspace.ids import ObjectId
     [
         pytest.param(
             ECU,
-            {"controllers": [{"lin_interfaces": [{"name": "lin_inter1"}]}]},
+            {
+                "controllers": [{"lin_interfaces": [{"name": "lin_inter1"}]}],
+                "lin_ports": [{"name": "P"}],
+                "topology": {
+                    "connections": [
+                        {"type": "ecu_port_to_controller_interface", "id": "p_to_lin_inter1", "ecu_port": "P", "controller_interface": "lin_inter1"}
+                    ]
+                },
+            },
             id="ECU",
         ),
         pytest.param(
@@ -117,6 +126,15 @@ def test_generate_node_add_to_list(
     assert len(getattr(parent_obj.model, field)) == original_count + 1
 
 
+def _drop_ports_from_bus_wiring(workspace_path, port_prefix: str) -> None:
+    """Take the ports whose name starts with *port_prefix* off their CAN bus in the system topology."""
+    wiring_file = workspace_path / "topology" / "can_topology.flync.yaml"
+    wiring = yaml.safe_load(wiring_file.read_text(encoding="utf-8"))
+    for conn in wiring["connections"]:
+        conn["nodes"] = [node for node in conn["nodes"] if not node["ecu_port"].startswith(port_prefix)]
+    wiring_file.write_text(yaml.safe_dump(wiring), encoding="utf-8")
+
+
 @pytest.mark.parametrize(
     "node_paths,override_kwargs,expected_type,assertions",
     [
@@ -125,7 +143,13 @@ def test_generate_node_add_to_list(
             {
                 "name": "new",
                 "ethernet_ports": [{"name": "d", "mode": {"autonegotiation": True, "mode": "base_t1s"}}],
-                # bus_ref and the frame refs must resolve against communication.channels: generate_node otherwise
+                "lin_ports": [{"name": "P"}],
+                "topology": {
+                    "connections": [
+                        {"type": "ecu_port_to_controller_interface", "id": "p_to_lin_inter", "ecu_port": "P", "controller_interface": "lin_inter"}
+                    ]
+                },
+                # bus_ref / sender_frames must resolve against communication.channels: generate_node otherwise
                 # scaffolds placeholder refs, which are dangling by construction.
                 "controllers": [
                     {
@@ -181,8 +205,9 @@ def test_generate_node_override_values(
     workspace_path = tmp_path / "test_override"
     shutil.copytree(get_flync_example_path, workspace_path)
     # The copied example's instrumentation overlay references ports on the HPC ECU that this
-    # test's generate_node override intentionally rebuilds; drop it so the reload binds cleanly.
+    # test's generate_node override intentionally rebuilds; drop them so the reload binds cleanly.
     shutil.rmtree(workspace_path / "instrumentation", ignore_errors=True)
+    _drop_ports_from_bus_wiring(workspace_path, "hpc1_")
     config = WorkspaceConfiguration(map_objects=True, list_objects_mode=ListObjectsMode.NAME)
     ws: FLYNCWorkspace = FLYNCWorkspace.load_workspace("test_override", workspace_path, config)
     parent_id = node_paths[0].rsplit(".", 1)[0]
@@ -350,6 +375,10 @@ def test_generate_node_add_lin_interface_to_any_lin_union(get_flync_example_path
     """
     workspace_path = tmp_path / "test_lin_generate"
     shutil.copytree(get_flync_example_path, workspace_path)
+    # One port serves one interface: the new slave needs a LIN port of its own next to the existing master's.
+    lin_ports_file = workspace_path / "ecus" / "zonal_platform1" / "ports/lin_ports.flync.yaml"
+    with lin_ports_file.open("a", encoding="utf-8") as handle:
+        handle.write("  - name: z1_lin_p2\n")
     config = WorkspaceConfiguration(map_objects=True, list_objects_mode=ListObjectsMode.NAME)
     ws = FLYNCWorkspace.load_workspace("test_lin_generate", workspace_path, config)
 
@@ -362,7 +391,6 @@ def test_generate_node_add_lin_interface_to_any_lin_union(get_flync_example_path
     new_interface = {
         "name": "new_lin_slave",
         "node_type": "slave",
-        "bus_ref": "BodyLIN",
         "lin_protocol": "2.2A",
         "configured_nad": 1,
         "initial_nad": 1,
@@ -370,6 +398,16 @@ def test_generate_node_add_lin_interface_to_any_lin_union(get_flync_example_path
         "receiver_frames": [],
     }
     assert generate_node(ws, [str(controller_id)], lin_interfaces=[new_interface]), "Node not generated"
+    # Every LIN interface needs a port connection, so wire the new slave to its port once it exists on disk (before the reload).
+    topology_file = workspace_path / "ecus" / "zonal_platform1" / "topology.flync.yaml"
+    with topology_file.open("a", encoding="utf-8") as handle:
+        handle.write(
+            "\n  - type: ecu_port_to_controller_interface\n    id: z1_lin_p2_to_new_lin_slave\n    ecu_port: z1_lin_p2\n"
+            "    controller_interface: new_lin_slave\n    controller: z1_controller1\n"
+        )
+    # The system topology puts the new port on BodyLIN, which gives the slave its bus.
+    with (workspace_path / "topology" / "lin_topology.flync.yaml").open("a", encoding="utf-8") as handle:
+        handle.write("      - ecu_port: z1_lin_p2\n")
 
     new_ws = FLYNCWorkspace.load_workspace("reload_test_lin_generate", workspace_path, config)
     new_parent = new_ws.get_object(controller_id)
@@ -564,7 +602,7 @@ def test_patch_existing_recurses_into_existing_object():
 @pytest.mark.no_xdist
 def test_generate_node_first_port_on_portless_ecu(get_flync_example_path, tmp_path):
     """
-    Generating the first EthernetPort on an ECU without a ``ports/ethernet_ports.flync.yaml`` must
+    Generating the first ECUPort on an ECU without a ``ports/ethernet_ports.flync.yaml`` must
     initialize the unset optional ``ethernet_ports`` collection before appending, so the
     port is persisted as a list element instead of being assigned as a bare model
     (FLYNC-1917).

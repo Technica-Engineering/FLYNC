@@ -1102,3 +1102,63 @@ class TestRoundTrip:
         msg = next(m for m in bus_a_db.messages if m.name == "SpeedMsg")
         speed = next(s for s in msg.signals if s.name == "Speed")
         assert dict(speed.choices) == {0: "Off", 1: "On", 3: "Auto"}
+
+
+class TestDecodedPorts:
+    """A DBC file records no hardware, so the decoder invents one port per CAN interface from the bus it is on."""
+
+    def test_every_interface_is_connected_to_a_port_of_its_ecu(self, tmp_path):
+        _write_dbc(tmp_path, "BusA.dbc", _BUS_A_DBC)
+        _write_dbc(tmp_path, "BusB.dbc", _BUS_B_DBC)
+
+        model = decode_dbc_files(load_dbc_files(str(tmp_path)))
+
+        for ecu in model.ecus:
+            interfaces = [iface for controller in ecu.controllers for iface in controller.can_interfaces]
+            assert sorted(iface._port.name for iface in interfaces) == sorted(port.name for port in ecu.can_ports)
+            assert all(iface._port is not None and iface._port._interface is iface for iface in interfaces)
+
+    def test_port_is_named_after_node_and_bus_and_follows_the_bus_rate(self, tmp_path):
+        _write_dbc(tmp_path, "BusA.dbc", _BUS_A_DBC)
+        _write_dbc(tmp_path, "BusB.dbc", _BUS_B_DBC)
+
+        model = decode_dbc_files(load_dbc_files(str(tmp_path)))
+
+        node3 = next(ecu for ecu in model.ecus if ecu.name == "NODE3")
+        assert [port.name for port in node3.can_ports] == ["NODE3_can_BusA", "NODE3_can_BusB"]
+        assert all(port.transceiver.type == "can" and port.transceiver.max_baud_rate == 500_000 for port in node3.can_ports)
+
+    @pytest.mark.parametrize(
+        "dbc_files",
+        [pytest.param({"BusA.dbc": _BUS_A_DBC, "BusB.dbc": _BUS_B_DBC}, id="plain"), pytest.param({"J1939.dbc": _J1939_DBC}, id="j1939")],
+    )
+    def test_every_port_is_wired_to_the_bus_of_its_interface(self, tmp_path, dbc_files):
+        for name, content in dbc_files.items():
+            _write_dbc(tmp_path, name, content)
+
+        model = decode_dbc_files(load_dbc_files(str(tmp_path)))
+
+        connections = model.topology.can_topology.connections
+        assert [conn.id for conn in connections] == sorted(bus.name for bus in model.communication.channels.can_buses)
+        for ecu in model.ecus:
+            assert all(port._bus_connection is not None and port.bus_name == port._interface.bus_ref for port in ecu.can_ports)
+
+    def test_j1939_nodes_get_ports_too(self, tmp_path):
+        _write_dbc(tmp_path, "J1939.dbc", _J1939_DBC)
+
+        model = decode_dbc_files(load_dbc_files(str(tmp_path)))
+
+        assert model.ecus
+        for ecu in model.ecus:
+            assert [port.name for port in ecu.can_ports] == [f"{ecu.name}_can_J1939"]
+            assert ecu.controllers[0].can_interfaces[0]._port is ecu.can_ports[0]
+
+    def test_report_lists_the_invented_ports(self, tmp_path):
+        from flync_converter.base.converter_report import ConverterReport
+
+        _write_dbc(tmp_path, "BusB.dbc", _BUS_B_DBC)
+        report = ConverterReport()
+
+        decode_dbc_files(load_dbc_files(str(tmp_path)), report=report)
+
+        assert report.as_mapping()["custom"]["synthesized_can_ports"]["ports"] == {"NODE3": ["NODE3_can_BusB"], "NODE4": ["NODE4_can_BusB"]}

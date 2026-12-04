@@ -32,8 +32,8 @@ class EthernetPort(ECUPort):
     """
     Represents an Ethernet port of an ECU and its configuration.
 
-    This class encapsulates both the media-dependent (MDI) and media-independent (MII) interface configurations for a port. An Ethernet
-    port is stored in ``ports/ethernet_ports.flync.yaml``.
+    This class encapsulates both the media-dependent (MDI) and media-independent (MII) interface configurations for a port.
+    An Ethernet port is stored in ``ports/ethernet_ports.flync.yaml``.
 
     Parameters
     ----------

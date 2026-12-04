@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from typing import Any
 
 from .common import CONTROLLER_FILL, ECU_FILL, MEDIUM_FILL, STYLE_LINES, DiagramView, alias, format_bitrate, natural_key
 
@@ -28,15 +29,27 @@ def _bus_label(kind, name, bus) -> str:
     return f"{label}\\n{rate}"
 
 
-def _find_bus_interface(ecu, controller_name, interface_name):
-    """The CAN or LIN interface an attachment point names, or ``None`` if the ECU does not have it."""
-    candidates = (
-        iface
-        for controller in ecu.controllers or []
-        if controller.name == controller_name
-        for iface in [*(controller.can_interfaces or []), *(controller.lin_interfaces or [])]
-    )
-    return next((iface for iface in candidates if iface.name == interface_name), None)
+@dataclass
+class _Attachment:
+    """One interface on a bus, as the diagram draws it: where it sits, what role it plays and the interface itself."""
+
+    ecu_name: str
+    controller_name: str
+    interface_name: str
+    role: str  #: ``can_node``, ``lin_master`` or ``lin_slave``
+    interface: Any
+
+
+def _attachments(connection, kind) -> list[_Attachment]:
+    """The interfaces on the ports a ``can_bus`` or ``lin_bus`` connection of the system topology wires."""
+    attachments = []
+    for node in connection.nodes:
+        iface = node.interface
+        if iface is None or node.controller_name is None:
+            continue
+        role = "can_node" if kind == DiagramView.can.value else f"lin_{node.role}"
+        attachments.append(_Attachment(node.ecu_name, node.controller_name, iface.name, role, iface))
+    return attachments
 
 
 def _lin_slave_label(iface) -> str:
@@ -91,21 +104,21 @@ class _BusDiagram:
 def _collect_buses(flync, kind, ecus_by_name) -> _BusDiagram:
     """Collect every bus that has an attachment of one of *ecus_by_name*: its declaration, its edges and the interfaces on it."""
     diagram = _BusDiagram()
-    topologies = flync.topology.can_bus_topology if kind == DiagramView.can.value else flync.topology.lin_bus_topology
+    wiring = flync.topology.can_topology if kind == DiagramView.can.value else flync.topology.lin_topology
+    connections = wiring.connections if wiring is not None else []
     definitions = _bus_definitions(flync, kind)
 
-    for topology in sorted(topologies, key=lambda t: natural_key(t.bus_name)):
-        attachments = sorted((a for a in topology.attachments if a.ecu_name in ecus_by_name), key=_attachment_order)
+    for connection in sorted(connections, key=lambda c: natural_key(c.id)):
+        attachments = sorted((a for a in _attachments(connection, kind) if a.ecu_name in ecus_by_name), key=_attachment_order)
         if not attachments:
             continue
-        bus_alias = alias(kind, "bus", topology.bus_name)
-        diagram.bus_lines.append(f'queue "{_bus_label(kind, topology.bus_name, definitions.get(topology.bus_name))}" as {bus_alias} {MEDIUM_FILL}')
+        bus_alias = alias(kind, "bus", connection.id)
+        diagram.bus_lines.append(f'queue "{_bus_label(kind, connection.id, definitions.get(connection.id))}" as {bus_alias} {MEDIUM_FILL}')
         aliases = []
         for attachment in attachments:
             iface_alias = alias(kind, attachment.ecu_name, attachment.controller_name, attachment.interface_name)
-            iface = _find_bus_interface(ecus_by_name[attachment.ecu_name], attachment.controller_name, attachment.interface_name)
             diagram.members[attachment.ecu_name][attachment.controller_name].append((iface_alias, attachment.interface_name, attachment.role))
-            label = _attachment_label(attachment, iface)
+            label = _attachment_label(attachment, attachment.interface)
             diagram.edge_lines.append(f"{bus_alias} -down- {iface_alias}" + (f" : {label}" if label else ""))
             aliases.append(iface_alias)
         # Hidden edges: side by side, not chained.

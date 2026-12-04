@@ -1,5 +1,4 @@
 node_type: slave
-bus_ref: BodyLIN
 lin_protocol: "2.2A"
 configured_nad: 0x02
 initial_nad: 0x02
