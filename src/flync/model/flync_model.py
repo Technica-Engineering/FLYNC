@@ -59,6 +59,7 @@ from flync.model.flync_4_topology.ethernet_multidrop import (
     wire_multidrop_connections,
 )
 from flync.model.flync_4_topology.ethernet_topology import validate_no_multidrop_in_point_to_point, warn_unconnected_ports
+from flync.model.flync_4_topology.flexray_topology import build_flexray_topologies, validate_flexray_topologies
 from flync.model.flync_4_variability import Variability, VariantContext
 
 if TYPE_CHECKING:
@@ -265,6 +266,15 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
             lin_defs = {bus.name: bus for bus in channels.lin_buses} if channels and channels.lin_buses is not None else None
             bind_bus_connections(self.topology.lin_topology.connections, self.ecus, lin_defs)
         warn_unwired_bus_ports(self.ecus)
+        return self
+
+    @model_validator(mode="after")
+    def resolve_flexray_topology(self) -> Self:
+        """Derive the FlexRay attachment topology from cluster definitions and ECU interfaces, then validate it."""
+
+        flexray_topos, flexray_defs = build_flexray_topologies(self)
+        self.topology.flexray_topology = flexray_topos
+        validate_flexray_topologies(flexray_topos, flexray_defs)
         return self
 
     def _unlink_ecu_ports(self) -> None:

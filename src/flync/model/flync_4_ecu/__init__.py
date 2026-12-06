@@ -18,6 +18,7 @@ from .controller_interface import ControllerInterface
 from .controller_topology import ControllerConnectionUnion, ControllerTopology
 from .ecu import ECU
 from .ethernet_port import EthernetPort
+from .flexray_interface import FlexRayFrameRef, FlexRayInterface
 from .internal_topology import InternalTopology
 from .lin_port import LINPort, LINTransceiver
 from .mac_multicast_endpoint import (
@@ -82,6 +83,8 @@ __all__ = [
     "EthernetPort",
     "EthernetInterface",
     "EthernetInterfaceConfig",
+    "FlexRayFrameRef",
+    "FlexRayInterface",
     "FrameMask",
     "InternalTopology",
     "IPv4AddressEndpoint",
