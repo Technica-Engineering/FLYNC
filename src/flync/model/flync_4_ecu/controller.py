@@ -49,6 +49,7 @@ from flync.core.version_migrators.legacy_controller_check import (
 from flync.model.flync_4_app.app_bindings import AppBindings
 from flync.model.flync_4_ecu.can_interface import CANInterface
 from flync.model.flync_4_ecu.controller_interface import ControllerInterface
+from flync.model.flync_4_ecu.flexray_interface import FlexRayInterface
 from flync.model.flync_4_ecu.lin_interface import AnyLINInterface
 from flync.model.flync_4_ecu.mii import MII, QSGMII, RGMII, RMII, SGMII, USGMII, USXGMII, XFI
 from flync.model.flync_4_ecu.router import RouteEntry, gateway_in_subnet
@@ -407,6 +408,9 @@ class Controller(FLYNCBaseModel):
     lin_interfaces : list of :class:`~flync.model.flync_4_ecu.lin_interface.AnyLINInterface`, optional
         LIN bus interfaces of the controller.
 
+    flexray_interfaces : list of :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayInterface`, optional
+        FlexRay interfaces of the controller.
+
     compute_nodes : list of :class:`~flync.model.flync_4_ecu.compute_node.ComputeNode`, optional
         Compute nodes hosted by this controller. Compute nodes nest arbitrarily deep; names must be
         unique across the whole subtree. Stored in the ``compute_nodes/`` folder.
@@ -467,6 +471,13 @@ class Controller(FLYNCBaseModel):
             naming_strategy=NamingStrategy.FIELD_NAME,
         ),
     ] = Field(default_factory=list)
+    flexray_interfaces: Annotated[
+        Optional[List[FlexRayInterface]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIELD_NAME,
+        ),
+    ] = Field(default_factory=list)
     compute_nodes: Annotated[
         Optional[List[ComputeNode]],
         External(
@@ -515,18 +526,20 @@ class Controller(FLYNCBaseModel):
         tuple[str, list[EthernetInterface]],
         tuple[str, list[CANInterface]],
         tuple[str, list[AnyLINInterface]],
+        tuple[str, list[FlexRayInterface]],
     ]:
         return (
             ("ethernet", self.ethernet_interfaces or []),
             ("CAN", self.can_interfaces or []),
             ("LIN", self.lin_interfaces or []),
+            ("FlexRay", self.flexray_interfaces or []),
         )
 
     @model_validator(mode="after")
     def require_at_least_one_interface(self) -> Self:
         if not any(interfaces for _kind, interfaces in self._interfaces_by_kind()):
             raise err_major(
-                "Controller must declare at least one interface (Ethernet, CAN, or LIN).",
+                "Controller must declare at least one interface (Ethernet, CAN, LIN, or FlexRay).",
                 category=Category.REQUIRED,
                 error_number="066",
             )
@@ -541,6 +554,7 @@ class Controller(FLYNCBaseModel):
         )
         validate_list_items_unique([can.name for can in self.can_interfaces or []], "CAN Interfaces (name)")
         validate_list_items_unique([lin.name for lin in self.lin_interfaces or []], "LIN Interfaces (name)")
+        validate_list_items_unique([flexray.name for flexray in self.flexray_interfaces or []], "FlexRay Interfaces (name)")
         return self
 
     @model_validator(mode="after")

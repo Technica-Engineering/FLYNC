@@ -12,6 +12,7 @@ from flync.core.validators.generic import none_to_empty_list
 from flync.model.flync_4_power import PowerPlane
 from flync.model.flync_4_topology.can_topology import CANTopology
 from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
+from flync.model.flync_4_topology.flexray_topology import FlexRayClusterTopology
 from flync.model.flync_4_topology.lin_topology import LINTopology
 
 
@@ -38,6 +39,10 @@ class FLYNCTopology(FLYNCBaseModel):
 
     power_planes : list of :class:`~flync.model.flync_4_power.power.PowerPlane`, optional
         Supply planes of the vehicle. Stored in ``topology/power_planes.flync.yaml``.
+
+    flexray_topology : list of :class:`~flync.model.flync_4_topology.flexray_topology.FlexRayClusterTopology`
+        System-wide FlexRay attachment topology, derived at load time from the FlexRay clusters and the ECU
+        ``flexray_interfaces``. Never authored in YAML.
     """
 
     ethernet_topology: Annotated[
@@ -57,3 +62,4 @@ class FLYNCTopology(FLYNCBaseModel):
         External(output_structure=OutputStrategy.SINGLE_FILE),
         BeforeValidator(none_to_empty_list),
     ] = Field(default_factory=list)
+    flexray_topology: list[FlexRayClusterTopology] = Field(default_factory=list, exclude=True)
