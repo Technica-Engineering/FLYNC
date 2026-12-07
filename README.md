@@ -93,7 +93,7 @@
 | src/flync/model/flync\_4\_ecu/controller.py                       |      233 |        9 |     96% |150, 255, 275, 277, 374, 714-717 |
 | src/flync/model/flync\_4\_ecu/controller\_interface.py            |       14 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/controller\_topology.py             |       17 |        0 |    100% |           |
-| src/flync/model/flync\_4\_ecu/ecu.py                              |      436 |       21 |     95% |549, 594, 763, 789-791, 803-804, 826-827, 868-873, 889, 920, 924, 926, 942 |
+| src/flync/model/flync\_4\_ecu/ecu.py                              |      425 |       13 |     97% |547, 592, 761, 787-789, 811-812, 849, 880, 884, 886, 902 |
 | src/flync/model/flync\_4\_ecu/ethernet\_port.py                   |       37 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/internal\_topology.py               |      290 |       16 |     94% |94, 135, 141, 283, 289, 394, 400, 406, 536, 604, 612, 623-625, 679, 687 |
 | src/flync/model/flync\_4\_ecu/lin\_interface.py                   |       51 |        0 |    100% |           |
@@ -261,14 +261,14 @@
 | src/flync\_converter/converters/json\_converter.py                |       59 |        7 |     88% |45-47, 60, 77, 89, 106 |
 | src/flync\_converter/converters/ldf/\_\_init\_\_.py               |        7 |        0 |    100% |           |
 | src/flync\_converter/converters/ldf/converter.py                  |       21 |        1 |     95% |        41 |
-| src/flync\_converter/converters/ldf/encoder.py                    |      319 |       24 |     92% |98-99, 138-139, 141-142, 145, 162, 213, 234, 247, 249, 264, 282, 341, 349, 351, 399, 449-451, 455-456, 477 |
+| src/flync\_converter/converters/ldf/encoder.py                    |      315 |       24 |     92% |98-99, 138-139, 141-142, 145, 162, 213, 234, 247, 249, 264, 282, 341, 353, 355, 403, 453-455, 459-460, 481 |
 | src/flync\_converter/converters/yaml\_converter.py                |       60 |        7 |     88% |45-47, 60, 78, 90, 109 |
 | src/flync\_converter/hookspec.py                                  |        4 |        0 |    100% |           |
 | src/flync\_converter/model\_merger.py                             |      142 |        1 |     99% |       153 |
 | src/flync\_converter/registry.py                                  |       32 |        4 |     88% |     56-59 |
 | src/flync\_converter/reporting.py                                 |      177 |        5 |     97% |303, 358-360, 362 |
 | src/flync\_converter/utils.py                                     |      106 |        4 |     96% |65-66, 95-96 |
-| **TOTAL**                                                         | **19755** |  **774** | **96%** |           |
+| **TOTAL**                                                         | **19740** |  **766** | **96%** |           |
 
 
 ## Setup coverage badge
