@@ -1,6 +1,7 @@
 ip_address: "224.224.224.255"
 sd_timings:
 - profile_id: server_default
+  default_for: server
   initial_delay_min: 50
   initial_delay_max: 100
   repetitions_base_delay: 300
@@ -10,6 +11,7 @@ sd_timings:
   offer_cyclic_delay: 1
   offer_ttl: 3
 - profile_id: client_default
+  default_for: client
   initial_delay_min: 50
   initial_delay_max: 100
   repetitions_base_delay: 300

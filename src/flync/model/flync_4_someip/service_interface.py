@@ -739,6 +739,11 @@ class SDTimings(FLYNCBaseModel):
     profile_id : str
         A unique ID for the SOME/IP-SD timings profile.
 
+    default_for : Literal["client", "server"], optional
+        Role for which this profile is the default when
+        ``someip_sd_timings_profile`` is omitted. At most one profile may be
+        marked as the default for each role.
+
     initial_delay_min : int
         Initial delay in milliseconds: This parameter keeps back service offers to pack more entries together.
         Must be greater or equal to 0.
@@ -792,6 +797,10 @@ class SDTimings(FLYNCBaseModel):
     """
 
     profile_id: str = Field(description="A unique ID for the SOME/IP-SD timings profile")
+    default_for: Literal["client", "server"] | None = Field(
+        default=None,
+        description="Client or server role for which deployments use this profile by default",
+    )
 
     initial_delay_min: int = Field(
         ge=0,
@@ -871,6 +880,8 @@ class SDConfig(FLYNCBaseModel):
 
     sd_timings : List[ :class:`~SDTimings` ]
         Timing Configurations for SOME/IP-SD.
+
+        At most one timing profile may be the default for each role.
     """
 
     ip_address: Annotated[IPvAnyAddress, AfterValidator(validate_ip_multicast)] = Field(description="IP on which the service discovery operates")
@@ -879,6 +890,21 @@ class SDConfig(FLYNCBaseModel):
         description="port which the service discovery operates on",
     )
     sd_timings: List[SDTimings] = Field()
+
+    @model_validator(mode="after")
+    def validate_at_most_one_default_timing_profile(self) -> Self:
+        """Ensure deployments have no more than one implicit SD timing profile per role."""
+        for role in ("client", "server"):
+            defaults = [timing for timing in self.sd_timings if timing.default_for == role]
+            if len(defaults) > 1:
+                raise err_major(
+                    "SOME/IP-SD timings may have at most one default profile for {role}, found {count}",
+                    category=Category.CONSISTENCY,
+                    error_number="500",
+                    role=role,
+                    count=len(defaults),
+                )
+        return self
 
     @field_serializer("ip_address")
     def serialize_addresses(self, ip_address: IPvAnyAddress) -> str:
