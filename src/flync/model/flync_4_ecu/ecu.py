@@ -1,7 +1,7 @@
 """Defines the ECU model for FLYNC."""
 
 from ipaddress import IPv4Network
-from typing import Annotated, ClassVar, Iterator, List, Literal, Optional, Self, TypeVar
+from typing import Annotated, ClassVar, Iterator, List, Literal, Optional, Self
 
 from pydantic import BeforeValidator, Field, model_validator
 
@@ -56,8 +56,6 @@ from flync.model.flync_4_someip import (  # noqa: F401
     SOMEIPServiceProvider,
     SOMEIPServiceProviderInfo,
 )
-
-_T_Service = TypeVar("_T_Service", bound=SOMEIPServiceDeployment)
 
 #: Folder inside an ECU folder that holds the port files: ``ethernet_ports``, ``can_ports`` and ``lin_ports``.
 PORTS_FOLDER = "ports"
@@ -790,19 +788,6 @@ class ECU(FLYNCBaseModel):
             for eth_iface in controller.iter_subtree_interfaces():
                 yield from eth_iface.sockets or []
 
-    def __iter_sockets(self) -> Iterator[Socket]:
-        """
-        Yield every socket across all socket containers of the ECU.
-
-        Yields
-        ------
-        Socket
-            Each socket of each socket container of the ECU.
-        """
-
-        for socket_container in self.__iter_socket_containers():
-            yield from socket_container.sockets or []
-
     def __iter_sockets_with_interface(self) -> Iterator[tuple[SocketTCP | SocketUDP, EthernetInterface]]:
         """
         Yield ``(socket, ethernet_interface)`` for every socket and its owning ethernet interface.
@@ -846,31 +831,6 @@ class ECU(FLYNCBaseModel):
             if mac in macs:
                 return iface
         return None
-
-    def __get_services_of_type(self, service_type: type[_T_Service]) -> list[_T_Service]:
-        """
-        Return all SOME/IP service deployments of a given type.
-
-        Iterates over all ethernet interfaces, their socket containers and sockets, collecting deployments whose root matches ``service_type``.
-
-        Parameters
-        ----------
-        service_type : type[SOMEIPServiceDeployment]
-            The concrete deployment type to filter by (e.g. :class:`~flync.model.flync_4_someip.SOMEIPServiceConsumer` or
-            :class:`~flync.model.flync_4_someip.SOMEIPServiceProvider`).
-
-        Returns
-        -------
-        list[SOMEIPServiceDeployment]
-            All matching service deployment instances found across the ECU's socket containers.
-        """
-
-        service_instances: list[_T_Service] = []
-        for socket in self.__iter_sockets():
-            for deployment in socket.deployments or []:
-                if isinstance(deployment.root, service_type):
-                    service_instances.append(deployment.root)
-        return service_instances
 
     def get_consumed_services(self) -> list[SOMEIPServiceConsumerInfo]:
         """

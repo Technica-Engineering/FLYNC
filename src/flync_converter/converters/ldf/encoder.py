@@ -340,11 +340,15 @@ def _node_attribute_lines(bus: LINBus, nodes: _LinNodes, signal_names: set, repo
         if slave.lin_protocol == "1.3":
             continue
         item = f"lin_buses.{bus.name}.slaves.{ecu_name}"
-        lines.append(f"{_INDENT}{ecu_name} {{")
-        lines.append(f'{_INDENT * 2}LIN_protocol = "{_version(slave.lin_protocol)}";')
-        lines.append(f"{_INDENT * 2}configured_NAD = 0x{slave.configured_nad:02X};")
-        lines.append(f"{_INDENT * 2}initial_NAD = 0x{slave.initial_nad:02X};")
-        lines.append(f"{_INDENT * 2}product_id = {_product_id(slave, item, report)};")
+        lines.extend(
+            [
+                f"{_INDENT}{ecu_name} {{",
+                f'{_INDENT * 2}LIN_protocol = "{_version(slave.lin_protocol)}";',
+                f"{_INDENT * 2}configured_NAD = 0x{slave.configured_nad:02X};",
+                f"{_INDENT * 2}initial_NAD = 0x{slave.initial_nad:02X};",
+                f"{_INDENT * 2}product_id = {_product_id(slave, item, report)};",
+            ]
+        )
         if slave.response_error in signal_names:
             lines.append(f"{_INDENT * 2}response_error = {slave.response_error};")
         elif slave.response_error is not None:
