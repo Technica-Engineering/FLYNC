@@ -61,6 +61,13 @@ Breaking — YAML schema
 Additive — YAML schema
 ----------------------
 
+SOME/IP-SD deployment timing defaults
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``SDTimings.default_for`` may mark a profile as the default for a client or server,
+allowing separate role-specific defaults. A SOME/IP deployment may omit
+``someip_sd_timings_profile`` to use the profile marked for its role. At most one
+profile may be default for each role. Existing deployments with an explicit profile
+continue to work unchanged.
 
 Namespaces for PDUs and SOME/IP
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,7 +143,6 @@ New validation: ``FLYNC-TOP-MAJ-CONS-490``, a frame listed in a LIN interface's 
 ``receiver_frames`` that appears in none of the bus's ``schedule_tables``. The master issues a header only for
 scheduled frames, so such a frame would never be transmitted. Add the frame to a schedule table with a fitting
 period; the period is an authoring decision, so no migration is provided. See :doc:`../error_catalog`.
-
 
 New field: ``compute_node_metadata`` on compute nodes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -237,8 +243,6 @@ Moved and renamed: Ethernet ports
 The port files of an ECU now live in its ``ports/`` folder. ``ports.flync.yaml`` (root key ``ports``) becomes
 ``ports/ethernet_ports.flync.yaml`` (root key ``ethernet_ports``), ``ECU.ports`` becomes ``ECU.ethernet_ports``, and the class ``ECUPort``
 becomes :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`. **Migrated** by ``v0_15_to_0_16``. Switch ports are not affected.
-
-
 Breaking — Python API
 ---------------------
 

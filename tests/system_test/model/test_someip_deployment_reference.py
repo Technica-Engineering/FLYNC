@@ -42,7 +42,7 @@ def _make_version() -> BaseVersion:
     return BaseVersion(version=FLYNC_VERSION)
 
 
-def _make_someip_config() -> SOMEIPConfig:
+def _make_someip_config(default_server_sd_timings: bool = False) -> SOMEIPConfig:
     """Return a SOME/IP config declaring :data:`SERVICE_NAME` and the ``server_default`` SD timings profile."""
     service = SOMEIPServiceInterface(
         meta={"author": "Dev", "compatible_flync_version": {"version_schema": "semver", "version": FLYNC_VERSION}},
@@ -51,13 +51,16 @@ def _make_someip_config() -> SOMEIPConfig:
         major_version=MAJOR_VERSION,
     )
     return SOMEIPConfig(
-        sd_config=SDConfig(ip_address="224.224.224.255", sd_timings=[SDTimings(profile_id="server_default")]),
+        sd_config=SDConfig(
+            ip_address="224.224.224.255",
+            sd_timings=[SDTimings(profile_id="server_default", default_for="server" if default_server_sd_timings else None)],
+        ),
         services=[service],
         someip_timings=SOMEIPTimingProfile(),
     )
 
 
-def _make_model(deployment: SOMEIPServiceProvider) -> FLYNCModel:
+def _make_model(deployment: SOMEIPServiceProvider, default_server_sd_timings: bool = False) -> FLYNCModel:
     """Wrap *deployment* in the smallest workspace that reaches ``FLYNCModel.resolve_someip_deployments``."""
     socket = SocketUDP(name="someip_udp_socket_1", endpoint_address=ENDPOINT_ADDRESS, port_no=30500, protocol="udp", deployments=[deployment])
     eth_iface = EthernetInterface(
@@ -99,7 +102,7 @@ def _make_model(deployment: SOMEIPServiceProvider) -> FLYNCModel:
     return FLYNCModel(
         ecus=[ecu],
         metadata=SystemMetadata(type="system", release=_make_version(), author="TestTeam", compatible_flync_version=_make_version()),
-        communication=FLYNCCommunicationConfig(someip_config=_make_someip_config()),
+        communication=FLYNCCommunicationConfig(someip_config=_make_someip_config(default_server_sd_timings)),
     )
 
 
@@ -144,3 +147,50 @@ def test_deployment_of_known_service_and_profile_accepted():
 
     assert model.communication.someip_config.services[0].name == SERVICE_NAME
     assert isinstance(model, FLYNCModel)
+
+
+def test_deployment_uses_default_sd_timings_when_profile_omitted():
+    """A deployment without an explicit profile resolves to the SD timing marked as the server default."""
+    deployment = SOMEIPServiceProvider(service=SERVICE_ID, major_version=MAJOR_VERSION, instance_id=1)
+
+    model = _make_model(deployment, default_server_sd_timings=True)
+
+    bound_deployment = model.ecus[0].controllers[0].ethernet_interfaces[0].sockets[0].sockets[0].deployments[0].root
+    assert bound_deployment._sd_timing_ref.profile_id == "server_default"
+
+
+def test_sd_timings_reject_multiple_default_profiles():
+    """Only one SOME/IP-SD timing profile can be selected as a role's default."""
+    sd_timings = [
+        SDTimings(profile_id="server_default", default_for="server"),
+        SDTimings(profile_id="another_server_default", default_for="server"),
+    ]
+
+    with pytest.raises(ValidationError) as exc_info:
+        SDConfig(
+            ip_address="224.224.224.255",
+            sd_timings=sd_timings,
+        )
+
+    assert_single_error(exc_info, "FLYNC-SOM-MAJ-CONS-500", "at most one default profile for server")
+
+
+def test_sd_timings_allow_separate_client_and_server_defaults():
+    """SOME/IP clients and servers may use different implicit SD timing profiles."""
+    config = SDConfig(
+        ip_address="224.224.224.255",
+        sd_timings=[
+            SDTimings(profile_id="server_default", default_for="server"),
+            SDTimings(profile_id="client_default", default_for="client"),
+        ],
+    )
+
+    assert len(config.sd_timings) == 2
+
+
+def test_sd_timings_reject_shared_default_field():
+    """The removed shared default field is not accepted by SD timing profiles."""
+    with pytest.raises(ValidationError) as exc_info:
+        SDTimings(profile_id="shared_default", default=True)
+
+    assert_single_error(exc_info, None, "default")

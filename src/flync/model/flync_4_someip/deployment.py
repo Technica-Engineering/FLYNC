@@ -145,15 +145,20 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
         Id of the Service Instance.
         Must be greater than 0 and less than 0xFFFF.
 
-    someip_sd_timings_profile: str
-        The SOME/IP timings profile_id used for the deployment.
+    someip_sd_timings_profile: str, optional
+        The SOME/IP timings profile_id used for the deployment. If omitted, the
+        profile marked as the default for this deployment's role is used, falling
+        back to the profile marked ``default`` for both roles.
     """
 
     deployment_type: DeploymentTypes
     service: Annotated[int, Reference(source="_service_ref")] = Field(description="identifies the service", gt=0, lt=0xFFFF, strict=True)
     major_version: Annotated[int, Field(gt=0, le=255, strict=True)] = Field(description=MAJOR_VERSION_DESCRIPTION, default=0)
     instance_id: Annotated[int, Field(gt=0, lt=0xFFFF)] = Field(description="The id of the service instance")
-    someip_sd_timings_profile: str = Field(description="The SOME/IP timings profile ussed for the deployment.")
+    someip_sd_timings_profile: Optional[str] = Field(
+        default=None,
+        description="The SOME/IP timings profile used for the deployment; defaults to the role-specific SD profile.",
+    )
 
     _service_ref: SOMEIPServiceInterface | None = None
     _sd_timing_ref: SDTimings | None = None
@@ -173,11 +178,17 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
                 error_number="341",
             )
         self._service_ref = svc
-        sd = sd_timings_by_id.get(self.someip_sd_timings_profile)
+        if self.someip_sd_timings_profile is None:
+            role = "client" if self.deployment_type == "someip_consumer" else "server"
+            sd = next((timing for timing in sd_timings_by_id.values() if timing.default_for == role), None)
+            profile = f"{role} default"
+        else:
+            sd = sd_timings_by_id.get(self.someip_sd_timings_profile)
+            profile = self.someip_sd_timings_profile
         if sd is None:
             raise err_major(
                 "No SD timings profile '{profile}'",
-                profile=self.someip_sd_timings_profile,
+                profile=profile,
                 category=Category.REFERENCE,
                 error_number="342",
             )
