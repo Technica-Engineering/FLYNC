@@ -1,0 +1,16 @@
+connections:
+  - type: switch_port_to_controller_interface
+    id: vconn1
+    switch: br0
+    switch_port: br0_p1
+    controller_interface: eth_ecu_node1_eth0
+  - type: switch_port_to_controller_interface
+    id: vconn2
+    switch: br0
+    switch_port: br0_p2
+    controller_interface: eth_ecu_node2_eth0
+  - type: switch_port_to_controller_interface
+    id: vconn3
+    switch: br0
+    switch_port: br0_p3
+    controller_interface: eth_ecu_c1_iface1

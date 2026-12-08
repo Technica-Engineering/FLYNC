@@ -166,14 +166,6 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
 
     @model_validator(mode="before")
     @classmethod
-    def warn_experimental(cls, data: object) -> object:
-        """Experimental Classes"""
-        if isinstance(data, dict) and data.get("apps") is not None:
-            warn("Apps are currently experimental! Subject to change, please use with care.", category=Category.LIFECYCLE, error_number="188")
-        return data
-
-    @model_validator(mode="before")
-    @classmethod
     def default_absent_topology(cls, data: object) -> object:
         """
         Treat an absent ``topology/`` folder as the default (empty) topology for a CAN/LIN-only workspace.

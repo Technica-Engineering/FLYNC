@@ -13,6 +13,13 @@ Release Notes
 Release 0.16
 ------------
 
+Apps are no longer experimental
+'''''''''''''''''''''''''''''''
+
+The ``apps`` layer, ``app_bindings`` and ECU ``ipc_channels`` are now regular features. A workspace with an ``apps``
+folder no longer produces the "Apps are currently experimental" warning (``FLYNC-GEN-WARN-LIFE-188``, now retired). The
+standard ``flync_example`` includes an application, an app binding and an IPC channel file.
+
 Incremental reloads rebuild the model's wiring
 ''''''''''''''''''''''''''''''''''''''''''''''
 

@@ -276,7 +276,12 @@ def _eth_iface_config(workspace_root):
             id="key_value_misplaced",
         ),
         pytest.param(
-            lambda path: update_yaml_content(path, "    multicast:\n      - 224.0.0.1", "    multicast:\n      224.0.0.1"),
+            # the multicast list lives on the compute node's interface, a sibling of the controller's ethernet_interfaces
+            lambda path: update_yaml_content(
+                path.parents[2] / "compute_nodes" / "eth_ecu_node1" / "ethernet_interfaces" / "eth_ecu_node1_eth0" / "interface_config.flync.yaml",
+                "    multicast:\n      - 224.0.0.1",
+                "    multicast:\n      224.0.0.1",
+            ),
             ["multicast\n  Input should be a valid list"],
             id="missing_dash_in_list_item",
         ),
