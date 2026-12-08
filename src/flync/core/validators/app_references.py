@@ -57,6 +57,7 @@ def _bus_has_pgn(bus: CANBus, ref: AppJ1939FrameRef) -> bool:
 
 
 def _resolve_bus(app: App, buses: dict[str, CANBus], bus_ref: str) -> CANBus:
+    """Return the CAN bus named *bus_ref*, raising when *app* references an undefined bus."""
     bus = buses.get(bus_ref)
     if bus is None:
         raise err_major(
@@ -70,6 +71,7 @@ def _resolve_bus(app: App, buses: dict[str, CANBus], bus_ref: str) -> CANBus:
 
 
 def _check_can_frame_refs(app: App, buses: dict[str, CANBus]) -> None:
+    """Raise for every CAN / CAN FD frame reference of *app* that its bus does not carry."""
     for can_ref in app.can_frame_refs:
         bus = _resolve_bus(app, buses, can_ref.bus_ref)
         if not _bus_has_can_frame(bus, can_ref):
@@ -85,6 +87,7 @@ def _check_can_frame_refs(app: App, buses: dict[str, CANBus]) -> None:
 
 
 def _check_j1939_frame_refs(app: App, buses: dict[str, CANBus]) -> None:
+    """Raise for every J1939 frame reference of *app* whose PGN its bus does not carry."""
     for j1939_ref in app.j1939_frame_refs:
         bus = _resolve_bus(app, buses, j1939_ref.bus_ref)
         if not _bus_has_pgn(bus, j1939_ref):
@@ -99,6 +102,7 @@ def _check_j1939_frame_refs(app: App, buses: dict[str, CANBus]) -> None:
 
 
 def _check_pdu_refs(app: App, buses: dict[str, CANBus], pdu_names: set[str]) -> None:
+    """Raise for every PDU reference of *app* that no matching frame on its bus packs."""
     for pdu_refs, is_j1939 in ((app.can_pdu_refs, False), (app.j1939_pdu_refs, True)):
         for pdu_ref in pdu_refs:
             bus = _resolve_bus(app, buses, pdu_ref.bus_ref)
@@ -136,6 +140,7 @@ def _index_can_interfaces(owner: Controller) -> dict[str, list[CANInterface]]:
 
 
 def _warn_uncovered_can_frames(app: App, owner: Controller, interfaces: dict[str, list[CANInterface]]) -> None:
+    """Warn for every CAN / CAN FD frame reference of *app* that no interface of *owner* covers in its direction."""
     for can_ref in app.can_frame_refs:
         attr = "sender_frames" if can_ref.direction == "sender" else "receiver_frames"
         covered = any(
@@ -164,6 +169,7 @@ def _warn_uncovered_j1939_frames(app: App, owner: Controller, interfaces: dict[s
 
 
 def _warn_uncovered_pdus(app: App, owner: Controller, interfaces: dict[str, list[CANInterface]]) -> None:
+    """Warn for every PDU reference of *app* whose bus has no CAN interface on *owner*."""
     pdu_refs: list[AppCANPDURef | AppJ1939PDURef] = [*app.can_pdu_refs, *app.j1939_pdu_refs]
     for pdu_ref in pdu_refs:
         if pdu_ref.bus_ref not in interfaces:
@@ -184,6 +190,7 @@ def warn_app_signal_refs_without_interface(model: FLYNCModel) -> None:
 
 
 def _warn_missing_interface(app: App, owner: Controller, what: str, bus_ref: str) -> None:
+    """Warn that *owner* has no interface on *bus_ref* declaring *what* used by *app*."""
     warn(
         f"App '{app.name}' bound to controller '{owner.name}' uses {what} on bus '{bus_ref}', "
         "but the controller has no CAN interface on that bus declaring it.",
@@ -214,6 +221,7 @@ def _collect_ipc_roles(ecu: ECU) -> dict[str, set[str]]:
 
 
 def _warn_unpaired_ipc_channels(ecu: ECU, roles: dict[str, set[str]]) -> None:
+    """Warn for every IPC channel of *ecu* whose bound apps provide or consume only one direction."""
     for name, seen in roles.items():
         can_produce = bool(seen & {"producer", "bidirectional"})
         can_consume = bool(seen & {"consumer", "bidirectional"})

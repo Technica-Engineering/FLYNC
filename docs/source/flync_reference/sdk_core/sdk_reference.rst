@@ -69,5 +69,8 @@ Utils & Helpers
 .. automodule:: flync.sdk.utils.model_schema
    :members:
 
+.. automodule:: flync.sdk.helpers.factories
+   :members:
+
 .. automodule:: flync.sdk.helpers.generation_helpers
    :members:
