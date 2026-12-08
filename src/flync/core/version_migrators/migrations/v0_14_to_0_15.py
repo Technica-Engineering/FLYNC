@@ -179,6 +179,7 @@ _BITFIELD_VALUE_KEYS = frozenset({"value", "name", "description"})
 
 
 def _drop_unknown_keys(items: Any, allowed: frozenset[str], where: str) -> None:
+    """Remove keys that *allowed* does not list from every dict in *items*, warning about each removal."""
     for item in _dicts(items):
         unknown = [key for key in item if key not in allowed]
         for key in unknown:
