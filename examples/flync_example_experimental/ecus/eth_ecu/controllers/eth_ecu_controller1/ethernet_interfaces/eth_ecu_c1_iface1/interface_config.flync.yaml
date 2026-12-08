@@ -27,8 +27,6 @@ macsec_config:
   key_role: key_server_always
   delay_protect: false
   participant_activation: always
-# The physical interface is the bridge's uplink trunk: it carries both VLANs that br0 forwards
-# between the VMs and the outside world.
 virtual_interfaces:
   - name: eth_ecu_c1_iface1_viface1
     vlanid: 40

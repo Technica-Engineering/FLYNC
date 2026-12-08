@@ -158,8 +158,8 @@ LIN Interfaces
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINSlaveInterface()
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINFrameRef()
 
-Compute Nodes (experimental)
-=============================
+Compute Nodes
+=============
 
 .. admonition:: Expand for a YAML example - 📁 ``compute_nodes/``
    :collapsible: closed
@@ -168,7 +168,7 @@ Compute Nodes (experimental)
       A compute node is defined in one subfolder per node under 📁 ``compute_nodes/``. It may declare its
       own virtual Ethernet interfaces, nest further compute nodes, and define virtual switches of its own.
 
-   .. literalinclude:: ../../_static/flync_example_experimental/ecus/eth_ecu/controllers/eth_ecu_controller1/compute_nodes/eth_ecu_node1/ethernet_interfaces/eth_ecu_node1_eth0/interface_config.flync.yaml
+   .. literalinclude:: ../../_static/flync_example/ecus/eth_ecu/controllers/eth_ecu_controller1/compute_nodes/eth_ecu_node1/ethernet_interfaces/eth_ecu_node1_eth0/interface_config.flync.yaml
       :language: yaml
 
 .. autoclass:: flync.model.flync_4_ecu.compute_node.ComputeNode()
