@@ -1,4 +1,4 @@
-"""Defines ECU-internal inter-process communication (IPC) channels and the application references to them."""
+"""Defines ECU-internal inter-process communication (IPC) channels."""
 
 from typing import Literal, Optional
 
@@ -12,7 +12,7 @@ class IPCChannel(FLYNCBaseModel):
     Communication channel between applications inside a single ECU.
 
     The channel never leaves the ECU. Which applications take part is declared by the applications through
-    :class:`IPCChannelReference`; the channel itself only carries the transport configuration.
+    :class:`~flync.model.flync_4_app.app_references.IPCChannelReference`; the channel itself only carries the transport configuration.
 
     Parameters
     ----------
@@ -37,20 +37,3 @@ class IPCChannel(FLYNCBaseModel):
     description: Optional[str] = Field(default=None, description="Free-text description of the channel.")
     max_payload_size: Optional[int] = Field(default=None, gt=0, description="Maximum message size or shared memory size in bytes.")
     queue_depth: Optional[int] = Field(default=None, gt=0, description="Number of messages the channel buffers.")
-
-
-class IPCChannelReference(FLYNCBaseModel):
-    """
-    Participation of an application in an :class:`IPCChannel`.
-
-    Parameters
-    ----------
-    channel_ref: str
-        Name of an :class:`IPCChannel` of the ECU hosting the application.
-
-    role: Literal["producer", "consumer", "bidirectional"]
-        Role the application plays on the channel.
-    """
-
-    channel_ref: str = Field(min_length=1, description="Name of an IPC channel of the hosting ECU.")
-    role: Literal["producer", "consumer", "bidirectional"] = Field(description="Role the application plays on the channel.")
