@@ -1,0 +1,9 @@
+j1939_frame_refs:
+  - bus_ref: J1939BusCAN
+    pgn: 0xF001
+    direction: receiver
+    description: EBC1 brake status broadcast by j1939_node_2 (SA 33).
+j1939_pdu_refs:
+  - pdu_ref: PDU_EBC1
+    bus_ref: J1939BusCAN
+    direction: receiver

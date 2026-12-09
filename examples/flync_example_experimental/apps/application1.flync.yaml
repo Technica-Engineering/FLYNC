@@ -9,3 +9,19 @@ service_provider_refs:
 ipc_refs:
   - channel_ref: telemetry_shm
     role: bidirectional
+can_frame_refs:
+  - bus_ref: PowertrainCAN
+    frame_ref: 0x101
+    id_format: standard_11bit
+    direction: receiver
+    description: Powertrain status frame Frame_EngineStatus, received from the engine ECU.
+  - bus_ref: PowertrainCAN
+    frame_ref: 0x201
+    id_format: standard_11bit
+    direction: receiver
+    description: Powertrain status frame Frame_VehicleDynamics, received from the engine ECU.
+can_pdu_refs:
+  - pdu_ref: PDU_TransmissionStatus
+    bus_ref: PowertrainCAN
+    direction: receiver
+    description: Transmission gear and torque signals packed in Frame_TransmissionStatus (0x301).
