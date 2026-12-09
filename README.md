@@ -61,9 +61,9 @@
 | src/flync/model/\_\_init\_\_.py                                   |        4 |        0 |    100% |           |
 | src/flync/model/flync\_4\_app/\_\_init\_\_.py                     |        5 |        0 |    100% |           |
 | src/flync/model/flync\_4\_app/app\_bindings.py                    |       20 |        0 |    100% |           |
-| src/flync/model/flync\_4\_app/application.py                      |       62 |        2 |     97% |  163, 188 |
-| src/flync/model/flync\_4\_app/ipc.py                              |       12 |        0 |    100% |           |
-| src/flync/model/flync\_4\_app/signal\_refs.py                     |       20 |        0 |    100% |           |
+| src/flync/model/flync\_4\_app/app\_references.py                  |       35 |        0 |    100% |           |
+| src/flync/model/flync\_4\_app/application.py                      |       51 |        2 |     96% |  120, 145 |
+| src/flync/model/flync\_4\_app/ipc.py                              |        9 |        0 |    100% |           |
 | src/flync/model/flync\_4\_bus/\_\_init\_\_.py                     |        4 |        0 |    100% |           |
 | src/flync/model/flync\_4\_bus/can\_bus.py                         |       48 |        0 |    100% |           |
 | src/flync/model/flync\_4\_bus/lin\_bus.py                         |       42 |        0 |    100% |           |
@@ -116,7 +116,7 @@
 | src/flync/model/flync\_4\_instrumentation/instrumentation.py      |       11 |        0 |    100% |           |
 | src/flync/model/flync\_4\_instrumentation/measurement\_point.py   |      150 |        3 |     98% |101, 105, 109 |
 | src/flync/model/flync\_4\_metadata/\_\_init\_\_.py                |        3 |        0 |    100% |           |
-| src/flync/model/flync\_4\_metadata/metadata.py                    |       57 |        0 |    100% |           |
+| src/flync/model/flync\_4\_metadata/metadata.py                    |       63 |        0 |    100% |           |
 | src/flync/model/flync\_4\_nm/\_\_init\_\_.py                      |        2 |        0 |    100% |           |
 | src/flync/model/flync\_4\_nm/state\_management.py                 |       97 |        2 |     98% |   423-424 |
 | src/flync/model/flync\_4\_safety/\_\_init\_\_.py                  |        2 |        0 |    100% |           |
@@ -134,9 +134,10 @@
 | src/flync/model/flync\_4\_signal/signal.py                        |      160 |        0 |    100% |           |
 | src/flync/model/flync\_4\_signal/value\_encoding.py               |       91 |        1 |     99% |       126 |
 | src/flync/model/flync\_4\_someip/\_\_init\_\_.py                  |        9 |        0 |    100% |           |
-| src/flync/model/flync\_4\_someip/deployment.py                    |       82 |        1 |     99% |       189 |
+| src/flync/model/flync\_4\_someip/deployment.py                    |       87 |        1 |     99% |       200 |
 | src/flync/model/flync\_4\_someip/service\_info.py                 |        8 |        0 |    100% |           |
-| src/flync/model/flync\_4\_someip/service\_interface.py            |      268 |        4 |     99% |409, 609, 947, 985 |
+| src/flync/model/flync\_4\_someip/service\_interface.py            |      251 |        4 |     98% |226, 426, 790, 828 |
+| src/flync/model/flync\_4\_someip/service\_interface\_timings.py   |       29 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/someip\_complex\_datatypes.py    |       50 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/someip\_simple\_datatypes.py     |      147 |        0 |    100% |           |
 | src/flync/model/flync\_4\_topology/\_\_init\_\_.py                |        9 |        0 |    100% |           |
@@ -156,7 +157,7 @@
 | src/flync/model/flync\_4\_variability/feature\_model.py           |      151 |        3 |     98% |36, 73, 395 |
 | src/flync/model/flync\_4\_variability/resolution.py               |      210 |        4 |     98% |112, 115, 206-207 |
 | src/flync/model/flync\_4\_variability/variant.py                  |       94 |        1 |     99% |       248 |
-| src/flync/model/flync\_model.py                                   |      338 |        9 |     97% |352-353, 377-378, 392-393, 538, 540, 686 |
+| src/flync/model/flync\_model.py                                   |      332 |        9 |     97% |344-345, 369-370, 384-385, 530, 532, 678 |
 | src/flync/sdk/\_\_init\_\_.py                                     |        0 |        0 |    100% |           |
 | src/flync/sdk/context/\_\_init\_\_.py                             |        0 |        0 |    100% |           |
 | src/flync/sdk/context/diagnostics\_result.py                      |       42 |        2 |     95% |     94-95 |
@@ -169,7 +170,8 @@
 | src/flync/sdk/helpers/debug\_layers/layer2\_yaml.py               |       25 |        2 |     92% |     55-56 |
 | src/flync/sdk/helpers/debug\_layers/layer3\_4\_5\_workspace.py    |      236 |       62 |     74% |114, 133, 163, 285-286, 423-424, 434, 437, 441, 446, 458-459, 465-473, 485-486, 496-499, 501, 517, 519, 523, 529-546, 557-567, 572-581 |
 | src/flync/sdk/helpers/debug\_layers/runner.py                     |      137 |        8 |     94% |61, 69, 168-170, 209, 234-235 |
-| src/flync/sdk/helpers/generation\_helpers.py                      |      484 |       32 |     93% |64, 69, 91, 150, 420, 465-466, 498-502, 518, 520-521, 546, 570, 633-635, 726, 735, 790-791, 845, 862, 1065, 1073, 1109, 1122-1123, 1131 |
+| src/flync/sdk/helpers/factories.py                                |      313 |       18 |     94% |59, 122, 394, 439-440, 472-476, 492, 494-495, 521, 545, 610-612 |
+| src/flync/sdk/helpers/generation\_helpers.py                      |      175 |       14 |     92% |40, 45, 124, 133, 188-189, 243, 260, 463, 471, 507, 520-521, 529 |
 | src/flync/sdk/helpers/nodes\_helpers.py                           |       17 |        1 |     94% |        55 |
 | src/flync/sdk/helpers/validation\_helpers.py                      |      100 |       18 |     82% |194, 199-201, 220-222, 247-267 |
 | src/flync/sdk/helpers/variant\_helpers.py                         |       24 |        2 |     92% |     47-48 |
@@ -181,8 +183,9 @@
 | src/flync/sdk/utils/sdk\_types.py                                 |        3 |        0 |    100% |           |
 | src/flync/sdk/workspace/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | src/flync/sdk/workspace/\_base.py                                 |      149 |       25 |     83% |204, 261, 278, 293, 331-344, 359-362, 377-380 |
-| src/flync/sdk/workspace/\_incremental.py                          |      251 |       25 |     90% |78-81, 94-95, 148, 151, 174, 193-195, 223, 331, 335, 347, 350-352, 423, 474-478 |
-| src/flync/sdk/workspace/\_loading.py                              |      320 |       26 |     92% |55, 204, 406-417, 435, 496, 499, 513-518, 703, 742, 776, 895, 901-902, 958-959, 972 |
+| src/flync/sdk/workspace/\_documents.py                            |       44 |        4 |     91% |30, 98-99, 112 |
+| src/flync/sdk/workspace/\_incremental.py                          |      251 |       26 |     90% |78-81, 94-95, 129, 148, 151, 174, 193-195, 223, 331, 335, 347, 350-352, 423, 474-478 |
+| src/flync/sdk/workspace/\_loading.py                              |      286 |       22 |     92% |171, 373-384, 402, 463, 466, 480-485, 670, 709, 743, 848, 854-855 |
 | src/flync/sdk/workspace/\_object\_mapping.py                      |      242 |       23 |     90% |123-124, 423, 497-506, 543, 550, 570-572, 586-587, 612, 615, 624, 640, 668 |
 | src/flync/sdk/workspace/\_saving.py                               |      127 |       12 |     91% |112, 133, 210, 215, 223, 284-289, 333, 340 |
 | src/flync/sdk/workspace/\_variants.py                             |      176 |        4 |     98% |205-206, 225, 348 |
@@ -268,7 +271,7 @@
 | src/flync\_converter/registry.py                                  |       32 |        4 |     88% |     56-59 |
 | src/flync\_converter/reporting.py                                 |      177 |        5 |     97% |303, 358-360, 362 |
 | src/flync\_converter/utils.py                                     |      106 |        4 |     96% |65-66, 95-96 |
-| **TOTAL**                                                         | **19740** |  **766** | **96%** |           |
+| **TOTAL**                                                         | **19772** |  **767** | **96%** |           |
 
 
 ## Setup coverage badge
