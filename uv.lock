@@ -791,7 +791,7 @@ docs = [
     { name = "sphinx-autodoc-typehints" },
     { name = "sphinx-copybutton", specifier = "==0.5.2" },
     { name = "sphinx-design", specifier = ">=0.8.0,<0.9.0" },
-    { name = "sphinx-needs", specifier = "==9.3.0" },
+    { name = "sphinx-needs", specifier = "==9.4.0" },
     { name = "sphinxcontrib-mermaid", specifier = ">=2.0.0,<3.0.0" },
     { name = "sphinxcontrib-plantuml", specifier = "==0.31" },
 ]
@@ -2193,7 +2193,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-needs"
-version = "9.3.0"
+version = "9.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
@@ -2208,9 +2208,9 @@ dependencies = [
     { name = "ub-needs-exchange" },
     { name = "ub-project" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ea/ab/9e6f41ddefe0a51212b114268536dd945cb1a497746989ceeed2b81f9777/sphinx_needs-9.3.0.tar.gz", hash = "sha256:b21f2576f1dfc8fb71241330636584a99eb44041c285f0c714e1bbb9d7d01e1d", size = 6072967, upload-time = "2026-11-19T13:06:56.313Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/ef/7dfd41d3331c54055a5496d65563a64f7757d82f9c4693632b6b256dae1a/sphinx_needs-9.4.0.tar.gz", hash = "sha256:9f473e947ddd1f1443d5d4028e5636019ebad92e9c03be4e733d4f44e6720a35", size = 6161470, upload-time = "2026-12-07T10:23:23.79Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fb/84/79fab6c868742500d8c69a827dbf044c066430242bdf351241c01a13936c/sphinx_needs-9.3.0-py3-none-any.whl", hash = "sha256:eb86a0386aadc2e9465b3d269b0f90849777c5a636e94ac0380e9d7728dd097f", size = 957540, upload-time = "2026-11-19T13:06:54.129Z" },
+    { url = "https://files.pythonhosted.org/packages/17/1f/26015fcb5c593fa93af2499c1a958d0dea571430276074edcdb53bdcfbf1/sphinx_needs-9.4.0-py3-none-any.whl", hash = "sha256:6d3be91e7dc0082621fd607c94acaac24c949c23f5fc9752bd34ff0d35e6049c", size = 1007027, upload-time = "2026-12-07T10:23:22.142Z" },
 ]
 
 [[package]]
@@ -2489,23 +2489,23 @@ wheels = [
 
 [[package]]
 name = "ub-needs-exchange"
-version = "1.2.0"
+version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/dc/93/31062ca49b2d415dd709b5f65e9b1fb1a1d9d66be77ae034b40af09eacf6/ub_needs_exchange-1.2.0.tar.gz", hash = "sha256:d5ab53946b6bbbd88b9a2677f56688963981a8bc5fe2835208d07402bcd1451d", size = 16307, upload-time = "2026-11-19T12:58:11.858Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dd/e9/bef2d702925f9c37060e1b0914db9f7e074bdddaac7ac72b895d2a36c30e/ub_needs_exchange-1.3.1.tar.gz", hash = "sha256:2eaac065a1f48824afaa5dcd745bf8852d009c62a2650d926340a94344946a13", size = 17478, upload-time = "2026-12-07T10:31:44.777Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/04/3abedb71d73fc6dd84b8188ace4eb1a32baa66c42e3c2cac14520bb2f46f/ub_needs_exchange-1.2.0-py3-none-any.whl", hash = "sha256:e92a06455ec4c20ce43d8108856002dbc00c9b603d27f68e1a0b249737fa94a4", size = 16817, upload-time = "2026-11-19T12:58:11.002Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/ff/c9b10d2cba041bbe0b2f29b15b03cc7a98ed86d86e387a143a889b331f75/ub_needs_exchange-1.3.1-py3-none-any.whl", hash = "sha256:c4a11a669832e31cd4402ff87c3759a42f55ab4f90438c5d2f0f15dbd329e4fc", size = 17979, upload-time = "2026-12-07T10:31:44.052Z" },
 ]
 
 [[package]]
 name = "ub-project"
-version = "1.3.0"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "tomli" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0a/1b/f8fcaf2f6566243f62258b21cc9e4321c2db32430a32c5ba6d64b62780a9/ub_project-1.3.0.tar.gz", hash = "sha256:17ac4adfceddb3256dd671ae75f804233641c3f3efa44bc1195f47d93a0c371f", size = 15509, upload-time = "2026-11-19T12:58:29.604Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/52/d3/9419628c01657d6a9786c531a554c8cb38ba967d9184709f8f57ad43b647/ub_project-1.4.0.tar.gz", hash = "sha256:e2681d017ea3f6e866ab817d3099d1c80f75a632166c207a7ddd664de917be90", size = 24771, upload-time = "2026-12-07T10:02:51.649Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/1c/d60d7658b44e26aba2cac9dbbca9af4e55d0162e7f7ea1d6f8bdb99899c1/ub_project-1.3.0-py3-none-any.whl", hash = "sha256:fe849be49ef57ae9d85de2a84875fec65032d3600fb8c94bf4b94eb0d6a1388a", size = 16909, upload-time = "2026-11-19T12:58:28.58Z" },
+    { url = "https://files.pythonhosted.org/packages/18/7a/ecfb89f04fe545b91c8cb409a1a7f155fedf30cedb514a8ceab2e66266da/ub_project-1.4.0-py3-none-any.whl", hash = "sha256:471b79c7ab3f2b1ab35f527b6396d1f15936a6a25222b778e63afbc1deb42709", size = 26905, upload-time = "2026-12-07T10:02:50.746Z" },
 ]
 
 [[package]]
