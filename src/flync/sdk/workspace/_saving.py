@@ -131,7 +131,7 @@ class _WorkspaceSaving(_WorkspaceIncremental):
             return
         if not self.workspace_root:
             raise ValueError("Unable to save contents in a workspace, the workspace root is not defined.")
-        uri = self.workspace_root / file_path.with_suffix(self.configuration.flync_file_extension)
+        uri = self.workspace_root / Path(f"{file_path}{self.configuration.flync_file_extension}")
         doc = Document(uri, content, self.configuration.map_objects)
         self.documents[str(uri)] = doc
         self.generate_configs(uri)

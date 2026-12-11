@@ -286,12 +286,12 @@ class _WorkspaceBase(object):
             path (PathType): The path to check.
 
         Returns:
-            bool: ``True`` if the path's combined suffixes are in :attr:`~WorkspaceConfiguration.allowed_extensions`.
+            bool: ``True`` if the filename ends with an extension in :attr:`~WorkspaceConfiguration.allowed_extensions`.
         """
 
         if not isinstance(path, Path):
             path = Path(path)
-        return "".join(path.suffixes) in self.configuration.allowed_extensions
+        return any(path.name.endswith(extension) for extension in self.configuration.allowed_extensions)
 
     def name_form_file(self, file_name: str | Path) -> str:
         """
