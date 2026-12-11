@@ -13,6 +13,13 @@ Release Notes
 Release 0.16
 ------------
 
+Saving preserves dots in document names
+'''''''''''''''''''''''''''''''''''''''
+
+Workspace saving now appends the configured file extension without removing dotted parts of a document name.
+DBC conversion therefore keeps distinct PDU files when the input filename contains dots, instead of overwriting them.
+Workspace loading recognizes the configured extensions even when document names contain additional dots.
+
 Apps are no longer experimental
 '''''''''''''''''''''''''''''''
 
