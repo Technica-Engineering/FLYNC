@@ -1,6 +1,7 @@
 """Tests for flync_converter.converters.dbc."""
 
 import logging
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -8,6 +9,9 @@ import pytest
 from flync.model.flync_4_signal.frame import CANFDFrame, J1939Frame
 from flync.model.flync_4_signal.pdu import ContainerPDU, MultiplexedPDU, StandardPDU
 from flync.model.flync_4_signal.signal import SignalDataType
+from flync.sdk.context.workspace_config import WorkspaceConfiguration
+from flync.sdk.helpers.generation_helpers import dump_flync_workspace
+from flync.sdk.workspace.flync_workspace import FLYNCWorkspace
 from flync_converter.base import ConverterConfig
 from flync_converter.base.converter_report import ConverterReport
 from flync_converter.converters.dbc import DbcConverter, DbcConverterConfig
@@ -738,6 +742,32 @@ class TestDbcConverter:
         assert result.communication.channels.can_buses == []
         assert result.communication.channels.pdus == []
         assert result.ecus == []
+
+    @pytest.mark.parametrize("stem", ["Body", "Body.v1", "Body.v1.2"])
+    @pytest.mark.parametrize("extension", [".flync.yaml", ".flync.yml"])
+    def test_save_preserves_pdus_from_dotted_dbc_filename(self, tmp_path: Path, stem: str, extension: str) -> None:
+        dbc = _write_dbc(
+            tmp_path,
+            f"{stem}.dbc",
+            _BUS_B_DBC + '\nBO_ 513 StatusMsg: 8 NODE3\n SG_ Status : 0|8@1+ (1,0) [0|255] "" NODE4\n',
+        )
+        model = DbcConverter(DbcConverterConfig(config_path=str(dbc))).decode()
+        output = tmp_path / "saved"
+        config = WorkspaceConfiguration(flync_file_extension=extension)
+
+        dump_flync_workspace(model, output, "saved", config)
+
+        expected_names = {f"{stem}_TempMsg", f"{stem}_StatusMsg"}
+        pdu_files = output / "communication" / "channels" / "pdus"
+        assert {path.name for path in pdu_files.iterdir()} == {f"{name}{extension}" for name in expected_names}
+        reloaded = FLYNCWorkspace.load_workspace("reloaded", output).flync_model
+        assert {pdu.name for pdu in reloaded.communication.channels.pdus} == expected_names
+        assert {pdu.name: pdu.model_dump() for pdu in reloaded.communication.channels.pdus} == {
+            pdu.name: pdu.model_dump() for pdu in model.communication.channels.pdus
+        }
+        assert {
+            instance.pdu_ref for bus in reloaded.communication.channels.can_buses for frame in bus.frames for instance in frame.packed_pdus
+        } == expected_names
 
     def test_name_is_dbc(self):
         assert DbcConverter.name == "dbc"
