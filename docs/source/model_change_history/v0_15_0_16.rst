@@ -162,6 +162,16 @@ compute node folder, at any nesting depth. Compute nodes without the file load u
        version: 0.16.0
      target_system: linux
 
+New optional files: power planes and ECU power
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Two optional files describe power sources and wake concepts across a system.
+
+- ``topology/power_planes.flync.yaml``: the supply planes (:class:`~flync.model.flync_4_power.power.PowerPlane`). A root
+  plane names its ``source``; a switched plane is fed by an ECU power output.
+- ``ecus/<ecu>/power.flync.yaml``: ``power_inputs``, ``power_outputs``, ``wake_inputs``, ``wake_outputs``, and
+  ``startup_time_ms`` (:class:`~flync.model.flync_4_power.power.ECUPower`). Optional for every ECU.
+
 Breaking — CLI
 --------------
 
@@ -243,6 +253,7 @@ Moved and renamed: Ethernet ports
 The port files of an ECU now live in its ``ports/`` folder. ``ports.flync.yaml`` (root key ``ports``) becomes
 ``ports/ethernet_ports.flync.yaml`` (root key ``ethernet_ports``), ``ECU.ports`` becomes ``ECU.ethernet_ports``, and the class ``ECUPort``
 becomes :class:`~flync.model.flync_4_ecu.ethernet_port.EthernetPort`. **Migrated** by ``v0_15_to_0_16``. Switch ports are not affected.
+
 Breaking — Python API
 ---------------------
 
@@ -262,6 +273,8 @@ Deprecated — Python API
 Additive — Python API
 ---------------------
 
+* New package ``flync.model.flync_4_power`` (error module code ``PWR``), including ``CANWakeFilter``. New fields:
+  ``ECU.power`` and ``FLYNCTopology.power_planes``. Derived on load: ``PowerPlane.fed_by``.
 * ``ECU.can_ports``, ``ECU.lin_ports``, and ``ECU.get_all_ecu_ports()``.
 * The transceiver models ``CANTransceiver``, ``CANFDTransceiver``, and ``LINTransceiver``, with the base class
   :class:`~flync.model.flync_4_ecu.port.Transceiver`.

@@ -1,0 +1,24 @@
+startup_time_ms: 80
+
+power_inputs:
+  - name: supply_kl30
+    power_plane: KL30
+    usage: supply
+    pin: X1.1
+    operating_voltage_range: [6, 18]
+    quiescent_current_a: 0.0002
+    nominal_current_a: 6
+    description: Main supply; the operating range covers engine cranking
+  - name: sense_kl15
+    power_plane: KL15
+    usage: sense
+    pin: X1.2
+
+wake_inputs:
+  - name: wake_kl15
+    type: power_input
+    input: sense_kl15
+  - name: wake_can
+    type: can
+    port: eng_can_p1
+    mechanism: standby

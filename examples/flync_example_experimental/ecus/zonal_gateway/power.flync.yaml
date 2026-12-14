@@ -1,0 +1,79 @@
+startup_time_ms: 150
+
+power_inputs:
+  - name: supply_kl30
+    power_plane: KL30
+    usage: supply
+    pin: X1.1
+    operating_voltage_range: [9, 16]
+    quiescent_current_a: 0.0003
+    nominal_current_a: 2.5
+    description: Main supply of the body gateway, which bridges BodyCAN to the backbone
+  - name: sense_kl15
+    power_plane: KL15
+    usage: sense
+    pin: X1.4
+    description: Ignition sense line
+
+power_outputs:
+  - name: out_kl30g_body
+    fed_from: supply_kl30
+    supplies: KL30g_BODY
+    switch: efuse
+    max_current_a: 10
+    default_state: off
+    pin: X2.1
+    active_in:
+      group: VEHICLE
+      relevance_bits: [Comfort]
+    description: Body supply (can_node_2)
+
+wake_inputs:
+  - name: wake_kl15
+    type: power_input
+    input: sense_kl15
+    description: Wake-up by ignition
+  - name: wake_eth_hpc
+    type: ethernet
+    port: zgw_p1
+    mechanism: OPEN-TC10
+  - name: wake_eth_z2
+    type: ethernet
+    port: zgw_p2
+    mechanism: OPEN-TC10
+  - name: wake_pin_z2
+    type: pin
+    pin: X1.7
+    mechanism: level
+    description: Hard-wired wake line driven by zonal_platform2.wake_out_line
+  - name: wake_can
+    type: can
+    port: zgw_can_p1
+    mechanism: partial_networking
+    wake_filters:
+      - can_id: 0x511
+        id_format: standard_11bit
+        data_mask: [0x00, 0x00, 0x01]  # wake only when PNC bit 0 (byte 2 of the NM frame) is requested
+    description: Selective wake-up by the NM frame of can_node_1
+
+wake_outputs:
+  - name: wake_eth_hpc_out
+    type: ethernet
+    port: zgw_p1
+    mechanism: OPEN-TC10
+    triggered_by: [wake_can, wake_pin_z2]
+    description: Forwards body wake-ups to the central compute
+  - name: wake_eth_z2_out
+    type: ethernet
+    port: zgw_p2
+    mechanism: OPEN-TC10
+    triggered_by: [wake_kl15, wake_eth_hpc, wake_can]
+  - name: wake_can_out
+    type: can
+    port: zgw_can_p1
+    mechanism: partial_networking
+    wake_frames:
+      - frame_ref: 0x510
+        id_format: standard_11bit
+    triggered_by: [wake_kl15, wake_eth_hpc, wake_eth_z2, wake_pin_z2]
+    description: Sends its own NM frame (Frame_Nm_Gateway)

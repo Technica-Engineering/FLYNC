@@ -43,6 +43,7 @@ from flync.model.flync_4_ecu import (
 from flync.model.flync_4_instrumentation import Instrumentation
 from flync.model.flync_4_instrumentation.measurement_point import bind_measurement_points
 from flync.model.flync_4_metadata import SystemMetadata
+from flync.model.flync_4_power.validators import validate_system_power
 from flync.model.flync_4_signal import J1939Frame
 from flync.model.flync_4_someip import SOMEIPServiceProvider
 from flync.model.flync_4_topology import FLYNCTopology
@@ -615,6 +616,12 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         validate_bus_connections(self.topology.can_topology, self.topology.lin_topology, can_defs, lin_defs)
 
         validate_multidrop_connections(self.multidrop_connections)
+        return self
+
+    @model_validator(mode="after")
+    def validate_power(self) -> Self:
+        """System-level power pass: plane references and hierarchy, currents, NM activation, Ethernet wake links and CAN wake frames."""
+        validate_system_power(self)
         return self
 
     @model_validator(mode="after")

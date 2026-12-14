@@ -20,6 +20,16 @@ The ``apps`` layer, ``app_bindings`` and ECU ``ipc_channels`` are now regular fe
 folder no longer produces the "Apps are currently experimental" warning (``FLYNC-GEN-WARN-LIFE-188``, now retired). The
 standard ``flync_example`` includes an application, an app binding and an IPC channel file.
 
+Power planes and ECU power
+''''''''''''''''''''''''''
+
+The new optional package ``flync_4_power`` models the electrical side of a system: the supply planes
+(``topology/power_planes.flync.yaml``) and, per ECU, the power inputs and outputs and the wake inputs and outputs
+(``power.flync.yaml``). An ECU power output names the switched plane it supplies, and the plane's feeder is derived on
+load. Ethernet, CAN and LIN wake-ups name a port of the ECU. CAN partial networking uses ISO 11898-2 wake filters (ID,
+ID mask, and data mask) and frame references, both checked against the frames of the port's bus. Existing workspaces
+load unchanged. See :ref:`flync_4_power`.
+
 Incremental reloads rebuild the model's wiring
 ''''''''''''''''''''''''''''''''''''''''''''''
 

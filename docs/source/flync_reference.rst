@@ -74,17 +74,20 @@ This directory describes the interconnections between nodes of the system.
    │
    ├── 📄 ethernet_topology.flync.yaml
    ├── 📄 can_topology.flync.yaml
-   └── 📄 lin_topology.flync.yaml
+   ├── 📄 lin_topology.flync.yaml
+   └── 📄 power_planes.flync.yaml
 
 .. important::
 
-   ✔ The file names **ethernet_topology**, **can_topology**, and **lin_topology** must be respected.
+   ✔ The file names **ethernet_topology**, **can_topology**, **lin_topology**, and **power_planes** must be respected.
 
    ✔ The files are placed in a directory named **topology** .
 
    ✔  A ethernet_topology must be defined, if there is more than one ECU in the system.
 
    ✔  can_topology and lin_topology are optional and put the CAN and LIN ports on their buses.
+
+   ✔  power_planes is optional and defines the supply planes of the vehicle (see :ref:`flync_4_power`).
 
 .. seealso::
 
@@ -112,6 +115,7 @@ When an ECU has internal connections, they are described in its internal topolog
    │   ├── 📄❗ ecu_metadata.flync.yaml
    │   ├── 📄   state_memberships.flync.yaml
    │   ├── 📄   mac_multicast_endpoints.flync.yaml
+   │   ├── 📄   power.flync.yaml
    │   |
    │   ├── 📂❗ controllers
    │   │   └── ... (see next section)
@@ -146,6 +150,7 @@ When an ECU has internal connections, they are described in its internal topolog
    - :ref:`MAC Multicast Endpoints <mac_multicast_endpoints>`
    - :ref:`internal_topology`
    - :ref:`ECU Metadata <ecu_meta>`
+   - :ref:`Power and wake-up <flync_4_power>`
 
 .. _controller_config_reference:
 

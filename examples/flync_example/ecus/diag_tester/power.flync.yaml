@@ -1,0 +1,16 @@
+power_inputs:
+  - name: supply_obd
+    power_plane: KL30
+    usage: supply
+    pin: OBD.16
+    operating_voltage_range: [9, 16]
+    description: External tester, supplied through the OBD connector
+
+wake_inputs: []
+
+wake_outputs:
+  - name: wake_can_diag
+    type: can
+    port: dt_can_p1
+    mechanism: standby
+    description: Application-triggered; any diagnostic request on DiagCAN wakes the vehicle

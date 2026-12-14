@@ -1,0 +1,37 @@
+startup_time_ms: 40
+
+power_inputs:
+  - name: supply_kl30
+    power_plane: KL30
+    usage: supply
+    pin: X1.1
+    operating_voltage_range: [8, 18]
+    quiescent_current_a: 0.0001
+    nominal_current_a: 0.5
+    description: Permanent supply, so the node can be woken by partial networking
+
+wake_inputs:
+  - name: wake_can
+    type: can
+    port: cn1_can_p1
+    mechanism: partial_networking
+    wake_filters:
+      - can_id: 0x510
+        id_format: standard_11bit
+    description: Selective wake-up by the NM frame of the zonal gateway
+  - name: wake_pin_switch
+    type: pin
+    pin: X1.5
+    mechanism: level
+    description: Local wake-up by a door switch
+
+wake_outputs:
+  - name: wake_can_out
+    type: can
+    port: cn1_can_p1
+    mechanism: partial_networking
+    wake_frames:
+      - frame_ref: 0x511
+        id_format: standard_11bit
+    description: Sends its own NM frame (Frame_Nm_Node1)
+    triggered_by: [wake_pin_switch]
