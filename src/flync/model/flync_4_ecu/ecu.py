@@ -48,6 +48,7 @@ from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_4_metadata import ECUMetadata
 from flync.model.flync_4_nm import StateMembershipRef
 from flync.model.flync_4_nm.state_management import EffectiveMember
+from flync.model.flync_4_power import ECUPower, validate_ecu_power
 from flync.model.flync_4_someip import (  # noqa: F401
     SOMEIPServiceConsumer,
     SOMEIPServiceConsumerInfo,
@@ -112,6 +113,10 @@ class ECU(FLYNCBaseModel):
     ipc_channels : list of :class:`~flync.model.flync_4_app.ipc.IPCChannel`, optional
         ECU-internal IPC channels between the applications bound to this ECU. Stored in
         ``ipc_channels.flync.yaml`` inside the ECU folder.
+
+    power : :class:`~flync.model.flync_4_power.power.ECUPower`, optional
+        Power inputs and outputs, wake inputs and wake outputs of the ECU. Stored in ``power.flync.yaml`` inside the
+        ECU folder. Optional.
     """
 
     PRESENCE_DOCUMENT: ClassVar[str] = "ecu_metadata"
@@ -198,6 +203,10 @@ class ECU(FLYNCBaseModel):
         External(output_structure=OutputStrategy.SINGLE_FILE),
         BeforeValidator(none_to_empty_list),
     ] = Field(default_factory=list, description="ECU-internal IPC channels between the applications of this ECU.")
+    power: Annotated[
+        Optional[ECUPower],
+        External(output_structure=OutputStrategy.SINGLE_FILE | OutputStrategy.OMMIT_ROOT),
+    ] = Field(default=None, description="Power inputs and outputs, wake inputs and wake outputs of this ECU.")
     _state_effective_members: List[EffectiveMember] = []
 
     _connectivity_check_done: bool = False
@@ -254,6 +263,14 @@ class ECU(FLYNCBaseModel):
     def validate_unique_port_names(self) -> Self:
         """Port names must be unique among all the ports of the ECU, whatever their kind: a connection names a port without its kind."""
         validate_list_items_unique([port.name for port in self.get_all_ecu_ports()], f"ECU port names of ECU '{self.name}'")
+        return self
+
+    @model_validator(mode="after")
+    def validate_power(self) -> Self:
+        """Check the Ethernet, CAN and LIN wake inputs and outputs of the ECU against its ports."""
+
+        if self.power is not None:
+            validate_ecu_power(self)
         return self
 
     @model_validator(mode="after")

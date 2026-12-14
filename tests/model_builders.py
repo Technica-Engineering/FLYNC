@@ -282,8 +282,10 @@ def make_someip_service(*, name: str = "MyService", service_id: int = 0x0101, ma
     return SOMEIPServiceInterface(name=name, id=service_id, major_version=major_version, meta=make_someip_service_metadata())
 
 
-def _make_instrumentation_ecu(name: str, port_name: str, mac: str, *, multidrop: bool = False) -> ECU:
-    """One ECU exposing a single Ethernet port, wired to one controller interface.
+def _make_instrumentation_ecu(
+    name: str, port_name: str, mac: str, *, multidrop: bool = False, power: Optional[dict] = None, role: str = "slave"
+) -> ECU:
+    """One ECU exposing a single Ethernet port, wired to one controller interface, optionally with a power configuration.
 
     ``BASET1S`` (multidrop) PHYs mark the segment nodes; ``BASET1`` (point-to-point) marks the
     link endpoints. The port name is global - it is what ``FLYNCIndex`` keys ports and links by.
@@ -293,7 +295,7 @@ def _make_instrumentation_ecu(name: str, port_name: str, mac: str, *, multidrop:
         interface_config=EthernetInterfaceConfig(mac_address=mac, virtual_interfaces=[]),
     )
     controller = Controller(name="ctrl1", controller_metadata=make_controller_metadata(), ethernet_interfaces=[interface])
-    mdi = BASET1S(speed=10, duplex="half", topology="multidrop") if multidrop else BASET1()
+    mdi = BASET1S(speed=10, duplex="half", topology="multidrop") if multidrop else BASET1(role=role)
     port = EthernetPort(name=port_name, mdi_config=mdi)
     connection = ECUPortToControllerInterface(
         id=f"conn_{port_name}",
@@ -306,7 +308,12 @@ def _make_instrumentation_ecu(name: str, port_name: str, mac: str, *, multidrop:
         controllers=[controller],
         topology=InternalTopology(connections=[connection]),
         ecu_metadata=make_ecu_metadata(),
+        power=power,
     )
+
+
+make_single_port_ecu = _make_instrumentation_ecu
+"""Public alias of the single-port ECU builder, used outside the instrumentation tests."""
 
 
 def make_instrumentation_model() -> FLYNCModel:
@@ -456,3 +463,18 @@ def with_bus_wiring(topology: Optional[FLYNCTopology], ecus: Iterable[ECU]) -> F
         if getattr(topology, field) is None:
             setattr(topology, field, value)
     return topology
+
+
+def make_can_ecu(
+    *,
+    name: str = "ECU1",
+    can_interfaces: tuple[str, ...] = ("can0",),
+    power: Optional[dict] = None,
+) -> ECU:
+    """Return a CAN-only ECU (no Ethernet ports) with one controller and its CAN ports, optionally carrying a power configuration."""
+    controller = Controller(
+        name="CTRL0",
+        controller_metadata=make_controller_metadata(),
+        can_interfaces=[make_can_interface(name=iface, bus_ref="BodyCAN") for iface in can_interfaces],
+    )
+    return ECU(name=name, controllers=[controller], ecu_metadata=make_ecu_metadata(), power=power, **make_bus_ecu_kwargs(controller))

@@ -2,12 +2,14 @@
 The system topology: how the ECUs of a system are wired together, one file per medium in the workspace's ``topology/`` folder.
 """
 
-from typing import Annotated, Optional
+from typing import Annotated, List, Optional
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from flync.core.annotations.external import External, OutputStrategy
 from flync.core.base_models import FLYNCBaseModel
+from flync.core.validators.generic import none_to_empty_list
+from flync.model.flync_4_power import PowerPlane
 from flync.model.flync_4_topology.can_topology import CANTopology
 from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
 from flync.model.flync_4_topology.lin_topology import LINTopology
@@ -34,6 +36,8 @@ class FLYNCTopology(FLYNCBaseModel):
         Which LIN ports sit on which LIN bus, one ``lin_bus`` connection per bus. Stored in ``topology/lin_topology.flync.yaml``.
         Optional, but a LIN port no connection puts on a bus is reported.
 
+    power_planes : list of :class:`~flync.model.flync_4_power.power.PowerPlane`, optional
+        Supply planes of the vehicle. Stored in ``topology/power_planes.flync.yaml``.
     """
 
     ethernet_topology: Annotated[
@@ -48,3 +52,8 @@ class FLYNCTopology(FLYNCBaseModel):
         Optional[LINTopology],
         External(output_structure=OutputStrategy.SINGLE_FILE | OutputStrategy.OMMIT_ROOT),
     ] = Field(default=None)
+    power_planes: Annotated[
+        Optional[List[PowerPlane]],
+        External(output_structure=OutputStrategy.SINGLE_FILE),
+        BeforeValidator(none_to_empty_list),
+    ] = Field(default_factory=list)

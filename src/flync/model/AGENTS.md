@@ -6,6 +6,7 @@
 |---|---|---|
 | `flync_4_app` | **Application** | Applications consuming/providing SOME/IP services |
 | `flync_4_bus` | **Bus** | CANBus and LINBus models |
+| `flync_4_power` | **Power** | Power planes, ECU power inputs / outputs, wake inputs / outputs |
 | `flync_4_communication` | **Communication** | System-wide TCP profiles |
 | `flync_4_diagnostics` | **Diagnostics** | DoIP/UDS: DoIP timings, UDS configurations (sessions, security access, supported services), DID/routine/DTC catalog, TCP/UDP socket deployment |
 | `flync_4_ecu` | **ECU** | Full ECU detail: controllers, Ethernet/CAN/LIN interfaces, ports, sockets, PHY types (BASET...), MII, switches, VLANs, multicast |

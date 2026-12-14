@@ -1,0 +1,12 @@
+startup_time_ms: 40
+
+power_inputs:
+  - name: supply_kl30g
+    power_plane: KL30g_BODY
+    usage: supply
+    pin: X1.1
+    operating_voltage_range: [8, 18]
+    nominal_current_a: 0.8
+    description: Switched body supply; powering the plane starts the ECU, so it needs no wake input
+
+wake_inputs: []
