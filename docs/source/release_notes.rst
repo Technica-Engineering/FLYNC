@@ -91,7 +91,7 @@ root key.
 Multi-gigabit BASE-T and BASE-T1 speeds
 '''''''''''''''''''''''''''''''''''''''
 
-``BASET`` and ``BASET1`` MDI configs now also accept 2500, 5000, and 10000 Mbit/s.
+``BASET`` and ``BASET1`` MDI configs now also accept 2500, 5000, and 10000 Mbit/s, and ``BASET`` also accepts 10 Mbit/s (10BASE-T).
 
 
 Compute nodes can carry metadata

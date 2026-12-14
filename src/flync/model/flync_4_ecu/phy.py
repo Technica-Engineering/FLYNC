@@ -157,7 +157,7 @@ class BASET(FLYNCBaseModel):
         Interface mode. Defaults to ``"base_t"``.
 
     speed : int
-        Supported link speed in megabits per second. Valid values are 100, 1000, 2500, 5000, or 10000.
+        Supported link speed in megabits per second. Valid values are 10, 100, 1000, 2500, 5000, or 10000.
 
     duplex : Literal["full"]
         Duplex mode. Defaults to ``"full"``.
@@ -170,7 +170,7 @@ class BASET(FLYNCBaseModel):
     """
 
     mode: Literal["base_t"] = Field(default="base_t")
-    speed: Literal[100, 1000, 2500, 5000, 10000] = Field()
+    speed: Literal[10, 100, 1000, 2500, 5000, 10000] = Field()
     duplex: Literal["full"] = Field(default="full")
     role: Literal["master", "slave"] = Field(default="slave")
     autonegotiation: bool = Field(default=False)
