@@ -1,29 +1,42 @@
 name: PowertrainFlexRay
 description: FlexRay backbone between the engine and transmission ECUs, with redundant channels A and B.
 version: "1.0"
-cycle: 0.005
-macrotick_duration: 0.000001375
-static_slot_count: 91
+baud_rate: 10000000
+static_slot_count: 60
 static_payload_length: 16
 minislot_count: 289
-minislot_duration: 5
 cycle_count_max: 63
 channels:
   - A
   - B
-static_slot_duration: 24
-action_point_offset: 2
-minislot_action_point_offset: 2
-network_idle_time: 7
-symbol_window: 0
+timing:
+  cycle: 0.005
+  macrotick_duration: 0.000001
+  static_segment:
+    slot_duration: 50
+    action_point_offset: 2
+  dynamic_segment:
+    minislot_duration: 6
+    action_point_offset: 2
+  network_idle_time: 266
+  symbol_window: 0
 
 frames:
 
-  - name: Frame_FrSync
-    description: Startup and clock-synchronization frame transmitted by both coldstart nodes.
+  - name: Frame_FrSyncEngine
+    description: Startup and sync frame of EngineECU, sent in its key slot in every cycle.
     length: 8
     timings:
       - slot_id: 1
+        base_cycle: 0
+        cycle_repetition: 1
+        channel: AB
+
+  - name: Frame_FrSyncTransmission
+    description: Startup and sync frame of TransmissionECU, sent in its key slot in every cycle.
+    length: 8
+    timings:
+      - slot_id: 2
         base_cycle: 0
         cycle_repetition: 1
         channel: AB
@@ -65,7 +78,7 @@ frames:
         bit_position: 0
 
   - name: Frame_FrEvent
-    description: Event-triggered status frame in the dynamic segment.
+    description: Event-triggered status frame from TransmissionECU in the dynamic segment.
     length: 16
     message_id: 291
     allow_dynamic_length: true
@@ -73,4 +86,4 @@ frames:
       - slot_id: 120
         base_cycle: 0
         cycle_repetition: 1
-        channel: AB
+        channel: A

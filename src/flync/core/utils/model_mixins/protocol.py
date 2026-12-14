@@ -34,6 +34,7 @@ from flync.model.flync_4_someip import SOMEIPServiceInterface
 from flync.model.flync_4_topology import FLYNCTopology
 from flync.model.flync_4_topology.can_topology import CANBusConnection
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
+from flync.model.flync_4_topology.flexray_topology import FlexRayClusterConnection
 from flync.model.flync_4_topology.lin_topology import LINBusConnection
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ class FLYNCModelProtocol(Protocol):
     def get_can_bus_topology(self, bus_name: str) -> Optional[CANBusConnection]: ...
 
     def get_lin_bus_topology(self, bus_name: str) -> Optional[LINBusConnection]: ...
+
+    def get_flexray_cluster_topology(self, cluster_name: str) -> Optional[FlexRayClusterConnection]: ...
 
     @property
     def multidrop_connections(self) -> List[EthernetMultidropConnection]: ...

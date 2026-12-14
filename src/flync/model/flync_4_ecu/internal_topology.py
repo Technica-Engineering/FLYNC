@@ -25,6 +25,8 @@ from flync.model.flync_4_ecu.can_port import CANPort
 from flync.model.flync_4_ecu.controller import Controller, EthernetInterface
 from flync.model.flync_4_ecu.controller_interface import ControllerInterface
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
+from flync.model.flync_4_ecu.flexray_interface import FlexRayInterface
+from flync.model.flync_4_ecu.flexray_port import FlexRayPort
 from flync.model.flync_4_ecu.lin_interface import LINMasterInterface, LINSlaveInterface
 from flync.model.flync_4_ecu.lin_port import LINPort
 from flync.model.flync_4_ecu.port import ECUPort
@@ -33,6 +35,13 @@ from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 if TYPE_CHECKING:
     from flync.model.flync_4_ecu.compute_node import ComputeNode
     from flync.model.flync_4_ecu.ecu import ECU
+
+
+#: The non-Ethernet port classes and the bus kind they stand for, most specific first.
+_PORT_KINDS: tuple[tuple[type[ECUPort], str], ...] = ((CANPort, "CAN"), (LINPort, "LIN"), (FlexRayPort, "FlexRay"))
+
+#: The ``Controller`` collection that holds the interfaces of each bus kind, by kind. Ethernet interfaces use ``get_interfaces()``.
+_INTERFACE_COLLECTIONS: dict[str, str] = {"CAN": "can_interfaces", "LIN": "lin_interfaces", "FlexRay": "flexray_interfaces"}
 
 
 class InternalConnection(FLYNCBaseModel):
@@ -247,6 +256,26 @@ def _find_interface(
     return iface, ctrl
 
 
+def _wire_port(port: ECUPort, iface: ControllerInterface) -> None:
+    """Wire the connected-component back-references between ``port`` and the ``iface`` of the same kind that runs on it."""
+    if isinstance(port, EthernetPort):
+        ethernet_iface = cast(EthernetInterface, iface)
+        if not any(c.name == ethernet_iface.name for c in port._connected_components):
+            port._connected_components.append(ethernet_iface)
+        ethernet_iface._connected_component.append(port)
+    elif isinstance(port, CANPort):
+        can_iface = cast(CANInterface, iface)
+        can_iface._port, port._interface = port, can_iface
+    elif isinstance(port, LINPort):
+        lin_iface = cast(LINMasterInterface | LINSlaveInterface, iface)
+        lin_iface._port, port._interface = port, lin_iface
+    elif isinstance(port, FlexRayPort):
+        flexray_iface = cast(FlexRayInterface, iface)
+        if not any(bound is port for bound in flexray_iface._ports):
+            flexray_iface._ports = [*flexray_iface._ports, port]
+        port._interface = flexray_iface
+
+
 class ControllerInterfaceToXConnection(InternalConnection):
     """
     Base class for connections from an controller interface to another component inside an ECU.
@@ -342,10 +371,11 @@ class ECUPortToControllerInterface(InternalConnection):
     """
     Represents a connection from an ECU port to the controller interface that runs on it.
 
-    The port is an Ethernet, CAN or LIN port, and the interface has to be of the same kind: an Ethernet port connects to an Ethernet
-    interface, a CAN port to a CAN interface and a LIN port to a LIN master or slave interface. The interface is therefore looked up among the
-    interfaces of the port's kind only, and an interface of another kind with that name is reported as a mismatch. A CAN or LIN port serves
-    exactly one interface, and each of those interfaces runs on exactly one port; an Ethernet port may be connected to several components.
+    The port is an Ethernet, CAN, LIN, or FlexRay port, and the interface has to be of the same kind: an Ethernet port connects to an
+    Ethernet interface, a CAN port to a CAN interface, a LIN port to a LIN master or slave interface, and a FlexRay port to a FlexRay
+    interface. The interface is therefore looked up among the interfaces of the port's kind only, and an interface of another kind with that
+    name is reported as a mismatch. A CAN, LIN, or FlexRay port serves exactly one interface. A CAN or LIN interface runs on exactly one port,
+    a FlexRay interface on one port per channel (A, B); an Ethernet port may be connected to several components.
 
     Parameters
     ----------
@@ -408,21 +438,19 @@ class ECUPortToControllerInterface(InternalConnection):
 
     @staticmethod
     def _kind_of(port: ECUPort) -> str:
-        """The bus kind of a port: ``"CAN"``, ``"LIN"``, or ``"Ethernet"``."""
-        if isinstance(port, CANPort):
-            return "CAN"
-        if isinstance(port, LINPort):
-            return "LIN"
+        """The bus kind of a port: ``"CAN"``, ``"LIN"``, ``"FlexRay"``, or ``"Ethernet"``."""
+        for port_type, kind in _PORT_KINDS:
+            if isinstance(port, port_type):
+                return kind
         return "Ethernet"
 
     @staticmethod
     def _interfaces_of_kind(kind: str, controller: Controller | ComputeNode) -> Sequence[ControllerInterface]:
         """The interfaces of ``kind`` that ``controller`` declares."""
-        if kind == "CAN":
-            return getattr(controller, "can_interfaces", None) or []
-        if kind == "LIN":
-            return getattr(controller, "lin_interfaces", None) or []
-        return controller.get_interfaces()
+        collection = _INTERFACE_COLLECTIONS.get(kind)
+        if collection is None:
+            return controller.get_interfaces()
+        return getattr(controller, collection, None) or []
 
     def _names_an_interface_of(self, kind: str, controllers: Sequence[Controller | ComputeNode]) -> bool:
         """Whether some controller (the named one, if the connection names one) declares an interface of ``kind`` called ``iface_name``."""
@@ -431,37 +459,37 @@ class ECUPortToControllerInterface(InternalConnection):
         )
 
     def bind(self, switches: Sequence[Switch], controllers: Sequence[Controller | ComputeNode], ports: Sequence[EthernetPort]) -> None:
-        ecu = self._ecu
-        candidates: list[ECUPort] = [*ports, *(ecu.can_ports or []), *(ecu.lin_ports or [])] if ecu is not None else list(ports)
-        port = _find_ecu_port(self.ecu_port_name, self.id, candidates)
+        port = _find_ecu_port(self.ecu_port_name, self.id, self._candidate_ports(ports))
         kind = self._kind_of(port)
-        if not self._names_an_interface_of(kind, controllers):
-            for other in ("Ethernet", "CAN", "LIN"):
-                if other != kind and self._names_an_interface_of(other, controllers):
-                    raise err_major(
-                        "Connection '{connection}' joins the {port_kind} port '{port}' to the interface '{iface}', which is a {iface_kind} "
-                        "interface. A port only connects to an interface of its own kind.",
-                        connection=self.id,
-                        port_kind=kind,
-                        port=port.name,
-                        iface=self.iface_name,
-                        iface_kind=other,
-                        category=Category.COMPATIBILITY,
-                        error_number="487",
-                    )
+        self._reject_kind_mismatch(kind, port.name, controllers)
         iface, controller = _find_interface(self.iface_name, self.controller_name, controllers, self.id, lambda c: self._interfaces_of_kind(kind, c))
         self._ecu_port, self._iface, self._controller = port, iface, controller
-        if isinstance(port, EthernetPort):
-            ethernet_iface = cast(EthernetInterface, iface)
-            if not any(c.name == ethernet_iface.name for c in port._connected_components):
-                port._connected_components.append(ethernet_iface)
-            ethernet_iface._connected_component.append(port)
-        elif isinstance(port, CANPort):
-            can_iface = cast(CANInterface, iface)
-            can_iface._port, port._interface = port, can_iface
-        elif isinstance(port, LINPort):
-            lin_iface = cast(LINMasterInterface | LINSlaveInterface, iface)
-            lin_iface._port, port._interface = port, lin_iface
+        _wire_port(port, iface)
+
+    def _candidate_ports(self, ports: Sequence[EthernetPort]) -> list[ECUPort]:
+        """The ports of the ECU that ``ecu_port`` may name; Ethernet ports first, then those of the wired buses."""
+        ecu = self._ecu
+        if ecu is None:
+            return list(ports)
+        return [*ports, *(ecu.can_ports or []), *(ecu.lin_ports or []), *(ecu.flexray_ports or [])]
+
+    def _reject_kind_mismatch(self, kind: str, port_name: str, controllers: Sequence[Controller | ComputeNode]) -> None:
+        """Raise when no controller declares an interface of ``kind`` called ``iface_name``, but one declares that name for another kind."""
+        if self._names_an_interface_of(kind, controllers):
+            return
+        for other in ("Ethernet", *_INTERFACE_COLLECTIONS):
+            if other != kind and self._names_an_interface_of(other, controllers):
+                raise err_major(
+                    "Connection '{connection}' joins the {port_kind} port '{port}' to the interface '{iface}', which is a {iface_kind} "
+                    "interface. A port only connects to an interface of its own kind.",
+                    connection=self.id,
+                    port_kind=kind,
+                    port=port_name,
+                    iface=self.iface_name,
+                    iface_kind=other,
+                    category=Category.COMPATIBILITY,
+                    error_number="487",
+                )
 
     def validate_compatibility(self) -> None:
         port, iface = self.ecu_port, self.iface

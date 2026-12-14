@@ -1,0 +1,8 @@
+connections:
+  - type: flexray_cluster
+    id: PowertrainFlexRay
+    nodes:
+      - ecu_port: eng_fr_a
+      - ecu_port: eng_fr_b
+      - ecu_port: trans_fr_a
+      - ecu_port: trans_fr_b

@@ -1,13 +1,11 @@
-bus_ref: PowertrainFlexRay
-channels:
-  - A
-  - B
 key_slot_id: 1
 key_slot_usage: startup_and_sync
+wakeup_channel: A
 sender_frames:
-  - frame_ref: Frame_FrSync
+  - frame_ref: Frame_FrSyncEngine
   - frame_ref: Frame_FrEngineStatus
   - frame_ref: Frame_FrVehicleDynamics
 receiver_frames:
+  - frame_ref: Frame_FrSyncTransmission
   - frame_ref: Frame_FrTransmissionStatus
   - frame_ref: Frame_FrEvent

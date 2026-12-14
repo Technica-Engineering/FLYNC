@@ -4,3 +4,13 @@ connections:
     ecu_port: eng_can_p1
     controller_interface: powertrain_can_interface
     controller: engine_ecu_controller1
+  - type: ecu_port_to_controller_interface
+    id: eng_fr_a_to_powertrain_flexray_interface
+    ecu_port: eng_fr_a
+    controller_interface: powertrain_flexray_interface
+    controller: engine_ecu_controller1
+  - type: ecu_port_to_controller_interface
+    id: eng_fr_b_to_powertrain_flexray_interface
+    ecu_port: eng_fr_b
+    controller_interface: powertrain_flexray_interface
+    controller: engine_ecu_controller1

@@ -20,8 +20,8 @@ from flync.core.validators.bit_ranges import (
 from flync.core.validators.generic import validate_list_items_unique
 from flync.core.validators.j1939 import check_can_frame_spn
 from flync.model.flync_4_bus.can_bus import CANBus
+from flync.model.flync_4_bus.flexray_cluster import FlexRayCluster
 from flync.model.flync_4_bus.lin_bus import LINBus
-from flync.model.flync_4_flexray.cluster import FlexRayCluster
 from flync.model.flync_4_signal.frame import Frame, J1939Frame
 from flync.model.flync_4_signal.pdu import (
     PDU,
@@ -45,7 +45,7 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         CAN and CAN FD bus configurations.
     lin_buses : list of :class:`~flync.model.flync_4_bus.LINBus`, optional
         LIN bus configurations.
-    flexray_clusters : list of :class:`~flync.model.flync_4_flexray.FlexRayCluster`, optional
+    flexray_clusters : list of :class:`~flync.model.flync_4_bus.FlexRayCluster`, optional
         FlexRay cluster configurations.
     ethernet_pdu_containers : list of :class:`~flync.model.flync_4_signal.ContainerPDU`, optional
         Ethernet Container PDU definitions.
@@ -131,7 +131,7 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         return self
 
     @model_validator(mode="after")
-    def validate_flexraybus_name_unique(self) -> Self:
+    def validate_flexray_cluster_name_unique(self) -> Self:
         validate_list_items_unique([flexray.name for flexray in (self.flexray_clusters or [])], "FlexRayCluster")
         return self
 

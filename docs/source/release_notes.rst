@@ -59,6 +59,15 @@ switch file saved by an earlier release may already hold such groups; they load 
 where the multicast paths provide them.
 
 
+FlexRay
+'''''''
+
+FLYNC now models FlexRay clusters: the cluster timing and segments, the frames with their slot and cycle schedule, and the nodes with
+their key slots. A node attaches like a CAN or LIN node, through one FlexRay port per channel and ``topology/flexray_topology.flync.yaml``.
+The checks follow the FlexRay configuration constraints: slot collisions, segment sizes against the cycle, sync frames in the key
+slots, and at least two coldstart nodes per channel. The CLI diagrams and converters do not cover FlexRay yet.
+
+
 CAN and LIN ports
 '''''''''''''''''
 

@@ -69,6 +69,38 @@ allowing separate role-specific defaults. A SOME/IP deployment may omit
 profile may be default for each role. Existing deployments with an explicit profile
 continue to work unchanged.
 
+New: FlexRay
+~~~~~~~~~~~~
+
+FlexRay is modeled like CAN and LIN (see :ref:`flexray_model`):
+
+* ``communication/channels/flexray/<cluster>.flync.yaml``: a :class:`~flync.model.flync_4_bus.FlexRayCluster` with its
+  :class:`~flync.model.flync_4_bus.FlexRayFrame` objects and their slot ``timings``. The protocol durations are grouped in an
+  optional ``timing`` container (:class:`~flync.model.flync_4_bus.FlexRayClusterTiming`) with optional ``static_segment`` and
+  ``dynamic_segment`` parts; ``cycle`` and ``macrotick_duration`` default to 5 ms and 1 µs, and a warning names every missing part.
+* ``ports/flexray_ports.flync.yaml`` in an ECU folder: one :class:`~flync.model.flync_4_ecu.flexray_port.FlexRayPort` per channel,
+  with ``channel`` (``A`` or ``B``) and an optional ``transceiver``.
+* ``flexray_interfaces/<name>.flync.yaml`` in a controller folder: a
+  :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayInterface` with its key slot and frame references, connected to its ports
+  in the ECU's ``topology.flync.yaml``. It has no ``bus_ref`` or ``channels``; both follow from its ports.
+* ``topology/flexray_topology.flync.yaml``: one ``flexray_cluster`` connection per cluster, listing its ports.
+
+.. code-block:: yaml
+
+   # topology/flexray_topology.flync.yaml
+   connections:
+     - type: flexray_cluster
+       id: PowertrainFlexRay
+       nodes:
+         - ecu_port: eng_fr_a
+         - ecu_port: eng_fr_b
+
+New validation: ids 526 to 566, as ``FLYNC-BUS-*`` (526 to 536, 548, 549, 551 to 556, and 563 to 566), ``FLYNC-ECU-*``
+(537 to 540 and 557), and ``FLYNC-TOP-*`` (541 to 547, 550, and 558 to 562), see
+:doc:`../error_catalog`. The CAN/LIN port and wiring checks (``FLYNC-ECU-MAJ-REQ-443``, ``FLYNC-TOP-MAJ-REF-495``, and others) also
+cover FlexRay.
+
+
 Namespaces for PDUs and SOME/IP
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ``communication/someip/services`` and ``communication/channels/pdus`` accept sub-folders. A service or PDU
@@ -279,3 +311,5 @@ Additive — Python API
 * The transceiver models ``CANTransceiver``, ``CANFDTransceiver``, and ``LINTransceiver``, with the base class
   :class:`~flync.model.flync_4_ecu.port.Transceiver`.
 * The properties ``CANPort.bus_name``, ``CANPort.is_fd_capable``, ``LINPort.bus_name``, and ``LINPort.role``.
+* The FlexRay models in :mod:`flync.model.flync_4_bus` (``FlexRayCluster``, ``FlexRayFrame``, and their timing classes), ``ECU.flexray_ports``, ``Controller.flexray_interfaces``,
+  ``FLYNCChannelConfig.flexray_clusters``, ``FLYNCTopology.flexray_topology``, and ``FLYNCModel.get_flexray_cluster_topology()``.

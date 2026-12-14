@@ -32,6 +32,7 @@ from flync.core.validators.state_management import (
     validate_state_management,
 )
 from flync.model.flync_4_app import App
+from flync.model.flync_4_bus.flexray_cluster import FlexRayCluster
 from flync.model.flync_4_communication import FLYNCCommunicationConfig
 from flync.model.flync_4_diagnostics import DoIPServerDeployment
 from flync.model.flync_4_ecu import (
@@ -59,7 +60,7 @@ from flync.model.flync_4_topology.ethernet_multidrop import (
     wire_multidrop_connections,
 )
 from flync.model.flync_4_topology.ethernet_topology import validate_no_multidrop_in_point_to_point, warn_unconnected_ports
-from flync.model.flync_4_topology.flexray_topology import build_flexray_topologies, validate_flexray_topologies
+from flync.model.flync_4_topology.flexray_topology import validate_flexray_connections
 from flync.model.flync_4_variability import Variability, VariantContext
 
 if TYPE_CHECKING:
@@ -252,9 +253,9 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
     @model_validator(mode="after")
     def resolve_bus_connections(self) -> Self:
         """
-        Put the CAN and LIN ports on the buses the system topology wires them to, then report every CAN or LIN port left off a bus.
+        Put the CAN, LIN, and FlexRay ports on the buses the system topology wires them to, then report every such port left off a bus.
 
-        Runs whether or not the workspace has a CAN or LIN topology, so a port that was never wired is reported either way.
+        Runs whether or not the workspace has a CAN, LIN, or FlexRay topology, so a port that was never wired is reported either way.
         """
 
         reset_bus_port_wiring(self.ecus)
@@ -265,17 +266,18 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
         if self.topology.lin_topology is not None:
             lin_defs = {bus.name: bus for bus in channels.lin_buses} if channels and channels.lin_buses is not None else None
             bind_bus_connections(self.topology.lin_topology.connections, self.ecus, lin_defs)
+        if self.topology.flexray_topology is not None:
+            bind_bus_connections(self.topology.flexray_topology.connections, self.ecus, self._flexray_cluster_defs())
         warn_unwired_bus_ports(self.ecus)
         return self
 
-    @model_validator(mode="after")
-    def resolve_flexray_topology(self) -> Self:
-        """Derive the FlexRay attachment topology from cluster definitions and ECU interfaces, then validate it."""
+    def _flexray_cluster_defs(self) -> Optional[dict[str, FlexRayCluster]]:
+        """``{cluster_name: cluster}`` of the FlexRay clusters under ``communication/channels/flexray/``, or ``None`` when none are declared."""
 
-        flexray_topos, flexray_defs = build_flexray_topologies(self)
-        self.topology.flexray_topology = flexray_topos
-        validate_flexray_topologies(flexray_topos, flexray_defs)
-        return self
+        channels = self.communication.channels if self.communication else None
+        if channels is None or channels.flexray_clusters is None:
+            return None
+        return {cluster.name: cluster for cluster in channels.flexray_clusters}
 
     def _unlink_ecu_ports(self) -> None:
         """
@@ -618,12 +620,13 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
 
     @model_validator(mode="after")
     def validate_bus_wiring(self) -> Self:
-        """Run the system-wide CAN and LIN bus checks on the wiring of the system topology, and the Ethernet multidrop checks."""
+        """Run the system-wide CAN, LIN, and FlexRay checks on the wiring of the system topology, and the Ethernet multidrop checks."""
 
         channels = self.communication.channels if self.communication else None
         can_defs = {bus.name: bus for bus in channels.can_buses} if channels and channels.can_buses is not None else None
         lin_defs = {bus.name: bus for bus in channels.lin_buses} if channels and channels.lin_buses is not None else None
         validate_bus_connections(self.topology.can_topology, self.topology.lin_topology, can_defs, lin_defs)
+        validate_flexray_connections(self.topology.flexray_topology, self._flexray_cluster_defs())
 
         validate_multidrop_connections(self.multidrop_connections)
         return self

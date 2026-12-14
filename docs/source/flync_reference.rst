@@ -75,17 +75,19 @@ This directory describes the interconnections between nodes of the system.
    ├── 📄 ethernet_topology.flync.yaml
    ├── 📄 can_topology.flync.yaml
    ├── 📄 lin_topology.flync.yaml
+   ├── 📄 flexray_topology.flync.yaml
    └── 📄 power_planes.flync.yaml
 
 .. important::
 
-   ✔ The file names **ethernet_topology**, **can_topology**, **lin_topology**, and **power_planes** must be respected.
+   ✔ The file names **ethernet_topology**, **can_topology**, **lin_topology**, **flexray_topology**, and **power_planes** must be respected.
 
    ✔ The files are placed in a directory named **topology** .
 
    ✔  A ethernet_topology must be defined, if there is more than one ECU in the system.
 
-   ✔  can_topology and lin_topology are optional and put the CAN and LIN ports on their buses.
+   ✔  can_topology, lin_topology, and flexray_topology are optional and put the CAN, LIN, and FlexRay ports on their
+      buses and clusters.
 
    ✔  power_planes is optional and defines the supply planes of the vehicle (see :ref:`flync_4_power`).
 
@@ -110,7 +112,8 @@ When an ECU has internal connections, they are described in its internal topolog
    │   ├── 📂 ports
    │   │   ├── 📄 ethernet_ports.flync.yaml
    │   │   ├── 📄 can_ports.flync.yaml
-   │   │   └── 📄 lin_ports.flync.yaml
+   │   │   ├── 📄 lin_ports.flync.yaml
+   │   │   └── 📄 flexray_ports.flync.yaml
    │   ├── 📄 topology.flync.yaml
    │   ├── 📄❗ ecu_metadata.flync.yaml
    │   ├── 📄   state_memberships.flync.yaml
@@ -131,12 +134,12 @@ When an ECU has internal connections, they are described in its internal topolog
 
    ✔ The directory names must be respected: ``ecus/``, ``ports/``, ``controllers/``, and ``switches/``
 
-   ✔ The reserved file names ``ecu_metadata``, ``ethernet_ports``, ``can_ports``, ``lin_ports``, ``topology``, ``state_memberships``, and
+   ✔ The reserved file names ``ecu_metadata``, ``ethernet_ports``, ``can_ports``, ``lin_ports``, ``flexray_ports``, ``topology``, ``state_memberships``, and
       ``mac_multicast_endpoints`` must be respected when the file is present. All others are suggested.
 
    ✔ Only ``ecu_metadata.flync.yaml`` and ``controllers/`` are required for every ECU. ``ports/ethernet_ports.flync.yaml``
       is required when the ECU has Ethernet ports or a switch, and ``topology.flync.yaml`` when the ECU has
-      internal connections. A CAN/LIN/J1939-only ECU has neither; see
+      internal connections. A CAN/LIN/FlexRay/J1939-only ECU has neither; see
       ``examples/flync_example/ecus/can_node_1``.
 
 
@@ -161,7 +164,7 @@ Each controller of an ECU is represented as a **directory**.
 
 Ethernet interfaces are grouped in the sub-directory ``ethernet_interfaces/``, where each interface is its own named directory.
 The ``ethernet_interfaces/`` directory is only required when the controller uses Ethernet communication.
-A controller must declare **at least one interface of any type**: Ethernet, CAN (``can_interfaces/``) or LIN (``lin_interfaces/``).
+A controller must declare **at least one interface of any type**: Ethernet, CAN (``can_interfaces/``), LIN (``lin_interfaces/``), or FlexRay (``flexray_interfaces/``).
 One interface directory consists of:
 - an interface configuration
 - optionally a ``sockets/`` directory for socket deployments.
@@ -223,7 +226,7 @@ One interface directory consists of:
 Communication
 *************
 
-This directory contains several sub-directories and files that describe assets and configurations for communication protocols, such as CAN, LIN, PDU and SOME/IP.
+This directory contains several sub-directories and files that describe assets and configurations for communication protocols, such as CAN, LIN, FlexRay, PDU, and SOME/IP.
 This is a **non-mandatory** directory for the FLYNC configuration.
 Omit the corresponding sub-folder entirely when the system does not use that channel type.
 
@@ -241,6 +244,10 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
    |  |
    |  ├── 📂 lin
    |  │   ├── 📄 example_lin.flync.yaml
+   |  │   └── 📄 ...
+   |  |
+   |  ├── 📂 flexray
+   |  │   ├── 📄 example_flexray.flync.yaml
    |  │   └── 📄 ...
    |  |
    |  ├── 📂 ethernet_pdu_containers
@@ -292,6 +299,8 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
 
    ✔ Each LIN Bus is defined in its own file inside ``channels/lin``.
 
+   ✔ Each FlexRay cluster is defined in its own file inside ``channels/flexray``.
+
    ✔ Each Eth PDU Container is defined in its own file inside ``channels/ethernet_pdu_containers``.
 
    ✔ Each PDU is defined in its own file inside ``channels/pdu``.
@@ -315,7 +324,7 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
    - :ref:`SOME/IP Config <someip>`
    - :ref:`Diagnostics Config <diagnostics>`
    - :ref:`Channel Config<channel_config>`
-   - :ref:`CAN & LIN Bus<bus>`
+   - :ref:`CAN, LIN & FlexRay Bus<bus>`
    - :ref:`Signals & PDU<signal>`
 
 
