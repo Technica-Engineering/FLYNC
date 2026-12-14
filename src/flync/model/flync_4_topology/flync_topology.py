@@ -12,7 +12,7 @@ from flync.core.validators.generic import none_to_empty_list
 from flync.model.flync_4_power import PowerPlane
 from flync.model.flync_4_topology.can_topology import CANTopology
 from flync.model.flync_4_topology.ethernet_topology import EthernetTopology
-from flync.model.flync_4_topology.flexray_topology import FlexRayClusterTopology
+from flync.model.flync_4_topology.flexray_topology import FlexRayTopology
 from flync.model.flync_4_topology.lin_topology import LINTopology
 
 
@@ -20,7 +20,7 @@ class FLYNCTopology(FLYNCBaseModel):
     """
     The complete system topology: how the ECUs are wired together, stored in the ``topology/`` folder of a workspace.
 
-    One file per medium: the Ethernet links and multidrop segments, the CAN wiring and the LIN wiring.
+    One file per medium: the Ethernet links and multidrop segments, the CAN wiring, the LIN wiring, and the FlexRay wiring.
 
     Parameters
     ----------
@@ -40,9 +40,9 @@ class FLYNCTopology(FLYNCBaseModel):
     power_planes : list of :class:`~flync.model.flync_4_power.power.PowerPlane`, optional
         Supply planes of the vehicle. Stored in ``topology/power_planes.flync.yaml``.
 
-    flexray_topology : list of :class:`~flync.model.flync_4_topology.flexray_topology.FlexRayClusterTopology`
-        System-wide FlexRay attachment topology, derived at load time from the FlexRay clusters and the ECU
-        ``flexray_interfaces``. Never authored in YAML.
+    flexray_topology : :class:`~flync.model.flync_4_topology.flexray_topology.FlexRayTopology`, optional
+        Which FlexRay ports sit on which FlexRay cluster, one ``flexray_cluster`` connection per cluster. Stored in
+        ``topology/flexray_topology.flync.yaml``. Optional, but a FlexRay port no connection puts on a cluster is reported.
     """
 
     ethernet_topology: Annotated[
@@ -62,4 +62,7 @@ class FLYNCTopology(FLYNCBaseModel):
         External(output_structure=OutputStrategy.SINGLE_FILE),
         BeforeValidator(none_to_empty_list),
     ] = Field(default_factory=list)
-    flexray_topology: list[FlexRayClusterTopology] = Field(default_factory=list, exclude=True)
+    flexray_topology: Annotated[
+        Optional[FlexRayTopology],
+        External(output_structure=OutputStrategy.SINGLE_FILE | OutputStrategy.OMMIT_ROOT),
+    ] = Field(default=None)

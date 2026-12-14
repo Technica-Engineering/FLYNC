@@ -35,12 +35,12 @@ Ethernet Topology
 
 .. _bus_topology:
 
-CAN and LIN Bus Topology
-########################
+CAN, LIN, and FlexRay Bus Topology
+##################################
 
 Which ports, and so which interfaces, sit on which bus is set in the :ref:`bus_wiring`.
-:meth:`~flync.model.flync_model.FLYNCModel.get_can_bus_topology` and :meth:`~flync.model.flync_model.FLYNCModel.get_lin_bus_topology`
-return the connection of a bus.
+:meth:`~flync.model.flync_model.FLYNCModel.get_can_bus_topology`, :meth:`~flync.model.flync_model.FLYNCModel.get_lin_bus_topology`, and
+:meth:`~flync.model.flync_model.FLYNCModel.get_flexray_cluster_topology` return the connection of a bus or cluster.
 
 .. hint::
 
@@ -53,8 +53,10 @@ Bus Wiring
 ==========
 
 Like an :ref:`Ethernet multidrop <ethernet_multidrop>` segment, a bus is one connection listing the ECU ports on it:
-``topology/can_topology.flync.yaml`` holds ``can_bus`` connections, ``topology/lin_topology.flync.yaml`` ``lin_bus`` connections. The
-``id`` is the bus name and each node names a port (``ecu_port``) of the bus's kind. An interface is on the bus its port is wired to.
+``topology/can_topology.flync.yaml`` holds ``can_bus`` connections, ``topology/lin_topology.flync.yaml`` ``lin_bus`` connections and
+``topology/flexray_topology.flync.yaml`` ``flexray_cluster`` connections. The ``id`` is the bus (or cluster) name and each node names a
+port (``ecu_port``) of the bus's kind. An interface is on the bus its port is wired to. A FlexRay port sits on the channel it declares,
+so a FlexRay node on both channels lists two ports.
 
 .. admonition:: Expand for a YAML example - 📄 ``topology/can_topology.flync.yaml``
    :collapsible: closed
@@ -68,6 +70,12 @@ Like an :ref:`Ethernet multidrop <ethernet_multidrop>` segment, a bus is one con
    .. literalinclude:: ../../../../examples/flync_example/topology/lin_topology.flync.yaml
       :language: yaml
 
+.. admonition:: Expand for a YAML example - 📄 ``topology/flexray_topology.flync.yaml``
+   :collapsible: closed
+
+   .. literalinclude:: ../../../../examples/flync_example/topology/flexray_topology.flync.yaml
+      :language: yaml
+
 .. hint::
 
    Each node names an existing port of the bus's kind, a port sits on at most one bus, and each ``id`` names a bus declared under
@@ -79,6 +87,9 @@ Like an :ref:`Ethernet multidrop <ethernet_multidrop>` segment, a bus is one con
 .. autoclass:: flync.model.flync_4_topology.LINTopology()
 .. autoclass:: flync.model.flync_4_topology.LINBusConnection()
 .. autoclass:: flync.model.flync_4_topology.LINBusNode()
+.. autoclass:: flync.model.flync_4_topology.FlexRayTopology()
+.. autoclass:: flync.model.flync_4_topology.FlexRayClusterConnection()
+.. autoclass:: flync.model.flync_4_topology.FlexRayClusterNode()
 
 .. _ethernet_multidrop:
 

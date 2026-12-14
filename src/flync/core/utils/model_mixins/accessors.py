@@ -26,6 +26,7 @@ from flync.model.flync_4_signal.forwarder import CANFrameForwarder, PDUForwarder
 from flync.model.flync_4_someip import SOMEIPServiceInterface
 from flync.model.flync_4_topology.can_topology import CANBusConnection
 from flync.model.flync_4_topology.ethernet_multidrop import EthernetMultidropConnection
+from flync.model.flync_4_topology.flexray_topology import FlexRayClusterConnection
 from flync.model.flync_4_topology.lin_topology import LINBusConnection
 
 
@@ -41,6 +42,11 @@ class AccessorMixin:
         """Return the connection of the system topology that wires the LIN bus ``bus_name``, or ``None`` if none does."""
         lin_topology = self.topology.lin_topology
         return next((conn for conn in lin_topology.connections if conn.id == bus_name), None) if lin_topology is not None else None
+
+    def get_flexray_cluster_topology(self: FLYNCModelProtocol, cluster_name: str) -> Optional[FlexRayClusterConnection]:
+        """Return the connection of the system topology that wires the FlexRay cluster ``cluster_name``, or ``None`` if none does."""
+        flexray_topology = self.topology.flexray_topology
+        return next((conn for conn in flexray_topology.connections if conn.id == cluster_name), None) if flexray_topology is not None else None
 
     @property
     def multidrop_connections(self: FLYNCModelProtocol) -> List[EthernetMultidropConnection]:

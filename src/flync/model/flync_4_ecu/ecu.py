@@ -1,7 +1,7 @@
 """Defines the ECU model for FLYNC."""
 
 from ipaddress import IPv4Network
-from typing import Annotated, ClassVar, Iterator, List, Literal, Optional, Self
+from typing import Annotated, ClassVar, Iterator, List, Literal, Optional, Self, cast
 
 from pydantic import BeforeValidator, Field, model_validator
 
@@ -27,6 +27,7 @@ from flync.model.flync_4_ecu.controller import (
     EthernetInterfaceConfig,
 )
 from flync.model.flync_4_ecu.ethernet_port import EthernetPort
+from flync.model.flync_4_ecu.flexray_port import FlexRayPort
 from flync.model.flync_4_ecu.internal_topology import (
     ECUPortToControllerInterface,
     InternalConnection,
@@ -58,7 +59,7 @@ from flync.model.flync_4_someip import (  # noqa: F401
     SOMEIPServiceProviderInfo,
 )
 
-#: Folder inside an ECU folder that holds the port files: ``ethernet_ports``, ``can_ports`` and ``lin_ports``.
+#: Folder inside an ECU folder that holds the port files: ``ethernet_ports``, ``can_ports``, ``lin_ports``, and ``flexray_ports``.
 PORTS_FOLDER = "ports"
 
 #: ``(protocol, endpoint_type, service, major_version, instance_id)`` of a SOME/IP deployment.
@@ -85,6 +86,11 @@ class ECU(FLYNCBaseModel):
     lin_ports : list of :class:`~flync.model.flync_4_ecu.lin_port.LINPort`, optional
         Physical LIN ports of the ECU, each recording the highest bit rate its transceiver supports. A LIN interface runs on one through
         an ``ecu_port_to_controller_interface`` connection of the internal topology. Stored in ``ports/lin_ports.flync.yaml`` inside the ECU folder.
+
+    flexray_ports : list of :class:`~flync.model.flync_4_ecu.flexray_port.FlexRayPort`, optional
+        Physical FlexRay ports of the ECU, one per channel a FlexRay controller is attached to, each with its bus driver. A FlexRay interface
+        runs on one or two of them (channels A and B) through ``ecu_port_to_controller_interface`` connections of the internal topology.
+        Stored in ``ports/flexray_ports.flync.yaml`` inside the ECU folder.
 
     controllers : list of :class:`~flync.model.flync_4_ecu.controller.Controller`
         Controllers associated with this ECU.
@@ -155,6 +161,15 @@ class ECU(FLYNCBaseModel):
             output_structure=OutputStrategy.SINGLE_FILE,
             naming_strategy=NamingStrategy.FIXED_PATH,
             path=f"{PORTS_FOLDER}/lin_ports",
+        ),
+        BeforeValidator(none_to_empty_list),
+    ] = Field(default_factory=list)
+    flexray_ports: Annotated[
+        Optional[List[FlexRayPort]],
+        External(
+            output_structure=OutputStrategy.SINGLE_FILE,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path=f"{PORTS_FOLDER}/flexray_ports",
         ),
         BeforeValidator(none_to_empty_list),
     ] = Field(default_factory=list)
@@ -334,35 +349,78 @@ class ECU(FLYNCBaseModel):
             ctrl.bind_controller_topology()
 
     def __reset_bus_port_bindings(self) -> None:
-        """Forget earlier CAN and LIN port bindings, so objects reused by another ECU object cannot carry a stale link."""
-        for can_port in self.can_ports or []:
-            can_port._ecu = self
-            can_port._interface = None
-        for lin_port in self.lin_ports or []:
-            lin_port._ecu = self
-            lin_port._interface = None
+        """Forget earlier CAN, LIN, and FlexRay port bindings, so objects reused by another ECU object cannot carry a stale link."""
+        bus_ports: List[CANPort | LINPort | FlexRayPort] = [*(self.can_ports or []), *(self.lin_ports or []), *(self.flexray_ports or [])]
+        for bus_port in bus_ports:
+            bus_port._ecu = self
+            bus_port._interface = None
         for controller in self.controllers:
             for bus_iface in [*(controller.can_interfaces or []), *(controller.lin_interfaces or [])]:
                 bus_iface._port = None
+            for flexray_iface in controller.flexray_interfaces or []:
+                flexray_iface._ports = []
 
     def __validate_bus_port_connections(self, connections: List[InternalConnection]) -> None:
         """
-        Every CAN and LIN interface runs on exactly one port, and every port serves exactly one interface.
+        Every CAN and LIN interface runs on exactly one port, every FlexRay interface on one port per channel it is attached to, and every
+        port serves exactly one interface.
 
-        Raises ``err_major`` if a port is connected to more than one interface (437), an interface to more than one port (442), or a CAN or
-        LIN interface to no port at all (445).
+        Raises ``err_major`` if a port is connected to more than one interface (488), a CAN or LIN interface to more than one port (442), a
+        FlexRay interface to two ports of the same channel (554), or a bus interface to no port at all (443).
         """
         ports_seen: dict[int, str] = {}
         ifaces_seen: dict[int, str] = {}
+        flexray_channels_seen: dict[tuple[int, str], str] = {}
         for conn in connections:
-            if not isinstance(conn, ECUPortToControllerInterface) or not isinstance(conn.ecu_port, (CANPort, LINPort)):
+            if not isinstance(conn, ECUPortToControllerInterface) or not isinstance(conn.ecu_port, (CANPort, LINPort, FlexRayPort)):
                 continue
-            self.__record_bus_port_connection(conn, ports_seen, ifaces_seen)
+            if isinstance(conn.ecu_port, FlexRayPort):
+                self.__record_flexray_port_connection(conn, ports_seen, flexray_channels_seen)
+                ifaces_seen[id(conn.iface)] = conn.id
+            else:
+                self.__record_bus_port_connection(conn, ports_seen, ifaces_seen)
         self.__validate_every_bus_interface_has_a_port(ifaces_seen)
+        self.__validate_flexray_wakeup_channels()
 
-    def __record_bus_port_connection(self, conn: ECUPortToControllerInterface, ports_seen: dict[int, str], ifaces_seen: dict[int, str]) -> None:
-        """Record that a CAN or LIN port connection uses its port and interface once, rejecting a second use."""
-        kind = "CAN" if isinstance(conn.ecu_port, CANPort) else "LIN"
+    def __record_flexray_port_connection(
+        self, conn: ECUPortToControllerInterface, ports_seen: dict[int, str], channels_seen: dict[tuple[int, str], str]
+    ) -> None:
+        """Record a FlexRay port connection, rejecting a port used twice or a second port of the same channel for one interface."""
+        self.__record_port_once(conn, "FlexRay", ports_seen)
+        port = cast(FlexRayPort, conn.ecu_port)
+        key = (id(conn.iface), port.channel.value)
+        if key in channels_seen:
+            raise err_major(
+                "FlexRay interface '{iface}' of ECU '{ecu}' is connected to two ports of channel {channel} (connections '{first}' and "
+                "'{second}'). A FlexRay interface runs on at most one port per channel.",
+                iface=conn.iface.name,
+                ecu=self.name,
+                channel=port.channel.value,
+                first=channels_seen[key],
+                second=conn.id,
+                category=Category.UNIQUENESS,
+                error_number="557",
+            )
+        channels_seen[key] = conn.id
+
+    def __validate_flexray_wakeup_channels(self) -> None:
+        """Require the wake-up channel of a FlexRay interface to be one of the channels its ports are on."""
+        for controller in self.controllers:
+            for iface in controller.flexray_interfaces or []:
+                if iface.wakeup_channel is not None and iface.wakeup_channel not in iface.channels:
+                    raise err_major(
+                        "FlexRay interface '{iface}' of ECU '{ecu}' uses wakeup_channel {wakeup} but has no port on that channel "
+                        "(ports on: {channels}).",
+                        iface=iface.name,
+                        ecu=self.name,
+                        wakeup=iface.wakeup_channel.value,
+                        channels=[channel.value for channel in iface.channels],
+                        category=Category.CONSISTENCY,
+                        error_number="537",
+                    )
+
+    def __record_port_once(self, conn: ECUPortToControllerInterface, kind: str, ports_seen: dict[int, str]) -> None:
+        """Record that a bus port is used by *conn*, rejecting a port that is already connected to an interface."""
         if id(conn.ecu_port) in ports_seen:
             raise err_major(
                 "{kind} port '{port}' of ECU '{ecu}' is connected to more than one interface (connections '{first}' and '{second}'). A "
@@ -375,6 +433,12 @@ class ECU(FLYNCBaseModel):
                 category=Category.UNIQUENESS,
                 error_number="488",
             )
+        ports_seen[id(conn.ecu_port)] = conn.id
+
+    def __record_bus_port_connection(self, conn: ECUPortToControllerInterface, ports_seen: dict[int, str], ifaces_seen: dict[int, str]) -> None:
+        """Record that a CAN or LIN port connection uses its port and interface once, rejecting a second use."""
+        kind = "CAN" if isinstance(conn.ecu_port, CANPort) else "LIN"
+        self.__record_port_once(conn, kind, ports_seen)
         if id(conn.iface) in ifaces_seen:
             raise err_major(
                 "{kind} interface '{iface}' of ECU '{ecu}' is connected to more than one port (connections '{first}' and '{second}'). An "
@@ -387,13 +451,16 @@ class ECU(FLYNCBaseModel):
                 category=Category.UNIQUENESS,
                 error_number="442",
             )
-        ports_seen[id(conn.ecu_port)] = conn.id
         ifaces_seen[id(conn.iface)] = conn.id
 
     def __validate_every_bus_interface_has_a_port(self, ifaces_seen: dict[int, str]) -> None:
-        """Raise if a CAN or LIN interface is not connected to a port of its own kind."""
+        """Raise if a CAN, LIN, or FlexRay interface is not connected to a port of its own kind."""
         for controller in self.controllers:
-            for kind, interfaces in (("CAN", controller.can_interfaces or []), ("LIN", controller.lin_interfaces or [])):
+            for kind, interfaces in (
+                ("CAN", controller.can_interfaces or []),
+                ("LIN", controller.lin_interfaces or []),
+                ("FlexRay", controller.flexray_interfaces or []),
+            ):
                 for iface in interfaces:
                     if id(iface) not in ifaces_seen:
                         raise err_major(
@@ -499,8 +566,8 @@ class ECU(FLYNCBaseModel):
                 )
 
     def __warn_unconnected_bus_ports(self) -> None:
-        """Warn about CAN and LIN ports that no interface runs on."""
-        for kind, bus_ports in (("CAN", self.can_ports or []), ("LIN", self.lin_ports or [])):
+        """Warn about CAN, LIN, and FlexRay ports that no interface runs on."""
+        for kind, bus_ports in (("CAN", self.can_ports or []), ("LIN", self.lin_ports or []), ("FlexRay", self.flexray_ports or [])):
             for bus_port in bus_ports:
                 if bus_port._interface is None:
                     warn(
@@ -739,8 +806,8 @@ class ECU(FLYNCBaseModel):
                 yield switch.host_controller
 
     def get_all_ecu_ports(self) -> List[ECUPort]:
-        """Every port of the ECU, whatever its kind: the Ethernet ports first, then the CAN and the LIN ports."""
-        return [*(self.ethernet_ports or []), *(self.can_ports or []), *(self.lin_ports or [])]
+        """Every port of the ECU, whatever its kind: the Ethernet ports first, then the CAN, the LIN, and the FlexRay ports."""
+        return [*(self.ethernet_ports or []), *(self.can_ports or []), *(self.lin_ports or []), *(self.flexray_ports or [])]
 
     def get_all_ports(self) -> List[EthernetPort]:
         """Return a list of all ports of the ECU."""

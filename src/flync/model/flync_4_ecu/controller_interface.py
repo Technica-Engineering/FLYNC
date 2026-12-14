@@ -9,11 +9,11 @@ from flync.core.base_models import FLYNCBaseModel
 
 class BusInterfaceMixin:
     """
-    Mixin of the CAN and LIN interfaces: the bus an interface is on.
+    Mixin of the CAN, LIN, and FlexRay interfaces: the bus (or FlexRay cluster) an interface is on.
 
     The bus is the one the system topology wires the interface's port to (``topology/can_topology.flync.yaml``,
-    ``topology/lin_topology.flync.yaml``), set while the system is validated. It is ``None`` before that, and on an interface that is
-    not part of a system.
+    ``topology/lin_topology.flync.yaml``, ``topology/flexray_topology.flync.yaml``), set while the system is validated. It is ``None``
+    before that, and on an interface that is not part of a system.
     """
 
     _bus_ref: Optional[str]

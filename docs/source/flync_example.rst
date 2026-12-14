@@ -43,7 +43,7 @@ flync_example (Base Example)
 **Path:** `examples/flync_example <https://github.com/Technica-Engineering/FLYNC/tree/main/examples/flync_example>`_
 
 The reference configuration for a vehicle network. Start here if you want to see how the pieces fit together.
-It contains 16 ECUs, Ethernet, CAN, LIN and J1939 buses, SOME/IP services, PDU containers, network management,
+It contains 16 ECUs, Ethernet, CAN, LIN, FlexRay, and J1939 buses, SOME/IP services, PDU containers, network management,
 time synchronization, MACsec and TSN settings, and measurement points.
 
 **Validate:** ``flync validate examples/flync_example`` (result: ``VALID``)

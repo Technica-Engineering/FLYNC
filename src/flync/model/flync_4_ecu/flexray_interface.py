@@ -7,106 +7,82 @@ from pydantic import Field, model_validator
 from flync.core.annotations import Implied, ImpliedStrategy
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major
-from flync.model.flync_4_ecu.controller_interface import ControllerInterface
-from flync.model.flync_4_flexray.cluster import (
-    FLEXRAY_MAX_SLOT_ID,
+from flync.model.flync_4_bus.flexray_cluster import (
+    FLEXRAY_MAX_STATIC_SLOTS,
     FlexRayChannelName,
     FlexRayKeySlotUsage,
 )
+from flync.model.flync_4_ecu.controller_interface import BusInterfaceMixin, ControllerInterface
+from flync.model.flync_4_ecu.flexray_port import FlexRayPort
 
 
 class FlexRayFrameRef(FLYNCBaseModel):
     """
     Reference to a FlexRay frame by name.
 
-    The cluster is not part of the reference: it is the ``bus_ref`` of the owning
-    :class:`FlexRayInterface`. A FlexRay frame is addressed by name because its slot identifier
-    may be reused by a different frame in another communication cycle.
+    The cluster is not part of the reference: it is the cluster the owning :class:`FlexRayInterface` is wired to. A FlexRay frame is
+    addressed by name because its slot identifier may be reused by a different frame in another communication cycle.
 
     Parameters
     ----------
     frame_ref : str
-        Name of the :class:`~flync.model.flync_4_flexray.cluster.FlexRayFrame` on the interface's cluster.
+        Name of the :class:`~flync.model.flync_4_bus.flexray_cluster.FlexRayFrame` on the interface's cluster.
     """
 
     frame_ref: str = Field(min_length=1)
 
 
-class FlexRayInterface(ControllerInterface):
+class FlexRayInterface(BusInterfaceMixin, ControllerInterface):
     """
-    FlexRay interface of a controller, declaring the node's attachment to a FlexRay cluster.
+    FlexRay interface of a controller: the node's role in startup and clock synchronization and the frames it sends and receives.
 
-    The interface names the cluster it is attached to, the physical channel(s) it listens to, its
-    role in the startup/synchronization protocol and the frames it sends and receives.
+    The interface runs on one :class:`~flync.model.flync_4_ecu.flexray_port.FlexRayPort` per channel it is attached to, joined by
+    ``ecu_port_to_controller_interface`` connections in the ECU's internal topology. Its cluster (``bus_ref``) and its channels follow
+    from those ports and the system topology; neither is written in the interface file.
 
     Parameters
     ----------
     name : str
         Name of the FlexRay interface, implied from the file name on disk.
-    bus_ref : str
-        Name of the :class:`~flync.model.flync_4_flexray.cluster.FlexRayCluster` this interface connects to.
-    channels : list of :class:`~flync.model.flync_4_flexray.cluster.FlexRayChannelName`
-        Physical channels this node is connected to. Defaults to ``["A", "B"]``.
     key_slot_id : int, optional
-        Key slot identifier of the node. Range 1 to 2047. Required when ``key_slot_usage`` is not ``"none"``.
-        Defaults to ``None``.
-    key_slot_usage : :class:`~flync.model.flync_4_flexray.cluster.FlexRayKeySlotUsage`
-        Role of the key slot: ``"none"`` (not a startup/sync node), ``"startup"`` (coldstart node),
-        ``"sync"`` (synchronization node) or ``"startup_and_sync"``. Defaults to ``"none"``.
+        Key slot identifier of the node (``pKeySlotID``). Range 1 to 1023; must lie in the static segment of the cluster. Required when
+        ``key_slot_usage`` is not ``"none"`` or ``key_slot_only_enabled`` is set. Defaults to ``None``.
+    key_slot_usage : :class:`~flync.model.flync_4_bus.flexray_cluster.FlexRayKeySlotUsage`
+        Role of the key slot: ``"none"``, ``"sync"`` (sync node) or ``"startup_and_sync"`` (coldstart node). Defaults to ``"none"``.
     key_slot_only_enabled : bool
-        Whether the node transmits only in its key slot. Defaults to ``False``.
-    wakeup_channel : :class:`~flync.model.flync_4_flexray.cluster.FlexRayChannelName`, optional
-        Channel on which the node sends the wake-up pattern, or ``None`` when it cannot wake the cluster.
-        Defaults to ``None``.
+        Whether the node enters key slot only mode after startup (``pKeySlotOnlyEnabled``). Defaults to ``False``.
+    wakeup_channel : :class:`~flync.model.flync_4_bus.flexray_cluster.FlexRayChannelName`, optional
+        Channel on which the node sends the wake-up pattern (``pWakeupChannel``), or ``None`` when it cannot wake the cluster. Must be a
+        channel one of the interface's ports is on. Defaults to ``None``.
     sender_frames : list of :class:`FlexRayFrameRef`
         Frames transmitted by this node on the cluster. Defaults to an empty list.
     receiver_frames : list of :class:`FlexRayFrameRef`
         Frames received by this node from the cluster. Defaults to an empty list.
+
+    Private Attributes
+    ------------------
+    _ports :
+        The FlexRay ports this interface runs on, at most one per channel, found through the ``ecu_port_to_controller_interface``
+        connections that name the interface in the ECU's internal topology. Every FlexRay interface needs at least one. Set when the ECU
+        is built.
+    _bus_ref :
+        Name of the :class:`~flync.model.flync_4_bus.flexray_cluster.FlexRayCluster` this interface is on, read through ``bus_ref``. Set when
+        the system is validated, from the ``flexray_cluster`` connection of the system topology that wires the interface's ports.
     """
 
     name: Annotated[str, Implied(strategy=ImpliedStrategy.FILE_NAME)] = Field()
-    bus_ref: str = Field(min_length=1)
-    channels: List[FlexRayChannelName] = Field(default_factory=lambda: [FlexRayChannelName.A, FlexRayChannelName.B])
-    key_slot_id: Annotated[int, Field(ge=1, le=FLEXRAY_MAX_SLOT_ID, strict=True)] | None = Field(default=None)
+    key_slot_id: Annotated[int, Field(ge=1, le=FLEXRAY_MAX_STATIC_SLOTS, strict=True)] | None = Field(default=None)
     key_slot_usage: FlexRayKeySlotUsage = Field(default=FlexRayKeySlotUsage.NONE)
     key_slot_only_enabled: bool = Field(default=False)
     wakeup_channel: FlexRayChannelName | None = Field(default=None)
     sender_frames: List[FlexRayFrameRef] = Field(default_factory=list)
     receiver_frames: List[FlexRayFrameRef] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def validate_channels(self) -> Self:
-        """Require at least one channel and no duplicate channel."""
-
-        if not self.channels:
-            raise err_major(
-                "FlexRayInterface '{name}' must declare at least one physical channel.",
-                name=self.name,
-                category=Category.REQUIRED,
-                error_number="523",
-            )
-        if len(set(self.channels)) != len(self.channels):
-            raise err_major(
-                "FlexRayInterface '{name}' declares duplicate channel(s): {channels}",
-                name=self.name,
-                channels=[channel.value for channel in self.channels],
-                category=Category.UNIQUENESS,
-                error_number="524",
-            )
-        if self.wakeup_channel is not None and self.wakeup_channel not in self.channels:
-            raise err_major(
-                "FlexRayInterface '{name}' uses wakeup_channel {wakeup} but is not attached to that channel (attached: {channels}).",
-                name=self.name,
-                wakeup=self.wakeup_channel.value,
-                channels=[channel.value for channel in self.channels],
-                category=Category.CONSISTENCY,
-                error_number="525",
-            )
-        return self
+    _ports: List[FlexRayPort] = []
+    _bus_ref: str | None = None
 
     @model_validator(mode="after")
     def validate_key_slot(self) -> Self:
-        """Require a key slot identifier when the node is a startup or sync node."""
+        """Require a key slot identifier when the node is a startup or sync node, or uses key slot only mode."""
 
         if self.key_slot_usage is not FlexRayKeySlotUsage.NONE and self.key_slot_id is None:
             raise err_major(
@@ -114,14 +90,14 @@ class FlexRayInterface(ControllerInterface):
                 name=self.name,
                 usage=self.key_slot_usage.value,
                 category=Category.REQUIRED,
-                error_number="526",
+                error_number="538",
             )
         if self.key_slot_only_enabled and self.key_slot_id is None:
             raise err_major(
                 "FlexRayInterface '{name}': key_slot_only_enabled requires key_slot_id.",
                 name=self.name,
                 category=Category.REQUIRED,
-                error_number="527",
+                error_number="539",
             )
         return self
 
@@ -142,24 +118,30 @@ class FlexRayInterface(ControllerInterface):
                     field=field_name,
                     duplicates=duplicates,
                     category=Category.UNIQUENESS,
-                    error_number="528",
+                    error_number="540",
                 )
         return self
 
     @property
-    def is_startup_node(self) -> bool:
-        """Whether this node participates in cluster startup (coldstart)."""
+    def ports(self) -> List[FlexRayPort]:
+        """The FlexRay ports this interface runs on; empty until the ECU is built."""
 
-        return self.key_slot_usage in (
-            FlexRayKeySlotUsage.STARTUP,
-            FlexRayKeySlotUsage.STARTUP_AND_SYNC,
-        )
+        return list(self._ports)
+
+    @property
+    def channels(self) -> List[FlexRayChannelName]:
+        """The channels this node is attached to (``pChannels``), from its ports; empty until the ECU is built."""
+
+        return sorted({port.channel for port in self._ports})
+
+    @property
+    def is_startup_node(self) -> bool:
+        """Whether this node participates in cluster startup (coldstart node)."""
+
+        return self.key_slot_usage is FlexRayKeySlotUsage.STARTUP_AND_SYNC
 
     @property
     def is_sync_node(self) -> bool:
-        """Whether this node transmits synchronization frames."""
+        """Whether this node transmits sync frames (every startup node does)."""
 
-        return self.key_slot_usage in (
-            FlexRayKeySlotUsage.SYNC,
-            FlexRayKeySlotUsage.STARTUP_AND_SYNC,
-        )
+        return self.key_slot_usage is not FlexRayKeySlotUsage.NONE
