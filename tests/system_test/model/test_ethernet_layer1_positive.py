@@ -386,6 +386,7 @@ def test_base_t_phy_100_and_1000():
     ecu = _ecu_with_ports(
         "ecu1",
         [
+            EthernetPort(name="p10", mdi_config=BASET(speed=10)),
             EthernetPort(name="p100", mdi_config=BASET(speed=100)),
             EthernetPort(name="p1000", mdi_config=BASET(speed=1000)),
         ],
@@ -393,7 +394,7 @@ def test_base_t_phy_100_and_1000():
     model = _model([ecu], [])
 
     ports = model.ecus[0].ethernet_ports
-    assert {p.mdi_config.speed for p in ports} == {100, 1000}
+    assert {p.mdi_config.speed for p in ports} == {10, 100, 1000}
     assert {p.mdi_config.mode for p in ports} == {"base_t"}
 
 
