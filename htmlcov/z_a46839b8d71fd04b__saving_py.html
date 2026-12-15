@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_a46839b8d71fd04b__variants_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-15 13:36 +0000
+            created at 2026-12-15 14:24 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -213,7 +213,7 @@
     <p class="run"><span class="n"><a id="t131" href="#t131">131</a></span><span class="t">            <span class="key">return</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t132" href="#t132">132</a></span><span class="t">        <span class="key">if</span> <span class="key">not</span> <span class="nam">self</span><span class="op">.</span><span class="nam">workspace_root</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t133" href="#t133">133</a></span><span class="t">            <span class="key">raise</span> <span class="nam">ValueError</span><span class="op">(</span><span class="str">&quot;Unable to save contents in a workspace, the workspace root is not defined.&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t134" href="#t134">134</a></span><span class="t">        <span class="nam">uri</span> <span class="op">=</span> <span class="nam">self</span><span class="op">.</span><span class="nam">workspace_root</span> <span class="op">/</span> <span class="nam">file_path</span><span class="op">.</span><span class="nam">with_suffix</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">configuration</span><span class="op">.</span><span class="nam">flync_file_extension</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t134" href="#t134">134</a></span><span class="t">        <span class="nam">uri</span> <span class="op">=</span> <span class="nam">self</span><span class="op">.</span><span class="nam">workspace_root</span> <span class="op">/</span> <span class="nam">Path</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">file_path</span><span class="op">}</span><span class="op">{</span><span class="nam">self</span><span class="op">.</span><span class="nam">configuration</span><span class="op">.</span><span class="nam">flync_file_extension</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t135" href="#t135">135</a></span><span class="t">        <span class="nam">doc</span> <span class="op">=</span> <span class="nam">Document</span><span class="op">(</span><span class="nam">uri</span><span class="op">,</span> <span class="nam">content</span><span class="op">,</span> <span class="nam">self</span><span class="op">.</span><span class="nam">configuration</span><span class="op">.</span><span class="nam">map_objects</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t">        <span class="nam">self</span><span class="op">.</span><span class="nam">documents</span><span class="op">[</span><span class="nam">str</span><span class="op">(</span><span class="nam">uri</span><span class="op">)</span><span class="op">]</span> <span class="op">=</span> <span class="nam">doc</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t">        <span class="nam">self</span><span class="op">.</span><span class="nam">generate_configs</span><span class="op">(</span><span class="nam">uri</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -437,7 +437,7 @@
             <a class="nav" href="z_a46839b8d71fd04b__variants_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-15 13:36 +0000
+            created at 2026-12-15 14:24 +0000
         </p>
     </div>
 </footer>
