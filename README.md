@@ -25,15 +25,15 @@
 | src/flync/core/datatypes/value\_range.py                          |        5 |        0 |    100% |           |
 | src/flync/core/datatypes/value\_table.py                          |        5 |        0 |    100% |           |
 | src/flync/core/utils/\_\_init\_\_.py                              |        0 |        0 |    100% |           |
-| src/flync/core/utils/base\_utils.py                               |      121 |       15 |     88% |39, 41, 44, 50-52, 66-74, 271 |
+| src/flync/core/utils/base\_utils.py                               |      121 |       14 |     88% |39, 41, 44, 50-52, 66-74 |
 | src/flync/core/utils/bus\_ports.py                                |       15 |        0 |    100% |           |
 | src/flync/core/utils/exceptions.py                                |       80 |        4 |     95% |   150-153 |
 | src/flync/core/utils/exceptions\_handling.py                      |      268 |       12 |     96% |51, 81, 124, 132, 233, 247, 274, 298, 300, 672-674 |
 | src/flync/core/utils/model\_mixins/\_\_init\_\_.py                |        4 |        0 |    100% |           |
-| src/flync/core/utils/model\_mixins/accessors.py                   |       89 |        3 |     97% |88, 95, 109 |
+| src/flync/core/utils/model\_mixins/accessors.py                   |       93 |        3 |     97% |94, 101, 115 |
 | src/flync/core/utils/model\_mixins/binding.py                     |       34 |        0 |    100% |           |
 | src/flync/core/utils/model\_mixins/multicast.py                   |      124 |        2 |     98% |   141-142 |
-| src/flync/core/utils/model\_mixins/protocol.py                    |       18 |        0 |    100% |           |
+| src/flync/core/utils/model\_mixins/protocol.py                    |       19 |        0 |    100% |           |
 | src/flync/core/utils/model\_mixins/types.py                       |        7 |        0 |    100% |           |
 | src/flync/core/utils/multicast/\_\_init\_\_.py                    |        3 |        0 |    100% |           |
 | src/flync/core/utils/multicast/group\_membership\_handlers.py     |       44 |        0 |    100% |           |
@@ -64,11 +64,12 @@
 | src/flync/model/flync\_4\_app/app\_references.py                  |       35 |        0 |    100% |           |
 | src/flync/model/flync\_4\_app/application.py                      |       51 |        2 |     96% |  120, 145 |
 | src/flync/model/flync\_4\_app/ipc.py                              |        9 |        0 |    100% |           |
-| src/flync/model/flync\_4\_bus/\_\_init\_\_.py                     |        4 |        0 |    100% |           |
+| src/flync/model/flync\_4\_bus/\_\_init\_\_.py                     |        5 |        0 |    100% |           |
 | src/flync/model/flync\_4\_bus/can\_bus.py                         |       48 |        0 |    100% |           |
+| src/flync/model/flync\_4\_bus/flexray\_cluster.py                 |      264 |        0 |    100% |           |
 | src/flync/model/flync\_4\_bus/lin\_bus.py                         |       42 |        0 |    100% |           |
 | src/flync/model/flync\_4\_communication/\_\_init\_\_.py           |        3 |        0 |    100% |           |
-| src/flync/model/flync\_4\_communication/flync\_channels.py        |      132 |        2 |     98% |  238, 292 |
+| src/flync/model/flync\_4\_communication/flync\_channels.py        |      138 |        2 |     99% |  258, 312 |
 | src/flync/model/flync\_4\_communication/flync\_communication.py   |       16 |        0 |    100% |           |
 | src/flync/model/flync\_4\_diagnostics/\_\_init\_\_.py             |        5 |        0 |    100% |           |
 | src/flync/model/flync\_4\_diagnostics/diagnostics\_config.py      |       22 |        0 |    100% |           |
@@ -86,16 +87,18 @@
 | src/flync/model/flync\_4\_diagnostics/uds/subfunctions.py         |       35 |        1 |     97% |       273 |
 | src/flync/model/flync\_4\_diagnostics/uds/timings.py              |       19 |        0 |    100% |           |
 | src/flync/model/flync\_4\_diagnostics/uds/uds\_config.py          |       47 |        0 |    100% |           |
-| src/flync/model/flync\_4\_ecu/\_\_init\_\_.py                     |       28 |        0 |    100% |           |
+| src/flync/model/flync\_4\_ecu/\_\_init\_\_.py                     |       30 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/can\_interface.py                   |       55 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/can\_port.py                        |       20 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/compute\_node.py                    |       50 |        5 |     90% |140-143, 148 |
-| src/flync/model/flync\_4\_ecu/controller.py                       |      233 |        9 |     96% |150, 255, 275, 277, 374, 714-717 |
+| src/flync/model/flync\_4\_ecu/controller.py                       |      236 |        9 |     96% |151, 256, 276, 278, 375, 728-731 |
 | src/flync/model/flync\_4\_ecu/controller\_interface.py            |       14 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/controller\_topology.py             |       17 |        0 |    100% |           |
-| src/flync/model/flync\_4\_ecu/ecu.py                              |      425 |       13 |     97% |547, 592, 761, 787-789, 811-812, 849, 880, 884, 886, 902 |
+| src/flync/model/flync\_4\_ecu/ecu.py                              |      453 |       13 |     97% |631, 676, 845, 871-873, 895-896, 933, 964, 968, 970, 986 |
 | src/flync/model/flync\_4\_ecu/ethernet\_port.py                   |       37 |        0 |    100% |           |
-| src/flync/model/flync\_4\_ecu/internal\_topology.py               |      290 |       16 |     94% |94, 135, 141, 283, 289, 394, 400, 406, 536, 604, 612, 623-625, 679, 687 |
+| src/flync/model/flync\_4\_ecu/flexray\_interface.py               |       47 |        0 |    100% |           |
+| src/flync/model/flync\_4\_ecu/flexray\_port.py                    |       15 |        0 |    100% |           |
+| src/flync/model/flync\_4\_ecu/internal\_topology.py               |      305 |       17 |     94% |103, 144, 150, 312, 318, 424, 430, 436, 473, 564, 632, 640, 651-653, 707, 715 |
 | src/flync/model/flync\_4\_ecu/lin\_interface.py                   |       51 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/lin\_port.py                        |       16 |        0 |    100% |           |
 | src/flync/model/flync\_4\_ecu/mac\_multicast\_endpoint.py         |       20 |        0 |    100% |           |
@@ -119,6 +122,9 @@
 | src/flync/model/flync\_4\_metadata/metadata.py                    |       63 |        0 |    100% |           |
 | src/flync/model/flync\_4\_nm/\_\_init\_\_.py                      |        2 |        0 |    100% |           |
 | src/flync/model/flync\_4\_nm/state\_management.py                 |       97 |        2 |     98% |   423-424 |
+| src/flync/model/flync\_4\_power/\_\_init\_\_.py                   |        4 |        0 |    100% |           |
+| src/flync/model/flync\_4\_power/power.py                          |      180 |        0 |    100% |           |
+| src/flync/model/flync\_4\_power/validators.py                     |      197 |        3 |     98% |109, 286, 467 |
 | src/flync/model/flync\_4\_safety/\_\_init\_\_.py                  |        2 |        0 |    100% |           |
 | src/flync/model/flync\_4\_safety/e2e.py                           |        5 |        0 |    100% |           |
 | src/flync/model/flync\_4\_security/\_\_init\_\_.py                |        4 |        0 |    100% |           |
@@ -140,12 +146,13 @@
 | src/flync/model/flync\_4\_someip/service\_interface\_timings.py   |       29 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/someip\_complex\_datatypes.py    |       50 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/someip\_simple\_datatypes.py     |      147 |        0 |    100% |           |
-| src/flync/model/flync\_4\_topology/\_\_init\_\_.py                |        9 |        0 |    100% |           |
-| src/flync/model/flync\_4\_topology/bus\_topology.py               |      212 |        8 |     96% |57, 78, 82, 121, 126, 478, 518, 558 |
+| src/flync/model/flync\_4\_topology/\_\_init\_\_.py                |       10 |        0 |    100% |           |
+| src/flync/model/flync\_4\_topology/bus\_topology.py               |      219 |        8 |     96% |62, 83, 87, 126, 131, 490, 530, 570 |
 | src/flync/model/flync\_4\_topology/can\_topology.py               |       27 |        0 |    100% |           |
 | src/flync/model/flync\_4\_topology/ethernet\_multidrop.py         |      217 |        6 |     97% |101, 144, 259, 404, 450, 502 |
 | src/flync/model/flync\_4\_topology/ethernet\_topology.py          |       94 |        2 |     98% |  106, 187 |
-| src/flync/model/flync\_4\_topology/flync\_topology.py             |       11 |        0 |    100% |           |
+| src/flync/model/flync\_4\_topology/flexray\_topology.py           |      150 |        1 |     99% |       355 |
+| src/flync/model/flync\_4\_topology/flync\_topology.py             |       16 |        0 |    100% |           |
 | src/flync/model/flync\_4\_topology/lin\_topology.py               |       36 |        0 |    100% |           |
 | src/flync/model/flync\_4\_tsn/\_\_init\_\_.py                     |        4 |        0 |    100% |           |
 | src/flync/model/flync\_4\_tsn/qos.py                              |      232 |        3 |     99% |373, 381, 388 |
@@ -157,7 +164,7 @@
 | src/flync/model/flync\_4\_variability/feature\_model.py           |      151 |        3 |     98% |36, 73, 395 |
 | src/flync/model/flync\_4\_variability/resolution.py               |      210 |        4 |     98% |112, 115, 206-207 |
 | src/flync/model/flync\_4\_variability/variant.py                  |       94 |        1 |     99% |       248 |
-| src/flync/model/flync\_model.py                                   |      332 |        9 |     97% |344-345, 369-370, 384-385, 530, 532, 678 |
+| src/flync/model/flync\_model.py                                   |      347 |       10 |     97% |182, 357-358, 382-383, 397-398, 543, 545, 698 |
 | src/flync/sdk/\_\_init\_\_.py                                     |        0 |        0 |    100% |           |
 | src/flync/sdk/context/\_\_init\_\_.py                             |        0 |        0 |    100% |           |
 | src/flync/sdk/context/diagnostics\_result.py                      |       42 |        2 |     95% |     94-95 |
@@ -271,7 +278,7 @@
 | src/flync\_converter/registry.py                                  |       32 |        4 |     88% |     56-59 |
 | src/flync\_converter/reporting.py                                 |      177 |        5 |     97% |303, 358-360, 362 |
 | src/flync\_converter/utils.py                                     |      106 |        4 |     96% |65-66, 95-96 |
-| **TOTAL**                                                         | **19772** |  **767** | **96%** |           |
+| **TOTAL**                                                         | **20717** |  **772** | **96%** |           |
 
 
 ## Setup coverage badge
