@@ -1,0 +1,39 @@
+startup_time_ms: 100
+
+power_inputs:
+  - name: supply_kl30
+    power_plane: KL30
+    usage: supply
+    pin: X1.1
+    operating_voltage_range: [9, 16]
+    quiescent_current_a: 0.0002
+    nominal_current_a: 1.5
+    description: Main supply of the zonal switch between the central compute and the zonal gateway
+
+wake_inputs:
+  - name: wake_eth_hpc
+    type: ethernet
+    port: z2_p1
+    mechanism: OPEN-TC10
+  - name: wake_eth_zgw
+    type: ethernet
+    port: z2_p2
+    mechanism: OPEN-TC10
+
+wake_outputs:
+  - name: wake_eth_zgw_out
+    type: ethernet
+    port: z2_p2
+    mechanism: OPEN-TC10
+    triggered_by: [wake_eth_hpc]
+  - name: wake_eth_hpc_out
+    type: ethernet
+    port: z2_p1
+    mechanism: OPEN-TC10
+    triggered_by: [wake_eth_zgw]
+  - name: wake_out_line
+    type: pin
+    pin: X2.5
+    mechanism: level
+    triggered_by: [wake_eth_hpc]
+    description: Hard-wired wake line to zonal_gateway.wake_pin_z2

@@ -1,0 +1,9 @@
+flexray_ports:
+  - name: trans_fr_a
+    channel: A
+    transceiver:
+      max_baud_rate: 10000000
+  - name: trans_fr_b
+    channel: B
+    transceiver:
+      max_baud_rate: 10000000

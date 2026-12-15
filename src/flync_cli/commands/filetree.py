@@ -29,6 +29,7 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     "ethernet_ports": (ECU, "ethernet_ports"),
     "can_ports": (ECU, "can_ports"),
     "lin_ports": (ECU, "lin_ports"),
+    "flexray_ports": (ECU, "flexray_ports"),
     "switches": (ECU, "switches"),
     "ecu_topology": (ECU, "topology"),
     "ecu_metadata": (ECU, "ecu_metadata"),
@@ -40,6 +41,7 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     "sockets": (EthernetInterface, "sockets"),
     "can_interfaces": (Controller, "can_interfaces"),
     "lin_interfaces": (Controller, "lin_interfaces"),
+    "flexray_interfaces": (Controller, "flexray_interfaces"),
     "compute_node": ComputeNode,
     "compute_nodes": (Controller, "compute_nodes"),
     "virtual_switches": (Controller, "switches"),
@@ -64,6 +66,7 @@ _CLASS_MAP: dict[str, type[BaseModel] | tuple[type[BaseModel], str]] = {
     "pdus": (FLYNCChannelConfig, "pdus"),
     "can": (FLYNCChannelConfig, "can_buses"),
     "lin": (FLYNCChannelConfig, "lin_buses"),
+    "flexray": (FLYNCChannelConfig, "flexray_clusters"),
     "ethernet_pdu_containers": (FLYNCChannelConfig, "ethernet_pdu_containers"),
     # ── topology ──────────────────────────────────────────────────────
     "topology": FLYNCTopology,

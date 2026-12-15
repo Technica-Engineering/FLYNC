@@ -28,7 +28,7 @@ Error ID format
    * - **MODULE**
      - Auto-resolved from the ``KEY`` variable in the calling domain package's ``__init__.py``.
        Declared today: ``ECU``, ``SIG``, ``SOM``, ``DIA``, ``TOP``, ``TSN``, ``SEC``, ``MET``,
-       ``BUS``, ``INS``, and ``VAR``. Packages without a ``KEY`` fall through to ``CMN``;
+       ``BUS``, ``INS``, ``PWR``, and ``VAR``. Packages without a ``KEY`` fall through to ``CMN``;
        ``flync.model.flync_model`` and ``version_migrators`` resolve to ``GEN``. Never pass it
        manually.
    * - **SEVERITY**

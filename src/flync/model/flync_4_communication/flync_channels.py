@@ -20,6 +20,7 @@ from flync.core.validators.bit_ranges import (
 from flync.core.validators.generic import validate_list_items_unique
 from flync.core.validators.j1939 import check_can_frame_spn
 from flync.model.flync_4_bus.can_bus import CANBus
+from flync.model.flync_4_bus.flexray_cluster import FlexRayCluster
 from flync.model.flync_4_bus.lin_bus import LINBus
 from flync.model.flync_4_signal.frame import Frame, J1939Frame
 from flync.model.flync_4_signal.pdu import (
@@ -44,6 +45,8 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         CAN and CAN FD bus configurations.
     lin_buses : list of :class:`~flync.model.flync_4_bus.LINBus`, optional
         LIN bus configurations.
+    flexray_clusters : list of :class:`~flync.model.flync_4_bus.FlexRayCluster`, optional
+        FlexRay cluster configurations.
     ethernet_pdu_containers : list of :class:`~flync.model.flync_4_signal.ContainerPDU`, optional
         Ethernet Container PDU definitions.
     """
@@ -89,6 +92,17 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         default=None,
         description="LIN bus definitions, one file per bus.",
     )
+    flexray_clusters: Annotated[
+        Optional[List[FlexRayCluster]],
+        External(
+            output_structure=OutputStrategy.FOLDER,
+            naming_strategy=NamingStrategy.FIXED_PATH,
+            path="flexray",
+        ),
+    ] = Field(
+        default=None,
+        description="FlexRay cluster definitions, one file per cluster.",
+    )
     ethernet_pdu_containers: Annotated[
         Optional[List[ContainerPDU]],
         External(
@@ -116,6 +130,11 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         validate_list_items_unique([lin.name for lin in (self.lin_buses or [])], "LINBus")
         return self
 
+    @model_validator(mode="after")
+    def validate_flexray_cluster_name_unique(self) -> Self:
+        validate_list_items_unique([flexray.name for flexray in (self.flexray_clusters or [])], "FlexRayCluster")
+        return self
+
     def _pdu_registry(self) -> Mapping[str, PDU]:
         """Return a ``name -> PDU`` lookup over the shared PDU definitions."""
         return {p.name: p for p in (self.pdus or [])}
@@ -128,6 +147,7 @@ class FLYNCChannelConfig(FLYNCBaseModel):
         buses_by_kind = (
             ("CANBus", self.can_buses or []),
             ("LINBus", self.lin_buses or []),
+            ("FlexRayCluster", self.flexray_clusters or []),
         )
         for kind, buses in buses_by_kind:
             for bus in buses:
@@ -274,7 +294,7 @@ def _validate_multiplexed_pdu_placements(pdus: Iterable[PDU], pdu_registry: Mapp
             check_bit_ranges_no_overlap(context, [*sel_ranges, *static_signals, *group_ranges])
 
 
-def _validate_frame_pdu_placements(kind: str, bus: CANBus | LINBus, pdu_registry: Mapping[str, PDU]) -> None:
+def _validate_frame_pdu_placements(kind: str, bus: CANBus | LINBus | FlexRayCluster, pdu_registry: Mapping[str, PDU]) -> None:
     """Validate that PDU instances placed in each frame on ``bus`` fit without overlap.
 
     The referenced PDU's length (resolved from ``pdu_registry``) is used to

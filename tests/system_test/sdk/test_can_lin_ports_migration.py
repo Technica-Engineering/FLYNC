@@ -111,6 +111,8 @@ def _workspace_as_0_15_stored_it(tmp_path: Path) -> Path:
     source = tmp_path / "old_example"
     shutil.copytree(FLYNC_EXAMPLE, source)
     _drop_bus_wiring(source)
+    for power_file in [*(source / "ecus").glob("*/power.flync.yaml"), source / "topology" / "power_planes.flync.yaml"]:
+        power_file.unlink()  # power files are new in 0.16
     ecu_dir = source / "ecus" / "zonal_gateway"
     ethernet = yaml.safe_load((ecu_dir / "ports/ethernet_ports.flync.yaml").read_text(encoding="utf-8"))
     (ecu_dir / "ports/ethernet_ports.flync.yaml").unlink()

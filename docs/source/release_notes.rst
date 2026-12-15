@@ -27,6 +27,16 @@ The ``apps`` layer, ``app_bindings`` and ECU ``ipc_channels`` are now regular fe
 folder no longer produces the "Apps are currently experimental" warning (``FLYNC-GEN-WARN-LIFE-188``, now retired). The
 standard ``flync_example`` includes an application, an app binding and an IPC channel file.
 
+Power planes and ECU power
+''''''''''''''''''''''''''
+
+The new optional package ``flync_4_power`` models the electrical side of a system: the supply planes
+(``topology/power_planes.flync.yaml``) and, per ECU, the power inputs and outputs and the wake inputs and outputs
+(``power.flync.yaml``). An ECU power output names the switched plane it supplies, and the plane's feeder is derived on
+load. Ethernet, CAN and LIN wake-ups name a port of the ECU. CAN partial networking uses ISO 11898-2 wake filters (ID,
+ID mask, and data mask) and frame references, both checked against the frames of the port's bus. Existing workspaces
+load unchanged. See :ref:`flync_4_power`.
+
 Incremental reloads rebuild the model's wiring
 ''''''''''''''''''''''''''''''''''''''''''''''
 
@@ -56,6 +66,15 @@ switch file saved by an earlier release may already hold such groups; they load 
 where the multicast paths provide them.
 
 
+FlexRay
+'''''''
+
+FLYNC now models FlexRay clusters: the cluster timing and segments, the frames with their slot and cycle schedule, and the nodes with
+their key slots. A node attaches like a CAN or LIN node, through one FlexRay port per channel and ``topology/flexray_topology.flync.yaml``.
+The checks follow the FlexRay configuration constraints: slot collisions, segment sizes against the cycle, sync frames in the key
+slots, and at least two coldstart nodes per channel. The CLI diagrams and converters do not cover FlexRay yet.
+
+
 CAN and LIN ports
 '''''''''''''''''
 
@@ -79,7 +98,7 @@ root key.
 Multi-gigabit BASE-T and BASE-T1 speeds
 '''''''''''''''''''''''''''''''''''''''
 
-``BASET`` and ``BASET1`` MDI configs now also accept 2500, 5000, and 10000 Mbit/s.
+``BASET`` and ``BASET1`` MDI configs now also accept 2500, 5000, and 10000 Mbit/s, and ``BASET`` also accepts 10 Mbit/s (10BASE-T).
 
 
 Compute nodes can carry metadata

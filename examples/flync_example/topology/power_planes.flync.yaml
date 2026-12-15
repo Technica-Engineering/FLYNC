@@ -1,0 +1,19 @@
+power_planes:
+  - name: KL30
+    nominal_voltage: 12
+    voltage_range: [6, 18]
+    source: battery
+    description: Permanent battery supply
+  - name: KL15
+    nominal_voltage: 12
+    voltage_range: [6, 18]
+    source: ignition
+    description: Ignition-switched supply
+  - name: KL30g_BODY
+    nominal_voltage: 12
+    voltage_range: [6, 18]
+    description: eFuse-switched body supply (supplied by zonal_gateway.out_kl30g_body)
+  - name: KL30g_REAR
+    nominal_voltage: 12
+    voltage_range: [6, 18]
+    description: eFuse-switched rear lamp supply (supplied by zonal_platform1.out_kl30g_rear)

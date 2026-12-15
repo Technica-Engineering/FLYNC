@@ -1,0 +1,10 @@
+key_slot_id: 2
+key_slot_usage: startup_and_sync
+sender_frames:
+  - frame_ref: Frame_FrSyncTransmission
+  - frame_ref: Frame_FrTransmissionStatus
+  - frame_ref: Frame_FrEvent
+receiver_frames:
+  - frame_ref: Frame_FrSyncEngine
+  - frame_ref: Frame_FrEngineStatus
+  - frame_ref: Frame_FrVehicleDynamics

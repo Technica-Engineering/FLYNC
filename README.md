@@ -41,10 +41,11 @@ FLYNC models the full automotive E/E architecture across 14 domains:
 | **Bus** | CAN bus and LIN bus definitions |
 | **Communication** | System-wide TCP profiles |
 | **Diagnostics** | DoIP/UDS: DoIP timings, UDS configurations (sessions, security access, supported services), DID/routine/DTC catalog, TCP/UDP socket deployment |
-| **ECU** | Controllers, Ethernet/CAN/LIN interfaces, ports, PHY types (RGMII, SGMII, BASET…), switches, VLANs, multicast |
+| **ECU** | Controllers, Ethernet/CAN/LIN/FlexRay interfaces, ports, PHY types (RGMII, SGMII, BASET…), switches, VLANs, multicast |
 | **Instrumentation** | Measurement points tapping buses/links for ASAM CMP / TECMP — Ethernet ports (p2p), Ethernet shared-medium segments, CAN buses, LIN buses |
 | **Metadata** | System/ECU metadata, OEM, platform, versioning, HW/SW BOM |
 | **Network Management** | State management groups, timing profiles for wake-up/sleep coordination |
+| **Power** | System-wide power planes, ECU power supply, and wake-up inputs and outputs |
 | **Safety** | E2E communication protection |
 | **Security** | Firewall rules, MACsec encryption (integrity + confidentiality) |
 | **Signal / PDU / Frame** | Full signal-to-frame stack, data types, PDUs (standard/multiplexed/container), CAN/LIN/CAN-FD frames, forwarding |
@@ -101,7 +102,7 @@ my_project/
 
 Only `ecu_metadata.flync.yaml` is required in an ECU folder. `ports/` holds one file per kind of port the ECU has,
 and `topology.flync.yaml` connects each port to its interface or switch port. In `topology/`, the system topology
-holds the Ethernet links and puts the CAN and LIN ports on their buses.
+holds the Ethernet links and puts the CAN, LIN, and FlexRay ports on their buses.
 
 **System metadata** (`system_metadata.flync.yaml`):
 

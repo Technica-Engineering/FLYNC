@@ -41,7 +41,7 @@ Ethernet Ports
 
    .. note::
       The external Ethernet ports (and PHYs) of the ECUs of the system are configured in one dedicated file.
-      The file is required for an ECU that declares Ethernet ports or a switch. A CAN/LIN/J1939-only ECU
+      The file is required for an ECU that declares Ethernet ports or a switch. A CAN/LIN/FlexRay/J1939-only ECU
       needs no Ethernet ports and has no ``ports/ethernet_ports.flync.yaml``.
 
    .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/ports/ethernet_ports.flync.yaml
@@ -80,6 +80,26 @@ LIN Ports
 
 .. autoclass:: flync.model.flync_4_ecu.lin_port.LINPort()
 .. autoclass:: flync.model.flync_4_ecu.lin_port.LINTransceiver()
+
+
+.. _flexray_ports:
+
+FlexRay Ports
+=============
+
+.. note::
+   Optional file ``ports/flexray_ports.flync.yaml``. A FlexRay port is one channel (``A`` or ``B``) of a FlexRay controller with its bus
+   driver. A FlexRay interface runs on one port per channel it uses, each connected to it in the ECU's ``topology.flync.yaml``; the
+   :ref:`bus_wiring` puts the ports on their cluster.
+
+.. admonition:: Expand for a YAML example - 📄 ``ecus/engine_ecu/ports/flexray_ports.flync.yaml``
+   :collapsible: closed
+
+   .. literalinclude:: ../../../../examples/flync_example/ecus/engine_ecu/ports/flexray_ports.flync.yaml
+      :language: yaml
+
+.. autoclass:: flync.model.flync_4_ecu.flexray_port.FlexRayPort()
+.. autoclass:: flync.model.flync_4_ecu.flexray_port.FlexRayTransceiver()
 
 
 .. _controller:
@@ -130,7 +150,7 @@ CAN Interfaces
 
 .. note::
    CAN interfaces are optional per controller (a controller must declare at least one interface of any kind).
-   An ECU with only CAN/LIN/J1939 interfaces needs no Ethernet ports. An interface's bus is the one its port is wired to
+   An ECU with only CAN/LIN/FlexRay/J1939 interfaces needs no Ethernet ports. An interface's bus is the one its port is wired to
    (see :ref:`bus_wiring`).
 
 .. autoclass:: flync.model.flync_4_ecu.can_interface.CANInterface()
@@ -157,6 +177,22 @@ LIN Interfaces
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINMasterInterface()
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINSlaveInterface()
 .. autoclass:: flync.model.flync_4_ecu.lin_interface.LINFrameRef()
+
+FlexRay Interfaces
+==================
+
+.. note::
+   A FlexRay interface runs on one :ref:`FlexRay port <flexray_ports>` per channel; its cluster follows from the
+   :ref:`bus_wiring` (see :ref:`flexray_model`).
+
+.. admonition:: Expand for a YAML example - 📄 ``ecus/engine_ecu/controllers/engine_ecu_controller1/flexray_interfaces/powertrain_flexray_interface.flync.yaml``
+   :collapsible: closed
+
+   .. literalinclude:: ../../../../examples/flync_example/ecus/engine_ecu/controllers/engine_ecu_controller1/flexray_interfaces/powertrain_flexray_interface.flync.yaml
+      :language: yaml
+
+.. autoclass:: flync.model.flync_4_ecu.flexray_interface.FlexRayInterface()
+.. autoclass:: flync.model.flync_4_ecu.flexray_interface.FlexRayFrameRef()
 
 Compute Nodes
 =============
@@ -402,7 +438,7 @@ ECU Internal Topology
    .. note::
       This file contains all the different internal connections between entities of an ECU (ports, switch ports, controller interfaces, ...) to resolve the internal topology of the component and run validation checks on the model.
       It is required only when the ECU has internal connections. When the file is absent, the internal topology
-      defaults to one without connections. A CAN/LIN/J1939-only ECU needs no ``topology.flync.yaml``.
+      defaults to one without connections. A CAN/LIN/FlexRay/J1939-only ECU needs no ``topology.flync.yaml``.
 
    .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/topology.flync.yaml
 

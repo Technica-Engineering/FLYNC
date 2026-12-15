@@ -43,7 +43,7 @@ flync_example (Base Example)
 **Path:** `examples/flync_example <https://github.com/Technica-Engineering/FLYNC/tree/main/examples/flync_example>`_
 
 The reference configuration for a vehicle network. Start here if you want to see how the pieces fit together.
-It contains 16 ECUs, Ethernet, CAN, LIN and J1939 buses, SOME/IP services, PDU containers, network management,
+It contains 16 ECUs, Ethernet, CAN, LIN, FlexRay, and J1939 buses, SOME/IP services, PDU containers, network management,
 time synchronization, MACsec and TSN settings, and measurement points.
 
 **Validate:** ``flync validate examples/flync_example`` (result: ``VALID``)
@@ -135,6 +135,27 @@ Three things to notice:
       addressed to the group lights the whole tail.
     - **Network management is node-level here.** Each node is an IP host running its own NM stack, so it holds its own
       membership; the segment itself holds none.
+
+
+.. _flync_example_power:
+
+Power and wake-up
+^^^^^^^^^^^^^^^^^
+
+The example models the physical side of power and wake-up (see :ref:`flync_4_power` for the model). Network management describes the *logical* sleep and wake state of the ``VEHICLE`` group; the power overlay describes how each ECU is supplied and which physical signals can wake it.
+
+- **Power planes** - ``topology/power_planes.flync.yaml`` defines the vehicle supply rails once: ``KL30`` (permanent battery), ``KL15`` (ignition), and the eFuse-switched rails ``KL30g_BODY`` and ``KL30g_REAR``.
+- **Power inputs and outputs** - each ECU declares in its ``power.flync.yaml`` what it is fed from and what it supplies. ``zonal_gateway`` takes ``supply_kl30`` from ``KL30`` and feeds ``KL30g_BODY`` through the eFuse output ``out_kl30g_body``. That output is only active while the ``VEHICLE`` group's ``Comfort`` relevance bit is requested (``active_in``).
+- **Wake inputs and outputs** - each ECU lists what can wake it (``wake_inputs``) and which peers it wakes (``wake_outputs``). ``zonal_gateway`` is woken by ignition (``KL15`` sense line), by ``high_performance_compute`` and ``zonal_platform2`` over Ethernet TC10, by a hard-wired wake line from ``zonal_platform2``, and by the NM frame ``0x511`` of ``can_node_1`` (CAN partial networking). It wakes the same Ethernet peers in return and wakes ``can_node_1`` with its own NM frame ``0x510``. ``can_node_2`` has no wake input; it starts when the gateway switches ``KL30g_BODY`` on.
+- **Sleep timing** - ``communication/state_management/timing_profiles.flync.yaml`` holds reusable NM timings, for example a 2000 ms timeout and 1500 ms preparation before the bus goes to sleep.
+
+**1 · Power planes of the system.** Each plane, and the ECU output that switches a derived plane.
+
+.. mermaid:: _static/mermaid/power_planes.mmd
+
+**2 · Example: zonal_gateway.** The power planes the gateway uses or provides (orange), and its wake-up links with its peers (blue).
+
+.. mermaid:: _static/mermaid/power_wakeup.mmd
 
 
 .. _example_experimental:
