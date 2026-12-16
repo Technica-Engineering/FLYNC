@@ -55,7 +55,7 @@ Metadata
       Embedded Metadata is for example used for controllers inside the respective directory.
       Go to :ref:`Controller <controller>` to get more details on the config directory.
 
-   .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/ecu_metadata.flync.yaml
+   .. literalinclude:: ../../_static/flync_example/ecus/high_performance_compute/controllers/hpc_controller1/controller_metadata.flync.yaml
 
 .. autoclass:: flync.model.flync_4_metadata.EmbeddedMetadata()
 

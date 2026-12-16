@@ -3,10 +3,6 @@
 0.15.x → 0.16.x
 ===============
 
-Add each change under the matching section below as it lands, and name the migration's ``unique_id`` wherever a
-breaking schema change ships one (see :ref:`migrations_reference`). Remove the sections that stay empty before the
-release.
-
 
 Breaking — YAML schema
 ----------------------
@@ -299,8 +295,6 @@ Breaking — Python API
 * ``ECUPortToControllerInterface`` no longer subclasses ``ECUPortToXConnection``; ``ecu_port`` and ``iface`` are typed as ``ECUPort``
   and ``ControllerInterface``.
 
-Deprecated — Python API
------------------------
 
 Additive — Python API
 ---------------------
