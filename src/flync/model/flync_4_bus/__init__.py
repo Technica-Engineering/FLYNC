@@ -20,6 +20,8 @@ from flync.model.flync_4_bus.flexray_cluster import (
     FlexRayFrameChannel,
     FlexRayFrameTiming,
     FlexRayKeySlotUsage,
+    FlexRayPlacementKey,
+    FlexRaySlotSchedule,
     FlexRayStaticSegmentTiming,
 )
 from flync.model.flync_4_bus.lin_bus import (
@@ -53,5 +55,7 @@ __all__ = [
     "FlexRayFrameChannel",
     "FlexRayFrameTiming",
     "FlexRayKeySlotUsage",
+    "FlexRayPlacementKey",
+    "FlexRaySlotSchedule",
     "FlexRayStaticSegmentTiming",
 ]

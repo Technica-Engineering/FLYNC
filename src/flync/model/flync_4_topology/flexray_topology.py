@@ -5,7 +5,8 @@ A FlexRay cluster is wired like a CAN or LIN bus: one connection per cluster, li
 declares (``A`` or ``B``), so a node on both channels lists two ports. The interface running on the ports takes the cluster as its
 ``bus_ref``. The wiring shared with CAN and LIN (binding, unwired ports, unused buses) is in
 :mod:`~flync.model.flync_4_topology.bus_topology`; this module adds the FlexRay checks: channels and bit rate of the ports, key slots and
-sync frames, startup nodes, and the frames the nodes send and receive.
+sync frames, startup nodes, and the schedule placements the nodes send and receive. A node references a placement (slot, cycles, and
+channel), not a frame, just as a CAN or LIN node references a frame identifier; the frame follows from the cluster schedule.
 """
 
 from collections.abc import Mapping, Sequence
@@ -15,7 +16,7 @@ from pydantic import Field
 
 from flync.core.base_models import FLYNCBaseModel
 from flync.core.utils.exceptions import Category, err_major, warn
-from flync.model.flync_4_bus.flexray_cluster import FlexRayChannelName, FlexRayCluster, FlexRayFrame
+from flync.model.flync_4_bus.flexray_cluster import FlexRayChannelName, FlexRayCluster, FlexRayFrame, FlexRayFrameTiming, FlexRayPlacementKey
 from flync.model.flync_4_ecu.flexray_interface import FlexRayFrameRef, FlexRayInterface
 from flync.model.flync_4_ecu.flexray_port import FlexRayPort
 from flync.model.flync_4_ecu.port import ECUPort
@@ -287,10 +288,10 @@ def _validate_startup_nodes(conn: FlexRayClusterConnection, cluster: FlexRayClus
 
 def _validate_frame_references(conn: FlexRayClusterConnection, cluster: FlexRayCluster) -> None:
     """
-    Resolve every frame reference and check the node's channels can carry it.
+    Resolve every placement reference and check the node's channels can carry it.
 
-    A sender must be attached to every channel the frame is scheduled on: it transmits the frame, so a missing channel would leave one
-    copy of a redundant frame unsent. A receiver only needs to reach one of the channels, since one received copy carries the payload.
+    A sender must be attached to every channel of the placement: it transmits the frame, so a missing channel would leave one copy of a
+    redundant frame unsent. A receiver only needs to reach one of the channels, since one received copy carries the payload.
     """
 
     for iface in conn.interfaces:
@@ -302,43 +303,46 @@ def _validate_frame_references(conn: FlexRayClusterConnection, cluster: FlexRayC
 def _validate_frame_reference(
     conn: FlexRayClusterConnection, cluster: FlexRayCluster, iface: FlexRayInterface, field_name: str, ref: FlexRayFrameRef
 ) -> None:
-    """Require the frame ``ref`` names to exist and the node's channels to carry it."""
+    """Require the placement ``ref`` names to be scheduled on the cluster and the node's channels to carry it."""
 
-    frame = cluster.get_frame(ref.frame_ref)
-    if frame is None:
+    placement = cluster.find_placement(ref.key)
+    if placement is None:
         raise err_major(
-            "FlexRay cluster '{cluster}': {field} of node '{node}' references unknown frame '{frame}'. Defined frames: {frames}",
+            "FlexRay cluster '{cluster}': {field} of node '{node}' references {placement}, where no frame is scheduled. "
+            "Placements in slot {slot}: {available}",
             cluster=conn.id,
             field=field_name,
             node=_node_label(iface),
-            frame=ref.frame_ref,
-            frames=sorted(f.name for f in cluster.frames),
+            placement=ref.label(),
+            slot=ref.slot_id,
+            available=[f"{timing.label()} ({frame.name})" for frame, timing in cluster.placements_in_slot(ref.slot_id)] or "none",
             category=Category.REFERENCE,
             error_number="546",
         )
+    frame, timing = placement
     channels = set(iface.channels)
-    frame_channels = frame.physical_channels()
-    reachable = frame_channels <= channels if field_name == "sender_frames" else bool(frame_channels & channels)
+    timing_channels = timing.physical_channels()
+    reachable = timing_channels <= channels if field_name == "sender_frames" else bool(timing_channels & channels)
     if not reachable:
         raise err_major(
-            "FlexRay cluster '{cluster}': {field} of node '{node}' references frame '{frame}', but the frame is "
-            "scheduled on channel(s) {frame_channels} and the node is attached to {node_channels}.",
+            "FlexRay cluster '{cluster}': {field} of node '{node}' references {placement} (frame '{frame}'), but the node is attached "
+            "to channel(s) {node_channels}.",
             cluster=conn.id,
             field=field_name,
             node=_node_label(iface),
+            placement=timing.label(),
             frame=frame.name,
-            frame_channels=sorted(channel.value for channel in frame_channels),
             node_channels=sorted(channel.value for channel in channels),
             category=Category.CONSISTENCY,
             error_number="547",
         )
 
 
-def _sent_frames(iface: FlexRayInterface, cluster: FlexRayCluster) -> List[FlexRayFrame]:
-    """The frames of *cluster* that *iface* sends; unknown references are skipped (reported by :func:`_validate_frame_references`)."""
+def _sent_placements(iface: FlexRayInterface, cluster: FlexRayCluster) -> List[tuple[FlexRayFrame, FlexRayFrameTiming]]:
+    """The placements of *cluster* that *iface* sends; unknown references are skipped (reported by :func:`_validate_frame_references`)."""
 
-    frames = (cluster.get_frame(ref.frame_ref) for ref in iface.sender_frames)
-    return [frame for frame in frames if frame is not None]
+    placements = (cluster.find_placement(ref.key) for ref in iface.sender_frames)
+    return [placement for placement in placements if placement is not None]
 
 
 def _validate_sync_frames(conn: FlexRayClusterConnection, cluster: FlexRayCluster) -> None:
@@ -354,19 +358,18 @@ def _validate_sync_frames(conn: FlexRayClusterConnection, cluster: FlexRayCluste
         if iface.key_slot_id is None:
             continue
         covered: set[tuple[FlexRayChannelName, int]] = set()
-        for frame in _sent_frames(iface, cluster):
-            for timing in frame.timings:
-                if timing.slot_id == iface.key_slot_id:
-                    covered.update(
-                        (channel, cycle) for channel in timing.physical_channels() for cycle in timing.transmission_cycles(cluster.cycle_count_max)
-                    )
+        for _, timing in _sent_placements(iface, cluster):
+            if timing.slot_id == iface.key_slot_id:
+                covered.update(
+                    (channel, cycle) for channel in timing.physical_channels() for cycle in timing.transmission_cycles(cluster.cycle_count_max)
+                )
         missing = sorted(
             {channel.value for channel in iface.channels for cycle in range(cluster.cycle_count_max + 1) if (channel, cycle) not in covered}
         )
         if missing:
             raise err_major(
                 "FlexRay cluster '{cluster}': {usage} node '{node}' does not send a frame in its key slot {slot} in every cycle on "
-                "channel(s) {channels}. List the sync frame in its sender_frames, scheduled in slot {slot} with base_cycle 0 and "
+                "channel(s) {channels}. Reference the placement of its sync frame in sender_frames: slot {slot} with base_cycle 0 and "
                 "cycle_repetition 1 on all its channels.",
                 cluster=conn.id,
                 usage=iface.key_slot_usage.value,
@@ -379,16 +382,18 @@ def _validate_sync_frames(conn: FlexRayClusterConnection, cluster: FlexRayCluste
 
 
 def _validate_frame_senders(conn: FlexRayClusterConnection, cluster: FlexRayCluster) -> None:
-    """Require every frame to have at most one sending node, and warn for a received frame no node on the cluster sends."""
+    """Require every placement to have at most one sending node, and warn for a received placement no node on the cluster sends."""
 
-    sender_of: Dict[str, str] = {}
+    sender_of: Dict[FlexRayPlacementKey, str] = {}
     for iface in conn.interfaces:
-        for frame in _sent_frames(iface, cluster):
-            prior = sender_of.setdefault(frame.name, _node_label(iface))
+        for frame, timing in _sent_placements(iface, cluster):
+            prior = sender_of.setdefault(timing.key, _node_label(iface))
             if prior != _node_label(iface):
                 raise err_major(
-                    "FlexRay cluster '{cluster}': frame '{frame}' is sent by both '{first}' and '{second}'. A frame has one sender.",
+                    "FlexRay cluster '{cluster}': {placement} (frame '{frame}') is sent by both '{first}' and '{second}'. "
+                    "A placement has one sender.",
                     cluster=conn.id,
+                    placement=timing.label(),
                     frame=frame.name,
                     first=prior,
                     second=_node_label(iface),
@@ -397,9 +402,10 @@ def _validate_frame_senders(conn: FlexRayClusterConnection, cluster: FlexRayClus
                 )
     for iface in conn.interfaces:
         for ref in iface.receiver_frames:
-            if ref.frame_ref not in sender_of and cluster.get_frame(ref.frame_ref) is not None:
+            placement = cluster.find_placement(ref.key)
+            if placement is not None and ref.key not in sender_of:
                 warn(
-                    f"FlexRay cluster '{conn.id}': node '{_node_label(iface)}' receives frame '{ref.frame_ref}', "
+                    f"FlexRay cluster '{conn.id}': node '{_node_label(iface)}' receives {ref.label()} (frame '{placement[0].name}'), "
                     "which no node on the cluster sends.",
                     category=Category.CONSISTENCY,
                     error_number="562",
