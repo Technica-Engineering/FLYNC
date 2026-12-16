@@ -11,7 +11,7 @@ The protocol durations live in the optional :class:`FlexRayClusterTiming` contai
 checked when supplied, and a warning names every part that is missing.
 
 Parameter names and ranges follow the FlexRay Protocol Specification 3.0.1, Appendix B
-(``g...`` global cluster parameters), and the FIBEX 4.1.2 FlexRay mapping.
+(``g...`` global cluster parameters).
 """
 
 import math
@@ -87,31 +87,34 @@ class FlexRayKeySlotUsage(StrEnum):
 
 
 FlexRayCycleRepetition = Literal[1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 50, 64]
-"""Cycle repetition factors allowed by FlexRay 3.0 (FIBEX 4.1.2, written for FlexRay 2.1, allows only the powers of two)."""
+"""Cycle repetition factors allowed by FlexRay 3.0."""
 
 
-class FlexRayFrameTiming(FLYNCBaseModel):
+FlexRayPlacementKey = tuple[int, int, int, FlexRayFrameChannel]
+"""``(slot_id, base_cycle, cycle_repetition, channel)``: identifies one placement in the schedule of a FlexRay cluster."""
+
+
+class FlexRaySlotSchedule(FLYNCBaseModel):
     """
-    Absolutely scheduled transmission timing of one FlexRay frame.
+    Placement in the FlexRay communication schedule: a slot, the cycles it repeats in, and the channel.
 
-    This is one FIBEX ``ABSOLUTELY-SCHEDULED-TIMING``. A frame carries a list of timings: several entries
-    express cycle multiplexing (different ``base_cycle`` / ``cycle_repetition``) or in-cycle repetition
-    (different ``slot_id``). The timing is active in every cycle ``c`` with
-    ``c mod cycle_repetition == base_cycle``.
+    Shared by :class:`FlexRayFrameTiming`, which puts a frame into the schedule, and by
+    :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayFrameRef`, which points a node at one such placement.
+    The schedule is active in every cycle ``c`` with ``c mod cycle_repetition == base_cycle``.
 
     Parameters
     ----------
     slot_id : int
-        Slot in which the frame is transmitted. Range 1 to 2047. A slot at or below the
-        cluster's ``static_slot_count`` lies in the static segment, above it in the dynamic segment.
+        Slot of the placement. Range 1 to 2047. A slot at or below the cluster's ``static_slot_count``
+        lies in the static segment, above it in the dynamic segment.
     base_cycle : int
-        First communication cycle in which the timing is active. Range 0 to 63, and less than
+        First communication cycle in which the placement is active. Range 0 to 63, and less than
         ``cycle_repetition``. Defaults to ``0``.
     cycle_repetition : int
-        Number of cycles between two transmissions. One of 1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 50, or 64.
+        Number of cycles between two occurrences. One of 1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 50, or 64.
         Defaults to ``1``.
     channel : :class:`FlexRayFrameChannel`
-        Channel the frame is transmitted on: ``"A"``, ``"B"``, or ``"AB"`` (both). Defaults to ``"AB"``.
+        Channel of the placement: ``"A"``, ``"B"``, or ``"AB"`` (both). Defaults to ``"AB"``.
     """
 
     slot_id: Annotated[int, Field(ge=1, le=FLEXRAY_MAX_SLOT_ID, strict=True)] = Field()
@@ -121,11 +124,11 @@ class FlexRayFrameTiming(FLYNCBaseModel):
 
     @model_validator(mode="after")
     def validate_base_cycle_below_repetition(self) -> Self:
-        """Require ``base_cycle < cycle_repetition`` (FlexRay 3.0 §9.3.2.2, FIBEX rule 0081)."""
+        """Require ``base_cycle < cycle_repetition`` (FlexRay 3.0 §9.3.2.2)."""
 
         if self.base_cycle >= self.cycle_repetition:
             raise err_major(
-                "FlexRay timing of slot {slot}: base_cycle {base} must be less than cycle_repetition {repetition}.",
+                "FlexRay schedule of slot {slot}: base_cycle {base} must be less than cycle_repetition {repetition}.",
                 slot=self.slot_id,
                 base=self.base_cycle,
                 repetition=self.cycle_repetition,
@@ -145,6 +148,42 @@ class FlexRayFrameTiming(FLYNCBaseModel):
         if self.channel is FlexRayFrameChannel.AB:
             return frozenset((FlexRayChannelName.A, FlexRayChannelName.B))
         return frozenset((FlexRayChannelName(self.channel.value),))
+
+    @property
+    def key(self) -> FlexRayPlacementKey:
+        """``(slot_id, base_cycle, cycle_repetition, channel)`` of this placement."""
+
+        return (self.slot_id, self.base_cycle, self.cycle_repetition, self.channel)
+
+    def label(self) -> str:
+        """Human-readable description of this placement for messages."""
+
+        return f"slot {self.slot_id}, base_cycle {self.base_cycle}, cycle_repetition {self.cycle_repetition}, channel {self.channel.value}"
+
+
+class FlexRayFrameTiming(FlexRaySlotSchedule):
+    """
+    Absolutely scheduled transmission timing of one FlexRay frame.
+
+    A frame carries a list of timings: several entries express cycle multiplexing
+    (different ``base_cycle`` / ``cycle_repetition``) or in-cycle repetition (different ``slot_id``).
+    Each timing is one placement of the frame in the schedule, and a node references the placements
+    it sends or receives, not the frame.
+
+    Parameters
+    ----------
+    slot_id : int
+        Slot in which the frame is transmitted. Range 1 to 2047. A slot at or below the
+        cluster's ``static_slot_count`` lies in the static segment, above it in the dynamic segment.
+    base_cycle : int
+        First communication cycle in which the timing is active. Range 0 to 63, and less than
+        ``cycle_repetition``. Defaults to ``0``.
+    cycle_repetition : int
+        Number of cycles between two transmissions. One of 1, 2, 4, 5, 8, 10, 16, 20, 32, 40, 50, or 64.
+        Defaults to ``1``.
+    channel : :class:`FlexRayFrameChannel`
+        Channel the frame is transmitted on: ``"A"``, ``"B"``, or ``"AB"`` (both). Defaults to ``"AB"``.
+    """
 
 
 class FlexRayFrame(Frame):
@@ -386,7 +425,7 @@ class FlexRayCluster(FLYNCBaseModel):
         Number of static slots in the communication cycle (``gNumberOfStaticSlots``). Range 2 to 1023.
     static_payload_length : int
         Payload length of every static frame in bytes (``gPayloadLengthStatic`` × 2). Even, range 0 to 254.
-        FIBEX and AUTOSAR give this value in two-byte words: divide by two.
+        Others (e.g., FIBEX) give this value in two-byte words: divide by two.
     minislot_count : int
         Number of minislots in the dynamic segment (``gNumberOfMinislots``). Range 0 to 7988. Defaults to ``0``
         (no dynamic segment).
@@ -630,7 +669,7 @@ class FlexRayCluster(FLYNCBaseModel):
         Check the segment durations against the cycle when the static slot duration is given.
 
         The segments must fit in the cycle; when the network idle time is given too, they must fill it exactly (FlexRay 3.0
-        Constraint 25, FIBEX rule 0005). A dynamic segment then needs its minislot duration, or the budget would be wrong.
+        Constraint 25). A dynamic segment then needs its minislot duration, or the budget would be wrong.
         """
 
         timing = self.timing
@@ -766,3 +805,13 @@ class FlexRayCluster(FLYNCBaseModel):
         """Return the frame called *name*, or ``None``."""
 
         return next((frame for frame in self.frames if frame.name == name), None)
+
+    def find_placement(self, key: FlexRayPlacementKey) -> Optional[tuple[FlexRayFrame, FlexRayFrameTiming]]:
+        """Return the frame and its timing scheduled at *key* ``(slot_id, base_cycle, cycle_repetition, channel)``, or ``None``."""
+
+        return next(((frame, timing) for frame in self.frames for timing in frame.timings if timing.key == key), None)
+
+    def placements_in_slot(self, slot_id: int) -> List[tuple[FlexRayFrame, FlexRayFrameTiming]]:
+        """Return every frame and timing scheduled in *slot_id*."""
+
+        return [(frame, timing) for frame in self.frames for timing in frame.timings if timing.slot_id == slot_id]

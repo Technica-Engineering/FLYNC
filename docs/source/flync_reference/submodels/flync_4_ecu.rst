@@ -183,7 +183,8 @@ FlexRay Interfaces
 
 .. note::
    A FlexRay interface runs on one :ref:`FlexRay port <flexray_ports>` per channel; its cluster follows from the
-   :ref:`bus_wiring` (see :ref:`flexray_model`).
+   :ref:`bus_wiring` (see :ref:`flexray_model`). Its ``sender_frames`` and ``receiver_frames`` reference schedule
+   placements (slot, cycles, and channel), not frame names.
 
 .. admonition:: Expand for a YAML example - 📄 ``ecus/engine_ecu/controllers/engine_ecu_controller1/flexray_interfaces/powertrain_flexray_interface.flync.yaml``
    :collapsible: closed
