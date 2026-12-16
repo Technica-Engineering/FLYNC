@@ -123,7 +123,7 @@ def warn(msg: str, *, category: Category | None = None, error_number: str | None
     warnings_list.append(
         {
             "type": "warning",
-            "msg": msg,
+            "msg": PydanticCustomError("warning", msg, ctx).message(),
             "loc": (),
             "ctx": ctx,
             "input": None,
