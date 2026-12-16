@@ -66,11 +66,35 @@ def test_negative_key_slot_only_requires_id():
     assert_single_error(exc_info, "FLYNC-ECU-MAJ-REQ-539", "requires key_slot_id")
 
 
+def test_positive_frame_ref_defaults():
+    ref = FlexRayFrameRef(slot_id=7)
+    assert ref.key == (7, 0, 1, "AB")
+    assert ref.label() == "slot 7, base_cycle 0, cycle_repetition 1, channel AB"
+
+
+def test_positive_same_slot_in_other_cycles_is_not_a_duplicate():
+    sender_frames = [FlexRayFrameRef(slot_id=5, cycle_repetition=2), FlexRayFrameRef(slot_id=5, base_cycle=1, cycle_repetition=2)]
+    assert len(_iface(sender_frames=sender_frames).sender_frames) == 2
+
+
 def test_negative_duplicate_sender_frame():
-    sender_frames = [FlexRayFrameRef(frame_ref="Frame_1"), FlexRayFrameRef(frame_ref="Frame_1")]
+    sender_frames = [FlexRayFrameRef(slot_id=5), FlexRayFrameRef(slot_id=5, base_cycle=0, cycle_repetition=1, channel="AB")]
     with pytest.raises(ValidationError) as exc_info:
         _iface(sender_frames=sender_frames)
-    assert_single_error(exc_info, "FLYNC-ECU-MAJ-UNIQ-540", "duplicate frame_ref")
+    assert_single_error(exc_info, "FLYNC-ECU-MAJ-UNIQ-540", "same placement more than once in sender_frames")
+
+
+def test_negative_frame_ref_base_cycle_not_below_repetition():
+    with pytest.raises(ValidationError) as exc_info:
+        FlexRayFrameRef(slot_id=5, base_cycle=2, cycle_repetition=2)
+    assert_single_error(exc_info, "FLYNC-BUS-MAJ-VAL-551", "base_cycle 2 must be less than cycle_repetition 2")
+
+
+def test_negative_frame_ref_by_name_is_rejected():
+    with pytest.raises(ValidationError) as exc_info:
+        FlexRayFrameRef(frame_ref="Frame_1")
+    messages = sorted(f"{error['loc'][0]}: {error['msg']}" for error in exc_info.value.errors())
+    assert messages == ["frame_ref: Extra inputs are not permitted", "slot_id: Field required"]
 
 
 @pytest.mark.parametrize("slot", [0, 1024])

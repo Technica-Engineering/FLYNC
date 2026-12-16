@@ -1,9 +1,15 @@
 """Tests for flync.sdk.utils.model_dumper — dump_model_with_discriminators."""
 
+from typing import Annotated
 from unittest.mock import MagicMock, patch
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter
 
+from flync.model.flync_4_bus.flexray_cluster import FlexRayFrame, FlexRayFrameTiming
+from flync.model.flync_4_diagnostics.uds.services import DiagnosticSessionControlService, DiagnosticSessionDefinition, UDSServiceEntry
+from flync.model.flync_4_ecu.mii import USGMII, USGMIIChannel
+from flync.model.flync_4_ecu.port_extender import TaggedUplink
+from flync.model.flync_4_power.power import PowerInput
 from flync.sdk.utils.model_dumper import dump_model_with_discriminators
 
 
@@ -111,3 +117,59 @@ class TestDumpModelWithDiscriminators:
         result = dump_model_with_discriminators(model, exclude_unset=True)
         assert "name" in result
         assert result["name"] == "test"
+
+
+def test_single_value_literal_tag_is_written_even_when_default():
+    """A single-value Literal tag identifies the union member on disk, so it is written although it is defaulted."""
+
+    frame = FlexRayFrame(name="Frame_FrEvent", length=8, timings=[FlexRayFrameTiming(slot_id=120)])
+
+    assert dump_model_with_discriminators(frame, mode="json", exclude_unset=True)["type"] == "flexray"
+
+
+def test_numeric_literal_value_constraint_keeps_the_exclude_unset_rule():
+    """``cycle_repetition`` is ``Literal[1, 2, 4, ...]``, a value constraint, not a union tag.
+
+    Treating it as a discriminator wrote ``cycle_repetition: 1`` into every dumped FlexRay reference and
+    broke the workspace round trip, which expects an unset default to be left out.
+    """
+
+    unset = dump_model_with_discriminators(FlexRayFrameTiming(slot_id=1), mode="json", exclude_unset=True)
+    assert unset == {"slot_id": 1}
+
+    explicit = dump_model_with_discriminators(FlexRayFrameTiming(slot_id=5, cycle_repetition=2), mode="json", exclude_unset=True)
+    assert explicit == {"slot_id": 5, "cycle_repetition": 2}
+
+
+def test_numeric_tag_of_callable_discriminator_survives_round_trip():
+    """The UDS services pick their member by the numeric ``sid`` (a callable discriminator), so ``sid`` must be written.
+
+    Without it, a service built in code is dumped without ``sid`` and reloads as a ``GenericUDSService``, which fails.
+    """
+
+    service = DiagnosticSessionControlService(sessions=[DiagnosticSessionDefinition(name="default", id=1)])
+
+    dumped = dump_model_with_discriminators(service, mode="json", exclude_unset=True)
+
+    assert dumped["sid"] == 0x10
+    assert isinstance(TypeAdapter(UDSServiceEntry).validate_python(dumped), DiagnosticSessionControlService)
+
+
+def test_multi_value_discriminator_named_by_union_survives_round_trip():
+    """``USGMII.type`` has two values and is the ``discriminator="type"`` of the MII unions, so it is written when defaulted."""
+
+    mii = USGMII(mode="mac", channels=[USGMIIChannel(speed=1000)])
+
+    dumped = dump_model_with_discriminators(mii, mode="json", exclude_unset=True)
+
+    assert dumped["type"] == "q_usgmii"
+    uplink_mii = TaggedUplink.model_fields["mii_config"]
+    assert isinstance(TypeAdapter(Annotated[uplink_mii.annotation, uplink_mii]).validate_python(dumped), USGMII)
+
+
+def test_multi_value_literal_constraint_is_not_forced():
+    """A multi-value Literal that no union names (``PowerInput.usage``) follows the exclude_unset rule."""
+
+    dumped = dump_model_with_discriminators(PowerInput(name="in", power_plane="kl30"), mode="json", exclude_unset=True)
+
+    assert "usage" not in dumped

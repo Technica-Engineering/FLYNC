@@ -51,14 +51,19 @@ def _cluster(frames: Optional[list[FlexRayFrame]] = None, **kwargs: Any) -> Flex
     return FlexRayCluster(**values)
 
 
-def _node_iface(index: int, **kwargs: Any) -> FlexRayInterface:
-    """Node *index* is a coldstart node with key slot *index*, sending ``Sync_<index>``; node 1 also sends ``Data_1``."""
+def _ref(slot_id: int, channel: str = "AB", **schedule: Any) -> dict[str, Any]:
+    """A placement reference in *slot_id* on *channel*."""
+    return {"slot_id": slot_id, "channel": channel, **schedule}
+
+
+def _node_iface(index: int, sync_channel: str = "AB", data_channel: str = "AB", **kwargs: Any) -> FlexRayInterface:
+    """Node *index* is a coldstart node with key slot *index*, sending ``Sync_<index>``; node 1 also sends ``Data_1`` (slot 5)."""
     values: dict[str, Any] = {
         "name": "fr",
         "key_slot_id": index,
         "key_slot_usage": "startup_and_sync",
-        "sender_frames": [{"frame_ref": f"Sync_{index}"}, *([{"frame_ref": "Data_1"}] if index == 1 else [])],
-        "receiver_frames": [] if index == 1 else [{"frame_ref": "Data_1"}],
+        "sender_frames": [_ref(index, sync_channel), *([_ref(5, data_channel)] if index == 1 else [])],
+        "receiver_frames": [] if index == 1 else [_ref(5, data_channel)],
     }
     values.update(kwargs)
     return FlexRayInterface(**values)
@@ -128,7 +133,8 @@ def test_wired_ports_put_the_interfaces_on_the_cluster():
 
 def test_single_channel_cluster():
     frames = [_frame("Sync_1", 1, "A"), _frame("Sync_2", 2, "A"), _frame("Data_1", 5, "A")]
-    result = _validate(ecus=[_ecu(1, channels=("A",)), _ecu(2, channels=("A",))], cluster=_cluster(frames, channels=["A"]))
+    ecus = [_ecu(1, _node_iface(1, "A", "A"), channels=("A",)), _ecu(2, _node_iface(2, "A", "A"), channels=("A",))]
+    result = _validate(ecus=ecus, cluster=_cluster(frames, channels=["A"]))
     assert_no_findings(result)
 
 
@@ -224,7 +230,7 @@ def test_can_port_on_a_flexray_cluster_is_rejected():
 
 
 def test_plain_node_needs_no_key_slot():
-    plain = _node_iface(3, key_slot_id=None, key_slot_usage="none", sender_frames=[], receiver_frames=[{"frame_ref": "Data_1"}])
+    plain = _node_iface(3, key_slot_id=None, key_slot_usage="none", sender_frames=[], receiver_frames=[_ref(5)])
     assert_no_findings(_validate(ecus=[_ecu(1), _ecu(2), _ecu(3, plain)]))
 
 
@@ -265,7 +271,8 @@ def test_interface_on_two_clusters_is_rejected():
 
 def test_port_on_undeclared_channel_is_rejected():
     frames = [_frame("Sync_1", 1, "A"), _frame("Sync_2", 2, "A"), _frame("Data_1", 5, "A")]
-    data = _model_data(cluster=_cluster(frames, channels=["A"]))
+    ecus = [_ecu(1, _node_iface(1, "A", "A")), _ecu(2, _node_iface(2, "A", "A"))]
+    data = _model_data(ecus=ecus, cluster=_cluster(frames, channels=["A"]))
     with pytest.raises(ValidationError) as exc_info:
         FLYNCModel.model_validate(data)
     assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-541", "'n1_b' of ECU 'ecu1' is on channel B")
@@ -313,7 +320,8 @@ def test_sync_node_without_key_slot_frame_is_rejected():
 
 def test_sync_frame_in_every_cycle_is_required():
     frames = [_frame("Sync_1", 1), _frame("Sync_2", 2, base_cycle=0, cycle_repetition=2), _frame("Data_1", 5)]
-    data = _model_data(cluster=_cluster(frames))
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, sender_frames=[_ref(2, cycle_repetition=2)]))]
+    data = _model_data(ecus=ecus, cluster=_cluster(frames))
     with pytest.raises(ValidationError) as exc_info:
         FLYNCModel.model_validate(data)
     assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-560", "in every cycle on channel(s) ['A', 'B']")
@@ -332,39 +340,104 @@ def test_no_startup_node_is_reported():
 # --- frame references -------------------------------------------------------------------------------------------------------------------
 
 
-def test_unknown_frame_reference_is_rejected():
-    ecus = [_ecu(1), _ecu(2, _node_iface(2, receiver_frames=[{"frame_ref": "Ghost"}]))]
+def test_unknown_placement_reference_is_rejected():
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, receiver_frames=[_ref(5, base_cycle=1, cycle_repetition=2)]))]
     data = _model_data(ecus=ecus)
     with pytest.raises(ValidationError) as exc_info:
         FLYNCModel.model_validate(data)
-    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-546", "unknown frame 'Ghost'")
+    assert_single_error(
+        exc_info,
+        "FLYNC-TOP-MAJ-REF-546",
+        "references slot 5, base_cycle 1, cycle_repetition 2, channel AB, where no frame is scheduled. Placements in slot 5: "
+        "['slot 5, base_cycle 0, cycle_repetition 1, channel AB (Data_1)']",
+    )
+
+
+def test_reference_in_an_empty_slot_is_rejected():
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, receiver_frames=[_ref(9)]))]
+    data = _model_data(ecus=ecus)
+    with pytest.raises(ValidationError) as exc_info:
+        FLYNCModel.model_validate(data)
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-546", "Placements in slot 9: none")
+
+
+def test_reference_must_match_the_channel():
+    frames = [_frame("Sync_1", 1), _frame("Sync_2", 2), _frame("Data_1", 5, "A")]
+    data = _model_data(cluster=_cluster(frames))
+    with pytest.raises(ValidationError) as exc_info:
+        FLYNCModel.model_validate(data)
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-REF-546", "slot 5, base_cycle 0, cycle_repetition 1, channel A (Data_1)")
 
 
 def test_sender_must_reach_every_frame_channel():
     frames = [_frame("Sync_1", 1, "A"), _frame("Sync_2", 2), _frame("Data_1", 5)]
-    ecus = [_ecu(1, channels=("A",)), _ecu(2)]
+    ecus = [_ecu(1, _node_iface(1, sync_channel="A"), channels=("A",)), _ecu(2)]
     data = _model_data(ecus=ecus, cluster=_cluster(frames))
     with pytest.raises(ValidationError) as exc_info:
         FLYNCModel.model_validate(data)
-    assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-547", "sender_frames of node 'ecu1/fr' references frame 'Data_1'")
+    assert_single_error(
+        exc_info,
+        "FLYNC-TOP-MAJ-CONS-547",
+        "sender_frames of node 'ecu1/fr' references slot 5, base_cycle 0, cycle_repetition 1, channel AB (frame 'Data_1'), "
+        "but the node is attached to channel(s) ['A']",
+    )
 
 
 def test_receiver_needs_one_frame_channel():
     frames = [_frame("Sync_1", 1), _frame("Sync_2", 2, "B"), _frame("Data_1", 5)]
-    result = _validate(ecus=[_ecu(1), _ecu(2, channels=("B",))], cluster=_cluster(frames))
+    result = _validate(ecus=[_ecu(1), _ecu(2, _node_iface(2, sync_channel="B"), channels=("B",))], cluster=_cluster(frames))
     # node 2 receives Data_1 (A and B) on B alone; channel A is then left with a single coldstart node
     assert_single_warning(result, "FLYNC-TOP-WARN-CONS-545", "only one startup (coldstart) node on channel A")
 
 
-def test_frame_with_two_senders_is_rejected():
-    ecus = [_ecu(1), _ecu(2, _node_iface(2, sender_frames=[{"frame_ref": "Sync_2"}, {"frame_ref": "Data_1"}], receiver_frames=[]))]
+def test_receiver_on_a_channel_of_another_placement_is_rejected():
+    frame = FlexRayFrame(name="Data_1", length=8, timings=[FlexRayFrameTiming(slot_id=5, channel="A"), FlexRayFrameTiming(slot_id=6, channel="B")])
+    frames = [_frame("Sync_1", 1), _frame("Sync_2", 2), frame]
+    ecu1 = _ecu(1, _node_iface(1, sender_frames=[_ref(1), _ref(5, "A"), _ref(6, "B")]))
+    ecu3 = _ecu(3, _node_iface(3, key_slot_id=None, key_slot_usage="none", sender_frames=[], receiver_frames=[_ref(6, "B")]), channels=("A",))
+    ecus = [ecu1, _ecu(2, _node_iface(2, data_channel="A")), ecu3]
+    data = _model_data(ecus=ecus, cluster=_cluster(frames))
+    with pytest.raises(ValidationError) as exc_info:
+        FLYNCModel.model_validate(data)
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-547", "receiver_frames of node 'ecu3/fr' references slot 6")
+
+
+def test_placement_with_two_senders_is_rejected():
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, sender_frames=[_ref(2), _ref(5)], receiver_frames=[]))]
     data = _model_data(ecus=ecus)
     with pytest.raises(ValidationError) as exc_info:
         FLYNCModel.model_validate(data)
-    assert_single_error(exc_info, "FLYNC-TOP-MAJ-UNIQ-561", "'Data_1' is sent by both 'ecu1/fr' and 'ecu2/fr'")
+    assert_single_error(
+        exc_info,
+        "FLYNC-TOP-MAJ-UNIQ-561",
+        "slot 5, base_cycle 0, cycle_repetition 1, channel AB (frame 'Data_1') is sent by both 'ecu1/fr' and 'ecu2/fr'",
+    )
 
 
-def test_received_frame_without_sender_is_reported():
+def test_placements_of_one_frame_may_have_different_senders():
+    timings = [FlexRayFrameTiming(slot_id=5, cycle_repetition=2), FlexRayFrameTiming(slot_id=5, base_cycle=1, cycle_repetition=2)]
+    frames = [_frame("Sync_1", 1), _frame("Sync_2", 2), FlexRayFrame(name="Data_1", length=8, timings=timings)]
+    even, odd = _ref(5, cycle_repetition=2), _ref(5, base_cycle=1, cycle_repetition=2)
+    ecus = [
+        _ecu(1, _node_iface(1, sender_frames=[_ref(1), even], receiver_frames=[odd])),
+        _ecu(2, _node_iface(2, sender_frames=[_ref(2), odd], receiver_frames=[even])),
+    ]
+    assert_no_findings(_validate(ecus=ecus, cluster=_cluster(frames)))
+
+
+def test_sync_check_counts_only_referenced_placements():
+    # Sync_2 is scheduled in every cycle, but node 2 only references its even-cycle placement.
+    timings = [FlexRayFrameTiming(slot_id=2, cycle_repetition=2), FlexRayFrameTiming(slot_id=2, base_cycle=1, cycle_repetition=2)]
+    frames = [_frame("Sync_1", 1), FlexRayFrame(name="Sync_2", length=8, timings=timings), _frame("Data_1", 5)]
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, sender_frames=[_ref(2, cycle_repetition=2)]))]
+    data = _model_data(ecus=ecus, cluster=_cluster(frames))
+    with pytest.raises(ValidationError) as exc_info:
+        FLYNCModel.model_validate(data)
+    assert_single_error(exc_info, "FLYNC-TOP-MAJ-CONS-560", "does not send a frame in its key slot 2 in every cycle")
+
+
+def test_received_placement_without_sender_is_reported():
     frames = [*_default_frames(), _frame("Orphan", 9)]
-    ecus = [_ecu(1), _ecu(2, _node_iface(2, receiver_frames=[{"frame_ref": "Orphan"}]))]
-    assert_single_warning(_validate(ecus=ecus, cluster=_cluster(frames)), "FLYNC-TOP-WARN-CONS-562", "'Orphan', which no node")
+    ecus = [_ecu(1), _ecu(2, _node_iface(2, receiver_frames=[_ref(9)]))]
+    result = _validate(ecus=ecus, cluster=_cluster(frames))
+    assert_single_warning(result, "FLYNC-TOP-WARN-CONS-562", "receives slot 9, base_cycle 0, cycle_repetition 1, channel AB (frame 'Orphan')")

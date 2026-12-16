@@ -2,10 +2,15 @@ key_slot_id: 1
 key_slot_usage: startup_and_sync
 wakeup_channel: A
 sender_frames:
-  - frame_ref: Frame_FrSyncEngine
-  - frame_ref: Frame_FrEngineStatus
-  - frame_ref: Frame_FrVehicleDynamics
+  - slot_id: 1  # Frame_FrSyncEngine
+  - slot_id: 5  # Frame_FrEngineStatus
+    base_cycle: 0
+    cycle_repetition: 2
+  - slot_id: 5  # Frame_FrVehicleDynamics
+    base_cycle: 1
+    cycle_repetition: 2
 receiver_frames:
-  - frame_ref: Frame_FrSyncTransmission
-  - frame_ref: Frame_FrTransmissionStatus
-  - frame_ref: Frame_FrEvent
+  - slot_id: 2  # Frame_FrSyncTransmission
+  - slot_id: 7  # Frame_FrTransmissionStatus
+  - slot_id: 120  # Frame_FrEvent
+    channel: A
