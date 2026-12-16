@@ -147,7 +147,7 @@
 | src/flync/model/flync\_4\_someip/someip\_complex\_datatypes.py    |       50 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/someip\_simple\_datatypes.py     |      147 |        0 |    100% |           |
 | src/flync/model/flync\_4\_topology/\_\_init\_\_.py                |       10 |        0 |    100% |           |
-| src/flync/model/flync\_4\_topology/bus\_topology.py               |      219 |        8 |     96% |62, 83, 87, 126, 131, 490, 530, 570 |
+| src/flync/model/flync\_4\_topology/bus\_topology.py               |      219 |        8 |     96% |62, 83, 87, 126, 131, 489, 529, 569 |
 | src/flync/model/flync\_4\_topology/can\_topology.py               |       27 |        0 |    100% |           |
 | src/flync/model/flync\_4\_topology/ethernet\_multidrop.py         |      217 |        6 |     97% |101, 144, 259, 404, 450, 502 |
 | src/flync/model/flync\_4\_topology/ethernet\_topology.py          |       94 |        2 |     98% |  106, 187 |
