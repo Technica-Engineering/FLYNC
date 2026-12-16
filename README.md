@@ -140,7 +140,7 @@
 | src/flync/model/flync\_4\_signal/signal.py                        |      160 |        0 |    100% |           |
 | src/flync/model/flync\_4\_signal/value\_encoding.py               |       91 |        1 |     99% |       126 |
 | src/flync/model/flync\_4\_someip/\_\_init\_\_.py                  |        9 |        0 |    100% |           |
-| src/flync/model/flync\_4\_someip/deployment.py                    |       87 |        1 |     99% |       200 |
+| src/flync/model/flync\_4\_someip/deployment.py                    |       87 |        1 |     99% |       198 |
 | src/flync/model/flync\_4\_someip/service\_info.py                 |        8 |        0 |    100% |           |
 | src/flync/model/flync\_4\_someip/service\_interface.py            |      251 |        4 |     98% |226, 426, 790, 828 |
 | src/flync/model/flync\_4\_someip/service\_interface\_timings.py   |       29 |        0 |    100% |           |
