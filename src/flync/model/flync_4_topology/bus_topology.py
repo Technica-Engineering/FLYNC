@@ -306,7 +306,6 @@ def warn_unwired_bus_ports(ecus: Sequence[ECU]) -> None:
             unwired.setdefault(port._ecu.name if port._ecu is not None else "?", []).append(port.name)
     if unwired:
         lines = [f"  {ecu}: {', '.join(repr(p) for p in ports)}" for ecu, ports in unwired.items()]
-        # Built in full, like the unconnected Ethernet port warning: a warning's message is shown as written, not filled from its ctx.
         warn(
             "The following CAN/LIN/FlexRay ports are not wired to a bus in the system topology (topology/can_topology.flync.yaml, "
             "topology/lin_topology.flync.yaml, topology/flexray_topology.flync.yaml). An interface running on such a port is on no bus, "
