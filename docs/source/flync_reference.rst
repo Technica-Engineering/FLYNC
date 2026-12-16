@@ -84,7 +84,7 @@ This directory describes the interconnections between nodes of the system.
 
    ✔ The files are placed in a directory named **topology** .
 
-   ✔  A ethernet_topology must be defined, if there is more than one ECU in the system.
+   ✔  An ethernet_topology must be defined, if there is more than one ECU in the system.
 
    ✔  can_topology, lin_topology, and flexray_topology are optional and put the CAN, LIN, and FlexRay ports on their
       buses and clusters.
@@ -254,7 +254,7 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
    |  │   ├── 📄 example_container.flync.yaml
    |  │   └── 📄 ...
    |  |
-   |  ├── 📂 pdu
+   |  ├── 📂 pdus
    |  │   ├── 📄 example_pdu.flync.yaml
    |  │   └── 📄 ...
    │
@@ -303,7 +303,7 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
 
    ✔ Each Eth PDU Container is defined in its own file inside ``channels/ethernet_pdu_containers``.
 
-   ✔ Each PDU is defined in its own file inside ``channels/pdu``.
+   ✔ Each PDU is defined in its own file inside ``channels/pdus``.
 
    ✔ Each diagnostic protocol has its own sub-directory inside ``diagnostics`` (``doip``, ``uds``).
 
@@ -323,9 +323,9 @@ Omit the corresponding sub-folder entirely when the system does not use that cha
    - :ref:`TCPOptions <tcp_option>`
    - :ref:`SOME/IP Config <someip>`
    - :ref:`Diagnostics Config <diagnostics>`
-   - :ref:`Channel Config<channel_config>`
-   - :ref:`CAN, LIN & FlexRay Bus<bus>`
-   - :ref:`Signals & PDU<signal>`
+   - :ref:`Channel Config <channel_config>`
+   - :ref:`CAN, LIN & FlexRay Bus <bus>`
+   - :ref:`Signals & PDU <signal>`
 
 
 Variability
