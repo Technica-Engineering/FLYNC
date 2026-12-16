@@ -51,7 +51,7 @@ Installation Options
 
 FLYNC can be installed in different ways depending on whether you are a user, contributor, or documentation builder.
 
-All installation methods use **uv** as the dependency and environment manager.
+Most installation methods use **uv** as the dependency and environment manager; the optional GUI/TUI extras may also be installed with **pip**.
 
 
 .. warning:: The FLYNC model depends on `pydantic v2`, which is **not compatible** with code written for `pydantic v1`. Make sure all your Pydantic-based code is version 2-compliant.
@@ -70,7 +70,7 @@ Clone the repository:
 .. code-block:: bash
 
    git clone https://github.com/Technica-Engineering/FLYNC.git
-   cd flync-library
+   cd FLYNC
 
 Install dependencies using uv:
 
@@ -106,7 +106,7 @@ Option 2 - Full Developer Installation
    # Let's assume it is at github.com:insert-your-name-here/FLYNC
 
    git clone git@github.com:insert-your-name-here/FLYNC.git
-   cd flync-library
+   cd FLYNC
    uv sync --all-groups --all-extras
 
 .. note::
@@ -133,7 +133,7 @@ Option 3 - Documentation-Only Environment
 .. code-block:: bash
 
    git clone https://github.com/Technica-Engineering/FLYNC.git
-   cd flync-library
+   cd FLYNC
    uv sync --group docs
 
 Build docs - Linux and macOS users:
@@ -162,7 +162,7 @@ Option 4 - Testing Environment
 .. code-block:: bash
 
    git clone https://github.com/Technica-Engineering/FLYNC.git
-   cd flync-library
+   cd FLYNC
    uv sync --group test
 
 Run tests:
@@ -208,7 +208,7 @@ Python Compatibility
 
 If you have multiple Python versions, use ``python3.12`` or create a virtual environment with:
 
-**For Linux and macOSx**
+**For Linux and macOS**
 
 .. code-block:: bash
 

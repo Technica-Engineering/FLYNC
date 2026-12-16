@@ -27,7 +27,7 @@ Ethernet Topology
 
 .. hint::
 
-   All the connections listed in a ethernet topology shall be of the ``type`` : ``ecu_port_to_ecu_port``.
+   All the connections listed in an ethernet topology shall be of the ``type`` : ``ecu_port_to_ecu_port``.
 
 .. autoclass:: flync.model.flync_4_topology.EthernetTopology()
 .. autoclass:: flync.model.flync_4_topology.ExternalConnection()

@@ -17,7 +17,7 @@ Choosing an example
      - Use it when you need
      - Validate with
    * - :ref:`flync_example <example_base>`
-     - A complete, realistic reference vehicle network (ECU modeling, Commuincation Protocols, Topologies, ...).
+     - A complete, realistic reference vehicle network (ECU modeling, Communication Protocols, Topologies, ...).
      - ``flync validate examples/flync_example``
    * - :ref:`flync_example_experimental <example_experimental>`
      - The base example plus features that are currently marked experimental . Subject to change.
@@ -754,7 +754,7 @@ The ``VEHICLE`` NM PDU (``PDU_NmMessage``) is wrapped in an Ethernet Container P
 - **Receivers** - ``zonal_platform1``, ``zonal_platform2``, and ``zonal_gateway`` receive it via ``pdu_receiver`` sockets on the same VLAN and multicast group.
 
 
-As an alternative way, the NM PDU (``PDU_NmMessage``) can be attached to a Ethernet Container PDU (available as example ``eth_nm_container_b``) **which does not carry a PDU Header**, as ``header/id_length_bits`` & ``length_field_bits`` are configured with length zero (``0``), to be sent as a raw UDP payload as example Use-Case.
+As an alternative way, the NM PDU (``PDU_NmMessage``) can be attached to an Ethernet Container PDU (available as example ``eth_nm_container_b``) **which does not carry a PDU Header**, as ``header/id_length_bits`` & ``length_field_bits`` are configured with length zero (``0``), to be sent as a raw UDP payload as example Use-Case.
 
 **CAN NM**
 
