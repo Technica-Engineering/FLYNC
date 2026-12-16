@@ -77,8 +77,11 @@ FlexRay is modeled like CAN and LIN (see :ref:`flexray_model`):
 * ``ports/flexray_ports.flync.yaml`` in an ECU folder: one :class:`~flync.model.flync_4_ecu.flexray_port.FlexRayPort` per channel,
   with ``channel`` (``A`` or ``B``) and an optional ``transceiver``.
 * ``flexray_interfaces/<name>.flync.yaml`` in a controller folder: a
-  :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayInterface` with its key slot and frame references, connected to its ports
-  in the ECU's ``topology.flync.yaml``. It has no ``bus_ref`` or ``channels``; both follow from its ports.
+  :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayInterface` with its key slot and the schedule placements it sends and
+  receives, connected to its ports in the ECU's ``topology.flync.yaml``. It has no ``bus_ref`` or ``channels``; both follow from its
+  ports. A :class:`~flync.model.flync_4_ecu.flexray_interface.FlexRayFrameRef` names one placement (``slot_id``, ``base_cycle``,
+  ``cycle_repetition``, and ``channel``) rather than a frame, since a frame can have several timings; this matches CAN and LIN,
+  where a node references a frame identifier.
 * ``topology/flexray_topology.flync.yaml``: one ``flexray_cluster`` connection per cluster, listing its ports.
 
 .. code-block:: yaml
@@ -90,6 +93,18 @@ FlexRay is modeled like CAN and LIN (see :ref:`flexray_model`):
        nodes:
          - ecu_port: eng_fr_a
          - ecu_port: eng_fr_b
+
+.. code-block:: yaml
+
+   # flexray_interfaces/powertrain_flexray_interface.flync.yaml
+   sender_frames:
+     - slot_id: 1            # sync frame, both channels, every cycle
+     - slot_id: 5            # even cycles only
+       base_cycle: 0
+       cycle_repetition: 2
+   receiver_frames:
+     - slot_id: 120
+       channel: A
 
 New validation: ids 526 to 566, as ``FLYNC-BUS-*`` (526 to 536, 548, 549, 551 to 556, and 563 to 566), ``FLYNC-ECU-*``
 (537 to 540 and 557), and ``FLYNC-TOP-*`` (541 to 547, 550, and 558 to 562), see

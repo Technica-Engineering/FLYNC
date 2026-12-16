@@ -103,7 +103,7 @@ The minimal description is:
 
 * the segment sizes: ``static_slot_count``, ``static_payload_length``, and, for a dynamic segment, ``minislot_count``,
 * one ``timings`` entry per frame placement: ``slot_id``, ``base_cycle``, ``cycle_repetition``, and ``channel``,
-* per node: its ports, its key slot (``key_slot_id``, ``key_slot_usage``), and the frames it sends and receives.
+* per node: its ports, its key slot (``key_slot_id``, ``key_slot_usage``), and the placements it sends and receives.
 
 The protocol durations go in the optional ``timing`` container, grouped by segment. Every field in it is optional:
 ``cycle`` and ``macrotick_duration`` default to 5 ms and 1 µs, and the other durations are left to the FlexRay driver.
@@ -142,8 +142,16 @@ every cycle ``c`` with ``c mod cycle_repetition == base_cycle``. Several entries
 (different ``base_cycle`` / ``cycle_repetition``) or in-cycle repetition (different ``slot_id``). The payload is packed
 from the same :class:`~flync.model.flync_4_signal.PDUInstance` objects as every other FLYNC frame.
 
+A node references a **placement**, not a frame: its ``sender_frames`` and ``receiver_frames`` list the ``slot_id``,
+``base_cycle``, ``cycle_repetition``, and ``channel`` of each timing it uses, just as a CAN or LIN node references a frame
+identifier. Each reference must match one timing exactly; the frame carried there follows from the schedule. A frame with
+several timings is referenced once per timing, so different nodes may send different placements of the same frame, while
+each placement has one sender.
+
 .. autoclass:: flync.model.flync_4_bus.FlexRayFrame()
 
 .. autoclass:: flync.model.flync_4_bus.FlexRayFrameTiming()
+
+.. autoclass:: flync.model.flync_4_bus.FlexRaySlotSchedule()
 
 .. autoclass:: flync.model.flync_4_bus.FlexRayFrameChannel()

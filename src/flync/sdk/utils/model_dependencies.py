@@ -274,6 +274,71 @@ def collect_edges(model: type[BaseModel], edges=None):
     return edges, deps
 
 
+def discriminator_fields(model: type[BaseModel]) -> set[str]:
+    """
+    Return the fields of ``model`` that hold a constant tag: a ``Literal`` with exactly one value.
+
+    A tag such as ``type: Literal["can"]`` or the UDS ``sid: Literal[0x10]`` picks the member of a union, so it
+    has to reach the written YAML even when it holds the default. This is the fallback for unions whose
+    discriminator cannot be read from the model, such as the callable discriminator of the UDS services. A
+    ``Literal`` with several values is a value constraint (``cycle_repetition: Literal[1, 2, 4, ...]``) and keeps
+    following the normal rule that an unset field is left out of the dump, unless a union names it as its
+    discriminator (see :func:`named_discriminators`).
+
+    Args:
+        model (type[BaseModel]): The model to inspect.
+
+    Returns:
+        set[str]: Names of the model's single-value ``Literal`` fields.
+    """
+
+    return {name for name, field in model.model_fields.items() if get_origin(field.annotation) is Literal and len(get_args(field.annotation)) == 1}
+
+
+def _string_discriminator(metadata) -> str | None:
+    """Return the discriminator field name carried by a ``FieldInfo`` or ``Discriminator``, or ``None`` for none or a callable one."""
+
+    discriminator = getattr(metadata, "discriminator", None)
+    if isinstance(discriminator, str):
+        return discriminator
+    # Discriminator("type") wrapped in a FieldInfo
+    inner = getattr(discriminator, "discriminator", None)
+    return inner if isinstance(inner, str) else None
+
+
+def named_discriminators(annotation, discriminator: str | None = None) -> dict[type[BaseModel], set[str]]:
+    """
+    Map each model reachable through ``annotation`` to the discriminator fields its unions name.
+
+    Follows ``Annotated``, ``Optional``, ``Union``, ``List``, and ``Dict`` layers. A union names its discriminator
+    with ``Field(discriminator="type")`` or ``Discriminator("type")``, either on the field itself (pass it as
+    ``discriminator``) or on an inner ``Annotated`` layer. Callable discriminators are skipped, as no field name can
+    be read from them.
+
+    Args:
+        annotation: The type annotation of a field.
+        discriminator (str | None): Discriminator named on the field itself, if any.
+
+    Returns:
+        dict[type[BaseModel], set[str]]: The discriminator field names per member model.
+    """
+
+    if get_origin(annotation) is Annotated:
+        base, *metadata = get_args(annotation)
+        for meta in metadata:
+            discriminator = _string_discriminator(meta) or discriminator
+        return named_discriminators(base, discriminator)
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        if discriminator is not None and discriminator in annotation.model_fields:
+            return {annotation: {discriminator}}
+        return {}
+    found: dict[type[BaseModel], set[str]] = {}
+    for arg in get_args(annotation):
+        for model, names in named_discriminators(arg, discriminator).items():
+            found.setdefault(model, set()).update(names)
+    return found
+
+
 class ModelDependencyGraph:
     """
     Dependency graph for a hierarchy of Pydantic models.
@@ -329,10 +394,7 @@ class ModelDependencyGraph:
         """
         field_info: dict[str, NodeInfo] = {}
         # add root to info
-        root_discriminators = {
-            field_name for field_name, field_info_obj in self.root.model_fields.items() if get_origin(field_info_obj.annotation) is Literal
-        }
-        field_info[self.root.__name__] = NodeInfo(self.root.__name__, self.root, discriminator_fields=root_discriminators)
+        field_info[self.root.__name__] = NodeInfo(self.root.__name__, self.root, discriminator_fields=discriminator_fields(self.root))
         self._walk_fields(self.root, self.tree, field_info)
         return dict(field_info)
 
@@ -349,9 +411,32 @@ class ModelDependencyGraph:
         for field_name, info in subtree.items():
             if field_name == "__cycle__":  # found a cyclic item
                 continue
-            self._resolve_structure(current_model, field_name, info["structure"], field_info, path, ())
+            self._resolve_structure(
+                current_model, field_name, info["structure"], field_info, path, (), self._field_discriminators(current_model, field_name)
+            )
 
-    def _resolve_structure(self, parent_model, field_name, structure, field_info, path, container_chain):
+    @staticmethod
+    def _field_discriminators(model, field_name) -> dict[type[BaseModel], set[str]]:
+        """
+        Return the discriminator fields that the unions of ``model.field_name`` name, per member model.
+
+        Args:
+            model: The Pydantic model class that owns the field.
+            field_name (str): The attribute name of the field on ``model``.
+
+        Returns:
+            dict[type[BaseModel], set[str]]: See :func:`named_discriminators`.
+        """
+
+        field = model.model_fields.get(field_name)
+        if field is None:
+            return {}
+        discriminator = _string_discriminator(field)
+        for meta in field.metadata:
+            discriminator = discriminator or _string_discriminator(meta)
+        return named_discriminators(field.annotation, discriminator)
+
+    def _resolve_structure(self, parent_model, field_name, structure, field_info, path, container_chain, discriminators):
         """
         Recursively resolve a single field's structure and record its path.
 
@@ -365,25 +450,26 @@ class ModelDependencyGraph:
             field_info (dict): Mutable mapping of class names to :class:`NodeInfo` objects being accumulated.
             path (tuple): Path segments accumulated from the root to the current node.
             container_chain (tuple): Container kinds wrapping the current field, used to produce ``[]`` / ``{}`` path segments.
+            discriminators (dict[type[BaseModel], set[str]]): Discriminator fields named by the field's unions, per member model.
         """
         t = structure["type"]
 
         if t in ("list", "dict"):
             child_key = "items" if t == "list" else "values"
-            self._resolve_structure(parent_model, field_name, structure[child_key], field_info, path, container_chain + (t,))
+            self._resolve_structure(parent_model, field_name, structure[child_key], field_info, path, container_chain + (t,), discriminators)
             return
 
         if t == "union":
             for option in structure["options"]:
-                self._resolve_structure(parent_model, field_name, option, field_info, path, container_chain + ("union",))
+                self._resolve_structure(parent_model, field_name, option, field_info, path, container_chain + ("union",), discriminators)
             return
 
         if not issubclass(t, BaseModel):
             return
 
-        self._register_model_node(t, field_name, structure, field_info, path, container_chain)
+        self._register_model_node(t, field_name, structure, field_info, path, container_chain, discriminators.get(t, set()))
 
-    def _register_model_node(self, child_model, field_name, structure, field_info, path, container_chain):
+    def _register_model_node(self, child_model, field_name, structure, field_info, path, container_chain, named_tags):
         """
         Record a ``BaseModel`` node in ``field_info`` and recurse into its children.
 
@@ -394,6 +480,7 @@ class ModelDependencyGraph:
             field_info (dict): Mutable mapping of class names to :class:`NodeInfo` objects being accumulated.
             path (tuple): Path segments accumulated from the root to the current node.
             container_chain (tuple): Container kinds wrapping the current field.
+            named_tags (set[str]): Discriminator fields of ``child_model`` named by the union it is reached through here.
         """
         if child_model is self.root:
             # A field pointing back to the root type is always the terminus of a cycle:
@@ -408,8 +495,9 @@ class ModelDependencyGraph:
         model_key = child_model.__name__
 
         if model_key not in field_info:
-            discriminators = {fname for fname, finfo in child_model.model_fields.items() if get_origin(finfo.annotation) is Literal}
-            field_info[model_key] = NodeInfo(child_model.__name__, child_model, discriminator_fields=discriminators)
+            field_info[model_key] = NodeInfo(child_model.__name__, child_model, discriminator_fields=discriminator_fields(child_model))
+        # A model can sit in several unions, so the names of every path are merged.
+        field_info[model_key].discriminator_fields.update(named_tags)
 
         field_info[model_key].flync_paths.append(ModelDependencyGraph.complex_path_to_string_path(new_path))
 
