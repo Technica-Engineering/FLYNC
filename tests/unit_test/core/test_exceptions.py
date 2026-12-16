@@ -6,6 +6,7 @@ from flync.core.utils.exceptions import (
     Category,
     Severity,
     _validation_warnings,
+    collect_warnings,
     compose_error_id,
     err_fatal,
     err_major,
@@ -95,3 +96,14 @@ class TestWarn:
         assert entry["type"] == "warning"
         assert entry["msg"] == "heads up"
         assert entry["ctx"]["error_id"].endswith("-WARN-FMT-003")
+
+    def test_fills_placeholders_from_context(self):
+        with collect_warnings() as recorded:
+            warn("UDS server '{server_name}' declares {count} DTCs", server_name="EngineServer", count=0, error_number="004")
+        assert recorded[0]["msg"] == "UDS server 'EngineServer' declares 0 DTCs"
+        assert recorded[0]["ctx"]["server_name"] == "EngineServer"
+
+    def test_keeps_braces_that_name_no_context_key(self):
+        with collect_warnings() as recorded:
+            warn("mask {not_a_key} stays", error_number="005")
+        assert recorded[0]["msg"] == "mask {not_a_key} stays"
