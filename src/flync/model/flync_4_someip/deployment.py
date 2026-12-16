@@ -171,9 +171,7 @@ class SOMEIPServiceDeployment(abc.ABC, FLYNCBaseModel):
         svc = services_by_key.get((self.service, self.major_version))
         if svc is None:
             raise err_major(
-                "No service found for id={service:#06x}, major_version={major_version}",
-                service=self.service,
-                major_version=self.major_version,
+                f"No service found for id={self.service:#06x}, major_version={self.major_version}",
                 category=Category.REFERENCE,
                 error_number="341",
             )
