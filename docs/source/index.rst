@@ -1,8 +1,3 @@
-.. flync-library documentation master file, created by
-   sphinx-quickstart on Tue May 20 13:50:10 2025.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
-
 FLYNC - Configuration Platform for SDV
 =======================================
 
@@ -96,7 +91,7 @@ We welcome:
 
 - **Bug reports** - Open an issue with a clear description and minimal reproducible example.
 
-- **Feature requests** - Propose new models, validation rules, or SDK adaptions.
+- **Feature requests** - Propose new models, validation rules, or SDK adaptations.
 
 - **Pull requests** - Follow the standard GitHub flow: fork, feature branch, commit, PR.
 

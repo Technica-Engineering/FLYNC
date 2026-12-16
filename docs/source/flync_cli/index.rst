@@ -13,6 +13,8 @@ Commands
 --------
 
 - **validate** - Load and validate a FLYNC workspace, reporting all errors.
+- **migrate** - Migrate a FLYNC workspace to the installed FLYNC schema, applying the registered schema migrations in order.
+- **variants** - Inspect, check, and export the product variants of a workspace with a ``variability/`` folder.
 - **info** - Command group displaying workspace inventory: ``ecus``, ``controllers``, ``switches``, ``ports``,
   ``ip``, ``sockets``, ``services``, ``instances``, ``vlans``.
 - **filetree** - Export the expected filetree of a FLYNC configuration to a txt file.
