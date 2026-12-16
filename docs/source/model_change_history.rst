@@ -7,7 +7,7 @@ Model Change History
 This guide documents how the FLYNC **configuration model** and its **public Python/CLI
 API** changed between consecutive releases, starting with  **0.9.x** (first public
 release). It is written as a reference for *human users* and *AI assistants* to better
-understand changes and enable adaptions to code.
+understand changes and enable adaptations to code.
 
 It deliberately covers both:
 
@@ -26,6 +26,8 @@ The guide classifies every change into one of three buckets:
   new validation rules that reject previously-accepted configurations.
 * **Additive — backward compatible.** New optional fields, modules, or CLI features. No
   action required, listed so you are aware of new capabilities.
+* **Deprecated — still works, will be removed.** Features that keep working but are scheduled
+  for removal; the entry names the replacement and the release that will drop them.
 
 .. toctree::
    :hidden:
