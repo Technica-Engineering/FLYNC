@@ -131,11 +131,20 @@ def validate_cbs_idleslopes_fit_portspeed(traffic_classes: list[TrafficClass] | 
         if tr_class.selection_mechanisms and tr_class.selection_mechanisms.type == "cbs":
             sum_idleslopes += tr_class.selection_mechanisms.idleslope
 
-    if sum_idleslopes > port_speed * 1000:
+    port_speed_kbps = port_speed * 1000
+    if sum_idleslopes > port_speed_kbps:
         raise err_major(
             ("The sum of idleslopes of all shapers on one port" + " cannot be higher than the link speed!"),
             category=Category.CONSISTENCY,
             error_number="011",
+        )
+    if sum_idleslopes * 4 > port_speed_kbps * 3:
+        warn(
+            f"The sum of CBS idleslopes ({sum_idleslopes} kbps) exceeds 75% of the port speed "
+            f"({port_speed_kbps} kbps); IEEE 802.1Qav recommends reserving at least 25% headroom "
+            f"for non-CBS traffic.",
+            category=Category.CONSISTENCY,
+            error_number="569",
         )
     return traffic_classes
 

@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from flync.core.datatypes import Ethertype, MACAddressEntry, ValueRange
+from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.model.flync_4_ecu.switch import Switch, SwitchPort
 from flync.model.flync_4_tsn.qos import (
     ATSInstance,
@@ -15,7 +16,7 @@ from flync.model.flync_4_tsn.qos import (
     Stream,
     TrafficClass,
 )
-from tests.error_assertions import assert_single_error
+from tests.error_assertions import assert_single_error, assert_single_warning
 
 
 def test_positive_traffic_class_definition_cbs_shaper(
@@ -167,6 +168,53 @@ def test_negative_cbs_shaper_idleslope_greater_than_link_speed(metadata_entry, v
             traffic_classes=[traffic_class_example],
         )
     assert_single_error(exc_info, "FLYNC-CMN-MAJ-CONS-011", "cannot be higher than the link speed")
+
+
+def test_cbs_shaper_idleslope_exceeds_75_percent_headroom_warns(MII_entry):
+    # MII_entry is 100 Mbps (100000 kbps); 80000 kbps = 80% (> 75% headroom threshold, <= 100% hard limit).
+    result = validate_with_policy(
+        SwitchPort,
+        {
+            "name": "valid_switch_port",
+            "silicon_port_no": 1,
+            "default_vlan_id": 35,
+            "mii_config": MII_entry,
+            "traffic_classes": [
+                {
+                    "name": "Class_A",
+                    "priority": 1,
+                    "internal_priority_values": [1],
+                    "selection_mechanisms": {"type": "cbs", "idleslope": 80000},
+                }
+            ],
+        },
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-569", "exceeds 75% of the port speed")
+
+
+def test_cbs_shaper_idleslope_at_75_percent_headroom_no_warning(MII_entry):
+    # MII_entry is 100 Mbps (100000 kbps); 75000 kbps = exactly 75% -> no warning.
+    model, findings = validate_with_policy(
+        SwitchPort,
+        {
+            "name": "valid_switch_port",
+            "silicon_port_no": 1,
+            "default_vlan_id": 35,
+            "mii_config": MII_entry,
+            "traffic_classes": [
+                {
+                    "name": "Class_A",
+                    "priority": 1,
+                    "internal_priority_values": [1],
+                    "selection_mechanisms": {"type": "cbs", "idleslope": 75000},
+                }
+            ],
+        },
+        path=None,
+    )
+    assert model is not None
+    assert findings == []
 
 
 def test_negative_traffic_class_containing_ipv_should_be_defined_on_atleast_one_ingress_stream(embedded_metadata_entry, vlan_entry, MII_entry):
