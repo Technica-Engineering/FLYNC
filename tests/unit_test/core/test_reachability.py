@@ -1,0 +1,688 @@
+"""Unit tests for L2/L3 endpoint reachability validation (PDU and SOME/IP)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from flync.core.utils.exceptions_handling import validate_with_policy
+from flync.model.flync_model import FLYNCModel
+from tests.error_assertions import assert_single_warning
+
+
+def _ver() -> dict[str, Any]:
+    return {"version_schema": "semver", "version": "0.16.0"}
+
+
+def _ecu_metadata() -> dict[str, Any]:
+    return {"type": "ecu", "author": "test", "compatible_flync_version": _ver()}
+
+
+def _controller_metadata() -> dict[str, Any]:
+    return {"type": "embedded", "author": "test", "target_system": "test_target", "compatible_flync_version": _ver()}
+
+
+def _system_metadata() -> dict[str, Any]:
+    return {"type": "system", "release": _ver(), "author": "test", "compatible_flync_version": _ver()}
+
+
+def _mdi(role: str = "master") -> dict[str, Any]:
+    return {"mode": "base_t1", "speed": 100, "role": role}
+
+
+def _mii(mode: str = "mac") -> dict[str, Any]:
+    return {"type": "rmii", "speed": 100, "mode": mode}
+
+
+def _simple_ecu(
+    name: str,
+    port_name: str,
+    mac: str,
+    ip: str,
+    vlan_id: int,
+    sockets: list[dict[str, Any]],
+    *,
+    role: str = "master",
+    routing_table: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    iface_name = f"{name}_eth0"
+    ctrl_name = f"{name}_ctrl"
+    vci_name = f"{name}_v{vlan_id}"
+    return {
+        "name": name,
+        "ecu_metadata": _ecu_metadata(),
+        "ethernet_ports": [
+            {
+                "name": port_name,
+                "mdi_config": _mdi(role),
+                "mii_config": _mii("phy"),
+            }
+        ],
+        "controllers": [
+            {
+                "name": ctrl_name,
+                "controller_metadata": _controller_metadata(),
+                "ethernet_interfaces": [
+                    {
+                        "name": iface_name,
+                        "interface_config": {
+                            "mac_address": mac,
+                            "mii_config": _mii("mac"),
+                            "virtual_interfaces": [
+                                {
+                                    "name": vci_name,
+                                    "vlanid": vlan_id,
+                                    "addresses": [{"address": ip, "ipv4netmask": "255.255.255.0"}],
+                                }
+                            ],
+                            "routing_table": routing_table or [],
+                        },
+                        "sockets": [{"name": f"{name}_socks", "vlan_id": vlan_id, "sockets": sockets}] if sockets else [],
+                    }
+                ],
+            }
+        ],
+        "topology": {
+            "connections": [
+                {
+                    "type": "ecu_port_to_controller_interface",
+                    "id": f"{name}_ic1",
+                    "ecu_port": port_name,
+                    "controller_interface": iface_name,
+                }
+            ]
+        },
+    }
+
+
+def _switch_ecu(
+    name: str,
+    port_a: str,
+    port_b: str,
+    vlan_id: int,
+    *,
+    include_port_b_in_vlan: bool = True,
+) -> dict[str, Any]:
+    sw_port_a = f"{name}_sp0"
+    sw_port_b = f"{name}_sp1"
+    vlan_ports = [sw_port_a, sw_port_b] if include_port_b_in_vlan else [sw_port_a]
+    return {
+        "name": name,
+        "ecu_metadata": _ecu_metadata(),
+        "ethernet_ports": [
+            {"name": port_a, "mdi_config": _mdi("slave"), "mii_config": _mii("phy")},
+            {"name": port_b, "mdi_config": _mdi("slave"), "mii_config": _mii("phy")},
+        ],
+        "controllers": [],
+        "switches": [
+            {
+                "name": f"{name}_sw",
+                "switch_config": {
+                    "meta": _controller_metadata(),
+                    "ports": [
+                        {"name": sw_port_a, "silicon_port_no": 0, "mii_config": _mii("mac"), "default_vlan_id": vlan_id},
+                        {"name": sw_port_b, "silicon_port_no": 1, "mii_config": _mii("mac"), "default_vlan_id": vlan_id},
+                    ],
+                    "vlans": [{"name": f"VLAN{vlan_id}", "id": vlan_id, "default_priority": 0, "ports": vlan_ports}],
+                },
+            }
+        ],
+        "topology": {
+            "connections": [
+                {"type": "ecu_port_to_switch_port", "id": f"{name}_ic0", "ecu_port": port_a, "switch_port": sw_port_a},
+                {"type": "ecu_port_to_switch_port", "id": f"{name}_ic1", "ecu_port": port_b, "switch_port": sw_port_b},
+            ]
+        },
+    }
+
+
+def _router_ecu(
+    name: str,
+    port_a: str,
+    port_b: str,
+    ip_a: str,
+    vlan_a: int,
+    ip_b: str,
+    vlan_b: int,
+    *,
+    sockets_a: list[dict[str, Any]] | None = None,
+    sockets_b: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    iface_a = f"{name}_eth0"
+    iface_b = f"{name}_eth1"
+    ctrl_name = f"{name}_ctrl"
+    return {
+        "name": name,
+        "ecu_metadata": _ecu_metadata(),
+        "ethernet_ports": [
+            {"name": port_a, "mdi_config": _mdi("slave"), "mii_config": _mii("phy")},
+            {"name": port_b, "mdi_config": _mdi("slave"), "mii_config": _mii("phy")},
+        ],
+        "controllers": [
+            {
+                "name": ctrl_name,
+                "controller_metadata": _controller_metadata(),
+                "ethernet_interfaces": [
+                    {
+                        "name": iface_a,
+                        "interface_config": {
+                            "mac_address": "02:00:00:00:01:01",
+                            "mii_config": _mii("mac"),
+                            "virtual_interfaces": [
+                                {
+                                    "name": f"{name}_va",
+                                    "vlanid": vlan_a,
+                                    "addresses": [{"address": ip_a, "ipv4netmask": "255.255.255.0"}],
+                                }
+                            ],
+                        },
+                        "sockets": [{"name": f"{name}_sa", "vlan_id": vlan_a, "sockets": sockets_a}] if sockets_a else [],
+                    },
+                    {
+                        "name": iface_b,
+                        "interface_config": {
+                            "mac_address": "02:00:00:00:01:02",
+                            "mii_config": _mii("mac"),
+                            "virtual_interfaces": [
+                                {
+                                    "name": f"{name}_vb",
+                                    "vlanid": vlan_b,
+                                    "addresses": [{"address": ip_b, "ipv4netmask": "255.255.255.0"}],
+                                }
+                            ],
+                        },
+                        "sockets": [{"name": f"{name}_sb", "vlan_id": vlan_b, "sockets": sockets_b}] if sockets_b else [],
+                    },
+                ],
+            }
+        ],
+        "topology": {
+            "connections": [
+                {"type": "ecu_port_to_controller_interface", "id": f"{name}_ic0", "ecu_port": port_a, "controller_interface": iface_a},
+                {"type": "ecu_port_to_controller_interface", "id": f"{name}_ic1", "ecu_port": port_b, "controller_interface": iface_b},
+            ]
+        },
+    }
+
+
+def _model_data(
+    ecus: list[dict[str, Any]],
+    connections: list[dict[str, Any]],
+    communication: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "metadata": _system_metadata(),
+        "ecus": ecus,
+        "topology": {"ethernet_topology": {"connections": connections}},
+    }
+    if communication is not None:
+        data["communication"] = communication
+    return data
+
+
+def _pdu_comm(pdu_name: str = "PDU_Status") -> dict[str, Any]:
+    return {
+        "channels": {
+            "pdus": [
+                {
+                    "type": "standard",
+                    "name": pdu_name,
+                    "length": 4,
+                    "signals": [],
+                }
+            ]
+        }
+    }
+
+
+def test_pdu_l2_reachable_no_warning() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.40.1",
+        40,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.40.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.40.2",
+        40,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.40.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    sw = _switch_ecu("sw_ecu", "sw_p0", "sw_p1", 40, include_port_b_in_vlan=True)
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, sw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "sw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "sw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_pdu_l2_blocked_by_missing_switch_port_vlan_warns() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.40.1",
+        40,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.40.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.40.2",
+        40,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.40.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    sw = _switch_ecu("sw_ecu", "sw_p0", "sw_p1", 40, include_port_b_in_vlan=False)
+
+    result = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, sw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "sw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "sw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-567", "switch port 'sw_ecu_sp1' not in VLAN 40")
+
+
+def test_pdu_cross_vlan_reachable_via_l3_route_no_warning() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+        routing_table=[
+            {
+                "destination": {"address": "10.0.20.0", "ipv4netmask": "255.255.255.0"},
+                "default_gateway": "10.0.10.1",
+                "egress_interface": "ecu_tx_v10",
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.20.2",
+        20,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    gw = _router_ecu("gw", "gw_p0", "gw_p1", "10.0.10.1", 10, "10.0.20.1", 20)
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "gw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_pdu_cross_vlan_without_route_warns() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.20.2",
+        20,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    gw = _router_ecu("gw", "gw_p0", "gw_p1", "10.0.10.1", 10, "10.0.20.1", 20)
+
+    result = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "gw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-567", "different VLANs (VLAN 10 vs VLAN 20)")
+
+
+def test_pdu_cross_vlan_bridged_by_forwarder_no_warning() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.20.2",
+        20,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    gw = _router_ecu(
+        "gw",
+        "gw_p0",
+        "gw_p1",
+        "10.0.10.1",
+        10,
+        "10.0.20.1",
+        20,
+        sockets_a=[
+            {
+                "name": "gw_in",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 41001,
+                "deployments": [
+                    {
+                        "deployment_type": "pdu_forwarder",
+                        "pdu_ref": "PDU_Status",
+                        "egresses": [{"egress_type": "eth_socket", "socket_ref": "gw_out"}],
+                    }
+                ],
+            }
+        ],
+        sockets_b=[
+            {
+                "name": "gw_out",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "gw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_someip_consumer_unreachable_warns() -> None:
+    ecu_prov = _simple_ecu(
+        "ecu_prov",
+        "prov_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.1",
+        10,
+        [
+            {
+                "name": "sock_prov",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 30501,
+                "deployments": [{"deployment_type": "someip_provider", "service": 0x1234, "major_version": 1, "instance_id": 1}],
+            }
+        ],
+    )
+    ecu_cons = _simple_ecu(
+        "ecu_cons",
+        "cons_p0",
+        "02:00:00:00:00:02",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_cons",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 30502,
+                "deployments": [{"deployment_type": "someip_consumer", "service": 0x1234, "major_version": 1, "instance_id": 1}],
+            }
+        ],
+    )
+    sw = _switch_ecu("sw_ecu", "sw_p0", "sw_p1", 10, include_port_b_in_vlan=False)
+
+    result = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_prov, sw, ecu_cons],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "prov_p0", "ecu2_port": "sw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "cons_p0", "ecu2_port": "sw_p1"},
+            ],
+        ),
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-568", "switch port 'sw_ecu_sp1' not in VLAN 10")
+
+
+def test_pdu_forwarder_relay_does_not_false_warn_origin_vlan_receiver() -> None:
+    """
+    A PDUForwarder egress socket carries its own ``pdu_sender`` deployment (required by FLYNC),
+    but it is a relay hop for VLAN 20 — not an origin sender expected to reach VLAN 10 receivers.
+    """
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx_origin = _simple_ecu(
+        "ecu_rx_origin",
+        "rx1_p0",
+        "02:00:00:00:00:03",
+        "10.0.10.3",
+        10,
+        [
+            {
+                "name": "sock_rx_origin",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.3",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx_fwd = _simple_ecu(
+        "ecu_rx_fwd",
+        "rx2_p0",
+        "02:00:00:00:00:02",
+        "10.0.20.2",
+        20,
+        [
+            {
+                "name": "sock_rx_fwd",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    sw10 = _switch_ecu("sw10", "sw10_p0", "sw10_p1", 10, include_port_b_in_vlan=True)
+    # Add a third switch port on VLAN 10 so tx, rx_origin, and gw_p0 all share VLAN 10.
+    sw10["ethernet_ports"].append({"name": "sw10_p2", "mdi_config": _mdi("master"), "mii_config": _mii("phy")})
+    sw10["switches"][0]["switch_config"]["ports"].append(
+        {"name": "sw10_sp2", "silicon_port_no": 2, "mii_config": _mii("mac"), "default_vlan_id": 10}
+    )
+    sw10["switches"][0]["switch_config"]["vlans"][0]["ports"].append("sw10_sp2")
+    sw10["topology"]["connections"].append({"type": "ecu_port_to_switch_port", "id": "sw10_ic2", "ecu_port": "sw10_p2", "switch_port": "sw10_sp2"})
+    gw = _router_ecu(
+        "gw",
+        "gw_p0",
+        "gw_p1",
+        "10.0.10.1",
+        10,
+        "10.0.20.1",
+        20,
+        sockets_a=[
+            {
+                "name": "gw_in",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 41001,
+                "deployments": [
+                    {
+                        "deployment_type": "pdu_forwarder",
+                        "pdu_ref": "PDU_Status",
+                        "egresses": [{"egress_type": "eth_socket", "socket_ref": "gw_out"}],
+                    }
+                ],
+            }
+        ],
+        sockets_b=[
+            {
+                "name": "gw_out",
+                "protocol": "udp",
+                "endpoint_address": "10.0.20.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, ecu_rx_origin, sw10, gw, ecu_rx_fwd],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "sw10_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx1_p0", "ecu2_port": "sw10_p1"},
+                {"id": "c3", "type": "ecu_port_to_ecu_port", "ecu1_port": "gw_p0", "ecu2_port": "sw10_p2"},
+                {"id": "c4", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx2_p0", "ecu2_port": "gw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
