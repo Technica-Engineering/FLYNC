@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
+from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
+from flync.core.datatypes.ipaddress import IPv6AddressEntry
 from flync.core.utils.exceptions_handling import validate_with_policy
+from flync.core.validators.reachability import (
+    ReachabilityResolver,
+    _ip_in_network,
+    _route_network,
+)
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_warning
 
@@ -686,3 +696,351 @@ def test_pdu_forwarder_relay_does_not_false_warn_origin_vlan_receiver() -> None:
     )
     assert model is not None, f"unexpected errors: {findings}"
     assert findings == []
+
+
+def test_pdu_same_interface_local_reachable_no_warning() -> None:
+    ecu = _simple_ecu(
+        "ecu_local",
+        "loc_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.1",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            },
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 41002,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            },
+        ],
+    )
+    peer = _simple_ecu("peer", "peer_p0", "02:00:00:00:00:02", "10.0.10.2", 10, [], role="slave")
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu, peer],
+            [{"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "loc_p0", "ecu2_port": "peer_p0"}],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_pdu_receiver_without_sender_no_warning() -> None:
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    peer = _simple_ecu("peer", "peer_p0", "02:00:00:00:00:01", "10.0.10.1", 10, [], role="slave")
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_rx, peer],
+            [{"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "peer_p0"}],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_pdu_l2_disconnected_physical_path_warns() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.1",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_tx_peer = _simple_ecu("tx_peer", "tx_peer_p0", "02:00:00:00:00:11", "10.0.10.11", 10, [], role="slave")
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx_peer = _simple_ecu("rx_peer", "rx_peer_p0", "02:00:00:00:00:12", "10.0.10.12", 10, [], role="slave")
+
+    result = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, ecu_tx_peer, ecu_rx, ecu_rx_peer],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "tx_peer_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "rx_peer_p0"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-567", "no physical network path connects")
+
+
+def test_pdu_multicast_cross_vlan_warns() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.1",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "239.0.10.1",
+                "endpoint_type": "multicast",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:02",
+        "10.0.20.2",
+        20,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "239.0.10.1",
+                "endpoint_type": "multicast",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+    gw = _router_ecu("gw", "gw_p0", "gw_p1", "10.0.10.254", 10, "10.0.20.254", 20)
+
+    result = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "gw_p1"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert_single_warning(result, "FLYNC-CMN-WARN-CONS-567", "multicast endpoints are on different VLANs")
+
+
+def test_someip_reachable_and_consumer_without_provider_no_warning() -> None:
+    ecu_prov = _simple_ecu(
+        "ecu_prov",
+        "prov_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.1",
+        10,
+        [
+            {
+                "name": "sock_prov",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.1",
+                "port_no": 30501,
+                "deployments": [{"deployment_type": "someip_provider", "service": 0x1234, "major_version": 1, "instance_id": 1}],
+            }
+        ],
+    )
+    ecu_cons = _simple_ecu(
+        "ecu_cons",
+        "cons_p0",
+        "02:00:00:00:00:02",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_cons_ok",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 30502,
+                "deployments": [{"deployment_type": "someip_consumer", "service": 0x1234, "major_version": 1, "instance_id": 1}],
+            },
+            {
+                "name": "sock_cons_orphan",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 30503,
+                "deployments": [{"deployment_type": "someip_consumer", "service": 0x5678, "major_version": 1, "instance_id": 1}],
+            },
+        ],
+        role="slave",
+    )
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_prov, ecu_cons],
+            [{"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "prov_p0", "ecu2_port": "cons_p0"}],
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_pdu_l3_multi_hop_via_two_gateways_no_warning() -> None:
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [
+            {
+                "name": "sock_tx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.10.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_sender", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+        routing_table=[
+            {
+                "destination": {"address": "10.0.30.0", "ipv4netmask": "255.255.255.0"},
+                "default_gateway": "10.0.10.1",
+                "egress_interface": "ecu_tx_v10",
+            }
+        ],
+    )
+    gw1 = _router_ecu("gw1", "gw1_p0", "gw1_p1", "10.0.10.1", 10, "10.0.20.1", 20)
+    gw1["controllers"][0]["ethernet_interfaces"][1]["interface_config"]["routing_table"] = [
+        {
+            "destination": {"address": "10.0.30.0", "ipv4netmask": "255.255.255.0"},
+            "default_gateway": "10.0.20.2",
+            "egress_interface": "gw1_vb",
+        }
+    ]
+    gw2 = _router_ecu("gw2", "gw2_p0", "gw2_p1", "10.0.20.2", 20, "10.0.30.1", 30)
+    gw2["ethernet_ports"][0]["mdi_config"]["role"] = "master"
+    gw2["controllers"][0]["ethernet_interfaces"][0]["interface_config"]["mac_address"] = "02:00:00:00:02:01"
+    gw2["controllers"][0]["ethernet_interfaces"][1]["interface_config"]["mac_address"] = "02:00:00:00:02:02"
+    ecu_rx = _simple_ecu(
+        "ecu_rx",
+        "rx_p0",
+        "02:00:00:00:00:03",
+        "10.0.30.2",
+        30,
+        [
+            {
+                "name": "sock_rx",
+                "protocol": "udp",
+                "endpoint_address": "10.0.30.2",
+                "port_no": 41001,
+                "deployments": [{"deployment_type": "pdu_receiver", "pdu_ref": "PDU_Status"}],
+            }
+        ],
+    )
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw1, gw2, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw1_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "gw1_p1", "ecu2_port": "gw2_p0"},
+                {"id": "c3", "type": "ecu_port_to_ecu_port", "ecu1_port": "gw2_p1", "ecu2_port": "rx_p0"},
+            ],
+            _pdu_comm(),
+        ),
+        path=None,
+    )
+    assert model is not None, f"unexpected errors: {findings}"
+    assert findings == []
+
+
+def test_resolver_ipv6_and_edge_helpers() -> None:
+    fake_ipv6_route = SimpleNamespace(destination=IPv6AddressEntry(address="fd00::", ipv6prefix=64))
+    net6 = _route_network(fake_ipv6_route)  # type: ignore[arg-type]
+    assert net6 == IPv6Network("fd00::/64")
+    assert _ip_in_network(IPv6Address("fd00::1"), net6) is True
+    assert _ip_in_network(IPv4Address("10.0.0.1"), net6) is False
+    assert _ip_in_network(IPv6Address("fd00::1"), IPv4Network("10.0.0.0/24")) is False
+
+    with pytest.raises(TypeError, match="Unsupported route destination type"):
+        _route_network(SimpleNamespace(destination=object()))  # type: ignore[arg-type]
+
+    ecu_a = _simple_ecu("ecu_a", "a_p0", "02:00:00:00:00:01", "10.0.10.1", 10, [])
+    ecu_b = _simple_ecu("ecu_b", "b_p0", "02:00:00:00:00:02", "10.0.10.2", 10, [], role="slave")
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data([ecu_a, ecu_b], [{"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "a_p0", "ecu2_port": "b_p0"}]),
+        path=None,
+    )
+    assert model is not None and findings == []
+
+    resolver = ReachabilityResolver(model)
+    iface_a = model.ecus[0].get_all_interfaces()[0]
+    iface_b = model.ecus[1].get_all_interfaces()[0]
+
+    assert resolver.is_l2_reachable(iface_a, iface_a, 10) is True
+    assert resolver.is_l3_reachable(iface_a, iface_b, 10, IPv4Address("239.0.0.1")) is False
+    assert resolver.is_l3_reachable(iface_a, iface_b, 10, IPv4Address("10.0.10.2"), max_hops=0) is False
+    assert "source interface" in resolver.diagnose_l2_failure(iface_a, iface_b, 99)
+
+    orig_ctrl = iface_a._controller
+    try:
+        iface_a._controller = None
+        assert resolver.is_l3_reachable(iface_a, iface_b, 10, IPv4Address("10.0.10.2")) is False
+    finally:
+        iface_a._controller = orig_ctrl
+
+    # Same-controller multi-interface L2 check.
+    gw = _router_ecu("gw", "gw_p0", "gw_p1", "10.0.10.1", 10, "10.0.20.1", 20)
+    gw_model, gw_findings = validate_with_policy(
+        FLYNCModel,
+        _model_data([gw], []),
+        path=None,
+    )
+    assert gw_model is not None and gw_findings
+    gw_resolver = ReachabilityResolver(gw_model)
+    gw_if0, gw_if1 = gw_model.ecus[0].get_all_interfaces()
+    assert gw_resolver.is_l2_reachable(gw_if0, gw_if1, 10) is False
+    assert "target interface" in gw_resolver.diagnose_l2_failure(gw_if0, gw_if1, 10)
