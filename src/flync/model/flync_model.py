@@ -28,6 +28,9 @@ from flync.core.validators.generic import validate_list_items_unique
 from flync.core.validators.interface import (
     validate_interface_frame_refs,
 )
+from flync.core.validators.reachability import (
+    validate_endpoint_reachability,
+)
 from flync.core.validators.state_management import (
     validate_state_management,
 )
@@ -733,4 +736,16 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
                         error_number="171",
                     )
 
+        return self
+
+    @model_validator(mode="after")
+    def validate_endpoint_reachability(self) -> Self:
+        """
+        Warn when deployed PDU or SOME/IP endpoints cannot reach each other over L2 (VLAN) or L3 (``RouteEntry``).
+
+        Defined after ``resolve_someip_deployments`` so bound service references and topology connections are
+        populated.
+        """
+
+        validate_endpoint_reachability(self)
         return self
