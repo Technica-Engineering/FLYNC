@@ -11,9 +11,11 @@ import pytest
 from flync.core.datatypes.ipaddress import IPv6AddressEntry
 from flync.core.utils.exceptions_handling import validate_with_policy
 from flync.core.validators.reachability import (
+    EndpointInfo,
     ReachabilityResolver,
     _ip_in_network,
     _route_network,
+    validate_pdu_reachability,
 )
 from flync.model.flync_model import FLYNCModel
 from tests.error_assertions import assert_single_warning
@@ -1044,3 +1046,116 @@ def test_resolver_ipv6_and_edge_helpers() -> None:
     gw_if0, gw_if1 = gw_model.ecus[0].get_all_interfaces()
     assert gw_resolver.is_l2_reachable(gw_if0, gw_if1, 10) is False
     assert "target interface" in gw_resolver.diagnose_l2_failure(gw_if0, gw_if1, 10)
+
+
+def test_resolver_remaining_branches_full_coverage() -> None:
+    """Exercise defensive guards, direct L3 delivery, and fallback lookups for 100% coverage."""
+    from unittest.mock import patch
+
+    from flync.model.flync_4_signal.forwarder import EthSocketEgress, ForwarderEgress, PDUForwarder
+    from flync.model.flync_4_signal.pdu_deployment import PDUReceiver, PDUSender
+
+    ecu_tx = _simple_ecu(
+        "ecu_tx",
+        "tx_p0",
+        "02:00:00:00:00:01",
+        "10.0.10.2",
+        10,
+        [],
+        routing_table=[
+            {
+                "destination": {"address": "10.0.10.0", "ipv4netmask": "255.255.255.0"},
+                "default_gateway": "10.0.10.1",
+                "egress_interface": "ecu_tx_v10",
+            },
+            {
+                "destination": {"address": "10.0.20.0", "ipv4netmask": "255.255.255.0"},
+                "default_gateway": "10.0.10.1",
+                "egress_interface": "ecu_tx_v10",
+            },
+        ],
+    )
+    gw = _router_ecu("gw", "gw_p0", "gw_p1", "10.0.10.1", 10, "10.0.20.1", 20)
+    ecu_rx = _simple_ecu("ecu_rx", "rx_p0", "02:00:00:00:00:02", "10.0.10.3", 10, [])
+
+    model, findings = validate_with_policy(
+        FLYNCModel,
+        _model_data(
+            [ecu_tx, gw, ecu_rx],
+            [
+                {"id": "c1", "type": "ecu_port_to_ecu_port", "ecu1_port": "tx_p0", "ecu2_port": "gw_p0"},
+                {"id": "c2", "type": "ecu_port_to_ecu_port", "ecu1_port": "rx_p0", "ecu2_port": "gw_p1"},
+            ],
+        ),
+        path=None,
+    )
+    assert model is not None
+
+    resolver = ReachabilityResolver(model)
+    if_tx = model.ecus[0].get_all_interfaces()[0]
+    if_gw0, if_gw1 = model.ecus[1].get_all_interfaces()
+    if_rx = model.ecus[2].get_all_interfaces()[0]
+
+    # Line 174: egress_vci missing in _vci_lookup -> continue
+    saved_vci = resolver._vci_lookup.pop((id(if_tx), "ecu_tx_v10"))
+    assert resolver.is_l3_reachable(if_tx, if_rx, 10, IPv4Address("10.0.10.3")) is False
+    resolver._vci_lookup[(id(if_tx), "ecu_tx_v10")] = saved_vci
+
+    # Line 179: direct delivery on egress_vlan == dst_vlan
+    with patch.object(resolver, "is_l2_reachable", return_value=True):
+        assert resolver.is_l3_reachable(if_tx, if_rx, 10, IPv4Address("10.0.10.3")) is True
+
+    # Line 184: gw_vlan != egress_vlan -> continue
+    resolver._ip_to_endpoints[IPv4Address("10.0.10.1")].insert(0, (if_gw1, 99))
+    # Line 186: gateway not L2-reachable -> continue
+    # Line 190: gw_ctrl is None -> continue
+    # Line 192: gw_ctrl is dst_ctrl -> return True
+    with patch.object(resolver, "is_l2_reachable", return_value=False):
+        assert resolver.is_l3_reachable(if_tx, if_gw1, 20, IPv4Address("10.0.20.1")) is False
+
+    orig_gw0_ctrl = if_gw0._controller
+    try:
+        if_gw0._controller = None
+        with patch.object(resolver, "is_l2_reachable", return_value=True):
+            assert resolver.is_l3_reachable(if_tx, if_gw1, 20, IPv4Address("10.0.20.1")) is False
+    finally:
+        if_gw0._controller = orig_gw0_ctrl
+
+    assert resolver.is_l3_reachable(if_tx, if_gw1, 20, IPv4Address("10.0.20.1")) is True
+
+    # Line 280: same VLAN, L2 fails, L3 succeeds
+    ep_tx = EndpointInfo(
+        "ecu_tx", "c", if_tx, 10, SimpleNamespace(name="s1", deployments=[]), IPv4Address("10.0.10.2"), False  # type: ignore[arg-type]
+    )
+    ep_rx = EndpointInfo(
+        "ecu_rx", "c", if_rx, 10, SimpleNamespace(name="s2", deployments=[]), IPv4Address("10.0.10.3"), False  # type: ignore[arg-type]
+    )
+    with patch.object(resolver, "is_l2_reachable", return_value=False), patch.object(resolver, "is_l3_reachable", return_value=True):
+        assert resolver.check_reachable(ep_tx, ep_rx).via == "l3"
+
+    # Lines 264 & 269: diagnose_l2_failure with intermediate interface not in VLAN, and blocked with empty list
+    orig_is_part = type(if_gw0).is_part_of_vlan
+
+    def _only_gw0_missing(self: Any, vlan: int | None) -> bool:
+        if self is if_gw0:
+            return False
+        return orig_is_part(self, vlan)
+
+    with patch.object(type(if_gw0), "is_part_of_vlan", _only_gw0_missing):
+        assert "interface 'gw_eth0'" in resolver.diagnose_l2_failure(if_tx, if_rx, 10)
+    with patch.object(type(if_gw0), "is_part_of_vlan", return_value=True):
+        assert "forwarding is blocked" in resolver.diagnose_l2_failure(if_tx, if_rx, 10)
+
+    # Lines 356-357 & 385-387: cross-ECU forwarder egress lookup fallback by socket_by_name
+    fwd_dep = PDUForwarder(pdu_ref="PDU_Cross", egresses=[ForwarderEgress(EthSocketEgress(socket_ref="remote_out"))])
+    tx_sock = SimpleNamespace(name="tx_s", deployments=[SimpleNamespace(root=PDUSender(pdu_ref="PDU_Cross"))])
+    fwd_sock = SimpleNamespace(name="fwd_s", deployments=[SimpleNamespace(root=fwd_dep)])
+    out_sock = SimpleNamespace(name="remote_out", deployments=[SimpleNamespace(root=PDUSender(pdu_ref="PDU_Cross"))])
+    rx_sock = SimpleNamespace(name="rx_s", deployments=[SimpleNamespace(root=PDUReceiver(pdu_ref="PDU_Cross"))])
+    all_eps = [
+        EndpointInfo("ecu_tx", "c", if_tx, 10, tx_sock, IPv4Address("10.0.10.2"), False),  # type: ignore[arg-type]
+        EndpointInfo("gw", "c", if_gw0, 10, fwd_sock, IPv4Address("10.0.10.1"), False),  # type: ignore[arg-type]
+        EndpointInfo("ecu_rx", "c", if_rx, 10, out_sock, IPv4Address("10.0.10.3"), False),  # type: ignore[arg-type]
+        EndpointInfo("ecu_rx", "c", if_rx, 10, rx_sock, IPv4Address("10.0.10.3"), False),  # type: ignore[arg-type]
+    ]
+    validate_pdu_reachability(all_eps, resolver)
