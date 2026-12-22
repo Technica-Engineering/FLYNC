@@ -1,4 +1,4 @@
-"""Workspace-level L2/L3 endpoint reachability validators for PDU and SOME/IP deployments."""
+"""Workspace-level L2/L3 endpoint reachability validators for PDU, SOME/IP, and AVTP multicast deployments."""
 
 from __future__ import annotations
 
@@ -465,9 +465,53 @@ def validate_someip_reachability(all_endpoints: list[EndpointInfo], resolver: Re
             )
 
 
+def validate_avtp_multicast_forwarding(model: FLYNCModel) -> None:
+    """Warn when an ``AVTPMulticastEndpoint`` transmits to multicast MAC(s) with no switch VLAN forwarding entry."""
+    forwarded_by_vlan: set[tuple[int, str]] = set()
+    forwarded_any_vlan: set[str] = set()
+    has_any_switch = False
+
+    for ecu in model.ecus or []:
+        ecu_switches = list(getattr(ecu, "switches", None) or [])
+        for ctrl in ecu.controllers or []:
+            ecu_switches.extend(getattr(ctrl, "switches", None) or [])
+        for sw in ecu_switches:
+            has_any_switch = True
+            sc = getattr(sw, "switch_config", None)
+            for vl in getattr(sc, "vlans", None) or []:
+                for mg in getattr(vl, "multicast", None) or []:
+                    addr = str(mg.address).strip().lower()
+                    forwarded_by_vlan.add((vl.id, addr))
+                    forwarded_any_vlan.add(addr)
+
+    if not has_any_switch:
+        return
+
+    for ecu in model.ecus or []:
+        mce = getattr(ecu, "mac_multicast_endpoints", None)
+        for ep_union in getattr(mce, "endpoints", None) or []:
+            ep = getattr(ep_union, "root", ep_union)
+            missing: list[str] = []
+            for tx_mac in getattr(ep, "multicast_tx", None) or []:
+                raw = str(tx_mac).strip()
+                norm = raw.lower()
+                found = (ep.vlan_id, norm) in forwarded_by_vlan if ep.vlan_id is not None else norm in forwarded_any_vlan
+                if not found:
+                    missing.append(raw)
+            if missing:
+                vlan_desc = f"VLAN {ep.vlan_id}" if ep.vlan_id is not None else "untagged/any VLAN"
+                warn(
+                    f"AVTP endpoint '{ep.name}' on ECU '{ecu.name}' transmits multicast MAC(s) "
+                    f"[{', '.join(missing)}] on {vlan_desc} with no matching switch VLAN multicast forwarding entry",
+                    category=Category.CONSISTENCY,
+                    error_number="570",
+                )
+
+
 def validate_endpoint_reachability(model: FLYNCModel) -> None:
-    """Run L2/L3 reachability checks for PDU and SOME/IP socket deployments."""
+    """Run L2/L3 reachability checks for PDU, SOME/IP, and AVTP multicast deployments."""
     resolver = ReachabilityResolver(model)
     all_endpoints = _iter_socket_endpoints(model)
     validate_pdu_reachability(all_endpoints, resolver)
     validate_someip_reachability(all_endpoints, resolver)
+    validate_avtp_multicast_forwarding(model)

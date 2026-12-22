@@ -741,7 +741,8 @@ class FLYNCModel(FLYNCBaseModel, AccessorMixin, BindingMixin, MulticastMixin):
     @model_validator(mode="after")
     def validate_endpoint_reachability(self) -> Self:
         """
-        Warn when deployed PDU or SOME/IP endpoints cannot reach each other over L2 (VLAN) or L3 (``RouteEntry``).
+        Warn when deployed PDU or SOME/IP endpoints cannot reach each other over L2 (VLAN) or L3 (``RouteEntry``),
+        or when an AVTP multicast talker MAC has no matching switch VLAN multicast forwarding entry.
 
         Defined after ``resolve_someip_deployments`` so bound service references and topology connections are
         populated.

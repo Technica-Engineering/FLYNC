@@ -1159,3 +1159,80 @@ def test_resolver_remaining_branches_full_coverage() -> None:
         EndpointInfo("ecu_rx", "c", if_rx, 10, rx_sock, IPv4Address("10.0.10.3"), False),  # type: ignore[arg-type]
     ]
     validate_pdu_reachability(all_eps, resolver)
+
+
+def test_avtp_multicast_forwarding_warning() -> None:
+    from unittest.mock import patch
+
+    from flync.core.validators.reachability import validate_avtp_multicast_forwarding
+
+    def _ep(name: str, vlan_id: int | None, tx_macs: list[str]) -> SimpleNamespace:
+        return SimpleNamespace(root=SimpleNamespace(name=name, vlan_id=vlan_id, multicast_tx=tx_macs))
+
+    # 1. No switches in model -> early return, no warning
+    no_sw_model = SimpleNamespace(
+        ecus=[
+            SimpleNamespace(
+                name="ecu_a",
+                controllers=[],
+                mac_multicast_endpoints=SimpleNamespace(endpoints=[_ep("avb_p2p", 10, ["91:e0:f0:00:00:aa"])]),
+            )
+        ]
+    )
+    with patch("flync.core.validators.reachability.warn") as mock_warn:
+        validate_avtp_multicast_forwarding(no_sw_model)  # type: ignore[arg-type]
+        mock_warn.assert_not_called()
+
+    # 2. Switch on ecu.switches AND ctrl.switches: VLAN 10 forwards 91:e0:f0:00:00:01 (ctrl) and 91:e0:f0:00:00:02 (ecu)
+    sw_ecu = SimpleNamespace(
+        name="sw_ecu",
+        switches=[
+            SimpleNamespace(
+                switch_config=SimpleNamespace(
+                    vlans=[
+                        SimpleNamespace(
+                            id=10,
+                            multicast=[SimpleNamespace(address="91:E0:F0:00:00:02")],
+                        )
+                    ]
+                )
+            )
+        ],
+        controllers=[
+            SimpleNamespace(
+                switches=[
+                    SimpleNamespace(
+                        switch_config=SimpleNamespace(
+                            vlans=[
+                                SimpleNamespace(
+                                    id=10,
+                                    multicast=[SimpleNamespace(address="91:E0:F0:00:00:01")],
+                                )
+                            ]
+                        )
+                    )
+                ]
+            )
+        ],
+        mac_multicast_endpoints=None,
+    )
+    talker_ecu = SimpleNamespace(
+        name="zonal_platform1",
+        controllers=[],
+        mac_multicast_endpoints=SimpleNamespace(
+            endpoints=[
+                _ep("avb_ok", 10, ["91:e0:f0:00:00:01"]),
+                _ep("avb_ecu_sw_ok", 10, ["91:e0:f0:00:00:02"]),
+                _ep("avb_missing_vlan", 10, ["91:e0:f0:00:00:aa"]),
+                _ep("avb_untagged_ok", None, ["91:e0:f0:00:00:01"]),
+                _ep("avb_untagged_missing", None, ["91:e0:f0:00:00:bb"]),
+            ]
+        ),
+    )
+    with patch("flync.core.validators.reachability.warn") as mock_warn:
+        validate_avtp_multicast_forwarding(SimpleNamespace(ecus=[sw_ecu, talker_ecu]))  # type: ignore[arg-type]
+        assert mock_warn.call_count == 2
+        msgs = [c.args[0] for c in mock_warn.call_args_list]
+        assert "avb_missing_vlan" in msgs[0] and "VLAN 10" in msgs[0]
+        assert "avb_untagged_missing" in msgs[1] and "untagged/any VLAN" in msgs[1]
+        assert all(c.kwargs["error_number"] == "570" for c in mock_warn.call_args_list)
